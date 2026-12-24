@@ -30,15 +30,15 @@
   // Moves: atk = one hero, sweep = every hero, guard = shield self,
   // rally = strengthen all enemies, fray = knock a rank off your best cards.
   const ENEMIES = {
-    rat: { name: 'Cellar Rat', hp: 58, moves: [{ k: 'atk', v: 23 }, { k: 'atk', v: 23 }, { k: 'atk', v: 34 }] },
-    bones: { name: 'Hollow Guard', hp: 88, moves: [{ k: 'atk', v: 31 }, { k: 'guard', v: 25 }, { k: 'atk', v: 39 }] },
-    hexer: { name: 'Hexer', hp: 68, moves: [{ k: 'sweep', v: 16 }, { k: 'rally', v: 4 }, { k: 'sweep', v: 18 }, { k: 'fray', v: 1 }] },
-    ogre: { name: 'Gate Cyclops', hp: 280, elite: true, moves: [{ k: 'atk', v: 52 }, { k: 'sweep', v: 26 }, { k: 'rally', v: 6 }, { k: 'atk', v: 70 }] },
-    mimic: { name: 'Mimic', hp: 230, elite: true, moves: [{ k: 'atk', v: 47 }, { k: 'fray', v: 2 }, { k: 'sweep', v: 34 }, { k: 'guard', v: 40 }] },
+    rat: { name: 'Cellar Rat', hp: 58, moves: [{ name: 'Bite', k: 'atk', v: 23 }, { name: 'Bite', k: 'atk', v: 23 }, { name: 'Gnaw', k: 'atk', v: 34 }] },
+    bones: { name: 'Hollow Guard', hp: 88, moves: [{ name: 'Cleave', k: 'atk', v: 31 }, { name: 'Raise Shield', k: 'guard', v: 25 }, { name: 'Overhead Blow', k: 'atk', v: 39 }] },
+    hexer: { name: 'Hexer', hp: 68, moves: [{ name: 'Hex', k: 'sweep', v: 16 }, { name: 'Dark Chant', k: 'rally', v: 4 }, { name: 'Hex', k: 'sweep', v: 18 }, { name: 'Unravel', k: 'fray', v: 1 }] },
+    ogre: { name: 'Gate Cyclops', hp: 280, elite: true, moves: [{ name: 'Smash', k: 'atk', v: 52 }, { name: 'Stomp', k: 'sweep', v: 26 }, { name: 'Roar', k: 'rally', v: 6 }, { name: 'Crushing Blow', k: 'atk', v: 70 }] },
+    mimic: { name: 'Mimic', hp: 230, elite: true, moves: [{ name: 'Chomp', k: 'atk', v: 47 }, { name: 'Swallow Thread', k: 'fray', v: 2 }, { name: 'Gold Burst', k: 'sweep', v: 34 }, { name: 'Snap Shut', k: 'guard', v: 40 }] },
     castellan: {
       name: 'The Castellan', hp: 646, boss: true,
-      moves: [{ k: 'atk', v: 55 }, { k: 'sweep', v: 29 }, { k: 'guard', v: 43 }, { k: 'summon', v: 1 }],
-      enraged: [{ k: 'sweep', v: 36 }, { k: 'fray', v: 2 }, { k: 'atk', v: 70 }, { k: 'summon', v: 1 }],
+      moves: [{ name: "Warden's Blade", k: 'atk', v: 55 }, { name: 'Wide Cleave', k: 'sweep', v: 29 }, { name: 'Bar the Gate', k: 'guard', v: 43 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
+      enraged: [{ name: 'Red Harvest', k: 'sweep', v: 36 }, { name: 'Rip the Seams', k: 'fray', v: 2 }, { name: "Headsman's Fall", k: 'atk', v: 70 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
     },
   };
 

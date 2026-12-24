@@ -8,9 +8,11 @@
   const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, mix = (a, b, t) => a + (b - a) * t;
   const tmp = document.createElement('canvas'); tmp.width = tmp.height = 16; const tx = tmp.getContext('2d');
 
+  const VILLAIN = {};
+
   // One frame of a move. p runs 0 to 1 and the blow lands near p = 0.5.
   function stage(x, W, H, o, tick) {
-    const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = o.foes.length;
+    const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = (o.foes || []).length;
     const spr = (name, cx, foot, s, k = {}) => { // sprite standing with its feet at (cx, foot)
       if (!A.has(name)) return;
       tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 16, 16); A.tile(name, tx, 0, 0);
@@ -27,6 +29,9 @@
     const foes = (f) => o.foes.forEach((name, i) => { const k = f(i) || {}; spr(name, fx(i) + (k.dx || 0), ground + (k.dy || 0), fs, { flip: true, ...k }); });
     const jolt = (q) => (q > 0 && q < 1 ? Math.sin(q * 40) * 4 * (1 - q) : 0), hot = (q) => (q > 0 && q < 0.35 ? '#fff' : undefined);
     const quake = (q, s) => { if (q > 0 && q < 1) x.translate(Math.round(Math.sin(q * 60) * s * (1 - q)), Math.round(Math.cos(q * 47) * s * (1 - q))); };
+
+    const arc = (cx, cy, r, a0, a1, t, c) => { for (let i = 0; i <= 30 * t; i++) { const a = mix(a0, a1, i / 30), w = 2 + 7 * Math.sin((i / 30) * Math.PI); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
+    if (o.villain) { const kit = { x, W, H, o, tick, ground, spr, box, line, spray, star, ring, quake, jolt, hot, arc }; return (p) => VILLAIN[o.move](p, kit); }
 
     return {
       bash(p) { // wind up, charge, hammer down
@@ -99,7 +104,57 @@
     }[o.move];
   }
 
+  // The boss's moves. It strikes from the right at the heroes on the left.
+  Object.assign(VILLAIN, {
+    atk(p, k) { // leaps in and brings the blade down on one hero
+      const { x, W, ground, o, spr, spray, star, quake, jolt, hot, arc } = k, up = out(seg(p, 0, 0.32)), dn = inn(seg(p, 0.34, 0.5)), q = seg(p, 0.5, 1), tx0 = W * 0.25, hit = o.hits[0] || {};
+      quake(q, 8); const bx = mix(W * 0.76, tx0 + 44, dn), by = ground - Math.sin(Math.min(1, up * 0.5 + dn * 0.5) * Math.PI) * 26;
+      spr(hit.hero, tx0 - 10 * out(q) + jolt(q), ground, 3, { sy: 1 - (hit.blocked ? 0.06 : 0.3) * Math.sin(q * Math.PI), rot: hit.blocked ? 0 : -0.3 * out(q), tint: hit.blocked ? undefined : hot(q) });
+      if (hit.blocked && dn) spr('shield', tx0 + 20 - 6 * out(q), ground - 26, 2.4, { mid: true });
+      if (dn > 0 && dn < 1) for (let i = 1; i < 4; i++) spr(o.art, bx + i * 13, by, 4, { flip: true, alpha: 0.22 });
+      spr(o.art, bx, by, 4, { flip: true, rot: 0.16 * up - 0.4 * dn * (1 - q * 0.6) });
+      spr(o.weapon, bx + mix(18 * up, -40, dn), by - mix(34 + 26 * up, 18, dn), 3.4, { mid: true, rot: mix(0.5 * up, -2.3, dn) });
+      if (dn > 0.3 && q < 0.35) arc(tx0 + 40, ground - 16, 52, -1.4, -3.3, seg(p, 0.42, 0.52), o.angry ? '#ff5a3c' : '#fff');
+      if (q > 0 && q < 0.35) star(tx0 + 6, ground - 24, 14 + 60 * q, hit.blocked ? '#bfe6ff' : '#fff5c9'); spray(tx0 + 4, ground - 20, q, 26, 60, hit.blocked ? ['#fff', '#9fd8ff', '#5fa8e0'] : ['#fff', '#ff4a30', '#ffd75a']);
+    },
+    sweep(p, k) { // one long cut through the whole team
+      const { W, ground, o, spr, spray, quake, jolt, hot, line } = k, wind = out(seg(p, 0, 0.32)), cut = seg(p, 0.36, 0.6), n = o.hits.length;
+      quake(seg(p, 0.44, 0.95), 5); const at = (i) => W * (0.1 + 0.17 * (i + (3 - n) / 2));
+      o.hits.forEach((h, i) => { const q = seg(p, 0.56 - i * 0.06, 1); spr(h.hero, at(i) + jolt(q), ground, 2.6, { rot: h.blocked ? 0 : -0.25 * Math.sin(q * Math.PI), tint: h.blocked ? undefined : hot(q) }); if (h.blocked && cut) spr('shield', at(i) + 13, ground - 18, 1.6, { mid: true }); spray(at(i), ground - 20, q, 12, 34, h.blocked ? ['#fff', '#9fd8ff'] : ['#fff', '#ff4a30', '#ffd75a']); });
+      const bx = W * 0.76 + 8 * wind - 22 * out(cut); spr(o.art, bx, ground, 4, { flip: true, rot: 0.2 * wind - 0.45 * out(cut) * (1 - seg(p, 0.75, 1)) });
+      const ex = mix(W * 0.68, -10, out(cut)); spr(o.weapon, cut ? mix(bx - 10, bx - 44, out(cut)) : bx + 26 * wind, ground - 30, 3.4, { mid: true, rot: cut ? -1.7 : 1.1 * wind });
+      if (cut > 0 && p < 0.8) { const w = 7 * (1 - seg(p, 0.6, 0.8)) + 1; line(W * 0.68, ground - 40, ex, ground - 16, o.angry ? '#ff5a3c' : '#c9d6e2', w); line(W * 0.66, ground - 39, ex + 6, ground - 17, '#fff', w * 0.45); }
+    },
+    guard(p, k) { // iron bars slam up in front of it
+      const { x, W, H, ground, o, spr, spray, quake } = k, d = inn(seg(p, 0.2, 0.48)), q = seg(p, 0.48, 1), bx = W * 0.62; quake(q, 4);
+      spr(o.art, bx, ground, 4, { flip: true, sy: 1 - 0.06 * Math.sin(q * Math.PI) }); const top = mix(H, 4, d);
+      for (let i = 0; i < 6; i++) { const gx = bx - 38 + i * 14; x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top, 8, H); x.fillStyle = '#9fb1c4'; x.fillRect(gx + 1, top, 4, H); }
+      for (const y of [12, 34]) { x.fillStyle = '#161d2b'; x.fillRect(bx - 44, top + y, 92, 8); x.fillStyle = '#dbe5ee'; x.fillRect(bx - 44, top + y + 2, 92, 3 + (q > 0 && q < 0.3 ? 2 : 0)); }
+      for (let i = 0; i < 4; i++) spray(bx - 34 + i * 24, ground, q, 8, 24, ['#e9dcc0', '#b7a88c'], -8);
+    },
+    summon(p, k) { // stamps, and something small answers
+      const { x, W, ground, o, spr, spray, quake } = k, up = out(seg(p, 0, 0.25)), st = seg(p, 0.28, 0.4), q = seg(p, 0.4, 1), run = out(seg(p, 0.46, 0.9)); quake(seg(p, 0.4, 0.7), 5);
+      spr(o.art, W * 0.76, ground - 12 * up * (1 - inn(st)), 4, { flip: true, rot: 0.12 * up * (1 - st) }); spray(W * 0.76, ground, seg(p, 0.4, 0.75), 14, 44, ['#e9dcc0', '#b7a88c'], -10);
+      const hx = W * 0.46; if (q) { x.fillStyle = '#0d0605'; x.beginPath(); x.ellipse(hx, ground, 26 * out(seg(p, 0.4, 0.52)), 6, 0, 0, 7); x.fill(); }
+      if (run) spr('rat', hx - 46 * run, ground - Math.abs(Math.sin(run * Math.PI * 2)) * 24, 3, { flip: true, rot: -0.5 * (1 - run) });
+    },
+    fray(p, k) { // claws open your best cards at the seams
+      const { x, W, H, ground, o, spr, spray, quake, line } = k, go = inn(seg(p, 0.2, 0.46)), q = seg(p, 0.46, 1); quake(q, 5);
+      for (let i = 0; i < 3; i++) { const cx = W * (0.14 + 0.15 * i), cy = H / 2 + (i % 2 ? 3 : -3), s = seg(p, 0.46 + (2 - i) * 0.04, 0.95), gap = 7 * out(s);
+        for (const half of [-1, 1]) { x.save(); x.translate(cx, cy + half * gap); x.rotate(half * 0.22 * out(s)); x.fillStyle = '#2b1d18'; x.fillRect(-13, half < 0 ? -20 : 0, 26, 20); x.fillStyle = half < 0 ? ['#8fb3d3', '#e39a86', '#c79bd6'][i] : '#f1e3c6'; x.fillRect(-11, half < 0 ? -18 : 0, 22, 18); x.restore(); }
+        if (s) for (let j = -1; j < 2; j++) line(cx + j * 7, cy - gap, cx + j * 7 + 3 * Math.sin(k.tick + j), cy + gap, '#ff4a30', 2); spray(cx, cy, s, 9, 30, ['#ff4a30', '#ffc2b4', '#f1e3c6']); }
+      if (q < 0.5 && go > 0) for (let j = 0; j < 3; j++) { const sx = W * 0.62, y0 = 8 + j * 12; line(sx, y0, mix(sx, 6, go), y0 + 26 * go, j === 1 ? '#fff' : '#ff8b70', 3 * (1 - q)); }
+      spr(o.art, W * 0.78 - 26 * go + 14 * out(q), ground, 4, { flip: true, rot: 0.1 - 0.4 * go * (1 - q) });
+    },
+  });
+
   function backdrop(x, W, H, o, tick) {
+    if (o.villain) {
+      const [a, b] = o.angry ? ['#3a0b0b', '#8c1a14'] : ['#241a22', '#4c3a48']; x.fillStyle = a; x.fillRect(0, 0, W, H); x.fillStyle = b;
+      if (o.big) for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 - tick * 0.012, cx = W * 0.76, cy = H / 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(t) * W * 1.3, cy + Math.sin(t) * W * 1.3); x.lineTo(cx + Math.cos(t + 0.24) * W * 1.3, cy + Math.sin(t + 0.24) * W * 1.3); x.fill(); }
+      else for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(((tick * sp + i * 53) % (W + L * 2)) - L, (i * 23) % H, L, 1 + i % 3); }
+      x.fillStyle = '#0006'; x.fillRect(0, H - 11, W, 11); x.fillStyle = '#ff5a3c'; for (let i = 0; i < W; i += 9) { const s = 7 * (1 - i / W); x.fillRect(i, 3 + s, 5, 2); x.fillRect(i, H - 12 + s + 2, 5, 2); } return;
+    }
     const [a, b] = o.ult ? ['#1c120b', '#6d4410'] : BG[o.hero]; x.fillStyle = a; x.fillRect(0, 0, W, H);
     if (o.ult) { x.fillStyle = b; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 + tick * 0.012; x.beginPath(); x.moveTo(W / 2, H / 2); x.lineTo(W / 2 + Math.cos(t) * W, H / 2 + Math.sin(t) * W); x.lineTo(W / 2 + Math.cos(t + 0.22) * W, H / 2 + Math.sin(t + 0.22) * W); x.fill(); } }
     else { x.fillStyle = b; for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(W + L - ((tick * sp + i * 53) % (W + L * 2)), (i * 23) % H, L, 1 + i % 3); } }
@@ -110,9 +165,9 @@
   function play(host, o) {
     return new Promise((done) => {
       const el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p');
-      el.className = 'cutin' + (o.ult ? ' big' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
+      el.className = 'cutin' + (o.ult || o.big ? ' big' : '') + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
       const W = c.width = Math.ceil(el.clientWidth / PX), H = c.height = Math.ceil(el.clientHeight / PX); c.style.width = W * PX + 'px'; c.style.height = H * PX + 'px';
-      const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false;
+      const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : o.big ? 1450 : o.villain ? 1150 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false;
       const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); done(); };
       const late = setTimeout(end, ms + 700); // in case the page is hidden and frames stop
       el.onclick = (e) => { e.stopPropagation(); end(); }; // tap to skip
@@ -121,8 +176,8 @@
         const tick = o.calm ? 0 : Math.floor((now - t0) / 33), p = o.calm ? 0.62 : seg(t, 0.08, 0.93);
         x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
         backdrop(x, W, H, o, tick); stage(x, W, H, o, tick)(p);
-        if (!o.calm) el.style.transform = 'translateX(' + (t < 0.08 ? -100 * (1 - out(t / 0.08)) : t > 0.93 ? 100 * inn((t - 0.93) / 0.07) : 0) + '%)';
-        if (!hit && p > 0.5) { hit = true; o.sound(o.move === 'heart' ? 'heal' : o.move === 'wall' ? 'shield' : 'slam'); }
+        if (!o.calm) el.style.transform = 'translateX(' + (o.villain ? -1 : 1) * (t < 0.08 ? -100 * (1 - out(t / 0.08)) : t > 0.93 ? 100 * inn((t - 0.93) / 0.07) : 0) + '%)';
+        if (!hit && p > 0.5) { hit = true; o.sound({ heart: 'heal', wall: 'shield', guard: 'shield', fray: 'down' }[o.move] || 'slam'); }
         requestAnimationFrame(frame);
       };
       o.sound('whoosh'); requestAnimationFrame(frame);

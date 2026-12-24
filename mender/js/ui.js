@@ -55,7 +55,7 @@
       ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains 8 shield. The same hero three times: the third card is 50% stronger.'],
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Check your heroes', 'Tap a hero in a fight to see their health, status and what each of their cards does.'],
-      ['Read the enemies', 'The badge above each enemy shows what it will do next, and to whom.'],
+      ['Read the enemies', 'The badge above each enemy shows what it will do next, and to whom. Tap an enemy to aim at it. Tap it again for its health, status and full list of moves.'],
       ['Shield', 'Blocks damage until your next turn. A shielded hero is safe from spikes. Enemies are not.'],
     ].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
     popup('How to play', dl);
@@ -191,7 +191,14 @@
         el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', d.name + ': health, status and abilities');
         el.onclick = () => { snd('tap'); heroSheet(o); }; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
       }
-      else { el.append(o.intent, o.tags, o.body, h('div', 'name', d.name), o.bar); el.onclick = () => { if (!busy && b.enemies.find((e) => e.uid === u.uid).alive) { target = u.uid; snd('tap'); refresh(); } }; }
+      else { el.append(o.intent, o.tags, o.body, h('div', 'name', d.name), o.bar); 
+        el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', d.name + ': tap to aim, tap again for details');
+        el.onclick = () => { // first tap aims, a second tap opens the details
+          if (o.hp <= 0) return; snd('tap');
+          if (target === u.uid) return foeSheet(o);
+          if (busy) return; target = u.uid; refresh(); if (sel === null) say(d.name, 'Aiming here. Tap it again for details.');
+        };
+        el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; }
       (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
     }
     function paint(o) {
@@ -224,12 +231,38 @@
       };
       box.append(top, list); box.insertAdjacentHTML('beforeend', skill(0) + skill(1) + skill(2)); popup(d.name, box);
     }
+    // Everything about one enemy: health, status, its next move and the full order it follows.
+    const MOVE_ICON = { atk: 'sword', sweep: 'sweep', guard: 'wall', rally: 'up', fray: 'fray', summon: 'summon' };
+    function moveText(k, v) {
+      return { atk: v + ' damage to one hero.', sweep: v + ' damage to every hero.', guard: 'Gains ' + v + ' shield through your next turn.', rally: 'Every enemy deals ' + v + ' more damage for the rest of the fight.',
+        fray: 'Takes ' + v + (v === 1 ? ' rank off your best card.' : ' ranks off your best cards.'), summon: 'Calls a Cellar Rat. Attacks instead if there is no room.' }[k];
+    }
+    function foeSheet(o) {
+      const e = o.u, d = D.ENEMIES[e.kind], box = h('div', 'who foe-sheet'), top = h('div', 'top'), pic = h('div', 'pic'), side = h('div'), dmg = (m) => m.k === 'atk' || m.k === 'sweep';
+      box.style.setProperty('--c2', '#5b2f2b'); pic.append(A.sprite(o.art, 5));
+      side.append(h('p', '', d.boss ? 'Boss' : d.elite ? 'Elite' : 'Enemy'), h('div', 'hp', '<i style="transform:scaleX(' + o.hp / e.max + ')"></i><b>' + o.hp + '/' + e.max + '</b>')); top.append(pic, side);
+      const st = [];
+      if (o.shield) st.push(['wall', o.shield + ' shield', 'Blocks that much damage. Fades when its turn starts.']);
+      if (o.bleed) st.push(['drop', o.bleed + ' bleed', 'Loses that much health after it acts, ignoring shield. Then the bleed shrinks.']);
+      if (e.power) st.push(['up', '+' + e.power + ' power', 'Each of its attacks deals that much more. Already counted below.']);
+      if (o.stun) st.push(['stun', 'Stunned', 'Misses its next move.']);
+      if (d.boss && !e.enraged) st.push(['crown', 'Coming undone', 'At half health it changes form, hits harder and uses new moves.']);
+      const list = h('div', 'st', st.length ? st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join('') : '<p class="small">No shield or other effects right now.</p>');
+      const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(MOVE_ICON[m.k]) + '<p><b>' + m.name + '</b> ' + moveText(m.k, v) + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
+      const mv = h('div', 'mv'), all = b.moveList(e), m = e.intent; let s = '';
+      if (!busy && m && !e.stun) {
+        const wall = b.team().find((x) => x.taunt), who = m.k === 'atk' ? D.HEROES[wall ? wall.i : m.target].name : '';
+        s += '<h3>Next move</h3>' + row(m, dmg(m) ? b.intentDamage(e) : m.v, 'next', who && 'Aimed at ' + who + (wall ? ', who is taunting.' : '.'));
+      }
+      s += '<h3>Moves, in order</h3>' + all.map((x) => row(x, b.moveValue(e, x) + (dmg(x) ? e.power : 0), '')).join('');
+      mv.innerHTML = s; box.append(top, list, mv); popup(d.name, box);
+    }
     function intents() {
       for (const o of units.values()) if (o.u.side === 'enemy') {
         const e = o.u, m = e.intent; if (!m || !e.alive) { o.intent.style.visibility = 'hidden'; continue; }
         o.intent.style.visibility = ''; o.stun = e.stun;
         const calmMove = !['atk', 'sweep'].includes(m.k); o.intent.className = 'intent' + (calmMove ? ' calm' : '');
-        const ic = { atk: 'sword', sweep: 'sweep', guard: 'wall', rally: 'up', fray: 'fray', summon: 'summon' }[m.k];
+        const ic = MOVE_ICON[m.k];
         o.intent.innerHTML = A.icon(ic) + '<span>' + (m.k === 'atk' ? b.intentDamage(e) : m.k === 'sweep' ? b.intentDamage(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: 'Fray', summon: 'Call' }[m.k]) + '</span>';
         if (m.k === 'atk') { const wall = b.team().find((x) => x.taunt); o.intent.append(A.sprite(D.HEROES[wall ? wall.i : m.target].id, 1.25)); }
         paint(o);
@@ -310,7 +343,7 @@
       intents(); lay();
       const c = order.find((x) => x.uid === sel);
       if (c) say(...describe(c));
-      else if (teach && b.turn === 1) say(b.actions === 3 ? 'Tap a card to read it' : 'Merge to get stronger', b.actions === 3 ? 'Tap it again to play it. Tap an enemy to aim.' : 'Drag a card next to its twin. A move costs 1 action.');
+      else if (teach && b.turn === 1) say(b.actions === 3 ? 'Tap a card to read it' : 'Merge to get stronger', b.actions === 3 ? 'Tap it again to play it. Tap an enemy to aim at it.' : 'Drag a card next to its twin. A move costs 1 action.');
       else if (teach && b.turn === 2) say('Watch the badges', 'They show what each enemy will do next. Shields last until your next turn.');
       else if (teach && b.turn === 3) say('Finish a weave', 'Play three different heroes for shields, or one hero three times for a stronger last card.');
       else say('Turn ' + b.turn, 'Tap a card or a hero to read about them. Drag a card to move it.');
@@ -364,7 +397,11 @@
         else if (e.t === 'down') { snd('down'); paint(o); await wait(260); }
         else if (e.t === 'enemyphase') { sel = null; lay(); for (const u of units.values()) if (u.u.side === 'enemy') { u.shield = 0; } await wait(200); }
         else if (e.t === 'trap') { snd('trap'); twitch(field, 'shake'); await banner('Spikes!', 420); }
-        else if (e.t === 'act') { twitch(o.body, 'lunge-d'); if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); await wait(170); }
+        else if (e.t === 'act') { twitch(o.body, 'lunge-d');
+          if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
+            const angry = o.art === 'castellan2';
+            await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? 'axe' : 'sword', move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: SPEED, calm, sound: snd }); continue;
+          } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
         else if (e.t === 'enrage') { snd('trap'); if (A.has('castellan2')) { o.body.replaceChildren(A.sprite('castellan2', 7)); o.art = 'castellan2'; } twitch(field, 'shake'); await banner('The Castellan comes undone', 900); }

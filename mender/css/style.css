@@ -154,7 +154,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cutin p{position:absolute;left:10px;top:calc(100% - 9px);padding:3px 10px 4px;font:400 26px/1 Jersey,monospace;color:#fff5e2;background:#1a0f0d;border-radius:4px;white-space:nowrap}
 .cutin.big p{font-size:38px;background:var(--gold);color:#2b1503}
 
-/* hero sheet */
+.cutin.vs p,.cutin.vs.big p{left:auto;right:10px;background:var(--red);color:#fff5e2}
+
+/* hero and enemy sheets */
 .who{display:grid;gap:12px}.who .top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .who .pic{background:var(--c2);padding:6px;border-radius:8px}.who .top>div:last-child{display:grid;gap:6px}
 .who .hp{width:100%;height:22px;color:#fff}.who .hp i{background:#5a9a4a}.who .hp b{font-size:15px;line-height:18px}
@@ -163,6 +165,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ab{border-top:2px dashed #2b1d1855;padding-top:10px;display:grid;gap:5px}.ab h3{display:flex;align-items:center;gap:7px;font-size:25px}.ab h3 .ic{font-size:21px;color:var(--c2)}.ab small{font:800 13px Nunito,sans-serif;opacity:.75}
 .ab p{display:flex;gap:8px;font-size:15px;line-height:1.3;align-items:baseline}
 .rk{flex:none;width:36px;text-align:center;border-radius:4px;font:400 18px/17px Jersey,monospace;color:var(--red);background:#fff7e4;outline:1px solid #2b1d1833}.rk.r2{background:#c3ced4}.rk.r3{background:#f0bb3f}
+.who.foe-sheet .hp i{background:#c23b2e}.mv{display:grid;gap:7px;border-top:2px dashed #2b1d1855;padding-top:10px}.mv h3{font-size:25px}.mv>div{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:6px 8px;border-radius:6px;font-size:15px;line-height:1.3}.mv b{display:block;font:400 21px/1 Jersey,monospace}.mv .ic{font-size:20px;color:#5b4a3e}.mv .next{background:#fff7e4;outline:2px solid var(--red)}.mv .next .ic,.mv em{color:#a62f1c}.mv em{font-style:normal}
 .ab.u{background:var(--ink);color:#ffe7a8;border:0;border-radius:8px;padding:12px}.ab.u .ic{color:var(--gold)}
 @media(max-height:680px){.info{height:46px;font-size:14px;line-height:1.2}.card{height:86px}.hand{height:90px}.card .top{height:30px}.dock{padding:4px 8px 8px}.tags{height:17px}}
 @media(prefers-reduced-motion:reduce){.poster .cast .px,.node.open,.hero.ready .body,.aura,.card.ult::before,.fx i,.card.ult,.shake,.lunge-d,.lunge-u,.card.bump{animation:none}}

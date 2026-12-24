@@ -56,13 +56,15 @@
     }
 
     plan(e) {
-      const d = D.ENEMIES[e.kind];
-      const list = e.enraged ? d.enraged : d.moves;
+      const list = this.moveList(e);
       let m = list[e.step % list.length]; e.step++;
-      if (m.k === 'summon' && this.foes().length >= 3) m = { k: 'atk', v: 40 };
-      const grow = d.boss ? 1 : 1 + 0.05 * this.row;
-      e.intent = { k: m.k, v: (m.k === 'atk' || m.k === 'sweep') ? Math.round(m.v * grow) : m.v };
+      if (m.k === 'summon' && this.foes().length >= 3) m = { name: list[0].name, k: 'atk', v: 40 };
+      e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) };
       if (m.k === 'atk') e.intent.target = this.rng.pick(this.team()).i;
+    }
+    moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
+    moveValue(e, m) { // enemies in later rooms hit harder; the boss is already tuned for its room
+      return (m.k === 'atk' || m.k === 'sweep') && !D.ENEMIES[e.kind].boss ? Math.round(m.v * (1 + 0.05 * this.row)) : m.v;
     }
     intentDamage(e) { return e.intent.v + e.power; }
 
@@ -254,10 +256,10 @@
     }
 
     act(e) {
-      const m = e.intent; this.emit('act', { uid: e.uid, k: m.k });
+      const m = e.intent, wall = this.team().find((h) => h.taunt);
+      const aim = m.k === 'sweep' ? this.team() : m.k === 'atk' ? [wall || this.heroes[m.target]] : [];
+      this.emit('act', { uid: e.uid, k: m.k, name: m.name, hits: aim.map((h) => ({ hero: h.i, blocked: h.shield >= this.intentDamage(e) })) });
       if (m.k === 'atk' || m.k === 'sweep') {
-        const wall = this.team().find((h) => h.taunt);
-        const aim = m.k === 'sweep' ? this.team() : [wall || this.heroes[m.target]];
         for (const h of aim) {
           if (!h || !h.alive || !e.alive) continue;
           const thorn = this.has('thorn') && h.shield > 0;

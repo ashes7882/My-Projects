@@ -1,4 +1,4 @@
-// Checks the hero panel, the ultimate effect and the cut-ins. Usage: node tools/features.js <outdir>
+// Checks the hero panel, the ultimate effect and the cut-ins. Usage: node tools/features.js <outdir> [frames|live|ult|villain|foe|boss]
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index.html');
@@ -34,5 +34,32 @@ const { chromium } = require('playwright'); const path = require('path');
     const u = pg.locator('.card.ult'); await u.click({ force: true }); await u.click({ force: true }); await pg.waitForSelector('.cutin.big'); await pg.waitForTimeout(950); await pg.screenshot({ path: out + '/6-ult-cutin.png' });
     await pg.waitForFunction(() => !document.querySelector('.cutin')); await pg.waitForFunction(() => !document.querySelector('#app.busy') || document.querySelector('.page')); ok('mark clears once the ultimate is used', (await pg.locator('.hero.ready').count()) === 0);
   };
-  await Promise.all([frames(), live(), ult()]); console.log(bad ? bad + ' problems' : 'all good'); await br.close();
+  const villain = async () => { // every boss move at six moments
+    const pg = await open(''); await pg.waitForSelector('.poster');
+    await pg.evaluate(() => {
+      const H3 = (b) => ['odo', 'wren', 'moth'].map((hero, i) => ({ hero, blocked: b && i === 0 })), M = [['atk', 0, [{ hero: 'wren' }]], ['atk', 1, [{ hero: 'odo', blocked: true }]], ['sweep', 0, H3(1)], ['sweep', 1, H3(0)], ['guard', 0, []], ['summon', 0, []], ['summon', 1, []], ['fray', 1, []]];
+      const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;display:grid;grid-template-columns:repeat(5,390px);gap:4px;width:1970px;align-content:start';
+      for (const [move, angry, hits] of M) for (const p of [0.25, 0.42, 0.52, 0.64, 0.85]) { const big = move === 'atk' || move === 'sweep', W = 195, H = big ? 105 : 75, c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'width:390px;image-rendering:pixelated'; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const o = { villain: true, angry: !!angry, art: angry ? 'castellan2' : 'castellan', weapon: angry ? 'axe' : 'sword', move, hits, big }, k = Math.floor(p * 40); Cutin.backdrop(x, W, H, o, k); Cutin.stage(x, W, H, o, k)(p); wrap.append(c); }
+      document.body.append(wrap); document.body.style.overflow = 'visible';
+    });
+    await pg.setViewportSize({ width: 1970, height: 1500 }); await pg.screenshot({ path: out + '/frames-boss.png' });
+  };
+  const foe = async () => {
+    const pg = await open(''); await fight(pg); await ready(pg); const f = pg.locator('.foe');
+    await f.nth(1).click(); ok('first tap aims without opening a panel', (await pg.locator('#sheet').isHidden()) && (await f.nth(1).getAttribute('class')).includes('aim')); await pg.screenshot({ path: out + '/7-aim.png' });
+    await f.nth(1).click(); await pg.waitForTimeout(150); await pg.screenshot({ path: out + '/8-foe.png' });
+    const same = await pg.evaluate(() => { const e = __battle.enemies[1], t = document.querySelector('#sheet').textContent; return t.includes(e.intent.name) && t.includes(e.hp + '/' + e.max) && __battle.moveList(e).every((m) => t.includes(m.name)); }); ok('panel shows health, next move and every move', same);
+    await pg.click('#sheet >> text=Close');
+  };
+  const boss = async () => {
+    const pg = await open(''); await fight(pg, "r.row=6;r.col=0;r.party.forEach(p=>{p.max=p.hp=600})"); await ready(pg);
+    await pg.locator('.foe').first().click(); await pg.waitForTimeout(150); await pg.screenshot({ path: out + '/9-boss-sheet.png' }); await pg.click('#sheet >> text=Close');
+    await pg.click('text=End turn'); await pg.waitForSelector('.cutin.vs'); await pg.waitForTimeout(800); await pg.screenshot({ path: out + '/a-boss-cutin.png' });
+    await ready(pg); ok('the hit lands after the cut-in', await pg.evaluate(() => __battle.heroes.some((h) => h.hp === 600 - 55)));
+    await pg.evaluate(() => { const e = __battle.enemies[0]; e.hp = 324; __battle.hurt(e, 10); __battle.flush(); __battle.plan(e); }); // force the second form's opening move
+    await pg.click('text=End turn'); await pg.waitForSelector('.cutin.vs p'); ok('second form uses its new move', (await pg.textContent('.cutin.vs p')) === 'Red Harvest'); await ready(pg);
+    await pg.click('text=Menu'); await pg.click('text=Attack cut-ins: on'); await pg.click('#sheet >> text=Close'); await pg.click('text=End turn'); await pg.waitForTimeout(500); ok('menu switch turns boss cut-ins off', (await pg.locator('.cutin').count()) === 0); await ready(pg);
+  };
+  const parts = { frames, live, ult, villain, foe, boss }, only = process.argv[3];
+  await Promise.all(only ? [parts[only]()] : Object.values(parts).map((f) => f())); console.log(bad ? bad + ' problems' : 'all good'); await br.close();
 })();
