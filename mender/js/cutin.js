@@ -1,0 +1,132 @@
+// The strip that slides in when a hero plays a card and acts out that card.
+// Drawn on a small canvas at half resolution, so effects stay chunky like the sprites.
+(function (g) {
+  const A = g.Art, PX = 2;
+  let on = true; try { on = localStorage.getItem('mender.cutins') !== 'off'; } catch (e) {}
+  const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'] };
+  const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, mix = (a, b, t) => a + (b - a) * t;
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 16; const tx = tmp.getContext('2d');
+
+  // One frame of a move. p runs 0 to 1 and the blow lands near p = 0.5.
+  function stage(x, W, H, o, tick) {
+    const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = o.foes.length;
+    const spr = (name, cx, foot, s, k = {}) => { // sprite standing with its feet at (cx, foot)
+      if (!A.has(name)) return;
+      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 16, 16); A.tile(name, tx, 0, 0);
+      if (k.tint) { tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, 16, 16); }
+      x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(Math.round(cx), Math.round(foot)); x.rotate(k.rot || 0); x.scale((k.flip ? -1 : 1) * s * (k.sx || 1), s * (k.sy || 1));
+      x.drawImage(tmp, -8, k.mid ? -8 : -16); x.restore();
+    };
+    const box = (cx, cy, s, c) => { x.fillStyle = c; x.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), Math.ceil(s), Math.ceil(s)); };
+    const line = (x1, y1, x2, y2, c, w) => { const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
+    const spray = (cx, cy, q, count, reach, cols, fall = 14) => { if (q <= 0 || q >= 1) return; for (let i = 0; i < count; i++) { const a = i * 2.399, r = out(q) * reach * (0.5 + (i * 7 % 10) / 20); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8 + fall * q * q, Math.max(1, 5 * (1 - q)), cols[i % cols.length]); } };
+    const star = (cx, cy, r, c) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, R = i % 2 ? r * 0.6 : r; line(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, c, 3); } };
+    const ring = (cx, cy, r, c, w) => { for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
+    const fs = n > 2 ? 2.2 : n > 1 ? 2.6 : big, fx = (i) => (n === 1 ? W * 0.76 : W * (0.59 + 0.29 * i / (n - 1)));
+    const foes = (f) => o.foes.forEach((name, i) => { const k = f(i) || {}; spr(name, fx(i) + (k.dx || 0), ground + (k.dy || 0), fs, { flip: true, ...k }); });
+    const jolt = (q) => (q > 0 && q < 1 ? Math.sin(q * 40) * 4 * (1 - q) : 0), hot = (q) => (q > 0 && q < 0.35 ? '#fff' : undefined);
+    const quake = (q, s) => { if (q > 0 && q < 1) x.translate(Math.round(Math.sin(q * 60) * s * (1 - q)), Math.round(Math.cos(q * 47) * s * (1 - q))); };
+
+    return {
+      bash(p) { // wind up, charge, hammer down
+        const back = out(seg(p, 0, 0.3)), go = inn(seg(p, 0.3, 0.48)), q = seg(p, 0.48, 0.95), reach = fx(0) - 15 * big + 8;
+        quake(q, 3); foes(() => ({ dx: out(q) * 14 + jolt(q), rot: out(q) * 0.25, tint: hot(q) }));
+        const cx = mix(hx - 12 * back, reach, go); if (go > 0 && go < 1) for (let i = 1; i < 4; i++) spr(o.hero, cx - i * 11, ground, big, { alpha: 0.25, rot: 0.2 });
+        spr(o.hero, cx, ground, big, { rot: mix(-0.18 * back, 0.22, go) * (1 - q * 0.6) }); spr('hammer', cx + mix(4 - 14 * back, 25, go), ground - mix(20 + 24 * back, 20, go), big * 0.85, { mid: true, rot: mix(-0.7 * back, 1.9, go) });
+        if (q > 0 && q < 0.4) star(fx(0) - 6, ground - 20, 10 + 26 * out(q / 0.4), '#fff5c9'); spray(fx(0) - 6, ground - 20, q, 10 + o.rank * 6, 40, ['#fff', '#ffd75a', '#8fc3ee']);
+      },
+      wall(p) { // the shield swells into a dome and attacks bounce off
+        const up = out(seg(p, 0.12, 0.42)), c = W * 0.42, r = 52 * up; quake(seg(p, 0.4, 0.6), 2);
+        o.allies.filter((a) => a !== o.hero).forEach((a, i) => spr(a, c - 26 - i * 24, ground, 2.2));
+        spr(o.hero, c + 6, ground, big, { rot: 0.1 * up });
+        spr('shield', c + 30, ground - 18, 1.5 + 2 * up, { mid: true });
+        if (r > 4) { x.globalAlpha = 0.28; x.fillStyle = '#9fd8ff'; x.beginPath(); x.arc(c - 6, ground, r + 8, Math.PI, 0); x.fill(); x.globalAlpha = 1; for (let i = 0; i <= 26; i++) { const a = Math.PI + (i / 26) * Math.PI; box(c - 6 + Math.cos(a) * (r + 8), ground + Math.sin(a) * (r + 8), 3, (i + tick) % 5 ? '#c9ebff' : '#fff'); } }
+        for (let i = 0; i < 3 + o.rank * 2; i++) { const t = seg(p, 0.42 + i * 0.05, 0.72 + i * 0.05), y = 12 + (i * 17) % 42; if (t <= 0 || t >= 1) continue; const hit = c + 48; t < 0.5 ? line(mix(W, hit, t * 2), y, mix(W, hit, t * 2) + 12, y - 3, '#ffb39c', 2) : spray(hit, y, (t - 0.5) * 2, 6, 16, ['#fff', '#9fd8ff'], 6); }
+      },
+      gate(p) { // an iron gate drops onto everyone
+        const lift = out(seg(p, 0, 0.3)), d = inn(seg(p, 0.3, 0.5)), q = seg(p, 0.5, 0.95); quake(q, 6);
+        foes(() => ({ dx: jolt(q), sy: 1 - 0.18 * out(q), tint: hot(q) }));
+        const top = mix(-H, 0, d), l = W * 0.5; if (d > 0) { for (let i = 0; i <= 6; i++) { const gx = l + i * (W * 0.075); x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top - 4, 8, H); x.fillStyle = '#9fb1c4'; x.fillRect(gx + 1, top - 4, 4, H - 5); } for (const y of [14, 40, 66]) { x.fillStyle = '#161d2b'; x.fillRect(l - 4, top + y - 1, W * 0.5 + 6, 8); x.fillStyle = '#c9d6e2'; x.fillRect(l - 4, top + y + 1, W * 0.5 + 6, 4); } }
+        spr('hammer', hx + 22, ground - 40 - 10 * lift + 24 * d, big, { mid: true, rot: -0.6 * lift + 1.4 * d }); spr(o.hero, hx, ground - 6 * lift * (1 - d), big, { rot: -0.12 * lift + 0.2 * d });
+        for (let i = 0; i < 5; i++) spray(l + i * W * 0.11, ground, q, 8, 26, ['#e9dcc0', '#b7a88c', '#fff'], -8);
+      },
+      needle(p) { // darting stabs that leave red stitches behind
+        const jabs = 1 + o.rank, tx0 = fx(0), ty = ground - 22; let q = 0;
+        for (let i = 0; i < jabs; i++) q = Math.max(q, seg(p, 0.3 + i * 0.13, 0.46 + i * 0.13) % 1);
+        foes(() => ({ dx: jolt(q), tint: q > 0 && q < 0.4 ? '#fff' : undefined }));
+        const dash = out(seg(p, 0.05, 0.28)), step = seg(p, 0.28, 0.3 + jabs * 0.13); spr(o.hero, mix(hx, tx0 - 62, dash) + Math.abs(Math.sin(step * jabs * Math.PI)) * 9, ground, big, { rot: 0.16 * dash });
+        for (let i = 0; i < jabs; i++) { const t = seg(p, 0.3 + i * 0.13, 0.42 + i * 0.13); if (!t) continue; const y0 = ty - 16 + (i * 13) % 34, y1 = y0 + (i % 2 ? -12 : 12), x0 = tx0 - 46, x1 = mix(x0, tx0 + 34, out(t));
+          line(x0, y0, x1, mix(y0, y1, out(t)), '#ff4a30', 2); for (let s = 1; s < 5; s++) if (s / 5 < t) { const sx = mix(x0, tx0 + 34, s / 5), sy = mix(y0, y1, s / 5); line(sx - 2, sy - 4, sx + 2, sy + 4, '#ffd9cc', 2); }
+          if (t < 1) spr('spear', x1, mix(y0, y1, t), 2, { mid: true, rot: Math.PI / 2 }); spray(tx0, y0 + 3, seg(p, 0.36 + i * 0.13, 0.6 + i * 0.13), 7, 24, ['#fff', '#ff8b70']); }
+      },
+      drop(p) { // hook a thread, then yank it out
+        const cast = out(seg(p, 0.08, 0.34)), pull = inn(seg(p, 0.38, 0.52)), q = seg(p, 0.5, 0.98), tx0 = fx(0), ty = ground - 22; quake(q, 2);
+        foes(() => ({ dx: -12 * pull * (1 - q) + jolt(q), rot: -0.2 * pull * (1 - q), tint: hot(q) }));
+        const bx = hx - 14 * pull; spr(o.hero, bx, ground, big, { rot: 0.12 * cast - 0.34 * pull });
+        const ex = mix(bx + 16, tx0 - 4, cast) - 70 * out(q); if (cast > 0) for (let i = 0; i <= 20; i++) { const t = i / 20, sag = Math.sin(t * Math.PI * (q ? 3 : 1)) * mix(12, 1, pull) * (q ? 8 * q + 1 : 1); box(mix(bx + 16, ex, t), ty + sag, 3, i % 4 ? '#ff4a30' : '#ffc2b4'); }
+        for (let i = 0; i < 6 + o.rank * 5; i++) { const t = seg(q, i * 0.02, 0.6 + i * 0.02); if (t > 0 && t < 1) { const a = -2.6 + (i * 0.73) % 2.2; box(tx0 - 6 + Math.cos(a) * 34 * t, ty + Math.sin(a) * 26 * t + 52 * t * t, 5 - 2 * t, i % 3 ? '#e02d1c' : '#8f150c'); } }
+      },
+      burst(p) { // needles from every direction, then the threads pull tight
+        const tx0 = fx(0), ty = ground - 30, q = seg(p, 0.7, 1), shake = seg(p, 0.2, 0.7); quake(q, 7);
+        foes(() => ({ dx: shake > 0 && shake < 1 ? Math.sin(p * 160) * 3 : jolt(q), tint: hot(q) || (shake > 0 && shake < 1 && tick % 4 < 2 ? '#ffb7a6' : undefined), sx: 1 - 0.25 * Math.sin(q * Math.PI) }));
+        const leap = Math.sin(seg(p, 0, 0.7) * Math.PI); spr(o.hero, hx, ground - 22 * leap, big, { rot: -0.2 + 0.4 * seg(p, 0, 0.7) });
+        for (let i = 0; i < 26; i++) { const t = seg(p, 0.12 + i * 0.018, 0.24 + i * 0.018); if (!t) continue; const a = i * 2.399, R = 110, r = mix(R, -26, inn(t)), cx = tx0 + Math.cos(a) * r, cy = ty + Math.sin(a) * r * 0.7; x.globalAlpha = 1 - q; line(tx0 + Math.cos(a) * R, ty + Math.sin(a) * R * 0.7, cx, cy, i % 2 ? '#ff4a30' : '#ffb39c', 1.500); x.globalAlpha = 1; if (t < 1 && cx > hx + 40) spr('spear', cx, cy, 2, { mid: true, rot: a - Math.PI / 2 }); }
+        if (q > 0 && q < 0.5) star(tx0, ty, 20 + 90 * q, '#fff5c9'); spray(tx0, ty, q, 34, 80, ['#fff', '#ff4a30', '#ffd75a']);
+      },
+      flame(p) { // a swarm of glowing moths
+        const up = out(seg(p, 0, 0.25)), many = 5 + o.rank * 3; spr('staff', hx + 24, ground - 24 - 8 * up, big * 0.9, { mid: true, rot: 0.25 * up }); spr(o.hero, hx, ground, big, { rot: -0.08 * up });
+        foes((i) => { const q = seg(p, 0.55 + i * 0.05, 0.98); return { dx: jolt(q), tint: hot(q) || (q > 0 && tick % 4 < 2 ? '#ff9a4e' : undefined) }; });
+        if (up) box(hx + 26, ground - 44, 7 + Math.sin(tick) * 2, '#ffe28a');
+        for (let i = 0; i < many; i++) { const t = seg(p, 0.16 + i * 0.022, 0.52 + i * 0.022), k = i % Math.max(1, n); if (!t || t >= 1) continue; const mx = mix(hx + 26, fx(k), t), my = mix(ground - 44, ground - 18, t) + Math.sin(t * 9 + i * 2) * 13 * (1 - t), f = (tick + i) % 4 < 2 ? 4 : 1; box(mx, my, 3, '#fff3c4'); box(mx - 3, my - f / 2, 3, '#ff9a2e'); box(mx + 3, my - f / 2, 3, '#ff9a2e'); box(mx - 7, my, 2, '#ff5a2088'); }
+        o.foes.forEach((_, i) => { const q = seg(p, 0.55 + i * 0.05, 0.98); if (q > 0 && q < 1) for (let j = 0; j < 9 + o.rank * 4; j++) { const t = (q * 2 + j * 0.137) % 1; box(fx(i) - 16 + (j * 11) % 32, ground - t * (26 + o.rank * 7), 7 * (1 - t) * (1 - q * 0.6), ['#ffe28a', '#ff9a2e', '#e0391c'][j % 3]); } });
+      },
+      heart(p) { // a pool of lamplight over whoever needs it
+        const self = o.allies.length === 1 && o.allies[0] === o.hero, up = out(seg(p, 0.05, 0.4)), who = self ? [] : o.allies.filter((a) => a !== o.hero || o.allies.length === 1), at = self ? [hx + W * 0.24] : who.map((_, i) => (who.length === 1 ? W * 0.72 : W * (0.62 + 0.24 * i)));
+        const lx = self ? at[0] : hx; if (o.allies.includes(o.hero) && !self) at.push(hx);
+        for (const ax of at) { x.globalAlpha = 0.4 * up; x.fillStyle = '#ffe28a'; x.beginPath(); x.moveTo(ax - 8, 0); x.lineTo(ax + 8, 0); x.lineTo(ax + 32, ground + 2); x.lineTo(ax - 32, ground + 2); x.fill(); x.globalAlpha = 1; }
+        who.forEach((a, i) => spr(a, at[i], ground - Math.sin(seg(p, 0.35, 0.8) * Math.PI) * 5, big)); spr('staff', lx + 24, ground - 24 - 8 * up, big * 0.9, { mid: true }); spr(o.hero, lx, ground, big, { rot: -0.06 * up });
+        for (const ax of at) for (let i = 0; i < 4 + o.rank * 2; i++) { const t = seg(p, 0.28 + i * 0.04, 0.72 + i * 0.04); if (!t || t >= 1) continue; const cx = ax - 20 + (i * 13) % 42, cy = ground - 4 - t * 48; x.globalAlpha = 1 - t * t; x.fillStyle = i % 2 ? '#a6e86f' : '#fff3c4'; x.fillRect(cx - 1, cy - 4, 3, 9); x.fillRect(cx - 4, cy - 1, 9, 3); x.globalAlpha = 1; }
+      },
+      sun(p) { // the lantern becomes a small sun, then goes off
+        const grow = out(seg(p, 0.05, 0.5)), q = seg(p, 0.55, 1), sx = W * 0.48, sy = 28; quake(q, 5);
+        if (grow) for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + p * 2, r = (q ? 60 + 220 * q : 26 * grow + 10); x.globalAlpha = 0.7 * (1 - q); line(sx + Math.cos(a) * 14, sy + Math.sin(a) * 14, sx + Math.cos(a) * r, sy + Math.sin(a) * r, '#ffd75a', 4); x.globalAlpha = 1; }
+        foes(() => ({ dx: 16 * out(q) + jolt(q), rot: 0.2 * out(q), tint: q > 0 && q < 0.5 ? '#2b0d05' : undefined }));
+        spr('staff', hx + 26, ground - 40 - 12 * grow, big, { mid: true, rot: 0.4 * grow }); spr(o.hero, hx, ground - 8 * Math.sin(grow * Math.PI / 2) * (1 - q), big);
+        x.fillStyle = '#ffb52e'; x.beginPath(); x.arc(sx, sy, 20 * grow + 60 * q * (1 - q), 0, 7); x.fill(); x.fillStyle = '#fff6cf'; x.beginPath(); x.arc(sx, sy, 13 * grow + 50 * q * (1 - q), 0, 7); x.fill();
+        if (q > 0) { x.globalAlpha = Math.max(0, 0.95 - q * 2.4); x.fillStyle = '#fff6cf'; x.fillRect(-20, -20, W + 40, H + 40); x.globalAlpha = 1; ring(sx, sy, 200 * q, '#ffe28a', 4); }
+      },
+    }[o.move];
+  }
+
+  function backdrop(x, W, H, o, tick) {
+    const [a, b] = o.ult ? ['#1c120b', '#6d4410'] : BG[o.hero]; x.fillStyle = a; x.fillRect(0, 0, W, H);
+    if (o.ult) { x.fillStyle = b; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 + tick * 0.012; x.beginPath(); x.moveTo(W / 2, H / 2); x.lineTo(W / 2 + Math.cos(t) * W, H / 2 + Math.sin(t) * W); x.lineTo(W / 2 + Math.cos(t + 0.22) * W, H / 2 + Math.sin(t + 0.22) * W); x.fill(); } }
+    else { x.fillStyle = b; for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(W + L - ((tick * sp + i * 53) % (W + L * 2)), (i * 23) % H, L, 1 + i % 3); } }
+    x.fillStyle = '#0005'; x.fillRect(0, H - 11, W, 11);
+    x.fillStyle = o.ult || o.rank === 3 ? '#ffd75a' : o.rank === 2 ? '#d5dfe4' : '#f1e3c6'; for (let i = 0; i < W; i += 9) { const s = 7 * (1 - i / W); x.fillRect(i, 3 + s, 5, 2); x.fillRect(i, H - 12 + s + 2, 5, 2); }
+  }
+
+  function play(host, o) {
+    return new Promise((done) => {
+      const el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p');
+      el.className = 'cutin' + (o.ult ? ' big' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
+      const W = c.width = Math.ceil(el.clientWidth / PX), H = c.height = Math.ceil(el.clientHeight / PX); c.style.width = W * PX + 'px'; c.style.height = H * PX + 'px';
+      const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false;
+      const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); done(); };
+      const late = setTimeout(end, ms + 700); // in case the page is hidden and frames stop
+      el.onclick = (e) => { e.stopPropagation(); end(); }; // tap to skip
+      const frame = (now) => {
+        if (over) return; t0 = t0 || now; const t = (now - t0) / ms; if (t >= 1) return end();
+        const tick = o.calm ? 0 : Math.floor((now - t0) / 33), p = o.calm ? 0.62 : seg(t, 0.08, 0.93);
+        x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
+        backdrop(x, W, H, o, tick); stage(x, W, H, o, tick)(p);
+        if (!o.calm) el.style.transform = 'translateX(' + (t < 0.08 ? -100 * (1 - out(t / 0.08)) : t > 0.93 ? 100 * inn((t - 0.93) / 0.07) : 0) + '%)';
+        if (!hit && p > 0.5) { hit = true; o.sound(o.move === 'heart' ? 'heal' : o.move === 'wall' ? 'shield' : 'slam'); }
+        requestAnimationFrame(frame);
+      };
+      o.sound('whoosh'); requestAnimationFrame(frame);
+    });
+  }
+  g.Cutin = { play, stage, backdrop, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('mender.cutins', on ? 'on' : 'off'); } catch (e) {} return on; } };
+})(window);

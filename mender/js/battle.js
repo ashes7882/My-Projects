@@ -134,7 +134,7 @@
       const h = this.heroes[c.hero];
       this.actions--; this.hand.splice(idx, 1);
       const weave = this.weaveWith(c.hero); this.played.push(c.hero);
-      this.emit('play', { card: c.uid, hero: c.hero, skill: c.skill, rank: c.rank, snap: this.snap() });
+      this.emit('play', { card: c.uid, hero: c.hero, skill: c.skill, rank: c.rank, snap: this.snap(), ...this.landsOn(c, targetUid) });
       if (weave) this.emit('weave', { kind: weave });
       if (weave === 'patchwork') {
         for (const a of this.team()) this.shield(a, 8);
@@ -168,6 +168,16 @@
       };
     }
 
+    weakest() { return this.team().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; }
+    landsOn(c, targetUid) { // enemies (uids) and heroes (indexes) a card will touch
+      const st = this.stats(c), foes = this.foes(), all = this.team().map((h) => h.i);
+      const one = foes.find((e) => e.uid === targetUid) || foes[0];
+      return {
+        foes: st.all || st.stunAll ? foes.map((e) => e.uid) : st.dmg && one ? [one.uid] : [],
+        allies: st.shield || st.healAll ? all : st.heal ? [this.weakest().i] : [],
+      };
+    }
+
     cast(st, h, targetUid) {
       if (st.dmg) {
         const foes = this.foes();
@@ -182,7 +192,7 @@
       if (st.taunt) { h.taunt = true; this.emit('taunt', { hero: h.i }); }
       if (st.shield) for (const a of this.team()) this.shield(a, st.shield);
       if (st.stunAll) for (const e of this.foes()) { e.stun = true; this.emit('stun', { uid: e.uid }); }
-      if (st.heal) this.heal(this.team().sort((a, b) => a.hp / a.max - b.hp / b.max)[0], st.heal);
+      if (st.heal) this.heal(this.weakest(), st.heal);
       if (st.healAll) for (const a of this.team()) this.heal(a, st.healAll);
     }
 

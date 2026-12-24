@@ -32,6 +32,7 @@
   function openMenu() {
     const d = h('div'); d.style.cssText = 'display:grid;gap:14px';
     d.append(btn('btn', 'How to play', openHelp), btn('btn alt', window.Sound.on ? 'Sound: on' : 'Sound: off', (x) => { x.textContent = window.Sound.toggle() ? 'Sound: on' : 'Sound: off'; }),
+      btn('btn alt', window.Cutin.on ? 'Attack cut-ins: on' : 'Attack cut-ins: off', (x) => { x.textContent = window.Cutin.toggle() ? 'Attack cut-ins: on' : 'Attack cut-ins: off'; }),
       btn('btn alt', 'Title screen <small>Saved. A fight in progress starts over</small>', () => { sheet.hidden = true; titleScreen(); }));
     popup('Menu', d);
   }
@@ -53,6 +54,7 @@
       ['Merge', 'Two identical cards side by side merge into a stronger one, up to rank 3. Drag a card next to its twin.'],
       ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains 8 shield. The same hero three times: the third card is 50% stronger.'],
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
+      ['Check your heroes', 'Tap a hero in a fight to see their health, status and what each of their cards does.'],
       ['Read the enemies', 'The badge above each enemy shows what it will do next, and to whom.'],
       ['Shield', 'Blocks damage until your next turn. A shielded hero is safe from spikes. Enemies are not.'],
     ].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
@@ -180,18 +182,47 @@
 
     function addUnit(u) {
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
-      const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false };
+      const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, art: hero ? d.id : u.kind };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
       o.body.append(A.sprite(hero ? d.id : u.kind, hero ? 4 : d.boss ? 7 : d.elite ? 6 : 4.5));
-      if (hero) el.append(o.tags, o.body, h('div', 'name', d.name), o.bar, o.pips);
+      if (hero) {
+        o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
+        el.append(o.tags, o.body, h('div', 'name', d.name), o.bar, o.pips, o.rdy);
+        el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', d.name + ': health, status and abilities');
+        el.onclick = () => { snd('tap'); heroSheet(o); }; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+      }
       else { el.append(o.intent, o.tags, o.body, h('div', 'name', d.name), o.bar); el.onclick = () => { if (!busy && b.enemies.find((e) => e.uid === u.uid).alive) { target = u.uid; snd('tap'); refresh(); } }; }
       (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
     }
     function paint(o) {
       const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; t.textContent = o.hp + '/' + o.u.max; o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
       o.tags.innerHTML = (o.shield ? '<div class="tag sh">' + A.icon('wall') + o.shield + '</div>' : '') + (o.bleed ? '<div class="tag bl">' + A.icon('drop') + o.bleed + '</div>' : '') + (o.u.power ? '<div class="tag pw">' + A.icon('up') + o.u.power + '</div>' : '') + (o.stun ? '<div class="tag st">Stunned</div>' : '') + (o.taunt ? '<div class="tag">Taunt</div>' : '');
-      if (o.u.side === 'hero') { [...o.pips.children].forEach((p, n) => p.classList.toggle('on', n < o.charge)); o.pips.classList.toggle('full', o.charge >= D.ULT_COST); }
+      if (o.u.side === 'hero') { [...o.pips.children].forEach((p, n) => p.classList.toggle('on', n < o.charge)); o.el.classList.toggle('ready', o.ready && o.hp > 0); }
       o.el.classList.toggle('dead', o.hp <= 0);
+    }
+    // Everything about one hero: health, status, who is after them, and what each card does at every rank.
+    function heroSheet(o) {
+      const i = o.u.i, d = D.HEROES[i], box = h('div', 'who'), top = h('div', 'top'), pic = h('div', 'pic'), side = h('div');
+      box.style.setProperty('--c2', 'var(--' + d.id + ')'); pic.append(A.sprite(d.id, 5));
+      const bar = h('div', 'hp', '<i style="transform:scaleX(' + o.hp / o.u.max + ')"></i><b>' + o.hp + '/' + o.u.max + '</b>');
+      const pips = h('div', 'pips', Array.from({ length: D.ULT_COST }, (_, n) => '<i class="' + (n < o.charge ? 'on' : '') + '"></i>').join(''));
+      side.append(h('p', '', d.role), bar, pips, h('p', 'small', o.ready ? 'Ultimate ready to play' : 'Ultimate charge ' + o.charge + ' of ' + D.ULT_COST)); top.append(pic, side);
+      const st = [];
+      if (o.hp <= 0) st.push(['skull', 'Fallen', 'Out of this fight. Gets up afterwards with a quarter of their health.']);
+      if (o.shield) st.push(['wall', o.shield + ' shield', 'Blocks that much damage. Fades when your next turn starts.']);
+      if (o.taunt) st.push(['bash', 'Taunting', 'Single attacks hit ' + d.name + ' until your next turn.']);
+      if (!busy && o.hp > 0) {
+        const wall = b.team().find((x) => x.taunt); let n = 0; const from = [];
+        for (const e of b.foes()) if (!e.stun && e.intent && ((e.intent.k === 'atk' && (wall ? wall.i : e.intent.target) === i) || e.intent.k === 'sweep')) { n += b.intentDamage(e); from.push(D.ENEMIES[e.kind].name); }
+        if (n) st.push(['sword', n + ' damage incoming', 'From ' + from.join(', ') + '.']);
+      }
+      const list = h('div', 'st', st.length ? st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join('') : '<p class="small">No shield or other effects right now.</p>');
+      const skill = (k) => {
+        const ult = k === 2, one = (rank) => effects(b.stats({ hero: i, skill: k, rank }), i), s = b.stats({ hero: i, skill: k, rank: 1 }), temper = run.temper[i + '-' + k];
+        return '<section class="ab' + (ult ? ' u' : '') + '"><h3>' + A.icon(s.icon) + s.name + (ult ? ' <small>Ultimate</small>' : temper ? ' <small>Tempered x' + temper + '</small>' : '') + '</h3>' +
+          (ult ? '<p>' + one(1) + '</p>' : [1, 2, 3].map((r) => '<p><span class="rk r' + r + '">' + 'x'.repeat(r) + '</span>' + one(r) + '</p>').join('')) + '</section>';
+      };
+      box.append(top, list); box.insertAdjacentHTML('beforeend', skill(0) + skill(1) + skill(2)); popup(d.name, box);
     }
     function intents() {
       for (const o of units.values()) if (o.u.side === 'enemy') {
@@ -220,12 +251,13 @@
       el.replaceChildren(top); el.insertAdjacentHTML('beforeend', A.icon(s.icon) + '<div class="num">' + (s.dmg || s.shield || s.heal || s.healAll) + '</div>' + (c.skill < 2 ? '<div class="rank">' + 'x'.repeat(c.rank) + '</div>' : ''));
       el.setAttribute('aria-label', d.name + ', ' + s.name + (c.skill < 2 ? ', rank ' + c.rank : ', ultimate'));
     }
-    function setHand(snap, eaten) {
+    function setHand(snap, eaten, from) {
       const ids = new Set(snap.map((c) => c.uid)); order = snap;
       for (const [id, el] of cards) if (!ids.has(id)) { cards.delete(id); if (eaten && eaten.gone === id) { const i = snap.findIndex((c) => c.uid === eaten.into); el.style.transform = 'translate(' + slotX(i, width()) + 'px,0)'; } el.style.opacity = 0; el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 180); }
       snap.forEach((c) => {
         let el = cards.get(c.uid);
-        if (!el) { el = h('button', 'card'); el.type = 'button'; el.style.transform = 'translate(' + hand.clientWidth + 'px,0)'; hand.append(el); cards.set(c.uid, el); grip(el, c.uid); el.getBoundingClientRect(); }
+        if (!el) { el = h('button', 'card'); el.type = 'button'; const fly = from && from.uid === c.uid; el.style.transform = fly ? 'translate(' + from.x + 'px,' + from.y + 'px) scale(.5)' : 'translate(' + hand.clientWidth + 'px,0)'; hand.append(el);
+          if (fly) { el.classList.add('fly'); setTimeout(() => el.classList.remove('fly'), 600); } cards.set(c.uid, el); grip(el, c.uid); el.getBoundingClientRect(); }
         face(el, c);
       });
       lay();
@@ -260,13 +292,16 @@
 
     // --- text under the field ---
     const say = (t, s, em) => { info.innerHTML = '<div><b>' + t + '</b>' + (em ? '<em>' + em + '</em>' : '') + '</div><div>' + s + '</div>'; };
-    function describe(c) {
-      const w = b.weaveWith(c.hero), s = b.stats(c, w), out = [];
+    function effects(s, hero) {
+      const out = [];
       if (s.dmg) out.push(s.dmg + ' damage to ' + (s.all ? 'all enemies' : 'one enemy'));
-      if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[c.hero].name);
+      if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
       if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll);
       if (s.taunt) out.push('taunts'); if (s.stunAll) out.push('stuns all enemies');
-      let t = out.join(', '); t = t[0].toUpperCase() + t.slice(1) + '.';
+      const t = out.join(', '); return t[0].toUpperCase() + t.slice(1) + '.';
+    }
+    function describe(c) {
+      const w = b.weaveWith(c.hero), s = b.stats(c, w), t = effects(s, c.hero);
       return [s.name, t, w === 'solid' ? 'Solid weave. Tap to play' : w === 'patchwork' ? 'Patchwork weave. Tap to play' : 'Tap again to play'];
     }
     function refresh() {
@@ -275,10 +310,10 @@
       intents(); lay();
       const c = order.find((x) => x.uid === sel);
       if (c) say(...describe(c));
-      else if (teach && b.turn === 1) say(b.actions === 3 ? 'Tap a card to read it' : 'Merge to get stronger', b.actions === 3 ? 'Tap it again to play it. Tap an enemy to aim.' : 'Drag a card next to its twin. Moving costs an action too.');
+      else if (teach && b.turn === 1) say(b.actions === 3 ? 'Tap a card to read it' : 'Merge to get stronger', b.actions === 3 ? 'Tap it again to play it. Tap an enemy to aim.' : 'Drag a card next to its twin. A move costs 1 action.');
       else if (teach && b.turn === 2) say('Watch the badges', 'They show what each enemy will do next. Shields last until your next turn.');
       else if (teach && b.turn === 3) say('Finish a weave', 'Play three different heroes for shields, or one hero three times for a stronger last card.');
-      else say('Turn ' + b.turn, 'Tap a card to read it, or drag it to move it.');
+      else say('Turn ' + b.turn, 'Tap a card or a hero to read about them. Drag a card to move it.');
       weave.replaceChildren(...[0, 1, 2].map((n) => { const e = h('i'); if (b.played[n] !== undefined) { e.className = 'on'; e.style.background = 'var(--' + D.HEROES[b.played[n]].id + ')'; e.append(A.sprite(D.HEROES[b.played[n]].id, 1.25)); } return e; }));
       tip.textContent = b.actions + (b.actions === 1 ? ' action' : ' actions') + ' left' + (b.freeMove ? ', free move ready' : '');
       dock.classList.toggle('spent', b.actions < 1); end.disabled = busy;
@@ -293,17 +328,32 @@
     const twitch = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
     async function banner(t, ms) { const e = h('div', 'banner', t); field.append(e); await wait(ms); e.remove(); }
 
+    // A hero's ultimate arrives: the room dims, the hero lights up, and the card flies from them to the hand.
+    async function ultReady(e) {
+      const c = e.snap.find((x) => x.uid === e.card), o = units.get('h' + c.hero), d = D.HEROES[c.hero];
+      const dim = h('div', 'dim'), fx = h('div', 'fx', '<i class="ring"></i><i class="ring two"></i>' + Array.from({ length: 14 }, (_, n) => '<i class="spark" style="--x:' + (n * 37 % 100 - 50) + 'px;--d:' + (n % 7) * 45 + 'ms"></i>').join(''));
+      field.append(dim); o.el.classList.add('front'); o.body.append(fx); o.ready = true; paint(o); snd('ult');
+      const tag = h('div', 'banner gold', '<small>' + d.name + "'s ultimate is ready</small>" + d.ult.name); field.append(tag);
+      await wait(520);
+      const a = o.body.getBoundingClientRect(), z = hand.getBoundingClientRect();
+      setHand(e.snap, null, { uid: e.card, x: a.left - z.left, y: a.top - z.top }); await wait(650);
+      dim.remove(); fx.remove(); tag.remove(); o.el.classList.remove('front');
+    }
     async function playback(ev) {
       for (const e of ev) {
         const o = units.get(key(e));
         if (e.t === 'turn') { for (const u of units.values()) if (u.u.side === 'hero' && e.n > 1) { u.shield = 0; u.taunt = false; paint(u); } intents(); if (e.n > 1) await wait(150); }
-        else if (e.t === 'draw') { snd('draw'); setHand(e.snap); await wait(e.ult ? 300 : 75); }
+        else if (e.t === 'draw' && e.ult) await ultReady(e);
+        else if (e.t === 'draw') { snd('draw'); setHand(e.snap); await wait(75); }
         else if (e.t === 'merge') { await wait(150); setHand(e.snap, { gone: e.eaten, into: e.card }); snd('merge'); const c = cards.get(e.card); if (c) twitch(c, 'bump'); await wait(230); }
         else if (e.t === 'moved' || e.t === 'hand') { setHand(e.snap); await wait(160); }
         else if (e.t === 'fray') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'shake'); snd('down'); await wait(300); }
-        else if (e.t === 'play') { setHand(e.snap); const u = units.get('h' + e.hero); twitch(u.body, 'lunge-u'); if (e.skill === 2) await banner(D.HEROES[e.hero].ult.name, 700); else await wait(140); }
+        else if (e.t === 'play') { setHand(e.snap); const u = units.get('h' + e.hero); twitch(u.body, 'lunge-u'); const em = info.querySelector('em'); if (em) em.remove();
+          const d = D.HEROES[e.hero], s = e.skill === 2 ? d.ult : d.skills[e.skill];
+          if (window.Cutin.on) await window.Cutin.play(field, { hero: d.id, heroName: d.name, move: s.icon, name: s.name, rank: e.rank, ult: e.skill === 2, foes: e.foes.map((x) => units.get('e' + x).art), allies: e.allies.map((x) => D.HEROES[x].id), speed: SPEED, calm, sound: snd });
+          else if (e.skill === 2) await banner(s.name, 700); else await wait(140); }
         else if (e.t === 'weave') { snd('weave'); await banner(e.kind === 'solid' ? 'Solid weave' : 'Patchwork weave', 520); }
-        else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; paint(u); }
+        else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; if (!e.v) u.ready = false; paint(u); }
         else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); snd(e.n ? 'hit' : 'block'); pop(o, e.n ? '-' + e.n : 'Blocked', e.crit ? 'crit' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
         else if (e.t === 'heal') { o.hp = e.hp; paint(o); if (e.n) { snd('heal'); pop(o, '+' + e.n, 'heal'); await wait(130); } }
         else if (e.t === 'shield') { o.shield = e.v; paint(o); snd('shield'); pop(o, '+' + e.n, 'sh'); await wait(90); }
@@ -317,7 +367,7 @@
         else if (e.t === 'act') { twitch(o.body, 'lunge-d'); if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
-        else if (e.t === 'enrage') { snd('trap'); if (A.has('castellan2')) o.body.replaceChildren(A.sprite('castellan2', 7)); twitch(field, 'shake'); await banner('The Castellan comes undone', 900); }
+        else if (e.t === 'enrage') { snd('trap'); if (A.has('castellan2')) { o.body.replaceChildren(A.sprite('castellan2', 7)); o.art = 'castellan2'; } twitch(field, 'shake'); await banner('The Castellan comes undone', 900); }
         else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); await banner(e.result === 'win' ? 'Room cleared' : 'Your heroes fall', 1000); }
       }
     }
@@ -331,7 +381,7 @@
         if (b.over) { app.classList.remove('busy'); R.finishBattle(run, b); return go(); }
         if (b.actions < 1 && !b.freeMove) { await wait(250); ev = b.endTurn(); } // nothing left to do
       }
-      for (const o of units.values()) { o.shield = o.u.shield; o.hp = o.u.hp; o.bleed = o.u.bleed || 0; o.charge = o.u.charge || 0; o.stun = !!o.u.stun; o.taunt = !!o.u.taunt; paint(o); }
+      for (const o of units.values()) { o.shield = o.u.shield; o.hp = o.u.hp; o.bleed = o.u.bleed || 0; o.charge = o.u.charge || 0; o.stun = !!o.u.stun; o.taunt = !!o.u.taunt; o.ready = o.u.side === 'hero' && b.hand.some((c) => c.hero === o.u.i && c.skill === 2); paint(o); }
       busy = false; app.classList.remove('busy'); refresh();
     }
     b.heroes.forEach(addUnit); b.enemies.forEach(addUnit);
