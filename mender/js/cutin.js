@@ -1,7 +1,7 @@
 // The strip that slides in when a hero plays a card and acts out that card.
-// Drawn on a small canvas at half resolution, so effects stay chunky like the sprites.
+// Laid out on a grid of 2 CSS pixels and painted at full screen resolution.
 (function (g) {
-  const A = g.Art, PX = 2;
+  const A = g.Art, PX = 2; let FINE = PX * Math.min(2, g.HD.density()); // painted pixels per grid step; drops by itself on slow phones
   let on = true; try { on = localStorage.getItem('mender.cutins') !== 'off'; } catch (e) {}
   const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'], pell: ['#6b4710', '#a5761c'], quill: ['#2c2c2a', '#5b5b56'] };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
@@ -22,24 +22,26 @@
     const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = (o.foes || []).length;
     const spr = (name, cx, foot, s, k = {}) => { // sprite standing with its feet at (cx, foot)
       if (HELD[name] || (name === 'staff' && !o.villain)) return; // people carry their own things now
-      const id = PROP[name] || name, r = s / 3; let pose = k.pose;
+      const id = PROP[name] || name, r = s / 3 * FINE; let pose = k.pose;
       if (!pose) { const hit = (o.hits || []).find((h) => h.hero === name); pose = PROP[name] ? 'idle' : o.villain ? (name === o.art ? when(FOUL[o.move], now) : hit && now > 0.5 ? (hit.blocked ? 'guard' : 'hurt') : 'idle') : name === o.hero ? when(ACT[o.move], now) : (o.foes || []).includes(name) && now > LANDS[o.move] ? 'hurt' : o.move === 'wall' ? 'guard' : (o.move === 'heart' || o.move === 'horn') && now > 0.45 ? 'happy' : 'idle'; }
       let img = A.doll(id, pose, r); if (k.tint) { tmp.width = img.width; tmp.height = img.height; tx.drawImage(img, 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, tmp.width, tmp.height); img = tmp; }
-      x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(Math.round(cx), Math.round(foot)); x.rotate((k.rot || 0) * (PROP[name] ? 1 : 0.35)); x.scale((k.flip ? -1 : 1) * (k.sx || 1), k.sy || 1);
-      x.drawImage(img, Math.round((L.BX - 24) * r), Math.round((L.BY - (k.mid ? 23 : 46)) * r)); x.restore();
+      x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(cx, foot); x.rotate((k.rot || 0) * (PROP[name] ? 1 : 0.35)); x.scale((k.flip ? -1 : 1) * (k.sx || 1), k.sy || 1);
+      x.scale(1 / FINE, 1 / FINE); x.drawImage(img, (L.BX - 24) * r, (L.BY - (k.mid ? 23 : 46)) * r); x.restore();
     };
-    const box = (cx, cy, s, c) => { x.fillStyle = c; x.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), Math.ceil(s), Math.ceil(s)); };
-    const line = (x1, y1, x2, y2, c, w) => { if (!(w >= 0.5)) return; const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
+    const box = (cx, cy, s, c) => { if (s < 0.3) return; x.fillStyle = c; x.beginPath(); x.arc(cx, cy, s * 0.56, 0, 7); x.fill(); };
+    const line = (x1, y1, x2, y2, c, w) => { if (!(w >= 0.3)) return; x.save(); x.lineCap = 'round'; x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.restore(); };
+    const glow = (cx, cy, rr, c, a = 0.8) => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; const q = x.createRadialGradient(cx, cy, 0, cx, cy, rr); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); x.restore(); };
+    const steel = (bx, by, w, h, up) => { const q = up ? x.createLinearGradient(bx, 0, bx + w, 0) : x.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#f1f6fa'); q.addColorStop(0.45, '#97a8ba'); q.addColorStop(1, '#3b4758'); x.fillStyle = q; x.beginPath(); x.roundRect(bx, by, w, h, 1.2); x.fill(); };
     const spray = (cx, cy, q, count, reach, cols, fall = 14) => { if (q <= 0 || q >= 1) return; for (let i = 0; i < count; i++) { const a = i * 2.399, r = out(q) * reach * (0.5 + (i * 7 % 10) / 20); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8 + fall * q * q, Math.max(1, 5 * (1 - q)), cols[i % cols.length]); } };
-    const star = (cx, cy, r, c) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, R = i % 2 ? r * 0.6 : r; line(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, c, 3); } };
-    const ring = (cx, cy, r, c, w) => { for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
+    const star = (cx, cy, r, c) => { glow(cx, cy, r * 1.7, c, 0.75); x.save(); x.translate(cx, cy); const q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.4, c); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, R = i % 2 ? r * 0.2 : i % 4 ? r * 0.68 : r * 1.25; x.lineTo(Math.cos(a) * R, Math.sin(a) * R); } x.fill(); x.restore(); };
+    const ring = (cx, cy, r, c, w) => { x.save(); x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(cx, cy, Math.max(0, r), 0, 7); x.stroke(); x.restore(); };
     const fs = n > 2 ? 2.2 : n > 1 ? 2.6 : big, fx = (i) => (n === 1 ? W * 0.76 : W * (0.59 + 0.29 * i / (n - 1)));
     const foes = (f) => o.foes.forEach((name, i) => { const k = f(i) || {}; spr(name, fx(i) + (k.dx || 0), ground + (k.dy || 0), fs, { flip: true, ...k }); });
     const jolt = (q) => (q > 0 && q < 1 ? Math.sin(q * 40) * 4 * (1 - q) : 0), hot = (q) => (q > 0 && q < 0.35 ? '#fff' : undefined);
-    const quake = (q, s) => { if (q > 0 && q < 1) x.translate(Math.round(Math.sin(q * 60) * s * (1 - q)), Math.round(Math.cos(q * 47) * s * (1 - q))); };
+    const quake = (q, s) => { if (q > 0 && q < 1) x.translate(Math.sin(q * 60) * s * (1 - q), Math.cos(q * 47) * s * (1 - q)); };
 
-    const arc = (cx, cy, r, a0, a1, t, c) => { for (let i = 0; i <= 30 * t; i++) { const a = mix(a0, a1, i / 30), w = 2 + 7 * Math.sin((i / 30) * Math.PI); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
-    if (o.villain) { const kit = { x, W, H, o, tick, ground, spr, box, line, spray, star, ring, quake, jolt, hot, arc }; return (p) => { now = p; VILLAIN[o.move](p, kit); }; }
+    const arc = (cx, cy, r, a0, a1, t, c) => { if (t <= 0) return; const n = 34, up = [], dn = []; for (let i = 0; i <= n * t; i++) { const f = i / n, a = mix(a0, a1, f), w = 1 + 9 * Math.sin(f * Math.PI); up.push([cx + Math.cos(a) * (r + w * 0.4), cy + Math.sin(a) * (r + w * 0.4)]); dn.push([cx + Math.cos(a) * (r - w), cy + Math.sin(a) * (r - w)]); } x.save(); x.shadowColor = c; x.shadowBlur = 9 * FINE / 2; const q = x.createRadialGradient(cx, cy, r - 10, cx, cy, r + 4); q.addColorStop(0, 'rgba(255,255,255,.1)'); q.addColorStop(0.6, c); q.addColorStop(1, '#ffffff'); x.fillStyle = q; x.beginPath(); [...up, ...dn.reverse()].forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.fill(); x.restore(); };
+    if (o.villain) { const kit = { x, W, H, o, tick, ground, spr, box, line, spray, star, ring, quake, jolt, hot, arc, steel, glow }; return (p) => { now = p; VILLAIN[o.move](p, kit); }; }
 
     const moves = {
       bash(p) { // wind up, charge, hammer down
@@ -60,7 +62,7 @@
       gate(p) { // an iron gate drops onto everyone
         const lift = out(seg(p, 0, 0.3)), d = inn(seg(p, 0.3, 0.5)), q = seg(p, 0.5, 0.95); quake(q, 6);
         foes(() => ({ dx: jolt(q), sy: 1 - 0.18 * out(q), tint: hot(q) }));
-        const top = mix(-H, 0, d), l = W * 0.5; if (d > 0) { for (let i = 0; i <= 6; i++) { const gx = l + i * (W * 0.075); x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top - 4, 8, H); x.fillStyle = '#9fb1c4'; x.fillRect(gx + 1, top - 4, 4, H - 5); } for (const y of [14, 40, 66]) { x.fillStyle = '#161d2b'; x.fillRect(l - 4, top + y - 1, W * 0.5 + 6, 8); x.fillStyle = '#c9d6e2'; x.fillRect(l - 4, top + y + 1, W * 0.5 + 6, 4); } }
+        const top = mix(-H, 0, d), l = W * 0.5; if (d > 0) { for (let i = 0; i <= 6; i++) { const gx = l + i * (W * 0.075); x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top - 4, 8, H); steel(gx + 1, top - 4, 4.6, H - 5, true); } for (const y of [14, 40, 66]) { x.fillStyle = '#161d2b'; x.fillRect(l - 4, top + y - 1, W * 0.5 + 6, 8); steel(l - 4, top + y + 0.6, W * 0.5 + 6, 5); } }
         spr('hammer', hx + 22, ground - 40 - 10 * lift + 24 * d, big, { mid: true, rot: -0.6 * lift + 1.4 * d }); spr(o.hero, hx, ground - 6 * lift * (1 - d), big, { rot: -0.12 * lift + 0.2 * d });
         for (let i = 0; i < 5; i++) spray(l + i * W * 0.11, ground, q, 8, 26, ['#e9dcc0', '#b7a88c', '#fff'], -8);
       },
@@ -113,7 +115,7 @@
         for (let i = 0; i < n2; i++) { const t = seg(p, 0.15 + i * 0.16, 0.42 + i * 0.16), cx = W * (n2 === 1 ? 0.68 : 0.52 + 0.19 * i), cy = H / 2 - 2, w = 26, hh = 38; if (!t) continue; const done2 = seg(p, 0.42 + i * 0.16, 0.6 + i * 0.16);
           if (done2) { x.fillStyle = done2 < 0.4 ? '#fff' : '#f1e3c6'; x.fillRect(cx - w / 2, cy - hh / 2, w, hh); x.fillStyle = ['#d8432b', '#e9b23c', '#5d89b3'][i]; x.fillRect(cx - w / 2, cy - hh / 2, w, 13); for (let j = 0; j < 2; j++) { line(cx - 6 + j * 9, cy + 6, cx - 1 + j * 9, cy + 12, '#d8432b', 2); line(cx - 1 + j * 9, cy + 6, cx - 6 + j * 9, cy + 12, '#d8432b', 2); } if (done2 < 0.7) star(cx, cy, 10 + 26 * done2, '#fff5c9'); }
           const per = 2 * (w + hh), at = (d) => { d = Math.min(d, per - 0.01); return d < w ? [cx - w / 2 + d, cy - hh / 2] : d < w + hh ? [cx + w / 2, cy - hh / 2 + d - w] : d < 2 * w + hh ? [cx + w / 2 - (d - w - hh), cy + hh / 2] : [cx - w / 2, cy + hh / 2 - (d - 2 * w - hh)]; };
-          for (let d = 0; d < per * t; d += 2) { const [a, b2] = at(d); box(a, b2, 3, done2 ? '#0a0a0a' : '#fff'); } if (t < 1) [px, py] = at(per * t); }
+          for (let d = 0; d < per * t; d += 0.8) { const [a, b2] = at(d); box(a, b2, 3, done2 ? '#0a0a0a' : '#fff'); } if (t < 1) [px, py] = at(per * t); }
         spr('pen', px + 9, py - 10, big * 0.75, { mid: true });
       },
       page(p) { // everything is wiped back to white
@@ -182,8 +184,8 @@
         for (let i = 0; i < 5; i++) spray(bx, 12 + i * 12, q, 7, 40, ['#fff', '#bdbdb4', '#777'], 6); return; }
       const { x, W, H, ground, o, spr, spray, quake } = k, d = inn(seg(p, 0.2, 0.48)), q = seg(p, 0.48, 1), bx = W * 0.62; quake(q, 4);
       spr(o.art, bx, ground, 4, { flip: true, sy: 1 - 0.06 * Math.sin(q * Math.PI) }); const top = mix(H, 4, d);
-      for (let i = 0; i < 6; i++) { const gx = bx - 38 + i * 14; x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top, 8, H); x.fillStyle = '#9fb1c4'; x.fillRect(gx + 1, top, 4, H); }
-      for (const y of [12, 34]) { x.fillStyle = '#161d2b'; x.fillRect(bx - 44, top + y, 92, 8); x.fillStyle = '#dbe5ee'; x.fillRect(bx - 44, top + y + 2, 92, 3 + (q > 0 && q < 0.3 ? 2 : 0)); }
+      for (let i = 0; i < 6; i++) { const gx = bx - 38 + i * 14; x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top, 8, H); k.steel(gx + 1, top, 4.6, H, true); }
+      for (const y of [12, 34]) { x.fillStyle = '#161d2b'; x.fillRect(bx - 44, top + y, 92, 8); k.steel(bx - 44, top + y + 1.4, 92, 5); }
       for (let i = 0; i < 4; i++) spray(bx - 34 + i * 24, ground, q, 8, 24, ['#e9dcc0', '#b7a88c'], -8);
     },
     summon(p, k) { // stamps, and something small answers
@@ -209,33 +211,34 @@
     },
   });
 
+  // Painted once and reused every frame.
+  const saved = {};
+  function rays(c) { if (saved['r' + c]) return saved['r' + c]; const k = document.createElement('canvas'), N = 900; k.width = k.height = N; const x = k.getContext('2d'), q = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2); q.addColorStop(0, 'rgba(' + c + ',.42)'); q.addColorStop(1, 'rgba(' + c + ',.03)'); x.fillStyle = q; x.translate(N / 2, N / 2); for (let i = 0; i < 16; i++) { const t = i * 6.2832 / 16, w = 0.09 + (i * 7 % 5) * 0.018; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(t - w) * N, Math.sin(t - w) * N); x.lineTo(Math.cos(t + w) * N, Math.sin(t + w) * N); x.fill(); } return (saved['r' + c] = k); }
+  function streak(c) { if (saved['s' + c]) return saved['s' + c]; const k = document.createElement('canvas'); k.width = 256; k.height = 4; const x = k.getContext('2d'), q = x.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, 'rgba(' + c + ',0)'); q.addColorStop(1, 'rgba(' + c + ',.45)'); x.fillStyle = q; x.fillRect(0, 0, 256, 4); return (saved['s' + c] = k); }
   function backdrop(x, W, H, o, tick) {
-    if (o.villain) {
-      const [a, b] = o.ink ? (o.angry ? ['#efefe8', '#bdbdb4'] : ['#0a0a0a', '#3a3a38']) : o.angry ? ['#3a0b0b', '#8c1a14'] : ['#241a22', '#4c3a48']; x.fillStyle = a; x.fillRect(0, 0, W, H); x.fillStyle = b;
-      if (o.big) for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 - tick * 0.012, cx = W * 0.76, cy = H / 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(t) * W * 1.3, cy + Math.sin(t) * W * 1.3); x.lineTo(cx + Math.cos(t + 0.24) * W * 1.3, cy + Math.sin(t + 0.24) * W * 1.3); x.fill(); }
-      else for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(((tick * sp + i * 53) % (W + L * 2)) - L, (i * 23) % H, L, 1 + i % 3); }
-      x.fillStyle = '#0006'; x.fillRect(0, H - 11, W, 11); x.fillStyle = '#ff5a3c'; for (let i = 0; i < W; i += 9) { const s = 7 * (1 - i / W); x.fillRect(i, 3 + s, 5, 2); x.fillRect(i, H - 12 + s + 2, 5, 2); } return;
-    }
-    const [a, b] = o.ult ? ['#1c120b', '#6d4410'] : BG[o.hero]; x.fillStyle = a; x.fillRect(0, 0, W, H);
-    if (o.ult) { x.fillStyle = b; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 + tick * 0.012; x.beginPath(); x.moveTo(W / 2, H / 2); x.lineTo(W / 2 + Math.cos(t) * W, H / 2 + Math.sin(t) * W); x.lineTo(W / 2 + Math.cos(t + 0.22) * W, H / 2 + Math.sin(t + 0.22) * W); x.fill(); } }
-    else { x.fillStyle = b; for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(W + L - ((tick * sp + i * 53) % (W + L * 2)), (i * 23) % H, L, 1 + i % 3); } }
-    x.fillStyle = '#0005'; x.fillRect(0, H - 11, W, 11);
-    x.fillStyle = o.ult || o.rank === 3 ? '#ffd75a' : o.rank === 2 ? '#d5dfe4' : '#f1e3c6'; for (let i = 0; i < W; i += 9) { const s = 7 * (1 - i / W); x.fillRect(i, 3 + s, 5, 2); x.fillRect(i, H - 12 + s + 2, 5, 2); }
+    const V = o.villain, burst = o.ult || (V && o.big), [a, b] = V ? (o.ink ? (o.angry ? ['#d9d8d0', '#ffffff'] : ['#050507', '#45444a']) : o.angry ? ['#2a0509', '#b3231a'] : ['#150e1c', '#5d4a63']) : o.ult ? ['#1f0d08', '#b06a14'] : BG[o.hero].map((c, i) => (i ? c : c)), cx = V ? W * 0.74 : W * 0.3, cy = H * 0.52;
+    let q = x.createRadialGradient(cx, cy, 0, cx, cy, W * 0.78); q.addColorStop(0, b); q.addColorStop(1, a); x.fillStyle = q; x.fillRect(-10, -10, W + 20, H + 20); x.save(); if (!(o.ink && o.angry)) x.globalCompositeOperation = 'lighter';
+    const tint = o.ink ? (o.angry ? '60,60,64' : '255,255,255') : V ? '255,95,65' : burst ? '255,196,80' : '255,255,255';
+    if (burst) { x.translate(V ? cx : W / 2, H / 2); x.rotate(tick * (V ? -0.01 : 0.01)); x.drawImage(rays(tint), -W * 1.15, -W * 1.15, W * 2.3, W * 2.3); }
+    else { const st = streak(tint); for (let i = 0; i < 20; i++) { const l = 34 + (i * 29) % 80, sp = 4 + (i * 7) % 6, y = (i * 23.7) % H, px = (tick * sp + i * 53) % (W + l * 2); x.save(); if (V) x.translate(px - l, y); else { x.translate(W + l * 2 - px, y); x.scale(-1, 1); } x.drawImage(st, 0, 0, l, 0.9 + (i % 4) * 0.6); x.restore(); } }
+    x.restore(); q = x.createLinearGradient(0, H - 20, 0, H); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = q; x.fillRect(-10, H - 20, W + 20, 30);
+    const rim = V ? ['#ffb39c', '#d8351f', '#6e0d10'] : o.ult || o.rank === 3 ? ['#fff6c8', '#f2b52e', '#8a5208'] : o.rank === 2 ? ['#ffffff', '#b3c7d5', '#526678'] : ['#fff3dc', '#cbb083', '#735434'];
+    for (const [y0, y1] of [[7.6, 0.6], [H - 0.6, H - 7.6]]) { q = x.createLinearGradient(0, 0, W, 0); rim.forEach((c, i) => q.addColorStop(i * 0.25, c)); q.addColorStop(0.75, rim[1]); q.addColorStop(1, rim[0]); x.strokeStyle = '#12060d'; x.lineWidth = 4.4; x.beginPath(); x.moveTo(-4, y0); x.lineTo(W + 4, y1); x.stroke(); x.strokeStyle = q; x.lineWidth = 2.5; x.stroke(); }
   }
 
   function play(host, o) {
     return new Promise((done) => {
       const el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p');
       el.className = 'cutin' + (o.ult || o.big ? ' big' : '') + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
-      const W = c.width = Math.ceil(el.clientWidth / PX), H = c.height = Math.ceil(el.clientHeight / PX); c.style.width = W * PX + 'px'; c.style.height = H * PX + 'px';
-      const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : o.big ? 1450 : o.villain ? 1150 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false;
-      const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); done(); };
+      const W = el.clientWidth / PX, H = el.clientHeight / PX; c.width = Math.round(W * FINE); c.height = Math.round(H * FINE); c.style.width = '100%'; c.style.height = '100%';
+      const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : o.big ? 1450 : o.villain ? 1150 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false, frames = 0, last = 0;
+      const end = () => { if (over) return; over = true; if (frames > 12 && (last - t0) / frames > 30 && FINE > 2) FINE = Math.max(2, FINE * 0.75); clearTimeout(late); el.remove(); done(); };
       const late = setTimeout(end, ms + 700); // in case the page is hidden and frames stop
       el.onclick = (e) => { e.stopPropagation(); end(); }; // tap to skip
       const frame = (now) => {
-        if (over) return; t0 = t0 || now; const t = (now - t0) / ms; if (t >= 1) return end();
+        if (over) return; t0 = t0 || now; frames++; last = now; const t = (now - t0) / ms; if (t >= 1) return end();
         const tick = o.calm ? 0 : Math.floor((now - t0) / 33), p = o.calm ? 0.62 : seg(t, 0.08, 0.93);
-        x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
+        x.setTransform(FINE, 0, 0, FINE, 0, 0); x.globalAlpha = 1;
         backdrop(x, W, H, o, tick); stage(x, W, H, o, tick)(p);
         if (!o.calm) el.style.transform = 'translateX(' + (o.villain ? -1 : 1) * (t < 0.08 ? -100 * (1 - out(t / 0.08)) : t > 0.93 ? 100 * inn((t - 0.93) / 0.07) : 0) + '%)';
         if (!hit && p > 0.5) { hit = true; o.sound({ heart: 'heal', wall: 'shield', guard: 'shield', fray: 'down' }[o.move] || 'slam'); }
@@ -244,5 +247,5 @@
       o.sound('whoosh'); requestAnimationFrame(frame);
     });
   }
-  g.Cutin = { play, stage, backdrop, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('mender.cutins', on ? 'on' : 'off'); } catch (e) {} return on; } };
+  g.Cutin = { get FINE() { return FINE; }, play, stage, backdrop, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('mender.cutins', on ? 'on' : 'off'); } catch (e) {} return on; } };
 })(window);

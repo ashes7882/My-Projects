@@ -34,53 +34,7 @@
     const t = out.join(', '); return t[0].toUpperCase() + t.slice(1) + '.';
   }
 
-  // The Ink: black ground, scenery in thin white lines, and a pool of lamplight around the heroes.
-  const INK = { paper: 1, road: 1, page: 1, library: 1 };
-  function inkRoom(seed, place) {
-    const c = h('canvas', 'room px'), W = 15, H = 16, T = 16; c.width = W * T; c.height = H * T; const x = c.getContext('2d'), r = new g.RNG(seed); x.imageSmoothingEnabled = false;
-    x.fillStyle = '#0c0c0c'; x.fillRect(0, 0, c.width, c.height); const put = (n, i, j, a) => { x.globalAlpha = a; A.flat(n, x, i * T, j * T); x.globalAlpha = 1; };
-    const text = 'EVERYTHINGTHERIPTAKESISWRITTENDOWNSOTHATNOTHINGISLOSTEXCEPTTHETHINGITSELFWHICHFADES';
-    for (let i = 0; i < W; i++) for (let j = 0; j < 3; j++) {
-      if (place === 'library') put('shelf' + (1 + r.int(3)), i, j, 0.4 + j * 0.12);
-      else if (place === 'page') put('l' + text[(i + j * W + seed) % text.length], i, j, 0.3 + j * 0.12);
-      else if (j === 2) put(place === 'road' ? (i === 7 ? 'inkgate' : 'fence') : 'tree' + (1 + r.int(4)), i, j, 0.75);
-      else if (r.next() < (place === 'road' ? 0.3 : 0.75)) put(place === 'road' ? 'house' + (r.next() < 0.5 ? '' : 2) : 'tree' + (1 + r.int(4)), i, j, 0.25 + j * 0.15);
-    }
-    for (let j = 3; j < H; j++) for (let i = 0; i < W; i++) {
-      if (place === 'road' && Math.abs(i - 7) < 2) { if (r.next() < 0.5) put('dots' + (2 + r.int(2)), i, j, 0.35); continue; }
-      const q = r.next(); if (place === 'page') { if (j % 2 === 0 && q < 0.8) put('l' + text[(i * 3 + j * 7) % text.length], i, j, 0.09); }
-      else if (q < 0.16) put(place === 'library' ? 'dots1' : ['grass1', 'grass2', 'dots1', 'dots3', 'bush'][r.int(5)], i, j, 0.3);
-    }
-    if (place === 'library') for (const i of [2, 12]) put('candle', i, 3, 1);
-    x.strokeStyle = '#d8432b'; x.lineWidth = 1; x.beginPath(); for (let j = 0; j <= 26; j++) { const y = 3 * T + j * 8, px = W * T / 2 + Math.sin(j * 0.55 + seed) * 22; if (j) x.lineTo(px, y); else x.moveTo(px, y); } x.stroke(); // her mother's thread
-    const l = x.createRadialGradient(W * T / 2, H * T * 0.86, 10, W * T / 2, H * T * 0.86, 130); l.addColorStop(0, '#ffe9b02e'); l.addColorStop(1, '#ffe9b000'); x.fillStyle = l; x.fillRect(0, 0, c.width, c.height);
-    return c;
-  }
-  function room(seed, place) {
-    if (INK[place]) return inkRoom(seed, place);
-    const c = h('canvas', 'room px'), W = 15, H = 16, T = 16; c.width = W * T; c.height = H * T;
-    const x = c.getContext('2d'), r = new window.RNG(seed); x.imageSmoothingEnabled = false;
-    const wallRows = 3;
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wall = j < wallRows, name = wall ? 'wall' + (r.next() < 0.7 ? 1 : 2) : (place === 'yard' ? 'yard' : 'floor') + (r.next() < 0.93 ? 1 : 2 + r.int(2));
-      if (A.has(name)) { A.tile(name, x, i * T, j * T); continue; }
-      x.fillStyle = wall ? '#54483f' : ['#4a413a', '#4d443d', '#463d37'][r.int(3)]; x.fillRect(i * T, j * T, T, T);
-      x.fillStyle = '#0003';
-      if (wall) { x.fillRect(i * T, j * T + 7, T, 1); x.fillRect(i * T, j * T + 15, T, 1); x.fillRect(i * T + 4, j * T, 1, 7); x.fillRect(i * T + 12, j * T + 8, 1, 7); }
-      else { x.fillRect(i * T, j * T, T, 1); x.fillRect(i * T, j * T, 1, T); if (r.next() < 0.12) x.fillRect(i * T + 4 + r.int(6), j * T + 5 + r.int(6), 4, 1); }
-    }
-    const wash = { yard: '#2a1838', hall: '#16264a' }[place]; if (wash) { x.globalAlpha = place === 'yard' ? 0.42 : 0.38; x.fillStyle = wash; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1; }
-    if (A.has('door')) { A.tile('door', x, 7 * T, 2 * T); for (const i of [4, 10]) A.tile('banner', x, i * T, T); for (const i of [0, 14]) A.tile('grate', x, i * T, 2 * T); }
-    x.fillStyle = '#0006'; x.fillRect(0, wallRows * T, W * T, 4);
-    for (const px of [2, W - 3]) { // torchlight
-      const gx = px * T + 8, gy = 1.6 * T, l = x.createRadialGradient(gx, gy, 2, gx, gy, 62);
-      l.addColorStop(0, '#ffc060aa'); l.addColorStop(1, '#ff902000'); x.fillStyle = l; x.fillRect(0, 0, c.width, c.height);
-      x.fillStyle = '#3a2718'; x.fillRect(gx - 1, gy, 3, 8); x.fillStyle = '#ff9a2e'; x.fillRect(gx - 2, gy - 5, 5, 5); x.fillStyle = '#ffe28a'; x.fillRect(gx - 1, gy - 3, 3, 3);
-    }
-    const v = x.createLinearGradient(0, H * T * 0.5, 0, H * T); v.addColorStop(0, '#0000'); v.addColorStop(1, '#0a1c1baa'); x.fillStyle = v; x.fillRect(0, 0, c.width, c.height);
-    return c;
-  }
-
+  const room = (seed, place) => g.Rooms.paint(seed, place);
   // A view of a room across the top of a page.
   function strip(names, scale, place, seed, extra) {
     const s = h('div', 'strip'), c = h('div', 'cast'); c.append(...names.map((n) => A.sprite(n, scale))); if (extra) c.insertAdjacentHTML('beforeend', extra);

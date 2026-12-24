@@ -1,53 +1,29 @@
-// Pictures: sprites come from the art pack when present, otherwise plain stand-ins. Icons are inline SVG.
+// Characters on the page, small portraits, and icons (inline SVG).
 (function (g) {
-  const A = g.ART_DATA, S = 16, inked = {};
-  const sheets = A.sheets.map((src) => { const im = new Image(); im.src = src; return im; });
-  const ready = Promise.all(sheets.map((im) => new Promise((ok) => { if (im.complete) ok(); else im.onload = im.onerror = () => ok(); })));
-
-  // Black-and-white sprites are only white pixels. Fill the inside and add an outline, so they read on any ground.
-  function ink(name) {
-    if (inked[name]) return inked[name];
-    const f = A.frames[name], N = S + 2, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
-    x.drawImage(sheets[1], f[0], f[1], S, S, 1, 1, S, S); const d = x.getImageData(0, 0, N, N), solid = Array.from({ length: N * N }, (_, k) => d.data[k * 4 + 3] > 100), on = (i, j) => i >= 0 && j >= 0 && i < N && j < N && solid[j * N + i];
-    const out = new Uint8Array(N * N), todo = [[0, 0]]; out[0] = 1; // everything reachable from the corner is outside
-    while (todo.length) { const [i, j] = todo.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = i + a, q = j + b; if (p < 0 || q < 0 || p >= N || q >= N || out[q * N + p] || on(p, q)) continue; out[q * N + p] = 1; todo.push([p, q]); } }
-    const flip = name.endsWith('2') && name !== 'dots2' && !/^(tree|grass|shelf|house)/.test(name), light = flip ? 16 : 244, dark = flip ? 244 : 10;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; let v = -1; if (on(i, j)) v = light; else if (!out[j * N + i] || on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) v = dark; d.data[k] = d.data[k + 1] = d.data[k + 2] = Math.max(0, v); d.data[k + 3] = v < 0 ? 0 : 255; }
-    x.putImageData(d, 0, 0); return (inked[name] = c);
+  const L = g.DOLLS, HD = g.HD, made = new Map(); let held = 0;
+  // A painted figure at r pixels per unit. Recent ones are kept, up to about 90 MB.
+  function doll(name, pose, r) {
+    const k = name + '|' + pose + '|' + r.toFixed(2); let c = made.get(k); if (c) { made.delete(k); made.set(k, c); return c; }
+    c = HD.figure(name, pose, r); made.set(k, c); held += c.width * c.height; for (const [q, v] of made) { if (held < 23e6 || q === k) break; made.delete(q); held -= v.width * v.height; } return c;
   }
-  // Draw a 16 by 16 sprite at dx, dy.
-  function tile(name, x, dx, dy) { const f = A.frames[name]; if (!f) return; if (f[2]) x.drawImage(ink(name), dx - 1, dy - 1); else x.drawImage(sheets[0], f[0], f[1], S, S, dx, dy, S, S); }
-  // Scenery: plain white pixels with no outline.
-  function flat(name, x, dx, dy) { const f = A.frames[name]; x.drawImage(sheets[1], f[0], f[1], S, S, dx, dy, S, S); }
-  // ---------- drawn characters (js/doll.js, js/foes.js) ----------
-  const L = g.DOLLS, inkSet = new Set(L.INK), made = {}, isDoll = (n) => !!L.WHO[n];
-  function doll(name, pose, r) { // r = pixels per unit; results are kept
-    const k = name + '|' + pose + '|' + r.toFixed(3); if (made[k]) return made[k];
-    const c = new L.Pen(r); L.WHO[name](c, L.POSES[pose]); return (made[k] = c.done(inkSet.has(name) ? (name === 'copyist2' ? 'inv' : 'ink') : ''));
-  }
-  const live = new Set();
-  // A character on the page. unit = CSS pixels per drawing unit; it takes up 48 by 48 units and breathes when idle.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, live = new Set();
+  // A living character. unit = CSS pixels per drawing unit; it takes up 48 by 48 units of layout.
   function actor(name, unit) {
-    const px = unit >= 1.7 ? 2 : unit >= 1.1 ? 1.5 : 1, r = unit / px, c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'px doll'; c.width = Math.ceil(L.BW * r); c.height = Math.ceil(L.BH * r);
-    c.style.cssText = 'width:' + c.width * px + 'px;height:' + c.height * px + 'px;margin:' + L.BY * unit + 'px ' + (48 - L.BX - L.BW) * unit + 'px ' + (48 - L.BY - L.BH) * unit + 'px ' + L.BX * unit + 'px';
-    let held = 0; const draw = (pose) => { x.clearRect(0, 0, c.width, c.height); x.drawImage(doll(name, pose, r), 0, 0); }; draw('idle');
-    c.breathe = (n) => { if (!held) draw(n ? 'idle2' : 'idle'); };
-    c.act = (pose, ms) => { clearTimeout(held); draw(pose); held = ms ? setTimeout(() => { held = 0; draw('idle'); }, ms) : 1; };
-    live.add(c); return c;
+    const r = unit * HD.density(), c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'px doll'; c.width = Math.ceil(L.BW * r); c.height = Math.ceil(L.BH * r);
+    c.style.cssText = 'width:' + L.BW * unit + 'px;height:' + L.BH * unit + 'px;margin:' + L.BY * unit + 'px ' + (48 - L.BX - L.BW) * unit + 'px ' + (48 - L.BY - L.BH) * unit + 'px ' + L.BX * unit + 'px;animation-delay:-' + (Math.random() * 3).toFixed(2) + 's';
+    let hold = 0; const draw = (pose) => { x.clearRect(0, 0, c.width, c.height); x.drawImage(doll(name, pose, r), 0, 0); }; draw('idle');
+    c.blink = () => { if (!hold) { draw('blink'); setTimeout(() => { if (!hold) draw('idle'); }, 130); } };
+    c.act = (pose, ms) => { clearTimeout(hold); draw(pose); hold = ms ? setTimeout(() => { hold = 0; draw('idle'); }, ms) : 1; };
+    if (L.BLINKS.includes(name)) live.add(c); return c;
   }
-  let beat = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { beat++; for (const c of live) if (c.isConnected) { c.seen = true; c.breathe(beat % 2); } else if (c.seen) live.delete(c); }, 520);
-  // Part of a drawing: x0, y0 and size are in drawing units.
-  function crop(name, pose, x0, y0, w, h, css, fine) {
-    const r = css / w * (fine || 1) , c = document.createElement('canvas'), k = doll(name, pose, r); c.className = 'px'; c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext('2d').drawImage(k, Math.round((L.BX - x0) * r), Math.round((L.BY - y0) * r)); c.style.width = css + 'px'; c.style.height = css * h / w + 'px'; return c;
+  if (!still) setInterval(() => { for (const c of live) if (c.isConnected) { c.seen = true; if (Math.random() < 0.16) c.blink(); } else if (c.seen) live.delete(c); }, 600);
+  // Part of a figure: x0, y0, w and h are in drawing units.
+  function crop(name, pose, x0, y0, w, h, css) {
+    const r = css / w * Math.min(3, Math.max(2, g.devicePixelRatio || 1)), c = document.createElement('canvas'); c.className = 'px'; c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext('2d').drawImage(doll(name, pose, r), (L.BX - x0) * r, (L.BY - y0) * r); c.style.width = css + 'px'; c.style.height = css * h / w + 'px'; return c;
   }
   const HEAD = { moth: [8, -9, 34], odo: [7, -1, 36] };
-  const face = (name, css) => { const [x, y, w] = HEAD[name] || [10, 0, 30]; return crop(name, 'idle', x, y, w, w, css, css < 40 ? 1.5 : 0.75); };
-
-  function sprite(name, scale) {
-    if (isDoll(name)) return scale < 2.8 ? face(name, 18 * scale) : actor(name, scale / 2);
-    const c = document.createElement('canvas'), pad = A.frames[name][2] ? 1 : 0; c.className = 'px'; c.width = c.height = S + pad * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; tile(name, x, pad, pad);
-    c.style.width = c.style.height = c.width * scale + 'px'; if (pad) c.style.margin = -scale + 'px'; return c;
-  }
+  const face = (name, css) => { const [x, y, w] = HEAD[name] || [10, 0, 30]; return crop(name, 'idle', x, y, w, w, css); };
+  const sprite = (name, scale) => (scale < 2.8 ? (L.WHO[name] && /^chest/.test(name) ? crop(name, 'idle', 3, 1, 42, 46, 18 * scale) : face(name, 18 * scale)) : actor(name, scale / 2));
 
   const P = {
     bash: 'M4 4h10l6 8-6 8H4l5-8z', wall: 'M12 2l9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5z',
@@ -69,5 +45,5 @@
     spikes: 'M2 21l4-15 4 15zM8 21l4-19 4 19zM14 21l4-15 4 15z',
   };
   const icon = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + P[n] + '"/></svg>';
-  g.Art = { ready, sprite, doll, isDoll, crop, face, tile, flat, icon, has: (n) => !!A.frames[n] };
+  g.Art = { ready: Promise.resolve(), sprite, doll, crop, face, icon };
 })(window);

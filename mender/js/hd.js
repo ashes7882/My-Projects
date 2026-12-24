@@ -1,4 +1,4 @@
-// Card illustrations. The same characters as js/doll.js, drawn smooth and at full screen resolution.
+// Paints the characters of js/doll.js and js/foes.js smoothly, at full screen resolution, and the cards they appear on.
 (function (g) {
   const L = g.DOLLS, LINE = '#241320';
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], css = (c, a) => 'rgba(' + c.map(Math.round).join(',') + ',' + (a === undefined ? 1 : a) + ')';
@@ -6,17 +6,19 @@
 
   // Same drawing calls as the pixel pen, painted with gradients and smooth outlines instead.
   class Brush {
-    constructor(x, ink) { this.x = x; this.ink = ink; this.hd = true; x.lineJoin = x.lineCap = 'round'; }
+    constructor(x, ink) { this.x = x; this.ink = ink; this.inv = ink === 'inv'; this.line = this.inv ? '#f2f1ea' : ink ? '#0c0b0e' : LINE; this.hd = true; x.lineJoin = x.lineCap = 'round'; }
     save() { this.x.save(); } restore() { this.x.restore(); }
     at(x, y, deg = 0, sx = 1, sy = sx) { this.x.translate(x, y); this.x.rotate(deg * Math.PI / 180); this.x.scale(sx, sy); }
     tones(color, o) { // light, base, dark, deep
-      let c = hex(color); if (this.ink && !o.keep) { const l = lum(c); c = l > 0.56 ? [250, 249, 243] : l > 0.17 ? [138, 137, 132] : [30, 29, 32]; if (l > 0.56) return [[255, 255, 255], c, [205, 203, 198], [168, 166, 166]].map((v) => css(v)); }
-      return [mix(c, [255, 244, 214], 0.5), mix(c, [255, 250, 235], 0.06), mix(c, [92, 34, 84], 0.3), mix(c, [54, 18, 70], 0.5)].map((v) => css(v));
+      let c = hex(color); if (this.ink && !o.keep) { let l = lum(c); if (this.inv) { l = l > 0.56 ? 0.1 : l > 0.17 ? 0.3 : 0.9; } c = l > 0.56 ? [250, 249, 243] : l > 0.17 ? [138, 137, 132] : [30, 29, 32]; if (l > 0.56) return [[255, 255, 255], c, [205, 203, 198], [168, 166, 166]].map((v) => css(v)); }
+      return [mix(c, [255, 244, 214], 0.5), mix(c, [255, 250, 235], 0.06), mix(c, this.ink && !o.keep ? [20, 20, 24] : [92, 34, 84], 0.3), mix(c, this.ink && !o.keep ? [6, 6, 9] : [54, 18, 70], 0.5)].map((v) => css(v));
     }
     paint(path, grad, color, o = {}) {
       const x = this.x; x.save(); if (o.over) x.globalCompositeOperation = 'source-atop'; x.beginPath(); path(); 
-      if (!o.soft && !o.flat || (o.flat && !o.soft)) { x.strokeStyle = this.ink && lum(hex(color)) < 0.17 && !o.keep ? '#0c0b0e' : LINE; x.lineWidth = 1.5; x.stroke(); }
-      const t = this.tones(color, o); if (o.flat) x.fillStyle = t[1]; else { const gr = grad(); gr.addColorStop(0, t[0]); gr.addColorStop(0.42, t[1]); gr.addColorStop(0.86, t[2]); gr.addColorStop(1, t[3]); x.fillStyle = gr; } if (o.soft && !o.flat) x.globalAlpha *= 0.86; x.fill(); x.restore();
+      if (!o.soft && !o.flat || (o.flat && !o.soft)) { x.strokeStyle = this.line; x.lineWidth = o.thin ? 0.9 : 1.5; x.stroke(); }
+      const t = this.tones(color, o); if (o.flat) x.fillStyle = t[1]; else { const gr = grad(); gr.addColorStop(0, t[0]); gr.addColorStop(0.42, t[1]); gr.addColorStop(0.86, t[2]); gr.addColorStop(1, t[3]); x.fillStyle = gr; } if (o.soft && !o.flat) x.globalAlpha *= 0.86; x.fill();
+      if (this.ink && !o.keep && !o.flat) { const l = lum(hex(color)); if (l > 0.17 && l <= 0.56) { x.clip(); x.strokeStyle = this.inv ? 'rgba(245,245,238,.8)' : 'rgba(12,11,14,.75)'; x.lineWidth = 0.42; x.beginPath(); for (let i = -90; i < 120; i += 1.7) { x.moveTo(i, -40); x.lineTo(i - 60, 60); } x.stroke(); } } // engraver's hatching
+      x.restore();
     }
     ell(cx, cy, rx, ry, color, o) { const x = this.x; this.paint(() => x.ellipse(cx, cy, rx, ry, 0, 0, 7), () => x.createRadialGradient(cx - rx * 0.36, cy - ry * 0.46, 0, cx - rx * 0.1, cy - ry * 0.1, Math.max(rx, ry) * 1.25), color, o); return this; }
     poly(p, color, o = {}) { // corners are gently rounded so nothing looks faceted
@@ -30,8 +32,9 @@
     }
     box(x, y, w, h, color, o) { return this.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], color, { round: 0.7, ...o }); }
     dot(x, y, w, h, color, o) { const c = this.x; this.paint(() => c.roundRect(x, y, w, h, Math.min(w, h) * 0.4), null, color, { flat: true, soft: true, ...o }); return this; }
-    ring(cx, cy, r, w, color, o) { const x = this.x, t = this.tones(color, o || {}); x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.strokeStyle = LINE; x.lineWidth = w + 1.5; x.stroke(); const gr = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, t[0]); gr.addColorStop(1, t[2]); x.strokeStyle = gr; x.lineWidth = w; x.stroke(); x.restore(); return this; }
+    ring(cx, cy, r, w, color, o) { const x = this.x, t = this.tones(color, o || {}); x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.strokeStyle = this.line; x.lineWidth = w + 1.5; x.stroke(); const gr = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, t[0]); gr.addColorStop(1, t[2]); x.strokeStyle = gr; x.lineWidth = w; x.stroke(); x.restore(); return this; }
 
+    glow(cx, cy, r, color) { const x = this.x, c = hex(color), gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, css(mix(c, [255, 255, 255], 0.6), 0.95)); gr.addColorStop(0.35, css(c, 0.6)); gr.addColorStop(1, css(c, 0)); x.fillStyle = gr; x.fillRect(cx - r, cy - r, r * 2, r * 2); return this; }
     // Fine tapered lines for hair and beards: [[x1, y1, bendX, bendY, x2, y2], ...]
     strands(list, color, w = 0.9) { const x = this.x; x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = color; for (const [a, b, c, d, e, f] of list) { const n = Math.hypot(e - a, f - b) || 1, px = -(f - b) / n * w / 2, py = (e - a) / n * w / 2; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(c + px, d + py, e, f); x.quadraticCurveTo(c - px, d - py, a, b); x.fill(); } x.restore(); }
 
@@ -43,6 +46,7 @@
       for (const [ex, rx, side] of [[23.1, 2.35, -1], [31.1, 2.05, 1]]) {
         const x = ex + X, y = 18.5 + Y;
         if (mood === 'shut') { curve([x - 2.3, y - 1.6 * -side * side, x, y + 0.6, x + 2.3, y - 1.4], 1, ink); curve([x - 2.2, y + 1.7, x, y - 0.2, x + 2.2, y + 1.7], 0.8, ink); continue; }
+        if (mood === 'blink') { curve([x - 2.4, y + 0.2, x, y + 2, x + 2.4, y + 0.2], 1.1, ink); continue; }
         if (mood === 'glad') { curve([x - 2.4, y + 0.9, x, y - 2.8, x + 2.4, y + 0.9], 1.15, ink); continue; }
         const top = mood === 'mad' ? 0.5 : 0; c.save(); c.beginPath(); c.ellipse(x, y, rx, 3.5, 0, 0, 7); c.fillStyle = '#fffdf8'; c.fill(); c.clip();
         const gr = c.createLinearGradient(x, y - 3, x, y + 3.4); gr.addColorStop(0, css(mix(iris, [10, 0, 20], 0.72))); gr.addColorStop(0.5, css(iris)); gr.addColorStop(1, css(mix(iris, [255, 240, 190], 0.55))); c.beginPath(); c.ellipse(x + 0.35, y + 0.3, rx * 0.84, 3, 0, 0, 7); c.fillStyle = gr; c.fill();
@@ -111,5 +115,12 @@
   function cardEl(...a) { const s = card(...a), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.className = 'art'; c.getContext('2d').drawImage(s, 0, 0); return c; }
   // Paint a team's cards ahead of time, a little at a time, so nothing stutters mid-fight.
   function warm(heroes) { const jobs = []; for (const h of heroes) { for (const s of h.skills) for (const r of [1, 2, 3]) jobs.push([h.id, s.icon, r, false]); jobs.push([h.id, h.ult.icon, 1, true]); } const next = () => { const j = jobs.shift(); if (!j) return; card(...j); setTimeout(next, 8); }; next(); }
-  g.HD = { card, cardEl, warm, Brush };
+  // One figure on a clear ground: the whole 88 by 68 unit box at r pixels per unit.
+  function figure(name, pose, r) {
+    const c = document.createElement('canvas'); c.width = Math.ceil(L.BW * r); c.height = Math.ceil(L.BH * r); const x = c.getContext('2d'), mode = L.INK.includes(name) ? (name === 'copyist2' ? 'inv' : 'ink') : '';
+    x.setTransform(r, 0, 0, r, -L.BX * r, -L.BY * r); L.WHO[name](new Brush(x, mode), L.POSES[pose]); if (!mode) return c;
+    const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const q = o.getContext('2d'), k = 0.75 * r; // a pale rim lifts ink figures off the black
+    for (let i = 0; i < 12; i++) q.drawImage(c, Math.cos(i * 0.5236) * k, Math.sin(i * 0.5236) * k); q.globalCompositeOperation = 'source-in'; q.fillStyle = mode === 'inv' ? '#121114' : '#efeee6'; q.fillRect(0, 0, o.width, o.height); q.globalCompositeOperation = 'source-over'; q.drawImage(c, 0, 0); return o;
+  }
+  g.HD = { figure, density: () => Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)), card, cardEl, warm, Brush };
 })(window);

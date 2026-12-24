@@ -1,9 +1,13 @@
-// Enemies and story characters, drawn with the same pen as the heroes. Everyone faces right; the game flips them.
+// Enemies and story characters, made the same way as the heroes. Everyone faces right; the game flips them.
 (function (g) {
   const { WHO, person, face, RED } = g.DOLLS, F = { flat: true, soft: true }, S = { soft: true };
   // Creatures: the pose leans, squashes and shifts the whole body.
   const beast = (draw) => (c, p) => { c.save(); c.at(24 + (p.mouth === 'yell' ? 4 : 0), 46, p.lean * 0.9, p.bob === 1 && !p.lean ? 1.02 : 1, p.bob === 1 && !p.lean ? 0.96 : 1); c.at(-24, -46); draw(c, p, p.eyes === 'mad', p.eyes === 'shut', p.mouth === 'yell'); c.restore(); };
-  const eye = (c, x, y, r, col, p, o = {}) => { if (p.eyes === 'shut') { c.cap(x - r, y, x + r, y, 1.2, '#241019', F); return; } c.ell(x, y, r, r * 1.15, col, { ...F, ...o }); c.dot(x, y - r * 0.5, r * 0.75, r * 1.2, '#241019'); if (p.eyes === 'mad') c.cap(x - r - 0.5, y - r * 1.5, x + r + 0.6, y - r * 0.7, 1.4, '#241019', F); };
+  const eye = (c, x, y, r, col, p, o = {}) => {
+    if (p.eyes === 'shut') { c.cap(x - r, y, x + r, y, 1.2, '#241019', F); return; }
+    const dark = col === '#141414'; c.ell(x, y, r, r * 1.15, col, { ...o, thin: true }); if (!dark) { c.ell(x + r * 0.22, y + r * 0.1, r * 0.46, r * 0.72, '#241019', F); c.ell(x - r * 0.12, y - r * 0.32, r * 0.24, r * 0.26, '#ffffff', F); }
+    if (p.eyes === 'mad') c.cap(x - r - 0.5, y - r * 1.5, x + r + 0.6, y - r * 0.7, 1.4, '#241019', F);
+  };
   const teeth = (c, x, y, n, w, h, up) => { for (let i = 0; i < n; i++) c.poly([[x + i * w, y], [x + (i + 1) * w, y], [x + (i + 0.5) * w, y + (up ? -h : h)]], '#fff6df', F); };
 
   // ---------- the Keep ----------
@@ -116,7 +120,12 @@
   // ---------- props for the cut-ins, centred on (24, 23) ----------
   WHO.bigshield = (c) => { c.poly([[6, 4], [24, 0], [42, 4], [42, 25], [35, 38], [24, 47], [13, 38], [6, 25]], '#8b9bb0'); c.poly([[11, 8], [24, 5], [37, 8], [37, 24], [31, 35], [24, 41], [17, 35], [11, 24]], '#4d80b5'); c.box(21.5, 5, 5, 35, '#e2b54a'); c.box(11, 17, 26, 5, '#e2b54a'); c.ell(24, 19.5, 5, 5, '#fff0b8'); };
   WHO.bigneedle = (c) => { c.cap(24, 40, 24, -6, 4, '#cfdbe6', { w2: 1.2 }); c.ring(24, 41, 3.4, 2, '#cfdbe6'); c.cap(24, 44, 18, 50, 1.8, '#e23a28', F); };
-  WHO.lamp = (c) => { c.cap(24, 48, 24, 12, 3, '#6b4229'); c.ell(24, 5, 12, 12, '#ffd977', F); c.box(17, -4, 14, 3.4, '#4b3a34'); c.box(18, -1, 12, 11, '#ffe9a0', F); c.dot(22, 1, 4, 8, '#ff9a2e'); c.box(17, 10, 14, 3.4, '#4b3a34'); };
+  WHO.lamp = (c) => { c.cap(24, 48, 24, 12, 3, '#6b4229'); c.glow(24, 5, 22, '#ffc85a'); c.box(17, -4, 14, 3.4, '#4b3a34'); c.box(18, -1, 12, 11, '#ffe9a0', F); c.dot(22, 1, 4, 8, '#ff9a2e'); c.box(17, 10, 14, 3.4, '#4b3a34'); };
+
+  // ---------- things ----------
+  const chest = (open) => (c) => { c.box(6, 26, 36, 19, '#b06f36'); c.dot(8, 34, 32, 1, '#7a4722'); for (const x of [6, 38]) c.box(x, 26, 4, 19, '#e2b54a'); if (open) { c.poly([[8, 26], [40, 26], [38, 16], [10, 16]], '#3a1420'); c.ell(24, 25, 13, 5, '#ffd75a'); for (const [x, y] of [[15, 23], [21, 21], [28, 22], [33, 24]]) c.ell(x, y, 3, 3, '#ffe28a'); c.poly([[6, 17], [8, 8], [14, 4], [34, 4], [40, 8], [42, 17]], '#8a5228'); } else { c.poly([[6, 28], [6, 18], [11, 11], [37, 11], [42, 18], [42, 28]], '#c9853f'); c.box(6, 25, 36, 4, '#e2b54a'); for (const x of [6, 38]) c.poly([[x, 28], [x, 18], [x + 2, 13], [x + 4, 13], [x + 4, 28]], '#e2b54a'); } c.box(20, 24, 8, 10, '#f3cf6a'); c.dot(22.8, 27, 2.4, 4, '#3a1c10'); };
+  WHO.chest = chest(false); WHO.chestOpen = chest(true);
+  WHO.grave = (c) => { c.ell(24, 44, 18, 3.6, '#4a5a3a'); c.poly([[10, 44], [10, 16], [15, 7], [24, 3], [33, 7], [38, 16], [38, 44]], '#8f9aa8'); c.poly([[14, 42], [14, 18], [18, 11], [24, 8], [30, 11], [34, 18], [34, 42]], '#a9b4c0', S); c.box(22, 14, 4, 16, '#66707e', S); c.box(17, 18, 14, 4, '#66707e', S); c.cap(17, 35, 31, 35, 1.4, '#66707e', F); c.cap(19, 38.5, 29, 38.5, 1.4, '#66707e', F); };
 
   g.DOLLS.INK = ['quill', 'quill0', 'inkling', 'comma', 'foldbat', 'hatch', 'squid', 'footnote', 'copygate', 'proof', 'bookworm', 'copyist', 'copyist2', 'linnet', 'traveller'];
 })(window);
