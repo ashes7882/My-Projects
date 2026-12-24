@@ -28,7 +28,7 @@
   // ---------- title ----------
   function title() {
     sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
-    for (const n of ['odo', 'wren', 'moth']) cast.append(A.sprite(n, 5));
+    for (const n of ['odo', 'wren', 'moth']) cast.append(A.sprite(n, 4.6));
     p.append(K.room(4, 'yard'), h('h1', '', 'The Mender'), cast);
     f.append(h('p', '', 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.'));
     const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
@@ -78,7 +78,7 @@
     const next = () => {
       if (!t.isConnected && n >= 0) return; if (++n >= lines.length) return done(); if (n) snd('tap');
       const [who, text] = lines[n], w = who && WHO[who]; let side = sides.indexOf(who);
-      if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 9)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
+      if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 7)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
       if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
       const p = h('p', 'fadein'); p.textContent = text; box.append(p, h('small', '', 'Tap to continue'));
@@ -110,13 +110,13 @@
     pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? 'Spike traps. ' : '') + (st.dark ? 'Dark. ' : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {
-      pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), s = G.stats(sv, i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); draw(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 3)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
+      pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), s = G.stats(sv, i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); draw(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.face(d.id, 52)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
       const p = G.teamPower(sv), want = G.recommended(st, isHard), sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
       pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember')) pow.innerHTML += '<br><small>No Ember hero, so nobody carries a lamp.</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
     draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
-    const view = K.strip(last.map(K.artOf), last.length > 1 ? 4 : 5, st.place, st.n + 20); view.classList.add('low');
+    const view = K.strip(last.map(K.artOf), last.length > 1 ? 3.6 : 4.4, st.place, st.n + 20); view.classList.add('low');
     show(K.bar(isHard ? 'Hard mode' : 'Story', btn('', 'Back', storyMap)), view, pg, foot);
   }
   function enter(st, isHard, first) {
@@ -148,14 +148,14 @@
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
-    show(K.bar(r.win ? 'Victory' : 'Defeat'), K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, st.place, st.n + 20), pg);
+    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, st.place, st.n + 20); if (r.win) v.querySelectorAll('.doll').forEach((c) => c.act('happy')); return v; })(), pg);
   }
 
   // ---------- heroes ----------
   function heroes() {
     const pg = h('div', 'page'), grid = h('div', 'grid');
     D.HEROES.forEach((d, i) => {
-      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 5));
+      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 4.4));
       b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>Not met yet</b>'); grid.append(b);
     });
     pg.append(h('h1', '', 'Heroes'), grid); hub('heroes', pg);
@@ -164,7 +164,7 @@
   function hero(i, flash) {
     const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
     const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
-    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 6));
+    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 4.6)); if (flash) pic.firstChild.act('happy', 900);
     top.append(pic, h('div', '', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
     pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
     // level

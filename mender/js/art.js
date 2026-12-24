@@ -19,7 +19,32 @@
   function tile(name, x, dx, dy) { const f = A.frames[name]; if (!f) return; if (f[2]) x.drawImage(ink(name), dx - 1, dy - 1); else x.drawImage(sheets[0], f[0], f[1], S, S, dx, dy, S, S); }
   // Scenery: plain white pixels with no outline.
   function flat(name, x, dx, dy) { const f = A.frames[name]; x.drawImage(sheets[1], f[0], f[1], S, S, dx, dy, S, S); }
+  // ---------- drawn characters (js/doll.js, js/foes.js) ----------
+  const L = g.DOLLS, inkSet = new Set(L.INK), made = {}, isDoll = (n) => !!L.WHO[n];
+  function doll(name, pose, r) { // r = pixels per unit; results are kept
+    const k = name + '|' + pose + '|' + r.toFixed(3); if (made[k]) return made[k];
+    const c = new L.Pen(r); L.WHO[name](c, L.POSES[pose]); return (made[k] = c.done(inkSet.has(name) ? (name === 'copyist2' ? 'inv' : 'ink') : ''));
+  }
+  const live = new Set();
+  // A character on the page. unit = CSS pixels per drawing unit; it takes up 48 by 48 units and breathes when idle.
+  function actor(name, unit) {
+    const px = unit >= 1.7 ? 2 : unit >= 1.1 ? 1.5 : 1, r = unit / px, c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'px doll'; c.width = Math.ceil(L.BW * r); c.height = Math.ceil(L.BH * r);
+    c.style.cssText = 'width:' + c.width * px + 'px;height:' + c.height * px + 'px;margin:' + L.BY * unit + 'px ' + (48 - L.BX - L.BW) * unit + 'px ' + (48 - L.BY - L.BH) * unit + 'px ' + L.BX * unit + 'px';
+    let held = 0; const draw = (pose) => { x.clearRect(0, 0, c.width, c.height); x.drawImage(doll(name, pose, r), 0, 0); }; draw('idle');
+    c.breathe = (n) => { if (!held) draw(n ? 'idle2' : 'idle'); };
+    c.act = (pose, ms) => { clearTimeout(held); draw(pose); held = ms ? setTimeout(() => { held = 0; draw('idle'); }, ms) : 1; };
+    live.add(c); return c;
+  }
+  let beat = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { beat++; for (const c of live) if (c.isConnected) { c.seen = true; c.breathe(beat % 2); } else if (c.seen) live.delete(c); }, 520);
+  // Part of a drawing: x0, y0 and size are in drawing units.
+  function crop(name, pose, x0, y0, w, h, css, fine) {
+    const r = css / w * (fine || 1) , c = document.createElement('canvas'), k = doll(name, pose, r); c.className = 'px'; c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext('2d').drawImage(k, Math.round((L.BX - x0) * r), Math.round((L.BY - y0) * r)); c.style.width = css + 'px'; c.style.height = css * h / w + 'px'; return c;
+  }
+  const HEAD = { moth: [8, -9, 34], odo: [7, -1, 36] };
+  const face = (name, css) => { const [x, y, w] = HEAD[name] || [10, 0, 30]; return crop(name, 'idle', x, y, w, w, css, css < 40 ? 1.5 : 0.75); };
+
   function sprite(name, scale) {
+    if (isDoll(name)) return scale < 2.8 ? face(name, 18 * scale) : actor(name, scale / 2);
     const c = document.createElement('canvas'), pad = A.frames[name][2] ? 1 : 0; c.className = 'px'; c.width = c.height = S + pad * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; tile(name, x, pad, pad);
     c.style.width = c.style.height = c.width * scale + 'px'; if (pad) c.style.margin = -scale + 'px'; return c;
   }
@@ -44,5 +69,5 @@
     spikes: 'M2 21l4-15 4 15zM8 21l4-19 4 19zM14 21l4-15 4 15z',
   };
   const icon = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + P[n] + '"/></svg>';
-  g.Art = { ready, sprite, tile, flat, icon, has: (n) => !!A.frames[n] };
+  g.Art = { ready, sprite, doll, isDoll, crop, face, tile, flat, icon, has: (n) => !!A.frames[n] };
 })(window);

@@ -1,6 +1,9 @@
 // The player's save: heroes, levels, gear, stage progress and rewards. No drawing in here.
 (function (g) {
   const D = g.DATA, S = g.STORY;
+  // How tough enemies are across the whole game. Health sets how long fights last, damage how much each hit hurts.
+  // The damage a team takes in a fight follows the two multiplied together: 0.6 x 0.39 is about a quarter.
+  const DIFFICULTY = { hp: 0.6, dmg: 0.39 };
   const HARD = 2.1, CAP = [10, 20, 30, 40, 50];
   const HARD_SETS = ['knot', 'oil', 'pockets', 'gold', 'motley', 'mono'];
 
@@ -25,7 +28,7 @@
   const chapterOpen = (sv, ch) => open(sv, LIST.find((s) => s.ch === ch).id);
   const chapterStars = (sv, ch, hard) => LIST.filter((s) => s.ch === ch).reduce((n, s) => n + count(starsOf(sv, s.id, hard)), 0);
   const factor = (st, hard) => st.k * (hard ? HARD : 1);
-  const recommended = (st, hard) => hard ? Math.round((st.ch === 1 ? 800 + st.n * 65 : 1750 + st.n * 80) / 10) * 10 : st.power;
+  const recommended = (st, hard) => Math.round((hard ? (st.ch === 1 ? 800 + st.n * 65 : 1750 + st.n * 80) : st.power) * Math.sqrt(DIFFICULTY.hp * DIFFICULTY.dmg) / 10) * 10;
 
   // ---------- heroes ----------
   const xpNeed = (lv) => 50 + 30 * lv;
@@ -89,7 +92,7 @@
   // ---------- playing a stage ----------
   function battle(sv, id, hard, team = sv.team) {
     const st = stage(id), k = factor(st, hard);
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill })), waves: st.waves, scale: { hp: k * 0.62, dmg: k }, trap: !!st.trap, dark: st.dark, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp, dmg: k * DIFFICULTY.dmg }, trap: !!st.trap, dark: st.dark, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
     const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };

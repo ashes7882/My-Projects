@@ -6,19 +6,27 @@
   const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'], pell: ['#6b4710', '#a5761c'], quill: ['#2c2c2a', '#5b5b56'] };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
   const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, mix = (a, b, t) => a + (b - a) * t;
-  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 18; const tx = tmp.getContext('2d');
+  const tmp = document.createElement('canvas'), tx = tmp.getContext('2d'), L = g.DOLLS;
+  // Which pose a hero is in as a card plays out, and when the blow lands.
+  const ACT = { bash: [[0, 'wind'], [0.42, 'strike'], [0.86, 'idle']], wall: [[0, 'guard']], gate: [[0, 'cast'], [0.42, 'strike']], needle: [[0, 'wind'], [0.27, 'strike']], drop: [[0, 'wind'], [0.08, 'strike'], [0.44, 'wind']], burst: [[0, 'cast'], [0.66, 'strike']], flame: [[0, 'cast']], heart: [[0, 'cast']], sun: [[0, 'cast'], [0.56, 'strike']], sunder: [[0, 'wind'], [0.36, 'strike']], horn: [[0, 'idle'], [0.12, 'cast']], oath: [[0, 'wind'], [0.18, 'strike'], [0.3, 'wind'], [0.36, 'strike'], [0.56, 'wind'], [0.64, 'strike']], blot: [[0, 'wind'], [0.28, 'strike']], pen: [[0, 'strike']], page: [[0, 'cast'], [0.4, 'strike']] };
+  const LANDS = { bash: 0.48, gate: 0.5, needle: 0.34, drop: 0.5, burst: 0.24, flame: 0.55, sun: 0.55, sunder: 0.46, oath: 0.2, blot: 0.5, page: 0.6 };
+  const FOUL = { atk: [[0, 'wind'], [0.4, 'strike']], sweep: [[0, 'wind'], [0.38, 'strike']], guard: [[0, 'guard']], summon: [[0, 'cast'], [0.36, 'strike'], [0.7, 'idle']], fray: [[0, 'wind'], [0.26, 'strike'], [0.72, 'idle']], snuff: [[0, 'cast']] };
+  const when = (list, p) => { let r = list[0][1]; for (const [t, n] of list) if (p >= t) r = n; return r; };
+  const HELD = { hammer: 1, sword: 1, axe: 1, pen: 1, feather: 1, feather2: 1 }, PROP = { shield: 'bigshield', spear: 'bigneedle', staff: 'lamp' };
 
   const VILLAIN = {};
 
   // One frame of a move. p runs 0 to 1 and the blow lands near p = 0.5.
   function stage(x, W, H, o, tick) {
+    let now = 0;
     const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = (o.foes || []).length;
     const spr = (name, cx, foot, s, k = {}) => { // sprite standing with its feet at (cx, foot)
-      if (!A.has(name)) return;
-      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 18, 18); A.tile(name, tx, 1, 1);
-      if (k.tint) { tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, 18, 18); }
-      x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(Math.round(cx), Math.round(foot)); x.rotate(k.rot || 0); x.scale((k.flip ? -1 : 1) * s * (k.sx || 1), s * (k.sy || 1));
-      x.drawImage(tmp, -9, k.mid ? -9 : -17); x.restore();
+      if (HELD[name] || (name === 'staff' && !o.villain)) return; // people carry their own things now
+      const id = PROP[name] || name, r = s / 3; let pose = k.pose;
+      if (!pose) { const hit = (o.hits || []).find((h) => h.hero === name); pose = PROP[name] ? 'idle' : o.villain ? (name === o.art ? when(FOUL[o.move], now) : hit && now > 0.5 ? (hit.blocked ? 'guard' : 'hurt') : 'idle') : name === o.hero ? when(ACT[o.move], now) : (o.foes || []).includes(name) && now > LANDS[o.move] ? 'hurt' : o.move === 'wall' ? 'guard' : (o.move === 'heart' || o.move === 'horn') && now > 0.45 ? 'happy' : 'idle'; }
+      let img = A.doll(id, pose, r); if (k.tint) { tmp.width = img.width; tmp.height = img.height; tx.drawImage(img, 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, tmp.width, tmp.height); img = tmp; }
+      x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(Math.round(cx), Math.round(foot)); x.rotate((k.rot || 0) * (PROP[name] ? 1 : 0.35)); x.scale((k.flip ? -1 : 1) * (k.sx || 1), k.sy || 1);
+      x.drawImage(img, Math.round((L.BX - 24) * r), Math.round((L.BY - (k.mid ? 23 : 46)) * r)); x.restore();
     };
     const box = (cx, cy, s, c) => { x.fillStyle = c; x.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), Math.ceil(s), Math.ceil(s)); };
     const line = (x1, y1, x2, y2, c, w) => { if (!(w >= 0.5)) return; const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
@@ -31,9 +39,9 @@
     const quake = (q, s) => { if (q > 0 && q < 1) x.translate(Math.round(Math.sin(q * 60) * s * (1 - q)), Math.round(Math.cos(q * 47) * s * (1 - q))); };
 
     const arc = (cx, cy, r, a0, a1, t, c) => { for (let i = 0; i <= 30 * t; i++) { const a = mix(a0, a1, i / 30), w = 2 + 7 * Math.sin((i / 30) * Math.PI); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
-    if (o.villain) { const kit = { x, W, H, o, tick, ground, spr, box, line, spray, star, ring, quake, jolt, hot, arc }; return (p) => VILLAIN[o.move](p, kit); }
+    if (o.villain) { const kit = { x, W, H, o, tick, ground, spr, box, line, spray, star, ring, quake, jolt, hot, arc }; return (p) => { now = p; VILLAIN[o.move](p, kit); }; }
 
-    return {
+    const moves = {
       bash(p) { // wind up, charge, hammer down
         const back = out(seg(p, 0, 0.3)), go = inn(seg(p, 0.3, 0.48)), q = seg(p, 0.48, 0.95), reach = fx(0) - 15 * big + 8;
         quake(q, 3); foes(() => ({ dx: out(q) * 14 + jolt(q), rot: out(q) * 0.25, tint: hot(q) }));
@@ -143,7 +151,8 @@
         x.fillStyle = '#ffb52e'; x.beginPath(); x.arc(sx, sy, 20 * grow + 60 * q * (1 - q), 0, 7); x.fill(); x.fillStyle = '#fff6cf'; x.beginPath(); x.arc(sx, sy, 13 * grow + 50 * q * (1 - q), 0, 7); x.fill();
         if (q > 0) { x.globalAlpha = Math.max(0, 0.95 - q * 2.4); x.fillStyle = '#fff6cf'; x.fillRect(-20, -20, W + 40, H + 40); x.globalAlpha = 1; ring(sx, sy, 200 * q, '#ffe28a', 4); }
       },
-    }[o.move];
+    };
+    return (p) => { now = p; moves[o.move](p); };
   }
 
   // The boss's moves. It strikes from the right at the heroes on the left.
