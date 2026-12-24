@@ -37,5 +37,5 @@
     spikes: 'M2 21l4-15 4 15zM8 21l4-19 4 19zM14 21l4-15 4 15z',
   };
   const icon = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + P[n] + '"/></svg>';
-  g.Art = { ready, sprite, icon, has: (n) => !!(A && A.frames[n]), tile(name) { return sprite(name, 1); }, TINT };
+  g.Art = { ready, sprite, icon, has: (n) => !!(A && A.frames[n]), tile(name, x, dx, dy) { const f = A.frames[name]; x.drawImage(img, f[0], f[1], f[2], f[3], dx, dy, 16, 16); }, TINT };
 })(window);

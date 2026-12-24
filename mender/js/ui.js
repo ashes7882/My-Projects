@@ -21,13 +21,24 @@
     const b = h('div', 'bar'), t = h('h2', '', title);
     b.append(t);
     if (run) b.append(h('div', 'thread', A.icon('coin') + run.thread), btn('', 'Patches', openPatches));
-    b.append(btn('', window.Sound.on ? 'Sound on' : 'Sound off', (x) => { x.textContent = window.Sound.toggle() ? 'Sound on' : 'Sound off'; }));
+    b.append(btn('', 'Menu', openMenu));
     return b;
   }
   function popup(title, node) {
     const d = h('div'); d.append(h('h2', '', title), node, btn('btn', 'Close', () => { sheet.hidden = true; }));
     sheet.replaceChildren(d); sheet.hidden = false;
     sheet.onclick = (e) => { if (e.target === sheet) sheet.hidden = true; };
+  }
+  function openMenu() {
+    const d = h('div'); d.style.cssText = 'display:grid;gap:14px';
+    d.append(btn('btn', 'How to play', openHelp), btn('btn alt', window.Sound.on ? 'Sound: on' : 'Sound: off', (x) => { x.textContent = window.Sound.toggle() ? 'Sound: on' : 'Sound: off'; }),
+      btn('btn alt', 'Title screen <small>Saved. A fight in progress starts over</small>', () => { sheet.hidden = true; titleScreen(); }));
+    popup('Menu', d);
+  }
+  // A view of the room across the top of a page.
+  function strip(names, scale, extra) {
+    const s = h('div', 'strip'), c = h('div', 'cast'); c.append(...names.map((n) => A.sprite(n, scale))); if (extra) c.insertAdjacentHTML('beforeend', extra);
+    s.append(room(run.seed + 50 + run.row), c); return s;
   }
   function openPatches() {
     const dl = h('dl');
@@ -54,13 +65,14 @@
     const x = c.getContext('2d'), r = new window.RNG(seed); x.imageSmoothingEnabled = false;
     const wallRows = 3;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wall = j < wallRows, name = wall ? (j === wallRows - 1 ? 'wall' : 'wall') : 'floor' + (r.next() < 0.8 ? 1 : 2 + r.int(3));
-      if (A.has(name)) { x.drawImage(A.tile(name), i * T, j * T); continue; }
+      const wall = j < wallRows, name = wall ? 'wall' + (r.next() < 0.7 ? 1 : 2) : 'floor' + (r.next() < 0.93 ? 1 : 2 + r.int(2));
+      if (A.has(name)) { A.tile(name, x, i * T, j * T); continue; }
       x.fillStyle = wall ? '#54483f' : ['#4a413a', '#4d443d', '#463d37'][r.int(3)]; x.fillRect(i * T, j * T, T, T);
       x.fillStyle = '#0003';
       if (wall) { x.fillRect(i * T, j * T + 7, T, 1); x.fillRect(i * T, j * T + 15, T, 1); x.fillRect(i * T + 4, j * T, 1, 7); x.fillRect(i * T + 12, j * T + 8, 1, 7); }
       else { x.fillRect(i * T, j * T, T, 1); x.fillRect(i * T, j * T, 1, T); if (r.next() < 0.12) x.fillRect(i * T + 4 + r.int(6), j * T + 5 + r.int(6), 4, 1); }
     }
+    if (A.has('door')) { A.tile('door', x, 7 * T, 2 * T); for (const i of [4, 10]) A.tile('banner', x, i * T, T); for (const i of [0, 14]) A.tile('grate', x, i * T, 2 * T); }
     x.fillStyle = '#0006'; x.fillRect(0, wallRows * T, W * T, 4);
     for (const px of [2, W - 3]) { // torchlight
       const gx = px * T + 8, gy = 1.6 * T, l = x.createRadialGradient(gx, gy, 2, gx, gy, 62);
@@ -88,7 +100,7 @@
   const NODE = { fight: ['sword', 'Fight'], elite: ['skull', 'Elite'], shop: ['coin', 'Tinker'], rest: ['camp', 'Rest'], event: ['ask', 'Unknown'], boss: ['crown', 'The Castellan'] };
   function mapScreen() {
     const m = h('div', 'map'), open = R.choices(run), last = R.ROWS - 1;
-    const pos = (r, c) => { const n = run.map[r].length; return [n === 1 ? 50 : 18 + (64 * c) / (n - 1) + (((r * 7 + c * 5) % 5) - 2) * 1.3, r === last ? 10 : 92 - (r * 76) / (last - 1) + 0.0001]; };
+    const pos = (r, c) => { const n = run.map[r].length; return [n === 1 ? 50 : 18 + (64 * c) / (n - 1) + (((r * 7 + c * 5) % 5) - 2) * 1.3, r === last ? 9 : 91 - (r * 64) / (last - 1)]; };
     let s = '';
     run.map.forEach((row, r) => row.forEach((n, c) => n.to.forEach((to) => {
       const [x1, y1] = pos(r, c), [x2, y2] = pos(r + 1, to), live = r === run.row && c === run.col;
@@ -121,10 +133,10 @@
       btn('btn alt push', 'Skip and take 15 thread', () => { run.thread += 15; back(); })));
   }
   function restScreen() {
-    const done = () => { run.stage = 'map'; go(); }, art = h('div', 'art', A.icon('camp'));
+    const done = () => { run.stage = 'map'; go(); }, art = strip(['odo', 'wren', 'moth'], 4, '<div class="fire">' + A.icon('camp') + '</div>');
     const list = []; D.HEROES.forEach((d, i) => d.skills.forEach((s, j) => list.push({ temper: i + '-' + j })));
     const temper = () => show(bar('Campfire'), page('Temper a skill', 'It stays 30% stronger for the rest of the run.', ...list.map((o) => pick(o, () => { R.take(run, o); done(); }))));
-    show(bar('Campfire'), page('A quiet corner', 'The fire is already lit. You try not to wonder by whom.', art,
+    show(bar('Campfire'), art, page('A quiet corner', 'The fire is already lit. You try not to wonder by whom.',
       btn('btn', 'Rest <small>Everyone heals 35%</small>', () => { snd('heal'); R.healAll(run, 0.35); done(); }),
       btn('btn alt', 'Temper a skill <small>Make one skill 30% stronger</small>', temper)));
   }
@@ -132,24 +144,23 @@
     const items = run.shop.map((o) => { const b = pick(o, () => { run.thread -= o.price; R.take(run, o); run.shop = run.shop.filter((x) => x !== o); go(); }, o.price); b.disabled = run.thread < o.price; return b; });
     const heal = btn('btn alt', 'Bandages for 25 thread <small>Everyone heals 25%</small>', () => { run.thread -= 25; R.healAll(run, 0.25); snd('heal'); go(); });
     heal.disabled = run.thread < 25 || run.party.every((p) => p.hp >= p.max);
-    show(bar('The Tinker'), page('Buttons, thread, favours', 'Nothing here is stolen, the Tinker says, before you ask.', ...items, heal, btn('btn push', 'Leave', () => { run.stage = 'map'; delete run.shop; go(); })));
+    show(bar('The Tinker'), strip(['barrel', 'tinker', 'anvil'], 4), page('Buttons, thread, favours', 'Nothing here is stolen, the Tinker says, before you ask.', ...items, heal, btn('btn push', 'Leave', () => { run.stage = 'map'; delete run.shop; go(); })));
   }
   function eventScreen() {
     const ev = D.EVENTS[run.event];
-    show(bar('Unknown'), page(ev.name, ev.text, h('div', 'art', A.icon('ask')), ...ev.options.map((o, i) => {
+    show(bar('Unknown'), strip([ev.art], 6), page(ev.name, ev.text, ...ev.options.map((o, i) => {
       const b = btn('btn' + (i ? ' alt' : ''), o.label + '<small>' + o.note + '</small>', () => {
         const said = R.chooseEvent(run, i); save();
-        show(bar('Unknown'), page(ev.name, said, btn('btn push', 'Continue', go)));
+        show(bar('Unknown'), strip([ev.art], 6), page(ev.name, said, btn('btn push', 'Continue', go)));
       });
       b.disabled = !!o.cost && run.thread < o.cost; return b;
     })));
   }
   function endScreen() {
     const won = run.stage === 'won'; if (won) stat('wins', 1); snd(won ? 'win' : 'lose');
-    const cast = h('div', 'art'); cast.append(A.sprite(won ? 'wren' : 'castellan', 6));
-    show(bar(won ? 'Victory' : 'Defeat'), page(won ? 'The Keep is mended' : 'The thread runs out',
+    show(bar(won ? 'Victory' : 'Defeat'), strip(won ? ['odo', 'wren', 'moth'] : ['grave', 'grave', 'grave'], 5), page(won ? 'The Keep is mended' : 'The thread runs out',
       won ? 'The Castellan folds like old cloth. Beyond the gate, the next world is drawn in black and white.' : 'You fell in room ' + (run.row + 1) + ' of ' + R.ROWS + ', after ' + run.fights + (run.fights === 1 ? ' fight' : ' fights') + '. The next Mender will pick up where you frayed.',
-      cast, h('p', '', 'Patches sewn: ' + (run.patches.length + Object.values(run.temper).reduce((a, b) => a + b, 0))),
+      h('p', '', 'Patches sewn: ' + (run.patches.length + Object.values(run.temper).reduce((a, b) => a + b, 0))),
       btn('btn push', 'New run', () => { run = R.newRun((Math.random() * 2 ** 32) >>> 0); stat('runs', 1); go(); }), btn('btn alt', 'Title screen', titleScreen)));
   }
 
@@ -171,7 +182,7 @@
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.body.append(A.sprite(hero ? d.id : u.kind, hero ? 3 : d.boss ? 5 : d.elite ? 4 : 3.5));
+      o.body.append(A.sprite(hero ? d.id : u.kind, hero ? 4 : d.boss ? 7 : d.elite ? 6 : 4.5));
       if (hero) el.append(o.tags, o.body, h('div', 'name', d.name), o.bar, o.pips);
       else { el.append(o.intent, o.tags, o.body, h('div', 'name', d.name), o.bar); el.onclick = () => { if (!busy && b.enemies.find((e) => e.uid === u.uid).alive) { target = u.uid; snd('tap'); refresh(); } }; }
       (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
@@ -204,7 +215,7 @@
     function face(el, c) {
       const s = b.stats(c), d = D.HEROES[c.hero];
       el.className = el.className.replace(/ r\d| ult/g, '') + (c.skill === 2 ? ' ult' : ' r' + c.rank);
-      el.style.setProperty('--c', ['#8fb3d3', '#e39a86', '#f0cd7c'][c.hero]); el.style.setProperty('--c2', 'var(--' + d.id + ')');
+      el.style.setProperty('--c', ['#8fb3d3', '#e39a86', '#c79bd6'][c.hero]); el.style.setProperty('--c2', 'var(--' + d.id + ')');
       const top = h('div', 'top'); top.append(A.sprite(d.id, 1.75));
       el.replaceChildren(top); el.insertAdjacentHTML('beforeend', A.icon(s.icon) + '<div class="num">' + (s.dmg || s.shield || s.heal || s.healAll) + '</div>' + (c.skill < 2 ? '<div class="rank">' + 'x'.repeat(c.rank) + '</div>' : ''));
       el.setAttribute('aria-label', d.name + ', ' + s.name + (c.skill < 2 ? ', rank ' + c.rank : ', ultimate'));
@@ -217,7 +228,7 @@
         if (!el) { el = h('button', 'card'); el.type = 'button'; el.style.transform = 'translate(' + hand.clientWidth + 'px,0)'; hand.append(el); cards.set(c.uid, el); grip(el, c.uid); el.getBoundingClientRect(); }
         face(el, c);
       });
-      snap.forEach((c) => {}); lay();
+      lay();
     }
     function grip(el, uid) { // tap to read, tap again to play, drag sideways to move, drag up to play
       let sx, sy, drag = false, from, base;
@@ -248,7 +259,7 @@
     }
 
     // --- text under the field ---
-    const say = (t, s) => { info.innerHTML = '<div><b>' + t + '</b></div><div>' + s + '</div>'; };
+    const say = (t, s, em) => { info.innerHTML = '<div><b>' + t + '</b>' + (em ? '<em>' + em + '</em>' : '') + '</div><div>' + s + '</div>'; };
     function describe(c) {
       const w = b.weaveWith(c.hero), s = b.stats(c, w), out = [];
       if (s.dmg) out.push(s.dmg + ' damage to ' + (s.all ? 'all enemies' : 'one enemy'));
@@ -256,7 +267,7 @@
       if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll);
       if (s.taunt) out.push('taunts'); if (s.stunAll) out.push('stuns all enemies');
       let t = out.join(', '); t = t[0].toUpperCase() + t.slice(1) + '.';
-      return [s.name, t + ' <em>' + (w === 'solid' ? 'Finishes a solid weave.' : w === 'patchwork' ? 'Finishes a patchwork weave.' : 'Tap again to play.') + '</em>'];
+      return [s.name, t, w === 'solid' ? 'Solid weave. Tap to play' : w === 'patchwork' ? 'Patchwork weave. Tap to play' : 'Tap again to play'];
     }
     function refresh() {
       if (!b.foes().some((e) => e.uid === target)) target = b.foes().length ? b.foes()[0].uid : null;
@@ -306,7 +317,7 @@
         else if (e.t === 'act') { twitch(o.body, 'lunge-d'); if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
-        else if (e.t === 'enrage') { snd('trap'); await banner('The Castellan comes undone', 900); }
+        else if (e.t === 'enrage') { snd('trap'); if (A.has('castellan2')) o.body.replaceChildren(A.sprite('castellan2', 7)); twitch(field, 'shake'); await banner('The Castellan comes undone', 900); }
         else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); await banner(e.result === 'win' ? 'Room cleared' : 'Your heroes fall', 1000); }
       }
     }

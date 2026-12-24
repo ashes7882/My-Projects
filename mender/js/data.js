@@ -18,7 +18,7 @@
       ult: { name: 'Thousand Threads', icon: 'burst', target: 'enemy', dmg: 85 },
     },
     {
-      id: 'moth', name: 'Moth', role: 'Lamplighter', max: 84, color: '#e2b84f',
+      id: 'moth', name: 'Moth', role: 'Lamplighter', max: 84, color: '#8e4fa3',
       skills: [
         { name: 'Cinder Moths', icon: 'flame', target: 'enemies', dmg: [9, 15, 25] },
         { name: 'Warm Light', icon: 'heart', target: 'ally', heal: [13, 22, 20], healAllFrom: 3 },
@@ -31,9 +31,9 @@
   // rally = strengthen all enemies, fray = knock a rank off your best cards.
   const ENEMIES = {
     rat: { name: 'Cellar Rat', hp: 58, moves: [{ k: 'atk', v: 23 }, { k: 'atk', v: 23 }, { k: 'atk', v: 34 }] },
-    bones: { name: 'Bone Guard', hp: 88, moves: [{ k: 'atk', v: 31 }, { k: 'guard', v: 25 }, { k: 'atk', v: 39 }] },
+    bones: { name: 'Hollow Guard', hp: 88, moves: [{ k: 'atk', v: 31 }, { k: 'guard', v: 25 }, { k: 'atk', v: 39 }] },
     hexer: { name: 'Hexer', hp: 68, moves: [{ k: 'sweep', v: 16 }, { k: 'rally', v: 4 }, { k: 'sweep', v: 18 }, { k: 'fray', v: 1 }] },
-    ogre: { name: 'Gate Ogre', hp: 280, elite: true, moves: [{ k: 'atk', v: 52 }, { k: 'sweep', v: 26 }, { k: 'rally', v: 6 }, { k: 'atk', v: 70 }] },
+    ogre: { name: 'Gate Cyclops', hp: 280, elite: true, moves: [{ k: 'atk', v: 52 }, { k: 'sweep', v: 26 }, { k: 'rally', v: 6 }, { k: 'atk', v: 70 }] },
     mimic: { name: 'Mimic', hp: 230, elite: true, moves: [{ k: 'atk', v: 47 }, { k: 'fray', v: 2 }, { k: 'sweep', v: 34 }, { k: 'guard', v: 40 }] },
     castellan: {
       name: 'The Castellan', hp: 646, boss: true,
@@ -71,7 +71,7 @@
 
   const EVENTS = [
     {
-      id: 'loom', name: 'The Hungry Loom', text: 'A loom works by itself in an empty hall. It is weaving something, and it is short on thread. Yours would do.',
+      id: 'loom', art: 'loom', name: 'The Hungry Loom', text: 'A loom works by itself in an empty hall. It is weaving something, and it is short on thread. Yours would do.',
       options: [
         { label: 'Feed it blood', note: 'Everyone loses 20% health. Gain a rare patch.', do: { hurt: 0.2, patch: 'rare' } },
         { label: 'Feed it thread', note: 'Lose 30 thread. Gain a patch.', cost: 30, do: { patch: 'any' } },
@@ -79,14 +79,14 @@
       ],
     },
     {
-      id: 'well', name: 'The Stitched Well', text: 'Somebody sewed this well shut. Something below is knocking politely.',
+      id: 'well', art: 'well', name: 'The Stitched Well', text: 'Somebody sewed this well shut. Something below is knocking politely.',
       options: [
         { label: 'Cut the stitches', note: 'Half the time, everyone heals 40%. Otherwise, everyone loses 12%.', do: { gamble: true } },
         { label: 'Pull the loose thread', note: 'Gain 35 thread.', do: { thread: 35 } },
       ],
     },
     {
-      id: 'armour', name: 'An Empty Suit', text: 'A suit of armour kneels in the corridor and offers you its own breastplate.',
+      id: 'armour', art: 'armour', name: 'An Empty Suit', text: 'A suit of armour kneels in the corridor and offers you its own breastplate.',
       options: [
         { label: 'Take the plate', note: 'Gain Thick Wool. Everyone loses 10% health.', do: { give: 'wool', hurt: 0.1 } },
         { label: 'Kneel with it', note: 'Everyone heals 20%.', do: { heal: 0.2 } },

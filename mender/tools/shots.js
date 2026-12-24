@@ -17,10 +17,10 @@ const { chromium } = require('playwright'); const path = require('path');
     const n0 = await pg.evaluate(() => __battle.actions), bx = await card.boundingBox();
     await pg.mouse.move(bx.x + 20, bx.y + 40); await pg.mouse.down(); await pg.mouse.move(bx.x + 125, bx.y + 44, { steps: 6 }); await pg.mouse.up();
     await pg.waitForTimeout(200); await idle(); console.log('drag: actions', n0, '->', await pg.evaluate(() => __battle.actions));
-    await pg.reload(); console.log('continue offered after reload:', await pg.locator('text=Continue').count());
+    await pg.click('text=Menu'); await shot('4b-menu'); await pg.reload(); console.log('continue offered after reload:', await pg.locator('text=Continue').count());
   } else {
     await pg.goto(url + '?fast'); await pg.click('text=New run');
-    const seen = {}; let rooms = 0, end = false; const until = Date.now() + 50000;
+    const seen = {}; let rooms = 0, end = false; const until = Date.now() + 40000;
     while (Date.now() < until && !end) {
       const what = await pg.evaluate(() => { // plays a random card when it can
         const q = (s) => document.querySelector(s);
@@ -36,6 +36,7 @@ const { chromium } = require('playwright'); const path = require('path');
         if (/mended|runs out/.test(what)) end = true; else await pg.locator('.page button:not([disabled])').first().click();
       } else await pg.waitForTimeout(12);
     }
+    if (!end) console.log('stopped at', await pg.evaluate(() => (window.__battle ? 'turn ' + __battle.turn : '') + ' ' + localStorage.getItem('mender.run').slice(0, 60)));
     console.log('run finished:', end, '| rooms', rooms, '| screens', Object.keys(seen).join(', '));
   }
   console.log(mode, errs.length ? 'ERRORS ' + errs.join('\n') : 'no page errors'); await br.close();
