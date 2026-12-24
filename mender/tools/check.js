@@ -1,11 +1,11 @@
 // Drives the real game in a browser. Usage: node tools/check.js <outdir> <part>
 //   first: a new player's first stage   campaignA to campaignD: five stages each, on Auto   ink: the dark, Quill, chapters   hub: heroes, gear, prep
-//   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   frames: cut-in stills
+//   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   hd: the cards up close   frames: cut-in stills
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const [out, part] = process.argv.slice(2), url = 'file://' + path.resolve(__dirname, '../index.html');
   const br = await chromium.launch(); let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n); };
-  const pg = await br.newPage({ viewport: part === 'small' ? { width: 360, height: 640 } : { width: 390, height: 780 } }); pg.setDefaultTimeout(9000);
+  const pg = await br.newPage({ viewport: part === 'small' ? { width: 360, height: 640 } : { width: 390, height: 780 } , deviceScaleFactor: part === 'hd' ? 3 : 1 }); pg.setDefaultTimeout(9000);
   pg.on('pageerror', (e) => { bad++; console.log('ERROR', e.message, (e.stack || '').split('\n')[1]); });
   const shot = (n) => pg.screenshot({ path: out + '/' + n + '.png' }), ready = () => pg.waitForFunction(() => !document.querySelector('#app.busy'));
   const seed = async (n, extra, q) => { // a save that has cleared the first n stages, upgraded as a normal player would
@@ -66,6 +66,11 @@ const { chromium } = require('playwright'); const path = require('path');
       const k = await pg.evaluate(() => { const b = __battle; b.actions = 3; const i = b.hand.findIndex((c) => c.hero === 4 && c.skill === 1); if (i >= 0) return i; b.hand[0] = { uid: b.hand[0].uid, hero: 4, skill: 1, rank: 2 }; return 0; });
       const r = await pg.evaluate((k) => { const b = __battle, before = b.hand.filter((_, i) => i !== k).reduce((n, c) => n + (c.skill < 2 ? 2 ** (c.rank - 1) : 0), 0); b.play(k); return [before, b.hand.reduce((n, c) => n + (c.skill < 2 ? 2 ** (c.rank - 1) : 0), 0)]; }, k); ok('Redraw makes the hand stronger', r[1] > r[0]);
       await pg.evaluate(() => __game.heroes()); await shot('79-heroes'); await pg.evaluate(() => __game.hero(4)); await shot('80-quill');
+    },
+    async hd() { // close look at the cards at a phone's real resolution
+      await seed(8, 'sv.team=[1,2,3]'); await start('1-6'); await ready(); await pg.waitForTimeout(500); await shot('90-hand');
+      const sharp = await pg.evaluate(() => [...document.querySelectorAll('.card .art')].every((c) => c.width >= c.clientWidth * Math.min(3, devicePixelRatio))); ok('card art is drawn at full screen resolution', sharp);
+      await pg.locator('.hand .card').nth(2).click(); await pg.waitForTimeout(300); await shot('91-picked');
     },
     async small() {
       await seed(9); await shot('50-map'); await pg.evaluate(() => __game.prep('1-10')); await shot('51-prep'); await pg.click('.foot2 >> text=Start'); await skip(); await pg.waitForSelector('.field'); await ready(); await pg.waitForTimeout(250); await shot('52-boss'); ok('no sideways scroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

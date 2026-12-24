@@ -116,7 +116,7 @@
 
     // --- hand ---
     // Cards are wide and overlap like a held hand; the one you pick comes to the front.
-    const width = () => Math.min(92, hand.clientWidth * 0.235);
+    const width = () => Math.min(92, hand.clientWidth * 0.235, (hand.clientHeight - 6) * 92 / 154);
     const step = (w) => Math.min(w + 4, (hand.clientWidth - w) / Math.max(1, order.length - 1));
     const slotX = (i, w) => { const s = step(w); return (hand.clientWidth - (s * (order.length - 1) + w)) / 2 + i * s; };
     function lay() {
@@ -127,8 +127,8 @@
       const s = b.stats(c), d = D.HEROES[c.hero];
       el.className = el.className.replace(/ r\d| ult/g, '') + (c.skill === 2 ? ' ult' : ' r' + c.rank);
       el.style.setProperty('--c', K.HUES[c.hero]); el.style.setProperty('--c2', 'var(--' + d.id + ')');
-      const pose = c.skill === 2 ? 'cast' : s.dmg ? 'strike' : c.hero === 0 ? 'guard' : 'cast', [ox, oy] = { strike: [15, -1], cast: [9, -3], guard: [11, 0] }[pose], art = A.crop(d.id, pose, ox, oy - (d.id === 'moth' ? 7 : 0), 46, 52, 92, 0.5); art.classList.add('art');
-      el.replaceChildren(art); el.insertAdjacentHTML('beforeend', (c.skill < 2 ? '<div class="rank">' + A.icon('star').repeat(c.rank) + '</div>' : '<div class="rank">' + A.icon('crown') + '</div>') + '<div class="val">' + A.icon(s.icon) + '<div class="num">' + (s.dmg || s.shield || s.heal || s.healAll || '+' + (s.lift || s.might)) + '</div></div>');
+      const look = c.hero + s.icon + c.rank; if (el.dataset.look !== look) { el.dataset.look = look; el.replaceChildren(window.HD.cardEl(d.id, s.icon, c.rank, c.skill === 2), h('div', 'val')); }
+      el.lastChild.innerHTML = A.icon(s.icon) + '<span class="num">' + (s.dmg || s.shield || s.heal || s.healAll || '+' + (s.lift || s.might)) + '</span>';
       el.setAttribute('aria-label', d.name + ', ' + s.name + (c.skill < 2 ? ', rank ' + c.rank : ', ultimate'));
     }
     function setHand(snap, eaten, from) {
@@ -269,6 +269,7 @@
       clearTimeout(robot.t); if (!K.auto) return;
       robot.t = setTimeout(() => { if (!K.auto || b.over || !field.isConnected) return; if (busy) return; if (!K.sheet.hidden) return robot(); sel = null; act(() => window.Auto.act(b, window.Auto.choose(b))); }, 300 * K.speed());
     }
+    window.HD.warm(b.heroes.filter((x) => !x.out).map((x) => D.HEROES[x.i]));
     b.heroes.filter((x) => !x.out).forEach(addUnit); b.enemies.forEach(addUnit);
     say(o_.title, 'Shuffling your cards.');
     if (window.__resize) removeEventListener('resize', window.__resize); window.__resize = () => { if (hand.isConnected) lay(); }; addEventListener('resize', window.__resize);
