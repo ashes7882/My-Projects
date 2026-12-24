@@ -179,6 +179,187 @@
         ],
       },
     ],
+  }, {
+    id: 2, name: 'The Ink', dark: true, stages: [
+      {
+        name: 'Through the Tear', place: 'paper', waves: [['inkling', 'comma'], ['foldbat', 'inkling']], k: 4.1, turns: 8, power: 790, sets: ['wick', 'quilt'],
+        blurb: 'Nobody has drawn the light yet.',
+        before: [
+          [null, 'It is not dark in the Ink, exactly. Nobody has drawn the light yet.'],
+          ['wren', 'Moth. Your lamp.'],
+          ['moth', "It's lit. There's just nothing here for it to land on."],
+          ['odo', 'My hands have gone grey.'],
+          ['pell', 'Mine too. Only at the edges.'],
+          ['wren', "Stay close to the thread. It's the only red thing in here, so it's the only thing that's ours."],
+          ['moth', "Things in the dark don't like being looked at. So. We'll look at them."],
+        ],
+        after: [
+          ['wren', 'They come apart like wet paper.'],
+          ['pell', "They are paper. This one has writing on it. It says, \"Onions, mostly.\""],
+          ['odo', "...That's what I said. In the yard. Word for word."],
+          ['wren', 'Then somebody has been writing us down.'],
+        ],
+      },
+      {
+        name: 'The Paper Field', place: 'paper', waves: [['foldbat', 'hatch'], ['comma', 'comma', 'inkling']], k: 3.7, turns: 8, power: 830, sets: ['wick', 'thorn'],
+        blurb: 'The trees have been labelled, in case they forget.',
+        before: [
+          ['pell', 'This tree has "TREE" written on it.'],
+          ['moth', 'In case it forgets.'],
+          ['odo', "I know this field. It's the one south of the Keep. It went missing the night of the Rip."],
+          ['wren', "It didn't go missing. It came loose. And somebody picked it up."],
+        ],
+        after: [
+          ['odo', "Whoever drew this missed nothing. There's the wall. There's the dent I put in the wall."],
+          ['wren', 'How did you put a dent in a wall?'],
+          ['odo', 'Eleven years is a long time to guard a gate.'],
+        ],
+      },
+      {
+        name: 'Someone Unfinished', place: 'paper', waves: [['hatch', 'inkling'], ['squid', 'comma']], k: 4.3, turns: 8, power: 870, sets: ['bobbin', 'dye'], joins: 4,
+        blurb: 'There is somebody standing on the thread.',
+        before: [
+          [null, 'Somebody is standing on the thread, just past the edge of the light.'],
+          ['quill0', "Don't light me. Please. I'm not done."],
+          ['wren', 'Not done with what?'],
+          ['quill0', 'Being drawn. Look behind you.'],
+        ],
+        after: [
+          ['wren', "You haven't got a face."],
+          ['quill0', 'He ran out of page. He does the important parts first. Hands, usually.'],
+          ['wren', 'Who does?'],
+          ['quill0', "The Copyist. He writes down everything the Rip takes, so it won't be lost. Once it's written, the real one fades."],
+          ['odo', 'And who were you?'],
+          ['quill0', "I don't know. That was on the next page."],
+          ['wren', 'Hold still.'],
+          [null, 'It takes her four stitches. Two eyes, and something that could turn into a smile.'],
+          ['quill', 'Oh. ...Is that what you all look like?'],
+          [null, 'Quill joins you.'],
+        ],
+      },
+      {
+        name: 'The Inkwell', place: 'paper', waves: [['inkling', 'inkling'], ['squid', 'foldbat'], ['squid', 'squid']], k: 3.6, turns: 11, power: 910, sets: ['oil', 'eye'],
+        blurb: 'A lake with no bottom, and something stirring it.',
+        before: [
+          ['quill', 'A woman came this way, before you. She had thread like yours.'],
+          ['wren', 'What did she want?'],
+          ['quill', 'She asked him for something. He never gives anything back. But she stayed for a long time.'],
+          ['moth', 'Keep walking, both of you. The lake is drinking my lamp.'],
+        ],
+        after: [
+          ['moth', "Half the oil's gone. We can't stay in here for ever."],
+          ['pell', 'How long have we got?'],
+          ['moth', 'Longer than you think. Shorter than you\'d like. Same as always.'],
+        ],
+      },
+      {
+        name: 'The People on the Road', place: 'road', waves: [['comma', 'footnote'], ['copygate']], k: 3.9, turns: 12, power: 940, sets: ['thorn', 'quilt'], elite: true,
+        blurb: 'A road, a gate, and a crowd of drawings, knocking.',
+        before: [
+          [null, 'A road. A gate. A crowd of drawings stands in front of it, knocking.'],
+          ['odo', 'No.'],
+          ['quill', "They've been knocking since page one. It's all he wrote for them."],
+          ['pell', "Odo. That's our gate."],
+          ['odo', "It's a drawing of our gate."],
+          ['wren', 'Then open it.'],
+        ],
+        after: [
+          [null, 'Odo puts his shoulder to it. It is only ink. It weighs exactly as much as it ever did.'],
+          [null, 'The knocking stops.'],
+          ['traveller', 'Took you long enough, Warden.'],
+          ['odo', 'Yes. It did.'],
+          [null, 'They go through one at a time. As each one passes, a little colour comes back.'],
+          [null, 'Wren says nothing. She holds the other side of the gate.'],
+        ],
+      },
+      {
+        name: 'The Margins', place: 'page', waves: [['footnote', 'comma', 'comma'], ['hatch', 'foldbat'], ['footnote', 'hatch']], k: 3.9, turns: 11, power: 980, sets: ['pockets', 'loose'],
+        blurb: 'Someone has been leaving notes along the edge.',
+        before: [
+          ['quill', "This is the margin. Nothing's meant to happen here."],
+          ['wren', "There's sewing on the edge of the paper. Tiny. It's letters."],
+          ['odo', 'What does it say?'],
+          ['wren', '"Dropped a stitch here. L." ...L for Linnet. That\'s my mother.'],
+        ],
+        after: [
+          ['wren', "Here's another one. \"If you are reading this, go home.\""],
+          ['pell', "That's sensible advice."],
+          ['wren', "\"If you are Wren, you won't. So mind the Proofreader. He's thorough.\""],
+        ],
+      },
+      {
+        name: 'The Proofreader', place: 'page', waves: [['hatch', 'comma'], ['proof']], k: 5, turns: 12, power: 1030, sets: ['gold', 'bobbin'], elite: true,
+        blurb: 'He has found a mistake. It is you.',
+        before: [
+          ['proof', 'Error. Error. This one is in colour.'],
+          ['pell', "We're only visiting."],
+          ['proof', 'You are not in the text. Things that are not in the text are removed.'],
+          ['quill', "He used to cross me out. Every morning. I'd have to start again from the feet."],
+          ['wren', 'Not today.'],
+        ],
+        after: [
+          ['proof', 'Correction... noted.'],
+          ['quill', "He dropped his list. It's everyone who never got finished."],
+          ['quill', "I'm the last line. It just says, \"A boy with a quill, running.\""],
+          ['wren', 'Running from what?'],
+          ['quill', "It doesn't say. I think I was running to somewhere. I'd like it to be that."],
+        ],
+      },
+      {
+        name: 'The Long Paragraph', place: 'page', waves: [['footnote', 'foldbat', 'comma'], ['squid', 'hatch'], ['footnote', 'squid', 'inkling']], k: 3.9, turns: 12, power: 1080, sets: ['motley', 'knot'],
+        blurb: 'It has no full stops. People get lost in it.',
+        before: [
+          ['quill', 'The next part has no full stops. People get lost in it.'],
+          ['odo', 'How do you get out of a sentence with no end?'],
+          ['moth', 'Same way you get out of any conversation, dear. You keep nodding, and you walk.'],
+        ],
+        after: [
+          [null, 'And they walked, and the words went by on both sides like hedges, and nobody spoke, because anything they said was written down in front of them before they had finished saying it, and then'],
+          [null, 'they were out.'],
+          ['pell', 'I would like never to do that again.'],
+        ],
+      },
+      {
+        name: 'The Unlit Library', place: 'library', waves: [['hatch', 'hatch', 'comma'], ['footnote', 'squid'], ['bookworm']], k: 4.5, turns: 15, power: 1130, sets: ['mono', 'wick'], elite: true,
+        blurb: 'Every name that ever came loose, and one naked flame.',
+        before: [
+          ['quill', 'Everyone the Rip ever took is on these shelves.'],
+          ['moth', 'And all of it dry as a biscuit. If I light this place properly, it burns. Every name in here.'],
+          ['wren', 'Then keep it low. We only need to see what is trying to eat us.'],
+        ],
+        after: [
+          ['moth', "That's the first time in my life I've turned a lamp down on purpose."],
+          ['wren', "This one has my mother's name on it. Linnet, volume nine."],
+          [null, 'It is empty. Every page has been taken out, very neatly, with scissors.'],
+        ],
+      },
+      {
+        name: 'The Copyist', place: 'library', waves: [['copyist']], k: 5.1, turns: 16, power: 1190, sets: ['gold', 'motley'], boss: true,
+        blurb: 'He would like you to stop touching things.',
+        before: [
+          ['copyist', "Please don't touch anything. It's the only copy."],
+          ['wren', "They're people."],
+          ['copyist', 'They were people. People fade. I watched a whole town forget its own name in one night. So I wrote it down.'],
+          ['copyist', 'The world is not being destroyed. It is being lost. There is a difference, and the difference is me.'],
+          ['wren', 'Where is my mother?'],
+          ['copyist', 'Volume nine. She offered me a trade. ...Those are remarkable stitches. Hold out your hands. I shall need both.'],
+        ],
+        after: [
+          ['copyist', 'If I stop writing, who will remember them?'],
+          ['quill', "We will. I think that's what the faces are for."],
+          [null, 'He puts down the pen. All along the shelves, the books begin to breathe.'],
+          [null, 'On the last desk is a drawing of a woman with a needle. The ink is still wet.'],
+          ['linnet', "You've got tall."],
+          ['wren', 'Mum.'],
+          ['wren', "We're getting you out. And then we'll find out what tore the sky, and we'll..."],
+          ['linnet', "Wren. Look at the edges. You know what a tear looks like. That's a straight line."],
+          ['wren', "...It isn't torn. Somebody cut it."],
+          [null, 'Linnet puts her scissors down on the desk.'],
+          ['linnet', 'Yes. I did.'],
+          [null, 'End of Chapter 2.'],
+        ],
+      },
+    ],
   }];
-  g.STORY = { CHAPTERS, NEXT: { name: 'The Ink', text: 'Chapter 2 is not written yet. It is a world drawn in black and white, where you only see what your light touches.' } };
+  g.STORY = { CHAPTERS, NEXT: { name: 'The Cut', text: 'Chapter 3 is not written yet. Wren has a question for her mother.' } };
 })(typeof window !== 'undefined' ? window : globalThis);

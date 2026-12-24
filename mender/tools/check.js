@@ -1,5 +1,5 @@
 // Drives the real game in a browser. Usage: node tools/check.js <outdir> <part>
-//   first: a new player's first stage   campaignA / campaignB: stages 1-5 / 6-10 on Auto   hub: heroes, gear, prep
+//   first: a new player's first stage   campaignA to campaignD: five stages each, on Auto   ink: the dark, Quill, chapters   hub: heroes, gear, prep
 //   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   frames: cut-in stills
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const path = require('path');
   pg.on('pageerror', (e) => { bad++; console.log('ERROR', e.message, (e.stack || '').split('\n')[1]); });
   const shot = (n) => pg.screenshot({ path: out + '/' + n + '.png' }), ready = () => pg.waitForFunction(() => !document.querySelector('#app.busy'));
   const seed = async (n, extra, q) => { // a save that has cleared the first n stages, upgraded as a normal player would
-    await pg.goto(url + (q || '')); await pg.evaluate(([n, extra]) => { const G = Game, sv = G.newSave(); sv.seed = 42; for (const st of G.LIST.slice(0, n)) { sv.seen['b' + st.id] = 1; G.finish(sv, st.id, false, { over: 'win', turn: 4, fallen: 0 }); for (const i of sv.team) { G.equipBest(sv, i); while (sv.tome > 2 && G.study(sv, i) >= 0); G.train(sv, i, 0); } } new Function('sv', 'G', extra || '')(sv, G); localStorage.setItem('mender.save', JSON.stringify(sv)); }, [n, extra]); await pg.reload(); await pg.click('text=Continue');
+    await pg.goto(url + (q || '')); await pg.evaluate(([n, extra]) => { const G = Game, sv = G.newSave(); sv.seed = 42; for (const st of G.LIST.slice(0, n)) { sv.seen['b' + st.id] = 1; G.finish(sv, st.id, false, { over: 'win', turn: 4, fallen: 0 }); for (const i of sv.team) { G.equipBest(sv, i); while (sv.tome > 2 && G.study(sv, i) >= 0); G.train(sv, i, 0); G.ascend(sv, i); } } new Function('sv', 'G', extra || '')(sv, G); localStorage.setItem('mender.save', JSON.stringify(sv)); }, [n, extra]); await pg.reload(); await pg.click('text=Continue');
   };
   const skip = async () => { while (await pg.locator('.skip').count()) await pg.locator('.skip').click(); };
   const start = async (id) => { await pg.evaluate((i) => __game.prep(i), id); await pg.click('.foot2 >> text=Start'); await skip(); await pg.waitForSelector('.field'); };
@@ -23,13 +23,13 @@ const { chromium } = require('playwright'); const path = require('path');
     async campaign(from, to) {
       await seed(from, 'localStorage.setItem("mender.auto","on")', '?fast'); let tries = 0; const t0 = Date.now();
       for (let n = from; n < to; n++) {
-        const id = '1-' + (n + 1); let won = false;
-        if (n >= 7) await pg.evaluate(() => { __game.save.team = [0, 2, 3]; });
-        while (!won && tries < 25) { tries++; await start(id); await pg.waitForFunction(() => document.querySelector('.talk') || document.querySelector('.page'), null, { timeout: 25000 }); await skip(); await pg.waitForSelector('.page h1'); won = /clear/.test(await pg.textContent('.page h1')); if (won && [0, 2, 9].includes(n)) { await pg.waitForTimeout(700); await shot('2' + n + '-result'); }
-          await pg.evaluate(() => { const sv = __game.save, G = Game; for (const i of sv.team) { G.equipBest(sv, i); while (sv.tome && G.study(sv, i) >= 0); for (const k of [0, 1]) G.train(sv, i, k); } }); }
+        const id = await pg.evaluate((i) => Game.LIST[i].id, n); let won = false;
+        if (n >= 7) await pg.evaluate((n) => { __game.save.team = n > 12 ? [[1, 2, 4], [0, 3, 4]][n % 2] : [0, 2, 3]; }, n);
+        while (!won && tries < 14) { tries++; await start(id); await pg.waitForFunction(() => document.querySelector('.talk') || document.querySelector('.page'), null, { timeout: 25000 }); await skip(); await pg.waitForSelector('.page h1'); won = /clear/.test(await pg.textContent('.page h1')); if (won && [0, 2, 9, 12, 19].includes(n)) { await pg.waitForTimeout(700); await shot('2' + n + '-result'); }
+          await pg.evaluate(() => { const sv = __game.save, G = Game; for (const i of sv.team) { G.equipBest(sv, i); G.ascend(sv, i); while (sv.tome && G.study(sv, i) >= 0); for (const k of [0, 1]) G.train(sv, i, k); } }); }
         ok(id + ' cleared through the screens', won);
       }
-      await pg.evaluate(() => __game.storyMap()); await shot('2x-map-' + to); if (to === 10) { ok('hard mode opens', !(await pg.locator('.seg button:has-text("Hard") .ic').count())); await pg.click('.seg >> text=Hard'); ok('hard stage 1 is playable', await pg.locator('.stage.open').count()); }
+      await pg.evaluate(() => __game.storyMap()); await shot('2x-map-' + to); if (to % 10 === 0) { ok('hard mode opens', !(await pg.locator('.seg button:has-text("Hard") .ic').count())); await pg.click('.seg >> text=Hard'); ok('hard stage 1 is playable', await pg.locator('.stage.open').count()); }
       console.log('fights', tries, 'in', Math.round((Date.now() - t0) / 1000) + 's');
     },
     async hub() {
@@ -53,6 +53,20 @@ const { chromium } = require('playwright'); const path = require('path');
       await pg.click('text=Auto'); await pg.waitForSelector('.cutin'); await pg.waitForTimeout(420); await shot('44-auto'); await pg.click('.bar >> text=Auto', { force: true });
       await pg.waitForFunction(() => !document.querySelector('#app.busy'), null, { timeout: 25000 }); await pg.click('.bar >> text=Menu'); await pg.click('text=Leave this fight'); ok('leaving returns to the stage page', await pg.locator('.page >> text=Your team').count());
     },
+    async ink() {
+      await seed(10); await shot('70-map-ready'); ok('continue opens the newest chapter', await pg.evaluate(() => __game.chap === 2)); await pg.click('.turn.prev'); ok('back to chapter 1', await pg.evaluate(() => __game.chap === 1 && !document.body.classList.contains('ink'))); await shot('71-map-one'); await pg.click('.turn.next');
+      await pg.evaluate(() => { __game.save.seen = {}; __game.prep('2-3'); }); await seed(12, 'sv.seen={};sv.team=[0,1,2]'); await pg.evaluate(() => __game.prep('2-3')); await shot('72-prep'); await pg.click('.foot2 >> text=Start'); for (let i = 0; i < 2; i++) await pg.click('.talk'); await pg.waitForTimeout(400); await shot('73-talk'); await skip(); await pg.waitForSelector('.field'); await ready(); await pg.waitForTimeout(300); await shot('74-dark');
+      ok('every enemy starts hidden', await pg.evaluate(() => [...document.querySelectorAll('.foe')].every((f) => f.classList.contains('dark') && f.querySelector('.intent').textContent === '?' && f.querySelector('.name').textContent === 'Something')));
+      await pg.locator('.foe').first().click(); ok('hidden enemy panel gives nothing away', (await pg.textContent('#sheet')).includes('cannot see')); await pg.click('#sheet >> text=Close');
+      const play = async (pick) => { const i = await pg.evaluate((src) => __battle.hand.findIndex(new Function('c', 'return ' + src)), pick); if (i < 0) return false; const id = await pg.evaluate((i) => { const c = __battle.hand[i], s = __battle.stats(c); return DATA.HEROES[c.hero].name + ', ' + s.name; }, i); const el = pg.locator('.hand .card[aria-label^="' + id + '"]').first(); await el.click(); await el.click(); await pg.waitForTimeout(250); await ready(); return true; };
+      await pg.evaluate(() => { __battle.enemies.forEach((e) => { e.hp = e.max = 900; }); }); const one = await play('c.hero === 1'); ok('a hit lights only its target', !one || (await pg.locator('.foe.dark').count()) === (await pg.locator('.foe').count()) - 1); await shot('75-one-lit');
+      const lamp = await play('c.hero === 2'); ok('an Ember card lights them all', !lamp || (await pg.locator('.foe.dark').count()) === 0); await shot('76-lit');
+      await pg.evaluate(() => { __battle.enemies.forEach((e) => { e.intent = { name: 'x', k: 'snuff', v: 1 }; }); }); await pg.click('text=End turn', { force: true }); await pg.waitForTimeout(400); await pg.waitForFunction(() => !document.querySelector('#app.busy'), null, { timeout: 20000 }); ok('snuffing hides them again', (await pg.locator('.foe.dark').count()) === (await pg.locator('.foe').count()));
+      await seed(19, 'sv.team=[1,2,4]'); await start('2-10'); await ready(); await pg.waitForTimeout(200); await shot('77-boss-dark'); await play('c.hero === 2'); await shot('78-boss-lit');
+      const k = await pg.evaluate(() => { const b = __battle; b.actions = 3; const i = b.hand.findIndex((c) => c.hero === 4 && c.skill === 1); if (i >= 0) return i; b.hand[0] = { uid: b.hand[0].uid, hero: 4, skill: 1, rank: 2 }; return 0; });
+      const r = await pg.evaluate((k) => { const b = __battle, before = b.hand.filter((_, i) => i !== k).reduce((n, c) => n + (c.skill < 2 ? 2 ** (c.rank - 1) : 0), 0); b.play(k); return [before, b.hand.reduce((n, c) => n + (c.skill < 2 ? 2 ** (c.rank - 1) : 0), 0)]; }, k); ok('Redraw makes the hand stronger', r[1] > r[0]);
+      await pg.evaluate(() => __game.heroes()); await shot('79-heroes'); await pg.evaluate(() => __game.hero(4)); await shot('80-quill');
+    },
     async small() {
       await seed(9); await shot('50-map'); await pg.evaluate(() => __game.prep('1-10')); await shot('51-prep'); await pg.click('.foot2 >> text=Start'); await skip(); await pg.waitForSelector('.field'); await ready(); await pg.waitForTimeout(250); await shot('52-boss'); ok('no sideways scroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await pg.evaluate(() => __game.hero(3)); await shot('53-hero'); ok('no sideways scroll, hero', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.page').scrollWidth <= innerWidth));
@@ -63,15 +77,19 @@ const { chromium } = require('playwright'); const path = require('path');
         const c = document.createElement('canvas'), x = c.getContext('2d'), out = []; c.width = 195; c.height = 105;
         const run = (o) => { const t = performance.now(); for (let i = 0; i <= 60; i++) { const p = i / 60; x.setTransform(1, 0, 0, 1, 0, 0); Cutin.backdrop(x, 195, 105, o, i); Cutin.stage(x, 195, 105, o, i)(p); } const ms = (performance.now() - t) / 61; if (ms > 12) out.push(o.move + ' ' + ms.toFixed(1) + 'ms'); };
         for (const d of DATA.HEROES) for (const s of [...d.skills, d.ult]) for (const rank of [1, 2, 3]) for (const n of [1, 2, 3]) run({ hero: d.id, move: s.icon, rank, ult: s === d.ult, foes: ['rat', 'bat', 'ghost'].slice(0, n), allies: ['odo', 'wren', 'moth', 'pell'].filter((a, i) => i < n || a === d.id) });
-        for (const move of ['atk', 'sweep', 'guard', 'summon', 'fray']) for (const angry of [false, true]) for (const n of [1, 2, 3]) run({ villain: true, angry, art: 'castellan', weapon: 'sword', move, big: true, hits: ['odo', 'wren', 'moth'].slice(0, n).map((hero, i) => ({ hero, blocked: i === 0 })) }); return out;
+        for (const move of ['atk', 'sweep', 'guard', 'summon', 'fray', 'snuff']) for (const angry of [false, true]) for (const n of [1, 2, 3]) run({ villain: true, angry, art: 'castellan', weapon: 'sword', move, big: true, hits: ['odo', 'wren', 'moth'].slice(0, n).map((hero, i) => ({ hero, blocked: i === 0 })) }); return out;
       }); ok('every animation runs to its last frame' + (slow.length ? ', slow: ' + slow : ''), !slow.length);
       await pg.evaluate(() => {
         const M = [['sunder', 2, ['bones'], []], ['horn', 3, [], ['odo', 'moth', 'pell']], ['oath', 1, ['castellan'], [], 1]], wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;display:grid;grid-template-columns:repeat(5,390px);gap:4px;width:1970px;align-content:start';
         for (const [move, rank, foes, allies, ult] of M) for (const p of [0.2, 0.38, 0.5, 0.66, 0.8]) { const W = 195, H = 75 + (ult ? 30 : 0), c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'width:390px;image-rendering:pixelated'; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const o = { hero: 'pell', move, rank, foes, allies, ult: !!ult }, k = Math.floor(p * 30); Cutin.backdrop(x, W, H, o, k); Cutin.stage(x, W, H, o, k)(p); wrap.append(c); } document.body.append(wrap);
       }); await pg.setViewportSize({ width: 1970, height: 530 }); await shot('60-pell');
+      await pg.evaluate(() => { document.body.lastElementChild.remove(); const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;inset:0;z-index:99;background:#555;display:grid;grid-template-columns:repeat(5,390px);gap:4px;width:1970px;align-content:start'; const H3 = ['odo', 'wren', 'quill'].map((hero, i) => ({ hero, blocked: i === 0 })), V = (move, angry, hits) => ({ villain: true, ink: true, angry, art: angry ? 'copyist2' : 'copyist', weapon: angry ? 'feather2' : 'feather', minion: 'inkling', move, hits: hits || [], big: move === 'atk' || move === 'sweep' });
+        const M = [{ hero: 'quill', move: 'blot', rank: 2, foes: ['hatch'], allies: [] }, { hero: 'quill', move: 'pen', rank: 3, foes: [], allies: [] }, { hero: 'quill', move: 'page', rank: 1, ult: true, foes: ['squid', 'comma', 'footnote'], allies: [] }, V('atk', false, H3.slice(1, 2)), V('sweep', true, H3), V('snuff', false), V('snuff', true), V('summon', false), V('fray', true), V('guard', false)];
+        for (const o of M) for (const p of [0.22, 0.4, 0.52, 0.66, 0.85]) { const W = 195, H = 75 + (o.ult || o.big ? 30 : 0), c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'width:390px;image-rendering:pixelated'; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const k = Math.floor(p * 30); Cutin.backdrop(x, W, H, o, k); Cutin.stage(x, W, H, o, k)(p); wrap.append(c); } document.body.append(wrap); });
+      await pg.setViewportSize({ width: 1970, height: 1720 }); await shot('61-ink');
     },
   };
-  parts.campaignA = () => parts.campaign(0, 5); parts.campaignB = () => parts.campaign(5, 10);
+  parts.campaignA = () => parts.campaign(0, 5); parts.campaignB = () => parts.campaign(5, 10); parts.campaignC = () => parts.campaign(10, 15); parts.campaignD = () => parts.campaign(15, 20);
   try { await parts[part](); } catch (e) { bad++; console.log('STOPPED', e.message.split('\n')[0]); await shot('99-' + part); }
   console.log(bad ? bad + ' problems' : 'all good'); await br.close();
 })();

@@ -46,10 +46,20 @@
       ],
       ult: { name: 'Oathbreaker', icon: 'oath', target: 'enemy', dmg: 78, weaken: 2, pierce: true },
     },
+    {
+      id: 'quill', name: 'Quill', role: 'Unfinished', type: 'tide', max: 88, atk: 100, def: 100, color: '#8a8a86',
+      bio: 'A drawing somebody ran out of page for. Has a face now, and is getting used to it.',
+      skills: [
+        { name: 'Blot', icon: 'blot', target: 'enemy', dmg: [15, 24, 40], dull: 2 },
+        { name: 'Redraw', icon: 'pen', target: 'hand', lift: [1, 2, 3], selfShield: [6, 10, 16] },
+      ],
+      ult: { name: 'Blank Page', icon: 'page', target: 'enemies', dmg: 32, dull: 2, erase: true },
+    },
   ];
 
   // Moves: atk = one hero, sweep = every hero, guard = shield self,
-  // rally = strengthen all enemies, fray = knock ranks off your best cards.
+  // rally = strengthen all enemies, fray = knock ranks off your best cards,
+  // summon = call a minion, snuff = put out every light (in the dark chapters).
   const ENEMIES = {
     rat: { name: 'Cellar Rat', type: 'thorn', hp: 58, moves: [{ name: 'Bite', k: 'atk', v: 23 }, { name: 'Bite', k: 'atk', v: 23 }, { name: 'Gnaw', k: 'atk', v: 34 }] },
     slime: { name: 'Yard Slime', type: 'tide', hp: 72, moves: [{ name: 'Slap', k: 'atk', v: 20 }, { name: 'Harden', k: 'guard', v: 22 }, { name: 'Splash', k: 'sweep', v: 13 }] },
@@ -62,9 +72,26 @@
     squire: { name: 'Pell', art: 'pell', type: 'ember', hp: 250, elite: true, moves: [{ name: 'Sunder', k: 'atk', v: 32 }, { name: 'High Guard', k: 'guard', v: 45 }, { name: 'Battle Cry', k: 'rally', v: 5 }, { name: 'Oathbreaker', k: 'atk', v: 43 }] },
     ogre: { name: 'Gate Cyclops', type: 'thorn', hp: 280, elite: true, moves: [{ name: 'Smash', k: 'atk', v: 38 }, { name: 'Stomp', k: 'sweep', v: 26 }, { name: 'Roar', k: 'rally', v: 6 }, { name: 'Crushing Blow', k: 'atk', v: 50 }] },
     castellan: {
-      name: 'The Castellan', type: 'tide', angryType: 'ember', hp: 646, boss: true,
+      name: 'The Castellan', type: 'tide', angryType: 'ember', hp: 646, boss: true, minion: 'rat', weapon: 'sword',
+      angryArt: 'castellan2', angryWeapon: 'axe', angryText: 'The Castellan comes undone',
       moves: [{ name: "Warden's Blade", k: 'atk', v: 42 }, { name: 'Wide Cleave', k: 'sweep', v: 29 }, { name: 'Bar the Gate', k: 'guard', v: 43 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
       enraged: [{ name: 'Red Harvest', k: 'sweep', v: 36 }, { name: 'Rip the Seams', k: 'fray', v: 2 }, { name: "Headsman's Fall", k: 'atk', v: 52 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
+    },
+    // ---- the Ink
+    inkling: { name: 'Inkling', type: 'tide', hp: 62, moves: [{ name: 'Drip', k: 'atk', v: 24 }, { name: 'Pool', k: 'guard', v: 20 }, { name: 'Drip', k: 'atk', v: 24 }] },
+    comma: { name: 'Loose Comma', type: 'ember', hp: 48, moves: [{ name: 'Nip', k: 'atk', v: 26 }, { name: 'Pause', k: 'fray', v: 1 }, { name: 'Nip', k: 'atk', v: 30 }] },
+    foldbat: { name: 'Folded Bat', type: 'thorn', hp: 50, moves: [{ name: 'Paper Cut', k: 'atk', v: 28 }, { name: 'Flutter', k: 'snuff', v: 1 }, { name: 'Flock', k: 'sweep', v: 14 }] },
+    hatch: { name: 'Crosshatch', type: 'thorn', hp: 74, moves: [{ name: 'Scratch', k: 'atk', v: 31 }, { name: 'Shade In', k: 'rally', v: 4 }, { name: 'Scratch', k: 'atk', v: 31 }] },
+    squid: { name: 'Blot Squid', type: 'tide', hp: 80, moves: [{ name: 'Spray', k: 'sweep', v: 16 }, { name: 'Ink Cloud', k: 'snuff', v: 1 }, { name: 'Lash', k: 'atk', v: 34 }] },
+    footnote: { name: 'Footnote', type: 'ember', hp: 78, moves: [{ name: 'Sting', k: 'atk', v: 33 }, { name: 'See Below', k: 'guard', v: 26 }, { name: 'Small Print', k: 'sweep', v: 17 }] },
+    copygate: { name: 'The Copied Gate', type: 'thorn', hp: 290, elite: true, moves: [{ name: 'Stay Out', k: 'guard', v: 44 }, { name: 'Drop', k: 'atk', v: 42 }, { name: 'Every Knock', k: 'sweep', v: 27 }, { name: 'Drop', k: 'atk', v: 48 }] },
+    proof: { name: 'The Proofreader', type: 'ember', hp: 330, elite: true, moves: [{ name: 'Strike Out', k: 'atk', v: 50 }, { name: 'Delete', k: 'fray', v: 2 }, { name: 'Red Pencil', k: 'sweep', v: 36 }, { name: 'Lights Out', k: 'snuff', v: 1 }] },
+    bookworm: { name: 'The Bookworm', type: 'tide', hp: 300, elite: true, moves: [{ name: 'Lights Out', k: 'snuff', v: 1 }, { name: 'Devour', k: 'atk', v: 46 }, { name: 'Coil', k: 'guard', v: 40 }, { name: 'Shelf Fall', k: 'sweep', v: 30 }] },
+    copyist: {
+      name: 'The Copyist', type: 'thorn', angryType: 'tide', hp: 660, boss: true, minion: 'inkling', weapon: 'feather', ink: true,
+      angryArt: 'copyist2', angryWeapon: 'feather2', angryText: 'The Copyist turns the page',
+      moves: [{ name: 'Take It Down', k: 'atk', v: 42 }, { name: 'Snuff the Lamp', k: 'snuff', v: 1 }, { name: 'Long Sentence', k: 'sweep', v: 29 }, { name: 'First Draft', k: 'summon', v: 1 }, { name: 'Close the Book', k: 'guard', v: 40 }],
+      enraged: [{ name: 'Strike Through', k: 'sweep', v: 34 }, { name: 'Edit', k: 'fray', v: 2 }, { name: 'Full Stop', k: 'atk', v: 52 }, { name: 'Snuff the Lamp', k: 'snuff', v: 1 }, { name: 'Second Draft', k: 'summon', v: 1 }],
     },
   };
 
@@ -81,6 +108,7 @@
     pockets: { name: 'Deep Pocket', icon: 'chest', text: 'Hold 1 more card.' },
     gold: { name: 'Gold Thread', icon: 'crown', text: 'Rank 3 cards are 35% stronger.' },
     motley: { name: 'Motley', icon: 'sun', text: 'Patchwork weaves also give everyone 1 ultimate charge.' },
+    wick: { name: 'Lamp Wick', icon: 'flame', text: 'In the dark, enemies start each wave already lit.' },
     mono: { name: 'Single Cloth', icon: 'up', text: 'Solid weaves refund 1 action, once per turn.' },
   };
   const SLOTS = [

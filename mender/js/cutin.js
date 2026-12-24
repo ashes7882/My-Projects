@@ -3,10 +3,10 @@
 (function (g) {
   const A = g.Art, PX = 2;
   let on = true; try { on = localStorage.getItem('mender.cutins') !== 'off'; } catch (e) {}
-  const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'], pell: ['#6b4710', '#a5761c'] };
+  const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'], pell: ['#6b4710', '#a5761c'], quill: ['#2c2c2a', '#5b5b56'] };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
   const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, mix = (a, b, t) => a + (b - a) * t;
-  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 16; const tx = tmp.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 18; const tx = tmp.getContext('2d');
 
   const VILLAIN = {};
 
@@ -15,10 +15,10 @@
     const ground = H - 10, big = o.ult ? 4 : 3, hx = W * 0.24, n = (o.foes || []).length;
     const spr = (name, cx, foot, s, k = {}) => { // sprite standing with its feet at (cx, foot)
       if (!A.has(name)) return;
-      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 16, 16); A.tile(name, tx, 0, 0);
-      if (k.tint) { tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, 16, 16); }
+      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 18, 18); A.tile(name, tx, 1, 1);
+      if (k.tint) { tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = k.tint; tx.fillRect(0, 0, 18, 18); }
       x.save(); x.globalAlpha = k.alpha === undefined ? 1 : k.alpha; x.translate(Math.round(cx), Math.round(foot)); x.rotate(k.rot || 0); x.scale((k.flip ? -1 : 1) * s * (k.sx || 1), s * (k.sy || 1));
-      x.drawImage(tmp, -8, k.mid ? -8 : -16); x.restore();
+      x.drawImage(tmp, -9, k.mid ? -9 : -17); x.restore();
     };
     const box = (cx, cy, s, c) => { x.fillStyle = c; x.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), Math.ceil(s), Math.ceil(s)); };
     const line = (x1, y1, x2, y2, c, w) => { if (!(w >= 0.5)) return; const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
@@ -93,6 +93,27 @@
         who.forEach((a, i) => spr(a, at[i], ground - Math.sin(seg(p, 0.35, 0.8) * Math.PI) * 5, big)); spr('staff', lx + 24, ground - 24 - 8 * up, big * 0.9, { mid: true }); spr(o.hero, lx, ground, big, { rot: -0.06 * up });
         for (const ax of at) for (let i = 0; i < 4 + o.rank * 2; i++) { const t = seg(p, 0.28 + i * 0.04, 0.72 + i * 0.04); if (!t || t >= 1) continue; const cx = ax - 20 + (i * 13) % 42, cy = ground - 4 - t * 48; x.globalAlpha = 1 - t * t; x.fillStyle = i % 2 ? '#a6e86f' : '#fff3c4'; x.fillRect(cx - 1, cy - 4, 3, 9); x.fillRect(cx - 4, cy - 1, 9, 3); x.globalAlpha = 1; }
       },
+      blot(p) { // flicks a great drop of ink that sticks
+        const back = out(seg(p, 0, 0.26)), fl = seg(p, 0.28, 0.5), q = seg(p, 0.5, 1), tx0 = fx(0), ty = ground - 24; quake(q, 3);
+        foes(() => ({ dx: jolt(q), tint: hot(q) || (q > 0.35 ? '#0008' : undefined) })); spr('pen', hx + mix(10 - 14 * back, 28, seg(p, 0.26, 0.34)), ground - 28 - 8 * back, big * 0.8, { mid: true, rot: mix(-0.7 * back, 0.7, seg(p, 0.26, 0.34)) }); spr(o.hero, hx, ground, big, { rot: mix(-0.14 * back, 0.2, seg(p, 0.26, 0.36)) });
+        if (fl > 0 && fl < 1) { const bx = mix(hx + 30, tx0, fl), by = ty - 26 * Math.sin(fl * Math.PI); for (let i = 0; i < 6; i++) box(bx - i * 6, by + i * 1.5, 13 - i * 2, '#0a0a0a'); box(bx + 2, by - 3, 3, '#fff'); }
+        if (q) { const r = 12 + o.rank * 4; for (let i = 0; i < 16 + o.rank * 5; i++) { const a = i * 2.399, d = r * out(seg(q, 0, 0.3)) * (0.3 + (i * 7 % 10) / 12); box(tx0 + Math.cos(a) * d, ty + Math.sin(a) * d * 0.85, 9 - (i % 4) * 2, '#0a0a0a'); } for (let i = 0; i < 5; i++) { const w = tx0 - 14 + i * 7, l = 22 * seg(q, 0.2, 1) * (0.5 + (i * 3 % 5) / 6); x.fillStyle = '#0a0a0a'; x.fillRect(w, ty + 8, 4, l); } box(tx0 - 5, ty - 8, 4, '#fff'); }
+      },
+      pen(p) { // draws better cards in the air
+        const n2 = Math.max(1, o.rank), c = W * 0.26; spr(o.hero, c, ground, big, { rot: 0.05 * Math.sin(p * 30) });
+        let px = c + 24, py = ground - 30;
+        for (let i = 0; i < n2; i++) { const t = seg(p, 0.15 + i * 0.16, 0.42 + i * 0.16), cx = W * (n2 === 1 ? 0.68 : 0.52 + 0.19 * i), cy = H / 2 - 2, w = 26, hh = 38; if (!t) continue; const done2 = seg(p, 0.42 + i * 0.16, 0.6 + i * 0.16);
+          if (done2) { x.fillStyle = done2 < 0.4 ? '#fff' : '#f1e3c6'; x.fillRect(cx - w / 2, cy - hh / 2, w, hh); x.fillStyle = ['#d8432b', '#e9b23c', '#5d89b3'][i]; x.fillRect(cx - w / 2, cy - hh / 2, w, 13); for (let j = 0; j < 2; j++) { line(cx - 6 + j * 9, cy + 6, cx - 1 + j * 9, cy + 12, '#d8432b', 2); line(cx - 1 + j * 9, cy + 6, cx - 6 + j * 9, cy + 12, '#d8432b', 2); } if (done2 < 0.7) star(cx, cy, 10 + 26 * done2, '#fff5c9'); }
+          const per = 2 * (w + hh), at = (d) => { d = Math.min(d, per - 0.01); return d < w ? [cx - w / 2 + d, cy - hh / 2] : d < w + hh ? [cx + w / 2, cy - hh / 2 + d - w] : d < 2 * w + hh ? [cx + w / 2 - (d - w - hh), cy + hh / 2] : [cx - w / 2, cy + hh / 2 - (d - 2 * w - hh)]; };
+          for (let d = 0; d < per * t; d += 2) { const [a, b2] = at(d); box(a, b2, 3, done2 ? '#0a0a0a' : '#fff'); } if (t < 1) [px, py] = at(per * t); }
+        spr('pen', px + 9, py - 10, big * 0.75, { mid: true });
+      },
+      page(p) { // everything is wiped back to white
+        const up = out(seg(p, 0, 0.3)), wipe = inn(seg(p, 0.34, 0.6)), q = seg(p, 0.6, 1); quake(q, 6); spr(o.hero, hx, ground - 10 * up * (1 - wipe), big, { rot: -0.1 * up }); spr('pen', hx + 24, ground - 40 - 16 * up, big, { mid: true, rot: -0.3 * up });
+        foes(() => ({ dx: jolt(q), tint: q && q < 0.5 ? '#0a0a0a' : undefined, alpha: q ? 1 - 0.35 * Math.sin(q * Math.PI) : 1 }));
+        if (wipe && q < 0.75) { x.globalAlpha = q ? 1 - q / 0.75 : 1; x.fillStyle = '#f4f4ee'; const edge = mix(W, W * 0.4, wipe); x.fillRect(edge, 0, W, H); for (let j = 0; j < H; j += 5) x.fillRect(edge - ((j * 7) % 13), j, 14, 5); x.globalAlpha = 1; if (q) foes(() => ({ dx: jolt(q), tint: '#0a0a0a', alpha: 1 - q })); }
+        for (let i = 0; i < 9; i++) { const t = seg(p, 0.55 + i * 0.02, 0.98); if (t > 0 && t < 1) { x.save(); x.translate(W * 0.7 + Math.cos(i * 2.4) * 70 * out(t), H * 0.5 + Math.sin(i * 2.4) * 34 * out(t) + 26 * t * t); x.rotate(i + t * 5); x.globalAlpha = 1 - t; x.fillStyle = '#fff'; x.fillRect(-6, -8, 12, 16); x.fillStyle = '#999'; x.fillRect(-4, -4, 8, 1); x.fillRect(-4, 0, 8, 1); x.restore(); } }
+      },
       sunder(p) { // a low lunge that splits the armour open
         const back = out(seg(p, 0, 0.3)), go = inn(seg(p, 0.3, 0.46)), q = seg(p, 0.46, 1), tx0 = fx(0), cx = mix(hx - 10 * back, tx0 - 34, go); quake(q, 3);
         if (go > 0 && go < 1) for (let i = 1; i < 4; i++) spr(o.hero, cx - i * 12, ground, big, { alpha: 0.25, rot: 0.25 });
@@ -146,7 +167,10 @@
       const ex = mix(W * 0.68, -10, out(cut)); spr(o.weapon, cut ? mix(bx - 10, bx - 44, out(cut)) : bx + 26 * wind, ground - 30, 3.4, { mid: true, rot: cut ? -1.7 : 1.1 * wind });
       if (cut > 0 && p < 0.8) { const w = 7 * (1 - seg(p, 0.6, 0.8)) + 1; line(W * 0.68, ground - 40, ex, ground - 16, o.angry ? '#ff5a3c' : '#c9d6e2', w); line(W * 0.66, ground - 39, ex + 6, ground - 17, '#fff', w * 0.45); }
     },
-    guard(p, k) { // iron bars slam up in front of it
+    guard(p, k) { // iron bars slam up in front of it, or a great book shuts on the Copyist
+      if (k.o.ink) { const { x, W, H, ground, o, spr, spray, quake } = k, d = inn(seg(p, 0.2, 0.48)), q = seg(p, 0.48, 1), bx = W * 0.62; quake(q, 5); spr(o.art, bx, ground, 4, { flip: true });
+        for (const s of [-1, 1]) { const w = 46, ex = bx + s * mix(W * 0.6, 0, d) - (s < 0 ? w : 0); x.fillStyle = o.angry ? '#f4f4ee' : '#0a0a0a'; x.fillRect(ex - 2, 3, w + 4, H - 12); x.fillStyle = o.angry ? '#1c1c1a' : '#e8e8e0'; x.fillRect(ex, 5, w, H - 16); x.fillStyle = o.angry ? '#f4f4ee' : '#0a0a0a'; for (let i = 0; i < 6; i++) x.fillRect(ex + 6, 14 + i * 8, w - 14 - (i * 13 % 11), 2); }
+        for (let i = 0; i < 5; i++) spray(bx, 12 + i * 12, q, 7, 40, ['#fff', '#bdbdb4', '#777'], 6); return; }
       const { x, W, H, ground, o, spr, spray, quake } = k, d = inn(seg(p, 0.2, 0.48)), q = seg(p, 0.48, 1), bx = W * 0.62; quake(q, 4);
       spr(o.art, bx, ground, 4, { flip: true, sy: 1 - 0.06 * Math.sin(q * Math.PI) }); const top = mix(H, 4, d);
       for (let i = 0; i < 6; i++) { const gx = bx - 38 + i * 14; x.fillStyle = '#161d2b'; x.fillRect(gx - 1, top, 8, H); x.fillStyle = '#9fb1c4'; x.fillRect(gx + 1, top, 4, H); }
@@ -157,7 +181,14 @@
       const { x, W, ground, o, spr, spray, quake } = k, up = out(seg(p, 0, 0.25)), st = seg(p, 0.28, 0.4), q = seg(p, 0.4, 1), run = out(seg(p, 0.46, 0.9)); quake(seg(p, 0.4, 0.7), 5);
       spr(o.art, W * 0.76, ground - 12 * up * (1 - inn(st)), 4, { flip: true, rot: 0.12 * up * (1 - st) }); spray(W * 0.76, ground, seg(p, 0.4, 0.75), 14, 44, ['#e9dcc0', '#b7a88c'], -10);
       const hx = W * 0.46; if (q) { x.fillStyle = '#0d0605'; x.beginPath(); x.ellipse(hx, ground, 26 * out(seg(p, 0.4, 0.52)), 6, 0, 0, 7); x.fill(); }
-      if (run) spr('rat', hx - 46 * run, ground - Math.abs(Math.sin(run * Math.PI * 2)) * 24, 3, { flip: true, rot: -0.5 * (1 - run) });
+      if (run) spr(o.minion || 'rat', hx - 46 * run, ground - Math.abs(Math.sin(run * Math.PI * 2)) * 24, 3, { flip: true, rot: -0.5 * (1 - run) });
+    },
+    snuff(p, k) { // breathes in, and the light goes with it
+      const { x, W, H, ground, o, spr, box } = k, pull = out(seg(p, 0.08, 0.5)), q = seg(p, 0.5, 0.62), bx = W * 0.72, by = ground - 34;
+      if (!q) { const r = 46 * (1 - pull); x.fillStyle = '#ffe28a55'; x.beginPath(); x.arc(W * 0.24, ground - 24, r, 0, 7); x.fill(); } spr('staff', W * 0.24, ground - 14, 3, { mid: true }); if (pull < 0.95) box(W * 0.24 + 1, ground - 34, 8 * (1 - pull) + 2, '#ffe28a');
+      for (let i = 0; i < 22; i++) { const t = (seg(p, 0.05, 0.55) * 2 + i * 0.09) % 1; if (q) break; box(mix(W * 0.26, bx - 10, t), mix(ground - 34 + Math.sin(i * 5) * 16, by, t), 4 * (1 - t) + 1, i % 2 ? '#ffe28a' : '#fff'); }
+      spr(o.art, bx, ground, 4, { flip: true, sx: 1 + 0.12 * pull * (1 - q), sy: 1 + 0.05 * pull });
+      if (q) { x.globalAlpha = 0.9 * q; x.fillStyle = '#000'; x.fillRect(-20, -20, W + 40, H + 40); x.globalAlpha = 1; for (const dx of [-7, 6]) { const open = Math.sin(seg(p, 0.6, 1) * Math.PI); x.fillStyle = '#fff'; x.fillRect(bx + dx - 3, by + 8 - 2 * open, 7, 1 + 4 * open); } }
     },
     fray(p, k) { // claws open your best cards at the seams
       const { x, W, H, ground, o, spr, spray, quake, line } = k, go = inn(seg(p, 0.2, 0.46)), q = seg(p, 0.46, 1); quake(q, 5);
@@ -171,7 +202,7 @@
 
   function backdrop(x, W, H, o, tick) {
     if (o.villain) {
-      const [a, b] = o.angry ? ['#3a0b0b', '#8c1a14'] : ['#241a22', '#4c3a48']; x.fillStyle = a; x.fillRect(0, 0, W, H); x.fillStyle = b;
+      const [a, b] = o.ink ? (o.angry ? ['#efefe8', '#bdbdb4'] : ['#0a0a0a', '#3a3a38']) : o.angry ? ['#3a0b0b', '#8c1a14'] : ['#241a22', '#4c3a48']; x.fillStyle = a; x.fillRect(0, 0, W, H); x.fillStyle = b;
       if (o.big) for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6 - tick * 0.012, cx = W * 0.76, cy = H / 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(t) * W * 1.3, cy + Math.sin(t) * W * 1.3); x.lineTo(cx + Math.cos(t + 0.24) * W * 1.3, cy + Math.sin(t + 0.24) * W * 1.3); x.fill(); }
       else for (let i = 0; i < 16; i++) { const L = 24 + (i * 29) % 60, sp = 4 + (i * 7) % 5; x.fillRect(((tick * sp + i * 53) % (W + L * 2)) - L, (i * 23) % H, L, 1 + i % 3); }
       x.fillStyle = '#0006'; x.fillRect(0, H - 11, W, 11); x.fillStyle = '#ff5a3c'; for (let i = 0; i < W; i += 9) { const s = 7 * (1 - i / W); x.fillRect(i, 3 + s, 5, 2); x.fillRect(i, H - 12 + s + 2, 5, 2); } return;

@@ -19,8 +19,12 @@ A story-driven, turn-based card RPG for phones. Merge matching cards, use type a
 | `tools/check.js` | Plays the real page in a browser (needs Playwright). The parts are listed at the top of the file. |
 | `tools/pack-art.js` | Rebuilds `js/art-data.js` after changing sprites |
 
+## Chapters so far
+1. **The Keep:** ten stages. Teaches merging, weaves, types and spikes.
+2. **The Ink:** ten stages in black and white. Enemies start in the dark: they hide their moves and take 30% less damage until a hit, or any Ember card, lights them.
+
 The earlier roguelite version is in the git history, at commit `a61395e`.
 
 ## Credits and licences
-- Art: Tiny Dungeon by Kenney (kenney.nl), CC0. Licence in `art/kenney-tiny-dungeon/`.
+- Art: Tiny Dungeon and 1-Bit Pack by Kenney (kenney.nl), CC0. Licences in `art/kenney-tiny-dungeon/` and `art/kenney-1-bit/`.
 - Fonts: Jersey 10 and Nunito, SIL Open Font License. Licences in `fonts/`.

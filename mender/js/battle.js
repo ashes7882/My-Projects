@@ -19,8 +19,8 @@
 
   class Battle {
     // team: [{ i, hp, max, atk, def, skill: [level, level, level] }]. waves: lists of enemy kinds, fought in order.
-    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, sets = [], rng }) {
-      this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.waves = waves; this.wave = 0;
+    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, dark = false, sets = [], rng }) {
+      this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.dark = dark; this.waves = waves; this.wave = 0;
       this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.fallen = 0; this.enemyPhase = false;
       this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
         const p = team.find((t) => t.i === i);
@@ -40,9 +40,12 @@
 
     spawn(kind) {
       const d = D.ENEMIES[kind], hp = Math.round(d.hp * this.scale.hp);
-      return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: 0, bleed: 0, weak: 0, stun: false, power: 0,
+      return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: 0, bleed: 0, weak: 0, dull: 0, lit: this.dark && this.has('wick') ? 2 : 0, stun: false, power: 0,
         step: d.boss || d.elite ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false };
     }
+    // In the dark, an enemy hides its plans and takes less damage until something lights it up.
+    seen(e) { return !this.dark || e.lit > 0; }
+    light(list) { if (!this.dark || !list.length) return; for (const e of list) e.lit = 2; this.emit('light', { uids: list.map((e) => e.uid) }); }
     typeOf(u) { if (u.side === 'hero') return D.HEROES[u.i].type; const d = D.ENEMIES[u.kind]; return (u.enraged && d.angryType) || d.type; }
     edge(from, to) { // how one type fares against another
       const a = this.typeOf(from), b = this.typeOf(to);
@@ -65,13 +68,13 @@
     plan(e) {
       const list = this.moveList(e);
       let m = list[e.step % list.length]; e.step++;
-      if (m.k === 'summon' && this.foes().length >= 3) m = { name: "Warden's Blade", k: 'atk', v: 32 };
+      if (m.k === 'summon' && this.foes().length >= 3) { const a = D.ENEMIES[e.kind].moves.find((x) => x.k === 'atk'); m = { ...a, v: Math.round(a.v * 0.76) }; }
       e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) };
       if (m.k === 'atk') e.intent.target = this.rng.pick(this.team()).i;
     }
     moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
     moveValue(e, m) { return ['atk', 'sweep', 'guard', 'rally'].includes(m.k) ? Math.max(1, Math.round(m.v * this.scale.dmg)) : m.v; }
-    incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + e.power) * this.edge(e, h) * 200 / (100 + h.def))); }
+    incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + e.power) * this.edge(e, h) * (e.dull ? 0.75 : 1) * 200 / (100 + h.def))); }
 
     get handSize() { return 1 + 2 * this.size + (this.has('pockets') ? 1 : 0); }
 
@@ -149,6 +152,7 @@
       }
       const st = this.stats(c, weave);
       if (c.skill === 2) { h.charge = 0; this.emit('charge', { hero: c.hero, v: 0 }); }
+      if (D.HEROES[c.hero].type === 'ember') this.light(this.foes()); // lamps and fire show everything
       this.cast(st, h, targetUid);
       if (c.skill < 2) this.charge(c.hero, 1);
       if (weave === 'solid' && this.has('mono') && !this.refunded) { this.refunded = true; this.actions++; this.played = []; }
@@ -170,7 +174,7 @@
         name: s.name, icon: s.icon, all,
         dmg: v(s.dmg, atk * (all && this.has('oil') ? 1.35 : 1) * (this.might ? 1 + this.might.v / 100 : 1)),
         bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
-        selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, pierce: !!s.pierce,
+        selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
         heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
         taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
       };
@@ -192,11 +196,18 @@
         for (const e of st.all ? foes : [foes.find((x) => x.uid === targetUid) || foes[0]]) {
           if (!e) continue;
           const crit = this.has('eye') && this.rng.next() < 0.2;
-          const edge = this.edge(h, e), d = st.dmg * edge * (e.weak ? 1.3 : 1) * (crit ? 1.6 : 1);
+          const edge = this.edge(h, e), d = st.dmg * edge * (e.weak ? 1.3 : 1) * (this.seen(e) ? 1 : 0.7) * (crit ? 1.6 : 1);
           this.hurt(e, Math.round(d), { crit, edge: edge > 1 ? 1 : edge < 1 ? -1 : 0, pierce: st.pierce });
+          if (e.alive && !this.seen(e)) this.light([e]); else if (this.dark) e.lit = 2;
+          if (st.erase && e.alive) { e.shield = 0; e.power = 0; this.emit('erase', { uid: e.uid }); }
+          if (st.dull && e.alive) { e.dull = Math.max(e.dull, st.dull); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
           if (st.weaken && e.alive) { e.weak = Math.max(e.weak, st.weaken); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
           if (st.bleed && e.alive) { e.bleed += st.bleed; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
         }
+      }
+      for (let n = 0, done = new Set(); n < st.lift; n++) { // raise the weakest cards in hand
+        const low = this.hand.filter((k) => k.skill < 2 && k.rank < 3 && !done.has(k.uid)).sort((a, b) => a.rank - b.rank)[0];
+        if (!low) break; low.rank++; done.add(low.uid); this.emit('lift', { card: low.uid, snap: this.snap() });
       }
       if (st.selfShield) this.shield(h, st.selfShield);
       if (st.might) { this.might = { v: Math.max(st.might, this.might ? this.might.v : 0), turns: 2 }; this.emit('might', { v: this.might.v }); }
@@ -262,7 +273,7 @@
         else this.act(e);
         if (this.checkOver()) return this.flush();
       }
-      if (this.wave === wave) for (const e of this.foes()) if (e.weak) { e.weak--; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
+      if (this.wave === wave) for (const e of this.foes()) { if (e.lit && --e.lit === 0) this.emit('dim', { uid: e.uid }); if (e.weak || e.dull) { e.weak = Math.max(0, e.weak - 1); e.dull = Math.max(0, e.dull - 1); this.emit('status', { uid: e.uid, bleed: e.bleed }); } }
       if (this.wave === wave) for (const e of this.foes()) if (e.bleed > 0) {
         this.hurt(e, e.bleed, { pierce: true, kind: 'bleed' });
         e.bleed = Math.floor(e.bleed * 0.6); this.emit('status', { uid: e.uid, bleed: e.bleed });
@@ -290,7 +301,8 @@
           if (!best) break;
           best.rank--; this.emit('fray', { card: best.uid, snap: this.snap() });
         }
-      } else if (m.k === 'summon') { const n = this.spawn('rat'); n.power = e.power; this.enemies.push(n); this.emit('spawn', { uid: n.uid }); }
+      } else if (m.k === 'snuff') { for (const x of this.foes()) x.lit = 0; this.emit('snuff', {}); }
+      else if (m.k === 'summon') { const n = this.spawn(D.ENEMIES[e.kind].minion || 'rat'); n.power = e.power; this.enemies.push(n); this.emit('spawn', { uid: n.uid }); }
     }
   }
 

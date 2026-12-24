@@ -4,18 +4,21 @@
   function choose(b) {
     const foes = b.foes(), team = b.team();
     let coming = 0;
-    for (const e of foes) if (!e.stun && e.intent) coming += e.intent.k === 'atk' ? b.incoming(e, b.heroes[e.intent.target]) : e.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(e, h), 0) : 0;
+    for (const e of foes) if (!e.stun && e.intent) coming += !b.seen(e) ? 22 * b.scale.dmg /* cannot see it coming */ : e.intent.k === 'atk' ? b.incoming(e, b.heroes[e.intent.target]) : e.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(e, h), 0) : 0;
     const shields = team.reduce((n, h) => n + h.shield, 0), missing = team.reduce((n, h) => n + h.max - h.hp, 0), low = Math.min(...team.map((h) => h.hp / h.max));
     const trapSoon = b.trap && b.trap.left === 1;
     const aim = (c, s) => { // the enemy this card does best against, leaning to ones it can finish
       let top = foes[0], best = -1;
-      for (const e of foes) { const d = s.dmg * b.edge(b.heroes[c.hero], e) * (e.weak ? 1.3 : 1), v = Math.min(d, e.hp + e.shield) + (d >= e.hp + e.shield ? 25 * b.growth : 0) - e.hp * 0.03; if (v > best) { best = v; top = e; } }
+      for (const e of foes) { const d = s.dmg * b.edge(b.heroes[c.hero], e) * (e.weak ? 1.3 : 1) * (b.seen(e) ? 1 : 0.7), v = Math.min(d, e.hp + e.shield) + (d >= e.hp + e.shield ? 25 * b.growth : 0) - e.hp * 0.03; if (v > best) { best = v; top = e; } }
       return [top, best];
     };
     const score = (c) => {
       const s = b.stats(c); let v = 0, t = null;
       if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e)), 0); else { const [e, d] = aim(c, s); t = e; v += d; } }
       v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
+      const hidden = foes.filter((e) => !b.seen(e)).length; if (hidden && b.actions > 1) v += (D.HEROES[c.hero].type === 'ember' ? 7 * hidden : s.dmg ? 5 : 0) * b.growth;
+      if (s.dull) v += coming * 0.12; if (s.lift) v += Math.min(s.lift, b.hand.filter((k) => k.skill < 2 && k.rank < 3).length - 1) * 11 * b.growth;
+      if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
       if (s.might) v += b.might ? 0 : s.might * 0.8 * b.growth * (b.actions / 3 + 0.5);
       v += Math.min(s.shield * team.length + s.selfShield, Math.max(0, coming - shields)) * 0.9;
       if (trapSoon && s.shield && !shields) v += 20 * b.growth;

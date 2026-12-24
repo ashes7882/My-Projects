@@ -7,11 +7,12 @@
   let double = pref('double') === 'on', auto = pref('auto') === 'on';
   const speed = () => (fast ? 0.02 : double ? 0.5 : 1);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * speed()));
-  const HUES = ['#8fb3d3', '#e39a86', '#c79bd6', '#ecc672'];
+  const HUES = ['#8fb3d3', '#e39a86', '#c79bd6', '#ecc672', '#d9d9d2'];
 
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
   const btn = (cls, html, fn) => { const b = h('button', cls, html); b.type = 'button'; b.onclick = () => { snd('tap'); fn(b); }; return b; };
   function show(...els) { app.replaceChildren(...els); }
+  const theme = (ch) => document.body.classList.toggle('ink', ch === 2); // the Ink has no colour of its own
   const close = () => { sheet.hidden = true; };
   function popup(title, node, label) {
     const d = h('div'); d.append(h('h2', '', title), node, btn('btn', label || 'Close', close));
@@ -28,11 +29,35 @@
     if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
     if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll);
     if (s.might) out.push('everyone deals ' + s.might + '% more damage for 2 turns'); if (s.weaken) out.push('the enemy takes 30% more damage for ' + s.weaken + ' turns'); if (s.pierce) out.push('ignores shields');
+    if (s.lift) out.push('raises your ' + (s.lift === 1 ? 'weakest card' : s.lift + ' weakest cards') + ' by 1 rank'); if (s.erase) out.push('wipes away shields and power'); if (s.dull) out.push((s.all ? 'enemies deal' : 'the enemy deals') + ' 25% less damage for ' + s.dull + ' turns');
     if (s.taunt) out.push('taunts'); if (s.stunAll) out.push('stuns all enemies');
     const t = out.join(', '); return t[0].toUpperCase() + t.slice(1) + '.';
   }
 
+  // The Ink: black ground, scenery in thin white lines, and a pool of lamplight around the heroes.
+  const INK = { paper: 1, road: 1, page: 1, library: 1 };
+  function inkRoom(seed, place) {
+    const c = h('canvas', 'room px'), W = 15, H = 16, T = 16; c.width = W * T; c.height = H * T; const x = c.getContext('2d'), r = new g.RNG(seed); x.imageSmoothingEnabled = false;
+    x.fillStyle = '#0c0c0c'; x.fillRect(0, 0, c.width, c.height); const put = (n, i, j, a) => { x.globalAlpha = a; A.flat(n, x, i * T, j * T); x.globalAlpha = 1; };
+    const text = 'EVERYTHINGTHERIPTAKESISWRITTENDOWNSOTHATNOTHINGISLOSTEXCEPTTHETHINGITSELFWHICHFADES';
+    for (let i = 0; i < W; i++) for (let j = 0; j < 3; j++) {
+      if (place === 'library') put('shelf' + (1 + r.int(3)), i, j, 0.4 + j * 0.12);
+      else if (place === 'page') put('l' + text[(i + j * W + seed) % text.length], i, j, 0.3 + j * 0.12);
+      else if (j === 2) put(place === 'road' ? (i === 7 ? 'inkgate' : 'fence') : 'tree' + (1 + r.int(4)), i, j, 0.75);
+      else if (r.next() < (place === 'road' ? 0.3 : 0.75)) put(place === 'road' ? 'house' + (r.next() < 0.5 ? '' : 2) : 'tree' + (1 + r.int(4)), i, j, 0.25 + j * 0.15);
+    }
+    for (let j = 3; j < H; j++) for (let i = 0; i < W; i++) {
+      if (place === 'road' && Math.abs(i - 7) < 2) { if (r.next() < 0.5) put('dots' + (2 + r.int(2)), i, j, 0.35); continue; }
+      const q = r.next(); if (place === 'page') { if (j % 2 === 0 && q < 0.8) put('l' + text[(i * 3 + j * 7) % text.length], i, j, 0.09); }
+      else if (q < 0.16) put(place === 'library' ? 'dots1' : ['grass1', 'grass2', 'dots1', 'dots3', 'bush'][r.int(5)], i, j, 0.3);
+    }
+    if (place === 'library') for (const i of [2, 12]) put('candle', i, 3, 1);
+    x.strokeStyle = '#d8432b'; x.lineWidth = 1; x.beginPath(); for (let j = 0; j <= 26; j++) { const y = 3 * T + j * 8, px = W * T / 2 + Math.sin(j * 0.55 + seed) * 22; if (j) x.lineTo(px, y); else x.moveTo(px, y); } x.stroke(); // her mother's thread
+    const l = x.createRadialGradient(W * T / 2, H * T * 0.86, 10, W * T / 2, H * T * 0.86, 130); l.addColorStop(0, '#ffe9b02e'); l.addColorStop(1, '#ffe9b000'); x.fillStyle = l; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
   function room(seed, place) {
+    if (INK[place]) return inkRoom(seed, place);
     const c = h('canvas', 'room px'), W = 15, H = 16, T = 16; c.width = W * T; c.height = H * T;
     const x = c.getContext('2d'), r = new window.RNG(seed); x.imageSmoothingEnabled = false;
     const wallRows = 3;
@@ -71,6 +96,7 @@
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
       ['Shield', 'Blocks damage until your next turn. A shielded hero is safe from spikes. Enemies are not.'],
+      ['The dark', 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Wear three pieces of one gear set for its bonus. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
     ].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
@@ -82,6 +108,6 @@
     popup('Menu', d);
   }
 
-  g.Kit = { app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, menu, pref,
+  g.Kit = { theme, app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, menu, pref,
     get double() { return double; }, set double(v) { double = v; pref('double', v ? 'on' : 'off'); }, get auto() { return auto; }, set auto(v) { auto = v; pref('auto', v ? 'on' : 'off'); } };
 })(window);

@@ -32,12 +32,13 @@ const rows = {}; const note = (id, o) => (rows[id] = rows[id] || []).push(o);
 for (let p = 0; p < N; p++) {
   const sv = G.newSave(); sv.seed = p * 7919 + 11; const r = new RNG(p + 5);
   for (const hard of HARD ? [false, true] : [false]) for (const st of G.LIST) {
+    if (sv.heroes[4]) sv.team = [[0, 1, 2], [1, 2, 4], [0, 3, 4]][p % 3]; // different players, different teams
     let tries = 0, farm = 0, first = null; const pow = G.teamPower(sv), lv = Math.max(...sv.team.map((i) => sv.heroes[i].lv));
     const rnd = fight(G.battle(sv, st.id, hard), true, r).over === 'win';
     while (!G.cleared(sv, st.id, hard)) {
       const b = fight(G.battle(sv, st.id, hard)); tries++; if (first === null) first = b.over === 'win';
       const res = G.finish(sv, st.id, hard, b); if (res.win) { note((hard ? 'h' : '') + st.id, { first, tries, farm, turns: b.turn, pow, lv, rnd, stars: G.count(res.got) }); }
-      else { const back = G.LIST[Math.max(0, st.n - 1)]; const h2 = hard && st.n > 0; const f = fight(G.battle(sv, back.id, h2)); G.finish(sv, back.id, h2, f); farm++; } // go back and train
+      else { const back = G.LIST[Math.max(0, st.g - 1)]; const h2 = hard && st.n > 0; const f = fight(G.battle(sv, back.id, h2)); G.finish(sv, back.id, h2, f); farm++; } // go back and train
       spend(sv); JSON.parse(JSON.stringify(sv)); assert(tries < 80, 'stuck at ' + st.id + (hard ? ' hard' : ''));
     }
   }
