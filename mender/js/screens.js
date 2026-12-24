@@ -1,0 +1,207 @@
+// Every screen outside a fight: title, story map, dialogue, stage prep, results, heroes and gear.
+(function () {
+  const D = window.DATA, G = window.Game, S = window.STORY, A = window.Art, K = window.Kit, { h, btn, show, snd } = K;
+  let sv = null, hard = false, slot = -1;
+
+  // ---------- saving ----------
+  const KEY = 'mender.save';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {} };
+  const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 2 ? s : null; } catch (e) { return null; } };
+
+  // ---------- shared pieces ----------
+  const MONEY = { coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
+  const amount = (k, n) => '<span class="amt ' + k + '" title="' + MONEY[k][1] + '">' + A.icon(MONEY[k][0]) + n + '</span>';
+  const purse = () => h('div', 'purse', Object.keys(MONEY).map((k) => amount(k, sv[k])).join(''));
+  const price = (c) => Object.keys(c).map((k) => '<span class="amt ' + k + (sv[k] < c[k] ? ' no' : '') + '">' + A.icon(MONEY[k][0]) + c[k] + '</span>').join('');
+  const stars = (bits) => '<span class="stars">' + [1, 2, 4].map((b) => '<i class="' + (bits & b ? 'on' : '') + '">' + A.icon('star') + '</i>').join('') + '</span>';
+  const menuBtn = () => btn('', 'Menu', () => K.menu(btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); })));
+  function hub(tab, ...body) {
+    const nav = h('nav', 'nav'), dot = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i));
+    for (const [id, name, ic, go] of [['story', 'Story', 'sword', storyMap], ['heroes', 'Heroes', 'crown', heroes], ['gear', 'Gear', 'bag', gear]]) {
+      const b = btn(id === tab ? 'on' : '', A.icon(ic) + name + (id === 'heroes' && dot ? '<u></u>' : ''), () => go()); if (id === tab) b.setAttribute('aria-current', 'page'); nav.append(b);
+    }
+    const p = h('div', 'top2'); p.append(purse(), menuBtn()); show(p, ...body, nav);
+  }
+  const itemArt = (it) => '<div class="it r' + it.rar + '">' + A.icon(D.SLOTS[it.slot].icon) + (it.plus ? '<b>+' + it.plus + '</b>' : '') + '</div>';
+  const itemLine = (it) => '+' + G.itemStat(it) + '% ' + D.SLOTS[it.slot].label;
+
+  // ---------- title ----------
+  function title() {
+    sv = null; const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
+    for (const n of ['odo', 'wren', 'moth']) cast.append(A.sprite(n, 5));
+    p.append(K.room(4, 'yard'), h('h1', '', 'The Mender'), cast);
+    f.append(h('p', '', 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.'));
+    const begin = () => { K.close(); sv = G.newSave(); hard = false; save(); prep(G.LIST[0].id, true); };
+    if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : 'Chapter 1 complete') + '</small>', () => { sv = old; hard = false; storyMap(); })); }
+    f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
+      if (!old) return begin();
+      const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
+    }), btn('btn alt', 'How to play', K.help));
+    t.append(p, f); show(t);
+  }
+
+  // ---------- story map ----------
+  function storyMap() {
+    const ch = S.CHAPTERS[0], list = G.LIST.filter((s) => s.ch === ch.id), openHard = G.hardOpen(sv, ch.id); if (!openHard) hard = false;
+    const head = h('div', 'chap'), got = G.chapterStars(sv, ch.id, hard);
+    head.append(h('div', '', '<small>Chapter ' + ch.id + (hard ? ', hard' : '') + '</small><h1>' + ch.name + '</h1>'));
+    const sw = h('div', 'seg'); for (const [m, n] of [[false, 'Normal'], [true, 'Hard']]) { const b = btn(m === hard ? 'on' : '', (m && !openHard ? A.icon('lock') : '') + n, () => { if (m && !openHard) { K.popup('Hard mode', h('p', '', 'Finish the chapter to unlock it. Enemies are much stronger, and they drop six new gear sets.')); return; } hard = m; storyMap(); }); sw.append(b); }
+    head.append(sw);
+    const chests = h('div', 'chests', '<p>' + A.icon('star') + got + '/30</p>');
+    G.CHESTS.forEach((c, n) => { const st = G.chestState(sv, ch.id, hard, n), b = btn('ch ' + st, '', () => {
+      if (st === 'ready') { const r = G.openChest(sv, ch.id, hard, n), m = hard ? 2 : 1; save(); snd('win'); storyMap(); K.popup('Star chest', h('p', 'big', ['coin', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k] * m)).join(' '))); }
+      else K.popup('Star chest', h('p', '', st === 'taken' ? 'Already opened.' : 'Opens when you have ' + c.at + ' stars in this chapter.'));
+    }); b.append(A.sprite(st === 'taken' ? 'chestOpen' : 'chest', 2), h('span', '', String(c.at))); b.setAttribute('aria-label', 'Star chest, ' + c.at + ' stars, ' + st); chests.append(b); });
+    const STEP = 104, H = list.length * STEP + 190, box = h('div', 'climb'), path = h('div', 'path2'); path.style.height = H + 'px';
+    const at = (n) => [50 + 24 * Math.sin(n * 1.15 + 0.4), H - 78 - n * STEP]; let lines = '';
+    list.forEach((s, n) => { const [x1, y1] = at(n), [x2, y2] = at(n + 1), done = G.cleared(sv, s.id, hard); lines += '<line x1="' + x1 + '%" y1="' + y1 + '" x2="' + x2 + '%" y2="' + y2 + '" stroke="' + (done ? '#d8432b' : '#f1e3c6') + '" stroke-width="' + (done ? 4 : 2) + '" stroke-dasharray="8 6" opacity="' + (done ? 1 : 0.35) + '"/>'; });
+    path.innerHTML = '<svg class="path" aria-hidden="true">' + lines + '</svg>'; let now = null;
+    list.forEach((s, n) => {
+      const can = G.open(sv, s.id, hard), done = G.cleared(sv, s.id, hard), [x, y] = at(n);
+      const b = btn('stage' + (done ? ' done' : can ? ' open' : '') + (s.boss ? ' boss' : s.elite ? ' elite' : '') + (x > 50 ? ' left' : ''), '<b>' + (s.boss ? A.icon('crown') : can ? n + 1 : A.icon('lock')) + '</b><span><strong>' + (can ? s.name : 'Locked') + '</strong>' + (can ? stars(G.starsOf(sv, s.id, hard)) : '') + '</span>', () => prep(s.id));
+      b.disabled = !can; b.style.left = x + '%'; b.style.top = y + 'px'; path.append(b); if (can && !done) now = b;
+    });
+    const [nx, ny] = at(list.length), nb = btn('stage boss next' + (nx > 50 ? ' left' : ''), '<b>' + A.icon('ask') + '</b><span><strong>Next: ' + S.NEXT.name + '</strong></span>', () => K.popup(S.NEXT.name, h('p', '', S.NEXT.text))); nb.style.left = nx + '%'; nb.style.top = ny + 'px'; path.append(nb);
+    box.append(path); head.append(chests); hub('story', head, box);
+    box.scrollTop = now ? now.offsetTop - box.clientHeight / 2 : openHard && !hard ? 0 : 0;
+  }
+
+  // ---------- dialogue ----------
+  const WHO = { castellan: ['The Castellan', 'castellan', '#b9413a'] };
+  D.HEROES.forEach((d) => { WHO[d.id] = [d.name, d.id, 'var(--' + d.id + ')']; });
+  function talk(lines, place, done) {
+    if (!lines || !lines.length) return done();
+    const t = h('div', 'talk'), stage = h('div', 'set'), box = h('div', 'said'), sides = [null, null], els = [h('div', 'who2 l'), h('div', 'who2 r')]; let n = -1, last = 1;
+    stage.append(K.room(9, place), ...els); t.append(stage, box); t.tabIndex = 0;
+    const next = () => {
+      if (!t.isConnected && n >= 0) return; if (++n >= lines.length) return done(); if (n) snd('tap');
+      const [who, text] = lines[n], w = who && WHO[who]; let side = sides.indexOf(who);
+      if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 9)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
+      if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
+      box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
+      const p = h('p', 'fadein'); p.textContent = text; box.append(p, h('small', '', 'Tap to continue'));
+    };
+    const skip = btn('skip', 'Skip', () => { n = lines.length; done(); }); skip.onclick = (e) => { e.stopPropagation(); snd('tap'); n = lines.length; done(); };
+    t.append(skip); t.onclick = next; t.onkeydown = (e) => { if (e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } };
+    show(t); next(); t.focus({ preventScroll: true });
+  }
+
+  // ---------- before a stage ----------
+  const TIPS = {
+    '1-1': [['Tap a card to read it', 'Tap it again to play it. You get 3 actions a turn.'], ['Merge to get stronger', 'Drag a card next to its twin. A move costs 1 action.'], ['Watch the badges', 'They show what each enemy does next. Shields last until your next turn.']],
+    '1-2': [['Aim before you attack', 'Tap an enemy to aim at it. Tap it again for its details.'], ['Finish a weave', "Play one hero's cards three times in a turn. The third is 50% stronger."]],
+    '1-4': [['Use the types', 'Pick a card. A gold arrow marks an enemy it is strong against.'], ['Three heroes, one weave', 'Play a card from each hero in one turn and everyone gains a shield.']],
+    '1-6': [['Mind the spikes', 'They hit everyone without a shield, including enemies.']],
+    '1-10': [['The Castellan', 'He changes type at half health. Save an ultimate.']],
+  };
+  function prep(id, quick) {
+    const st = G.stage(id), isHard = hard, first = !G.cleared(sv, id, isHard), had = G.starsOf(sv, id, isHard), all = Object.keys(sv.heroes).map(Number);
+    if (quick) return enter(st, isHard, first);
+    const kinds = [...new Set(st.waves.flat())], pg = h('div', 'page');
+    const last = st.waves[st.waves.length - 1].slice(0, 3);
+    pg.append(h('div', 'hd', '<small>Stage ' + st.id + (isHard ? ', hard' : '') + '</small><h1>' + st.name + '</h1>'), h('p', '', st.blurb));
+    pg.append(h('div', 'foesline', kinds.map((k) => { const e = D.ENEMIES[k]; return '<span>' + K.type(e.type) + (k === 'squire' && first ? 'The Squire' : e.name) + '</span>'; }).join('')));
+    pg.append(h('ul', 'goals', [[1, 'Win the fight'], [2, 'Nobody falls'], [4, 'Win within ' + (st.turns + (isHard ? 2 : 0)) + ' turns']].map(([b, t]) => '<li class="' + (had & b ? 'on' : '') + '">' + A.icon('star') + t + '</li>').join('')));
+    pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? 'Spike traps. ' : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
+    const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
+    const draw = () => {
+      pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), s = G.stats(sv, i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); draw(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 3)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
+      const p = G.teamPower(sv), want = G.recommended(st, isHard), sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
+      pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
+      const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
+    };
+    draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
+    const view = K.strip(last.map(K.artOf), last.length > 1 ? 4 : 5, st.place, st.n + 20); view.classList.add('low');
+    show(K.bar(isHard ? 'Hard mode' : 'Story', btn('', 'Back', storyMap)), view, pg, foot);
+  }
+  function enter(st, isHard, first) {
+    const fight = () => window.Fight.play({
+      battle: G.battle(sv, st.id, isHard), title: st.name, place: st.place, seed: st.n + 20, tips: first && !isHard ? TIPS[st.id] : null,
+      onLeave: () => prep(st.id),
+      onEnd: (b) => { const r = G.finish(sv, st.id, isHard, b); save(); const res = () => result(st, isHard, b, r); if (r.win && r.first && !isHard) talk(st.after, st.place, res); else res(); },
+    });
+    const key = 'b' + st.id; if (first && !isHard && !sv.seen[key]) { sv.seen[key] = 1; save(); talk(st.before, st.place, fight); } else fight();
+  }
+
+  // ---------- after a stage ----------
+  function result(st, isHard, b, r) {
+    const pg = h('div', 'page'), team = [...sv.team].filter((i) => r.win ? r.xp.some((x) => x.i === i) : true);
+    if (r.win) {
+      const after = G.LIST[G.LIST.findIndex((s) => s.id === st.id) + 1];
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Stage clear</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
+      if (r.joined !== null) { const d = D.HEROES[r.joined], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[r.joined].lv + '</p>')); pg.append(c); }
+      const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); pg.append(rows);
+      const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
+      const next = after && G.open(sv, after.id, isHard) ? after : null;
+      const up = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i)); if (up) pg.append(btn('btn alt push', 'Upgrade heroes', () => heroes()));
+      pg.append(btn('btn' + (up ? '' : ' push'), next ? 'Next stage <small>' + next.name + '</small>' : 'Story map', () => (next ? prep(next.id) : storyMap()))); if (next) pg.append(btn('btn alt', 'Story map', storyMap));
+      if (st.boss && r.first && !isHard) pg.insertBefore(h('p', 'note', 'Hard mode is open. Enemies hit much harder there, and drop six new gear sets.'), rows);
+    } else {
+      const low = G.teamPower(sv) < G.recommended(st, isHard);
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Defeated</h1>'), h('p', '', 'Your heroes get away. You lose nothing.'), h('p', 'note', low ? 'Your team is below the suggested power of ' + G.recommended(st, isHard) + '. Study tomes, train skills, or replay an earlier stage for gear.' : 'Check the enemy types before you go in, and keep a shield card for its strongest move.'),
+        btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
+      snd('lose');
+    }
+    show(K.bar(r.win ? 'Victory' : 'Defeat'), K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, st.place, st.n + 20), pg);
+  }
+
+  // ---------- heroes ----------
+  function heroes() {
+    const pg = h('div', 'page'), grid = h('div', 'grid');
+    D.HEROES.forEach((d, i) => {
+      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 5));
+      b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>Not met yet</b>'); grid.append(b);
+    });
+    pg.append(h('h1', '', 'Heroes'), grid); hub('heroes', pg);
+  }
+  const probe = (i) => G.battle(sv, '1-1', false, [i]); // a stand-in fight, to read a hero's real card numbers
+  function hero(i, flash) {
+    const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
+    const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
+    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 6));
+    top.append(pic, h('div', '', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
+    pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
+    // level
+    const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);
+    if (!full) { const t = btn('btn', 'Study a tome ' + price({ tome: 1 }) + '<small>+' + G.TOME + ' XP. ' + (G.xpNeed(he.lv) - he.xp) + ' needed for the next level</small>', () => { const up = G.study(sv, i); again('lv', up > 0 ? 'win' : 'draw'); }); t.disabled = !G.canStudy(sv, i); lv.append(t); }
+    else if (c) { lv.append(h('p', 'small', 'At the level cap. Ascending raises it to ' + (cap + 10) + ' and adds 10% health and attack.')); const t = btn('btn gold', 'Ascend ' + price(c), () => { G.ascend(sv, i); again('lv', 'ult'); }); t.disabled = !G.canAscend(sv, i); lv.append(t); if (sv.seal < c.seal) lv.append(h('p', 'small', 'Seals come from boss and elite stages.')); }
+    pg.append(lv);
+    // skills
+    const sk = h('section', 'blk', '<h2>Skills</h2>');
+    [0, 1, 2].forEach((k) => {
+      const lvl = he.skill[k], cost = G.skillCost(lvl), st = b.stats({ hero: i, skill: k, rank: 1 }), row = h('div', 'sk' + (k === 2 ? ' u' : '')); row.style.setProperty('--c2', 'var(--' + d.id + ')');
+      row.innerHTML = '<div class="ico">' + A.icon(st.icon) + '</div><div><h3>' + st.name + '</h3><p>' + (k === 2 ? 'Ultimate. ' : '') + K.effects(st, i) + '</p><small>Level ' + lvl + (cost ? '. Next: 12% stronger' : ', fully trained') + '</small></div>';
+      if (cost) { const t = btn('btn mini', price(cost), () => { G.train(sv, i, k); again('sk'); }); t.setAttribute('aria-label', 'Train ' + st.name); t.disabled = !G.canTrain(sv, i, k); row.append(t); } sk.append(row);
+    }); pg.append(sk);
+    // gear
+    const ge = h('section', 'blk', '<h2>Gear</h2>'), row = h('div', 'slots'), set = G.setOf(sv, i);
+    D.SLOTS.forEach((sl, n) => { const it = he.gear[n] && G.item(sv, he.gear[n]), t = btn('slot', it ? itemArt(it) + '<b>' + D.SETS[it.set].name + '</b><small>' + itemLine(it) + '</small>' : '<div class="it none">' + A.icon(sl.icon) + '</div><b>' + sl.name + '</b><small>Empty</small>', () => choose(i, n)); row.append(t); });
+    ge.append(row, h('p', 'small', set ? D.SETS[set].name + ' set: ' + D.SETS[set].text : 'Wear three pieces of one set for its bonus.'), btn('btn alt', 'Wear the strongest', () => { G.equipBest(sv, i); again('ge', 'shield'); })); pg.append(ge);
+    const ids = Object.keys(sv.heroes).map(Number), n = ids.indexOf(i), keep = flash && K.app.querySelector('.page') ? K.app.querySelector('.page').scrollTop : 0;
+    show(K.bar('Heroes', btn('', 'Previous', () => hero(ids[(n + ids.length - 1) % ids.length])), btn('', 'Next', () => hero(ids[(n + 1) % ids.length])), btn('', 'Back', heroes)), purse(), pg); pg.scrollTop = keep;
+  }
+  function choose(i, n) { // pick a piece for one slot
+    const list = h('div', 'items'), he = sv.heroes[i], mine = sv.gear.filter((x) => x.slot === n).sort((a, b) => G.itemStat(b) - G.itemStat(a)), done = () => { save(); snd('shield'); K.close(); hero(i, 'ge'); };
+    if (he.gear[n]) list.append(btn('btn alt', 'Take off', () => { G.unequip(sv, i, n); done(); }));
+    mine.forEach((it) => { const w = G.wearer(sv, it.id), b = btn('ir' + (w === i ? ' on' : ''), itemArt(it) + '<div><b>' + G.itemName(it) + '</b><small>' + D.RARITY[it.rar].name + ', ' + itemLine(it) + (w === null ? '' : w === i ? '. Wearing it' : '. Worn by ' + D.HEROES[w].name) + '</small></div>', () => { G.equip(sv, i, it.id); done(); }); list.append(b); });
+    if (!mine.length) list.append(h('p', '', 'Nothing for this slot yet. Every stage can drop gear.')); K.popup(D.SLOTS[n].name, list);
+  }
+
+  // ---------- gear ----------
+  function gear() {
+    const pg = h('div', 'page'), seg = h('div', 'seg'), list = h('div', 'items'), shown = sv.gear.filter((x) => slot < 0 || x.slot === slot).sort((a, b) => b.rar - a.rar || G.itemStat(b) - G.itemStat(a) || a.id - b.id);
+    [[-1, 'All'], ...D.SLOTS.map((s, n) => [n, s.name])].forEach(([n, t]) => seg.append(btn(n === slot ? 'on' : '', t, () => { slot = n; gear(); })));
+    shown.forEach((it) => { const w = G.wearer(sv, it.id); list.append(btn('ir', itemArt(it) + '<div><b>' + G.itemName(it) + '</b><small>' + D.RARITY[it.rar].name + ', ' + itemLine(it) + (w === null ? '' : '. Worn by ' + D.HEROES[w].name) + '</small></div>', () => piece(it))); });
+    if (!shown.length) list.append(h('p', '', 'Nothing here yet. Win stages to find gear.'));
+    pg.append(h('h1', '', 'Gear'), seg, list); hub('gear', pg);
+  }
+  function piece(it) {
+    const d = h('div'), w = G.wearer(sv, it.id), c = G.plusCost(it), next = { ...it, plus: it.plus + 1 }; d.style.cssText = 'display:grid;gap:12px';
+    d.innerHTML = '<div class="ir flat">' + itemArt(it) + '<div><b>' + itemLine(it) + '</b><small>' + D.RARITY[it.rar].name + ' ' + D.SLOTS[it.slot].name.toLowerCase() + (w === null ? '' : ', worn by ' + D.HEROES[w].name) + '</small></div></div><p><strong>' + D.SETS[it.set].name + ' set (3 pieces):</strong> ' + D.SETS[it.set].text + '</p>';
+    if (c !== null) { const b = btn('btn', 'Enhance ' + price({ coin: c }) + '<small>Becomes ' + itemLine(next) + '</small>', () => { G.enhance(sv, it); save(); snd('merge'); gear(); piece(it); }); b.disabled = !G.canEnhance(sv, it); d.append(b); } else d.append(h('p', 'small', 'Fully enhanced.'));
+    const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
+  }
+
+  window.__game = { get save() { return sv; }, set save(v) { sv = v; }, storyMap, prep, heroes, hero, gear };
+  A.ready.then(title);
+})();

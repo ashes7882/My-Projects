@@ -3,7 +3,7 @@
 (function (g) {
   const A = g.Art, PX = 2;
   let on = true; try { on = localStorage.getItem('mender.cutins') !== 'off'; } catch (e) {}
-  const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'] };
+  const BG = { odo: ['#24486b', '#3b6b97'], wren: ['#7c2c20', '#b04a35'], moth: ['#4b2459', '#7a3f8f'], pell: ['#6b4710', '#a5761c'] };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
   const out = (t) => 1 - (1 - t) ** 3, inn = (t) => t * t * t, mix = (a, b, t) => a + (b - a) * t;
   const tmp = document.createElement('canvas'); tmp.width = tmp.height = 16; const tx = tmp.getContext('2d');
@@ -21,7 +21,7 @@
       x.drawImage(tmp, -8, k.mid ? -8 : -16); x.restore();
     };
     const box = (cx, cy, s, c) => { x.fillStyle = c; x.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), Math.ceil(s), Math.ceil(s)); };
-    const line = (x1, y1, x2, y2, c, w) => { const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
+    const line = (x1, y1, x2, y2, c, w) => { if (!(w >= 0.5)) return; const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / w); for (let i = 0; i <= L; i++) box(mix(x1, x2, i / L), mix(y1, y2, i / L), w, c); };
     const spray = (cx, cy, q, count, reach, cols, fall = 14) => { if (q <= 0 || q >= 1) return; for (let i = 0; i < count; i++) { const a = i * 2.399, r = out(q) * reach * (0.5 + (i * 7 % 10) / 20); box(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8 + fall * q * q, Math.max(1, 5 * (1 - q)), cols[i % cols.length]); } };
     const star = (cx, cy, r, c) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, R = i % 2 ? r * 0.6 : r; line(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, c, 3); } };
     const ring = (cx, cy, r, c, w) => { for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; box(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w, c); } };
@@ -92,6 +92,27 @@
         for (const ax of at) { x.globalAlpha = 0.4 * up; x.fillStyle = '#ffe28a'; x.beginPath(); x.moveTo(ax - 8, 0); x.lineTo(ax + 8, 0); x.lineTo(ax + 32, ground + 2); x.lineTo(ax - 32, ground + 2); x.fill(); x.globalAlpha = 1; }
         who.forEach((a, i) => spr(a, at[i], ground - Math.sin(seg(p, 0.35, 0.8) * Math.PI) * 5, big)); spr('staff', lx + 24, ground - 24 - 8 * up, big * 0.9, { mid: true }); spr(o.hero, lx, ground, big, { rot: -0.06 * up });
         for (const ax of at) for (let i = 0; i < 4 + o.rank * 2; i++) { const t = seg(p, 0.28 + i * 0.04, 0.72 + i * 0.04); if (!t || t >= 1) continue; const cx = ax - 20 + (i * 13) % 42, cy = ground - 4 - t * 48; x.globalAlpha = 1 - t * t; x.fillStyle = i % 2 ? '#a6e86f' : '#fff3c4'; x.fillRect(cx - 1, cy - 4, 3, 9); x.fillRect(cx - 4, cy - 1, 9, 3); x.globalAlpha = 1; }
+      },
+      sunder(p) { // a low lunge that splits the armour open
+        const back = out(seg(p, 0, 0.3)), go = inn(seg(p, 0.3, 0.46)), q = seg(p, 0.46, 1), tx0 = fx(0), cx = mix(hx - 10 * back, tx0 - 34, go); quake(q, 3);
+        if (go > 0 && go < 1) for (let i = 1; i < 4; i++) spr(o.hero, cx - i * 12, ground, big, { alpha: 0.25, rot: 0.25 });
+        foes(() => ({ dx: jolt(q) + 8 * out(q), tint: hot(q) })); spr(o.hero, cx, ground, big, { rot: mix(-0.15 * back, 0.3, go) * (1 - q * 0.5) });
+        spr('sword', cx + mix(-6, 26, go), ground - mix(26 + 14 * back, 18, go), big * 0.9, { mid: true, rot: mix(-0.9 * back, 1.7, go) });
+        if (q) { const g2 = 5 * out(q), y = ground - 40; let px = tx0 + 6, py = y; for (let i = 1; i < 7; i++) { const nx = tx0 + 6 + (i % 2 ? -5 : 5), ny = y + i * 7 * out(seg(q, 0, 0.3)); line(px, py, nx, ny, '#1a0f0d', g2); line(px, py, nx, ny, '#ffd75a', g2 * 0.45); px = nx; py = ny; } }
+        if (q > 0 && q < 0.35) star(tx0, ground - 22, 12 + 60 * q, '#fff5c9'); for (let i = 0; i < 4 + o.rank * 2; i++) { const t = seg(q, 0, 0.8); if (t > 0 && t < 1) { x.save(); x.translate(tx0 + (i % 2 ? 1 : -1) * (10 + i * 6) * t, ground - 24 - 30 * t + 60 * t * t); x.rotate(t * 6 + i); x.fillStyle = i % 2 ? '#c9d6e2' : '#8b9bb0'; x.fillRect(-4, -3, 8, 6); x.restore(); } }
+      },
+      horn(p) { // a shout that lifts everyone
+        const up = out(seg(p, 0.05, 0.35)), c = W * 0.3, rest = o.allies.filter((a) => a !== o.hero); quake(seg(p, 0.35, 0.7), 2);
+        for (let i = 0; i < 4; i++) { const t = seg(p, 0.3 + i * 0.1, 0.75 + i * 0.1); if (t > 0 && t < 1) { x.globalAlpha = 1 - t; ring(c, ground - 26, 14 + 130 * t, i % 2 ? '#fff3c4' : '#ffd75a', 4); x.globalAlpha = 1; } }
+        rest.forEach((a, i) => { const t = seg(p, 0.45 + i * 0.08, 0.8 + i * 0.08), ax = W * (0.64 + 0.2 * i); spr(a, ax, ground - 12 * Math.sin(t * Math.PI), 2.7, { tint: t > 0 && t < 0.2 ? '#ffe28a' : undefined }); for (let j = 0; j < 3 + o.rank; j++) { const k = seg(p, 0.45 + j * 0.05, 0.9); if (k > 0 && k < 1) { const ux = ax - 14 + (j * 11) % 30, uy = ground - 4 - 46 * k; line(ux, uy, ux, uy + 7, '#ffd75a', 3); box(ux - 3, uy + 3, 3, '#ffd75a'); box(ux + 3, uy + 3, 3, '#ffd75a'); } } });
+        spr(o.hero, c, ground, big, { rot: -0.14 * up, sy: 1 + 0.05 * Math.sin(p * 30) * (p > 0.3 && p < 0.7 ? 1 : 0) }); spr('sword', c + 16, ground - 26 - 24 * up, big * 0.9, { mid: true, rot: 0.15 * up });
+      },
+      oath(p) { // three crossing cuts, then the blade goes straight through
+        const tx0 = fx(0), ty = ground - 30, cuts = [0.2, 0.32, 0.44], end = seg(p, 0.64, 0.72), q = seg(p, 0.7, 1); quake(q, 8);
+        foes(() => ({ dx: jolt(q) + (p > 0.2 && p < 0.6 ? Math.sin(p * 150) * 3 : 0) + 10 * out(q), rot: 0.2 * out(q), tint: hot(q) }));
+        const n2 = cuts.filter((c) => p > c).length, cx = end ? mix(tx0 - 44, tx0 + 40, inn(end)) : n2 ? tx0 + (n2 % 2 ? -40 : 34) : hx; spr(o.hero, end ? Math.min(cx, W - 26) : cx, ground - (n2 === 2 ? 14 : 0), big, { flip: n2 === 2, rot: 0.2 * (n2 % 2 ? 1 : -1) });
+        cuts.forEach((c, i) => { const t = seg(p, c, c + 0.08); if (!t || q) return; const s = i % 2 ? -1 : 1; line(tx0 - 44 * s, ty - 26, mix(tx0 - 44 * s, tx0 + 44 * s, t), mix(ty - 26, ty + 26, t), '#ffd75a', 5); line(tx0 - 44 * s, ty - 26, mix(tx0 - 44 * s, tx0 + 44 * s, t), mix(ty - 26, ty + 26, t), '#fff', 2); });
+        if (end) { line(0, ty, W * end, ty, '#ffd75a', 9 * (1 - q)); line(0, ty, W * end, ty, '#fff', 4 * (1 - q)); } if (q > 0 && q < 0.45) star(tx0, ty, 24 + 80 * q, '#fff5c9'); spray(tx0, ty, q, 30, 76, ['#fff', '#ffd75a', '#c9d6e2']);
       },
       sun(p) { // the lantern becomes a small sun, then goes off
         const grow = out(seg(p, 0.05, 0.5)), q = seg(p, 0.55, 1), sx = W * 0.48, sy = 28; quake(q, 5);

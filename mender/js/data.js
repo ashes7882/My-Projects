@@ -1,8 +1,18 @@
-// All tunable game content lives here: heroes, enemies, patches, events.
+// Tunable game content: heroes, enemies, gear sets, growth. The story and stages are in story.js.
 (function (g) {
+  // Each type beats the next one in the ring: ember, thorn, tide, then ember again.
+  const TYPES = {
+    ember: { name: 'Ember', beats: 'thorn', icon: 'flame', color: '#d8432b' },
+    thorn: { name: 'Thorn', beats: 'tide', icon: 'leaf', color: '#5c9a3f' },
+    tide: { name: 'Tide', beats: 'ember', icon: 'drop', color: '#3f86bf' },
+  };
+  const STRONG = 1.3, WEAK = 0.8;
+
+  // dmg, heal and might scale with attack; shields with defence. Lists are rank 1, 2, 3.
   const HEROES = [
     {
-      id: 'odo', name: 'Odo', role: 'Bulwark', max: 120, color: '#7fa6c9',
+      id: 'odo', name: 'Odo', role: 'Bulwark', type: 'tide', max: 120, atk: 100, def: 115, color: '#7fa6c9',
+      bio: 'Once the warden of the Keep gate. He left the night it closed, and has not said why.',
       skills: [
         { name: 'Gate Bash', icon: 'bash', target: 'enemy', dmg: [14, 22, 36], selfShield: [8, 12, 20], tauntFrom: 2 },
         { name: 'Hold the Line', icon: 'wall', target: 'team', shield: [8, 14, 24] },
@@ -10,7 +20,8 @@
       ult: { name: 'Portcullis', icon: 'gate', target: 'team', shield: 26, stunAll: true },
     },
     {
-      id: 'wren', name: 'Wren', role: 'Needle', max: 76, color: '#d9785f',
+      id: 'wren', name: 'Wren', role: 'Needle', type: 'thorn', max: 76, atk: 105, def: 95, color: '#d9785f',
+      bio: 'A Mender. She can sew anything back together: cloth, walls, a road. She is looking for one person.',
       skills: [
         { name: 'Quickstitch', icon: 'needle', target: 'enemy', dmg: [20, 32, 52] },
         { name: 'Unpick', icon: 'drop', target: 'enemy', dmg: [8, 12, 18], bleed: [4, 6, 10] },
@@ -18,81 +29,66 @@
       ult: { name: 'Thousand Threads', icon: 'burst', target: 'enemy', dmg: 85 },
     },
     {
-      id: 'moth', name: 'Moth', role: 'Lamplighter', max: 84, color: '#8e4fa3',
+      id: 'moth', name: 'Moth', role: 'Lamplighter', type: 'ember', max: 84, atk: 100, def: 100, color: '#8e4fa3',
+      bio: 'Kept one lamp burning in the cellars for three winters. Talks to it. Says it started first.',
       skills: [
         { name: 'Cinder Moths', icon: 'flame', target: 'enemies', dmg: [9, 15, 25] },
         { name: 'Warm Light', icon: 'heart', target: 'ally', heal: [13, 22, 20], healAllFrom: 3 },
       ],
       ult: { name: 'Lanternburst', icon: 'sun', target: 'enemies', dmg: 34, healAll: 18 },
     },
+    {
+      id: 'pell', name: 'Pell', role: 'Squire', type: 'ember', max: 96, atk: 105, def: 105, color: '#c58a1e',
+      bio: "The Castellan's last squire. Loyal, tired, and very good at finding the gap in a suit of armour.",
+      skills: [
+        { name: 'Sunder', icon: 'sunder', target: 'enemy', dmg: [16, 26, 42], weaken: 2 },
+        { name: 'Battle Cry', icon: 'horn', target: 'team', might: [20, 30, 45] },
+      ],
+      ult: { name: 'Oathbreaker', icon: 'oath', target: 'enemy', dmg: 78, weaken: 2, pierce: true },
+    },
   ];
 
   // Moves: atk = one hero, sweep = every hero, guard = shield self,
-  // rally = strengthen all enemies, fray = knock a rank off your best cards.
+  // rally = strengthen all enemies, fray = knock ranks off your best cards.
   const ENEMIES = {
-    rat: { name: 'Cellar Rat', hp: 58, moves: [{ name: 'Bite', k: 'atk', v: 23 }, { name: 'Bite', k: 'atk', v: 23 }, { name: 'Gnaw', k: 'atk', v: 34 }] },
-    bones: { name: 'Hollow Guard', hp: 88, moves: [{ name: 'Cleave', k: 'atk', v: 31 }, { name: 'Raise Shield', k: 'guard', v: 25 }, { name: 'Overhead Blow', k: 'atk', v: 39 }] },
-    hexer: { name: 'Hexer', hp: 68, moves: [{ name: 'Hex', k: 'sweep', v: 16 }, { name: 'Dark Chant', k: 'rally', v: 4 }, { name: 'Hex', k: 'sweep', v: 18 }, { name: 'Unravel', k: 'fray', v: 1 }] },
-    ogre: { name: 'Gate Cyclops', hp: 280, elite: true, moves: [{ name: 'Smash', k: 'atk', v: 52 }, { name: 'Stomp', k: 'sweep', v: 26 }, { name: 'Roar', k: 'rally', v: 6 }, { name: 'Crushing Blow', k: 'atk', v: 70 }] },
-    mimic: { name: 'Mimic', hp: 230, elite: true, moves: [{ name: 'Chomp', k: 'atk', v: 47 }, { name: 'Swallow Thread', k: 'fray', v: 2 }, { name: 'Gold Burst', k: 'sweep', v: 34 }, { name: 'Snap Shut', k: 'guard', v: 40 }] },
+    rat: { name: 'Cellar Rat', type: 'thorn', hp: 58, moves: [{ name: 'Bite', k: 'atk', v: 23 }, { name: 'Bite', k: 'atk', v: 23 }, { name: 'Gnaw', k: 'atk', v: 34 }] },
+    slime: { name: 'Yard Slime', type: 'tide', hp: 72, moves: [{ name: 'Slap', k: 'atk', v: 20 }, { name: 'Harden', k: 'guard', v: 22 }, { name: 'Splash', k: 'sweep', v: 13 }] },
+    bat: { name: 'Belfry Bat', type: 'ember', hp: 46, moves: [{ name: 'Swoop', k: 'atk', v: 27 }, { name: 'Screech', k: 'sweep', v: 12 }] },
+    spider: { name: 'Thread Spider', type: 'thorn', hp: 64, moves: [{ name: 'Fangs', k: 'atk', v: 30 }, { name: 'Cut Thread', k: 'fray', v: 1 }, { name: 'Fangs', k: 'atk', v: 30 }] },
+    ghost: { name: 'Lost Guest', type: 'tide', hp: 60, moves: [{ name: 'Wail', k: 'sweep', v: 17 }, { name: 'Cold Hand', k: 'atk', v: 29 }] },
+    bones: { name: 'Hollow Guard', type: 'tide', hp: 88, moves: [{ name: 'Cleave', k: 'atk', v: 31 }, { name: 'Raise Shield', k: 'guard', v: 25 }, { name: 'Overhead Blow', k: 'atk', v: 39 }] },
+    hexer: { name: 'Hexer', type: 'ember', hp: 68, moves: [{ name: 'Hex', k: 'sweep', v: 16 }, { name: 'Dark Chant', k: 'rally', v: 4 }, { name: 'Hex', k: 'sweep', v: 18 }, { name: 'Unravel', k: 'fray', v: 1 }] },
+    mimic: { name: 'Mimic', type: 'ember', hp: 230, elite: true, moves: [{ name: 'Chomp', k: 'atk', v: 36 }, { name: 'Swallow Thread', k: 'fray', v: 2 }, { name: 'Gold Burst', k: 'sweep', v: 34 }, { name: 'Snap Shut', k: 'guard', v: 40 }] },
+    squire: { name: 'Pell', art: 'pell', type: 'ember', hp: 250, elite: true, moves: [{ name: 'Sunder', k: 'atk', v: 32 }, { name: 'High Guard', k: 'guard', v: 45 }, { name: 'Battle Cry', k: 'rally', v: 5 }, { name: 'Oathbreaker', k: 'atk', v: 43 }] },
+    ogre: { name: 'Gate Cyclops', type: 'thorn', hp: 280, elite: true, moves: [{ name: 'Smash', k: 'atk', v: 38 }, { name: 'Stomp', k: 'sweep', v: 26 }, { name: 'Roar', k: 'rally', v: 6 }, { name: 'Crushing Blow', k: 'atk', v: 50 }] },
     castellan: {
-      name: 'The Castellan', hp: 646, boss: true,
-      moves: [{ name: "Warden's Blade", k: 'atk', v: 55 }, { name: 'Wide Cleave', k: 'sweep', v: 29 }, { name: 'Bar the Gate', k: 'guard', v: 43 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
-      enraged: [{ name: 'Red Harvest', k: 'sweep', v: 36 }, { name: 'Rip the Seams', k: 'fray', v: 2 }, { name: "Headsman's Fall", k: 'atk', v: 70 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
+      name: 'The Castellan', type: 'tide', angryType: 'ember', hp: 646, boss: true,
+      moves: [{ name: "Warden's Blade", k: 'atk', v: 42 }, { name: 'Wide Cleave', k: 'sweep', v: 29 }, { name: 'Bar the Gate', k: 'guard', v: 43 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
+      enraged: [{ name: 'Red Harvest', k: 'sweep', v: 36 }, { name: 'Rip the Seams', k: 'fray', v: 2 }, { name: "Headsman's Fall", k: 'atk', v: 52 }, { name: 'Call the Cellar', k: 'summon', v: 1 }],
     },
   };
 
-  const PACKS = {
-    easy: [['rat', 'rat'], ['bones', 'rat'], ['rat', 'hexer']],
-    mid: [['bones', 'hexer'], ['rat', 'rat', 'rat'], ['bones', 'bones'], ['rat', 'hexer', 'rat']],
-    late: [['bones', 'hexer', 'rat'], ['bones', 'bones', 'hexer'], ['hexer', 'rat', 'hexer']],
-    elite: [['ogre'], ['mimic'], ['mimic', 'rat']],
-    boss: [['castellan']],
+  // A hero wearing all three pieces of a set switches its effect on for the whole team.
+  const SETS = {
+    quilt: { name: 'Quilted', icon: 'wall', text: 'Everyone starts each fight with a shield.' },
+    bobbin: { name: 'Bobbin', icon: 'coin', text: 'Everyone starts each fight with 2 ultimate charge.' },
+    thorn: { name: 'Briar', icon: 'spikes', text: 'Enemies that hit a shielded hero are hurt.' },
+    loose: { name: 'Loose Thread', icon: 'fray', text: 'Your first move each turn costs no action.' },
+    eye: { name: 'Sharp Eye', icon: 'sword', text: 'Attacks have a 20% chance to deal 60% more.' },
+    dye: { name: 'Red Dye', icon: 'drop', text: 'Bleed is 60% stronger.' },
+    knot: { name: 'Double Knot', icon: 'burst', text: 'Each merge hurts a random enemy.' },
+    oil: { name: 'Lamp Oil', icon: 'flame', text: 'Attacks that hit all enemies deal 35% more.' },
+    pockets: { name: 'Deep Pocket', icon: 'chest', text: 'Hold 1 more card.' },
+    gold: { name: 'Gold Thread', icon: 'crown', text: 'Rank 3 cards are 35% stronger.' },
+    motley: { name: 'Motley', icon: 'sun', text: 'Patchwork weaves also give everyone 1 ultimate charge.' },
+    mono: { name: 'Single Cloth', icon: 'up', text: 'Solid weaves refund 1 action, once per turn.' },
   };
-
-  const PATCHES = {
-    whet: { name: 'Whetted Needle', text: 'All damage +15%.' },
-    wool: { name: 'Thick Wool', text: 'Every hero gains 15% max health, and heals that much now.' },
-    knot: { name: 'Double Knot', text: 'Each merge deals 7 damage to a random enemy.' },
-    loose: { name: 'Loose Thread', text: 'Your first move each turn costs no action.' },
-    pockets: { name: 'Deep Pockets', text: 'Hold 1 more card.' },
-    dye: { name: 'Red Dye', text: 'Bleed you apply is 60% stronger.' },
-    quilt: { name: 'Quilted Lining', text: 'Everyone starts each fight with 14 shield.' },
-    oil: { name: 'Lantern Oil', text: 'Attacks that hit all enemies deal 35% more.' },
-    bobbin: { name: 'Spare Bobbin', text: 'Everyone starts each fight with 2 ultimate charge.' },
-    gold: { name: 'Gold Thread', text: 'Rank 3 cards are 35% stronger.', rare: true },
-    kit: { name: 'Mending Kit', text: 'After each fight, everyone heals 10%.' },
-    wright: { name: 'Trapwright', text: 'Traps deal triple damage to enemies, and every room has one.' },
-    motley: { name: 'Motley Coat', text: 'Patchwork weaves also give everyone 1 ultimate charge.', rare: true },
-    mono: { name: 'Single Cloth', text: 'Solid weaves refund 1 action, once per turn.', rare: true },
-    thorn: { name: 'Thorned Hem', text: 'Enemies that hit a shielded hero take 7 damage.' },
-    eye: { name: 'Sharp Eye', text: 'Attacks have a 20% chance to deal 60% more.' },
-  };
-
-  const EVENTS = [
-    {
-      id: 'loom', art: 'loom', name: 'The Hungry Loom', text: 'A loom works by itself in an empty hall. It is weaving something, and it is short on thread. Yours would do.',
-      options: [
-        { label: 'Feed it blood', note: 'Everyone loses 20% health. Gain a rare patch.', do: { hurt: 0.2, patch: 'rare' } },
-        { label: 'Feed it thread', note: 'Lose 30 thread. Gain a patch.', cost: 30, do: { patch: 'any' } },
-        { label: 'Walk on', note: 'Nothing happens.', do: {} },
-      ],
-    },
-    {
-      id: 'well', art: 'well', name: 'The Stitched Well', text: 'Somebody sewed this well shut. Something below is knocking politely.',
-      options: [
-        { label: 'Cut the stitches', note: 'Half the time, everyone heals 40%. Otherwise, everyone loses 12%.', do: { gamble: true } },
-        { label: 'Pull the loose thread', note: 'Gain 35 thread.', do: { thread: 35 } },
-      ],
-    },
-    {
-      id: 'armour', art: 'armour', name: 'An Empty Suit', text: 'A suit of armour kneels in the corridor and offers you its own breastplate.',
-      options: [
-        { label: 'Take the plate', note: 'Gain Thick Wool. Everyone loses 10% health.', do: { give: 'wool', hurt: 0.1 } },
-        { label: 'Kneel with it', note: 'Everyone heals 20%.', do: { heal: 0.2 } },
-      ],
-    },
+  const SLOTS = [
+    { id: 'weapon', name: 'Weapon', stat: 'atk', label: 'attack', icon: 'sword', noun: 'Blade' },
+    { id: 'armour', name: 'Armour', stat: 'max', label: 'health', icon: 'coat', noun: 'Coat' },
+    { id: 'charm', name: 'Charm', stat: 'def', label: 'defence', icon: 'ring', noun: 'Charm' },
   ];
+  const RARITY = [{ name: 'Plain', base: 6, step: 1 }, { name: 'Fine', base: 10, step: 1.3 }, { name: 'Rare', base: 15, step: 1.7 }, { name: 'Royal', base: 21, step: 2.2 }];
 
-  g.DATA = { HEROES, ENEMIES, PACKS, PATCHES, EVENTS, ULT_COST: 5, HAND: 7, ACTIONS: 3 };
+  g.DATA = { TYPES, STRONG, WEAK, HEROES, ENEMIES, SETS, SLOTS, RARITY, ULT_COST: 5, ACTIONS: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);

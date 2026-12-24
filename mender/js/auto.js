@@ -1,0 +1,39 @@
+// Picks a sensible action. Used by the Auto button and by the balance simulator.
+(function (g) {
+  const D = g.DATA;
+  function choose(b) {
+    const foes = b.foes(), team = b.team();
+    let coming = 0;
+    for (const e of foes) if (!e.stun && e.intent) coming += e.intent.k === 'atk' ? b.incoming(e, b.heroes[e.intent.target]) : e.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(e, h), 0) : 0;
+    const shields = team.reduce((n, h) => n + h.shield, 0), missing = team.reduce((n, h) => n + h.max - h.hp, 0), low = Math.min(...team.map((h) => h.hp / h.max));
+    const trapSoon = b.trap && b.trap.left === 1;
+    const aim = (c, s) => { // the enemy this card does best against, leaning to ones it can finish
+      let top = foes[0], best = -1;
+      for (const e of foes) { const d = s.dmg * b.edge(b.heroes[c.hero], e) * (e.weak ? 1.3 : 1), v = Math.min(d, e.hp + e.shield) + (d >= e.hp + e.shield ? 25 * b.growth : 0) - e.hp * 0.03; if (v > best) { best = v; top = e; } }
+      return [top, best];
+    };
+    const score = (c) => {
+      const s = b.stats(c); let v = 0, t = null;
+      if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e)), 0); else { const [e, d] = aim(c, s); t = e; v += d; } }
+      v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
+      if (s.might) v += b.might ? 0 : s.might * 0.8 * b.growth * (b.actions / 3 + 0.5);
+      v += Math.min(s.shield * team.length + s.selfShield, Math.max(0, coming - shields)) * 0.9;
+      if (trapSoon && s.shield && !shields) v += 20 * b.growth;
+      v += Math.min(missing, s.heal + s.healAll * team.length) * (low < 0.5 ? 1.5 : 0.8);
+      if (s.stunAll) v += coming * 0.8;
+      if (b.weaveWith(c.hero)) v *= 1.3;
+      return [v - (c.skill < 2 && c.rank === 1 ? 3 : 0), t];
+    };
+    let best = 0, bs = -1e9, target = foes[0]; b.hand.forEach((c, i) => { const [v, t] = score(c); if (v > bs) { bs = v; best = i; target = t || foes[0]; } });
+    if (b.freeMove || (b.actions === 3 && bs < 26 * b.growth)) {
+      for (let i = 0; i < b.hand.length; i++) for (let j = i + 2; j < b.hand.length; j++) {
+        const x = b.hand[i], y = b.hand[j];
+        if (x.skill < 2 && x.rank < 3 && x.hero === y.hero && x.skill === y.skill && x.rank === y.rank) return { move: [j, i + 1] };
+      }
+    }
+    if (b.actions < 1 || !b.hand.length) return { end: true };
+    return { play: best, target: target.uid };
+  }
+  const act = (b, a) => (a.move ? b.move(...a.move) : a.end ? b.endTurn() : b.play(a.play, a.target));
+  g.Auto = { choose, act };
+})(typeof window !== 'undefined' ? window : globalThis);

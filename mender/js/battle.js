@@ -18,35 +18,42 @@
   }
 
   class Battle {
-    constructor({ party, pack, row = 0, patches = [], temper = {}, rng }) {
-      this.rng = rng; this.patches = new Set(patches); this.temper = temper; this.row = row;
-      this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = [];
-      this.heroes = party.map((p, i) => ({
-        side: 'hero', i, hp: p.hp, max: p.max, alive: p.hp > 0, shield: this.has('quilt') ? 14 : 0,
-        charge: this.has('bobbin') ? 2 : 0, taunt: false,
-      }));
-      this.enemies = pack.map((k) => this.spawn(k));
-      const boss = this.enemies.some((e) => D.ENEMIES[e.kind].boss);
-      const trapped = this.has('wright') || (!boss && row > 0 && rng.next() < 0.5);
-      this.trap = trapped ? { every: 3, left: 3, dmg: 20 + 2 * row } : null;
+    // team: [{ i, hp, max, atk, def, skill: [level, level, level] }]. waves: lists of enemy kinds, fought in order.
+    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, sets = [], rng }) {
+      this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.waves = waves; this.wave = 0;
+      this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.fallen = 0; this.enemyPhase = false;
+      this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
+        const p = team.find((t) => t.i === i);
+        return p ? { side: 'hero', i, hp: p.max, max: p.max, atk: p.atk, def: p.def, skill: p.skill || [1, 1, 1], alive: true, shield: 0, charge: this.has('bobbin') ? 2 : 0, taunt: false }
+          : { side: 'hero', i, hp: 0, max: 1, atk: 0, def: 100, skill: [1, 1, 1], alive: false, out: true, shield: 0, charge: 0, taunt: false };
+      });
+      this.size = team.length; this.growth = team.reduce((n, t) => n + t.atk, 0) / team.length / 100;
+      if (this.has('quilt')) for (const h of this.team()) h.shield = Math.round(14 * h.def / 100);
+      this.enemies = waves[0].map((k) => this.spawn(k));
+      this.trap = trap ? { every: 3, left: 3, dmg: Math.round(20 * scale.dmg) } : null;
     }
-    has(p) { return this.patches.has(p); }
+    has(p) { return this.sets.has(p); }
     emit(t, o) { this.ev.push(Object.assign({ t }, o)); }
     flush() { const e = this.ev; this.ev = []; return e; }
     foes() { return this.enemies.filter((e) => e.alive); }
     team() { return this.heroes.filter((h) => h.alive); }
 
     spawn(kind) {
-      const d = D.ENEMIES[kind];
-      const hp = Math.round(d.hp * (d.boss ? 1 : 1 + 0.07 * this.row));
-      return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: 0, bleed: 0, stun: false, power: 0,
-        step: d.boss ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false };
+      const d = D.ENEMIES[kind], hp = Math.round(d.hp * this.scale.hp);
+      return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: 0, bleed: 0, weak: 0, stun: false, power: 0,
+        step: d.boss || d.elite ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false };
+    }
+    typeOf(u) { if (u.side === 'hero') return D.HEROES[u.i].type; const d = D.ENEMIES[u.kind]; return (u.enraged && d.angryType) || d.type; }
+    edge(from, to) { // how one type fares against another
+      const a = this.typeOf(from), b = this.typeOf(to);
+      return D.TYPES[a].beats === b ? D.STRONG : D.TYPES[b].beats === a ? D.WEAK : 1;
     }
 
     // ---------- turn flow ----------
     start() { this.beginTurn(true); return this.flush(); }
 
     beginTurn(first) {
+      this.enemyPhase = false; if (this.might && --this.might.turns <= 0) { this.might = null; this.emit('might', { v: 0 }); }
       this.turn++; this.actions = D.ACTIONS; this.played = []; this.freeMove = this.has('loose'); this.refunded = false;
       if (!first) for (const h of this.heroes) { h.shield = 0; h.taunt = false; }
       for (const e of this.foes()) this.plan(e);
@@ -58,17 +65,15 @@
     plan(e) {
       const list = this.moveList(e);
       let m = list[e.step % list.length]; e.step++;
-      if (m.k === 'summon' && this.foes().length >= 3) m = { name: list[0].name, k: 'atk', v: 40 };
+      if (m.k === 'summon' && this.foes().length >= 3) m = { name: "Warden's Blade", k: 'atk', v: 32 };
       e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) };
       if (m.k === 'atk') e.intent.target = this.rng.pick(this.team()).i;
     }
     moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
-    moveValue(e, m) { // enemies in later rooms hit harder; the boss is already tuned for its room
-      return (m.k === 'atk' || m.k === 'sweep') && !D.ENEMIES[e.kind].boss ? Math.round(m.v * (1 + 0.05 * this.row)) : m.v;
-    }
-    intentDamage(e) { return e.intent.v + e.power; }
+    moveValue(e, m) { return ['atk', 'sweep', 'guard', 'rally'].includes(m.k) ? Math.max(1, Math.round(m.v * this.scale.dmg)) : m.v; }
+    incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + e.power) * this.edge(e, h) * 200 / (100 + h.def))); }
 
-    get handSize() { return D.HAND + (this.has('pockets') ? 1 : 0); }
+    get handSize() { return 1 + 2 * this.size + (this.has('pockets') ? 1 : 0); }
 
     draw() {
       const kinds = [];
@@ -92,7 +97,7 @@
           a.rank++; this.hand.splice(i + 1, 1);
           this.emit('merge', { card: a.uid, eaten: b.uid, rank: a.rank, snap: this.snap() });
           this.charge(a.hero, 1);
-          if (this.has('knot') && this.foes().length) this.hurt(this.rng.pick(this.foes()), 7);
+          if (this.has('knot') && this.foes().length) this.hurt(this.rng.pick(this.foes()), Math.round(7 * this.growth));
           i = 0;
         } else i++;
       }
@@ -139,7 +144,7 @@
       this.emit('play', { card: c.uid, hero: c.hero, skill: c.skill, rank: c.rank, snap: this.snap(), ...this.landsOn(c, targetUid) });
       if (weave) this.emit('weave', { kind: weave });
       if (weave === 'patchwork') {
-        for (const a of this.team()) this.shield(a, 8);
+        for (const a of this.team()) this.shield(a, Math.round(8 * a.def / 100));
         if (this.has('motley')) for (const a of this.team()) this.charge(a.i, 1);
       }
       const st = this.stats(c, weave);
@@ -155,17 +160,18 @@
     stats(c, weave) {
       const def = D.HEROES[c.hero], s = c.skill === 2 ? def.ult : def.skills[c.skill];
       let m = weave === 'solid' ? 1.5 : 1;
-      if (c.skill < 2) m *= 1 + 0.3 * (this.temper[c.hero + '-' + c.skill] || 0);
+      const h = this.heroes[c.hero], atk = h.atk / 100, dfn = h.def / 100;
+      m *= 1 + 0.12 * (h.skill[c.skill] - 1);
       if (c.skill < 2 && c.rank === 3 && this.has('gold')) m *= 1.35;
       const v = (x, k = 1) => (x === undefined ? 0 : Math.round((Array.isArray(x) ? x[c.rank - 1] : x) * m * k));
       const all = s.target === 'enemies';
       const healsAll = !!s.heal && c.rank >= s.healAllFrom;
       return {
         name: s.name, icon: s.icon, all,
-        dmg: v(s.dmg, (this.has('whet') ? 1.15 : 1) * (all && this.has('oil') ? 1.35 : 1)),
-        bleed: v(s.bleed, this.has('dye') ? 1.6 : 1),
-        selfShield: v(s.selfShield), shield: v(s.shield),
-        heal: healsAll ? 0 : v(s.heal), healAll: healsAll ? v(s.heal) : v(s.healAll),
+        dmg: v(s.dmg, atk * (all && this.has('oil') ? 1.35 : 1) * (this.might ? 1 + this.might.v / 100 : 1)),
+        bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
+        selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, pierce: !!s.pierce,
+        heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
         taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
       };
     }
@@ -176,7 +182,7 @@
       const one = foes.find((e) => e.uid === targetUid) || foes[0];
       return {
         foes: st.all || st.stunAll ? foes.map((e) => e.uid) : st.dmg && one ? [one.uid] : [],
-        allies: st.shield || st.healAll ? all : st.heal ? [this.weakest().i] : [],
+        allies: st.shield || st.healAll || st.might ? all : st.heal ? [this.weakest().i] : [],
       };
     }
 
@@ -186,11 +192,14 @@
         for (const e of st.all ? foes : [foes.find((x) => x.uid === targetUid) || foes[0]]) {
           if (!e) continue;
           const crit = this.has('eye') && this.rng.next() < 0.2;
-          this.hurt(e, crit ? Math.round(st.dmg * 1.6) : st.dmg, { crit });
+          const edge = this.edge(h, e), d = st.dmg * edge * (e.weak ? 1.3 : 1) * (crit ? 1.6 : 1);
+          this.hurt(e, Math.round(d), { crit, edge: edge > 1 ? 1 : edge < 1 ? -1 : 0, pierce: st.pierce });
+          if (st.weaken && e.alive) { e.weak = Math.max(e.weak, st.weaken); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
           if (st.bleed && e.alive) { e.bleed += st.bleed; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
         }
       }
       if (st.selfShield) this.shield(h, st.selfShield);
+      if (st.might) { this.might = { v: Math.max(st.might, this.might ? this.might.v : 0), turns: 2 }; this.emit('might', { v: this.might.v }); }
       if (st.taunt) { h.taunt = true; this.emit('taunt', { hero: h.i }); }
       if (st.shield) for (const a of this.team()) this.shield(a, st.shield);
       if (st.stunAll) for (const e of this.foes()) { e.stun = true; this.emit('stun', { uid: e.uid }); }
@@ -206,16 +215,16 @@
       if (!u.alive || n <= 0) return;
       const soak = o.pierce ? 0 : Math.min(u.shield, n);
       u.shield -= soak; u.hp = Math.max(0, u.hp - (n - soak));
-      this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, kind: o.kind || 'hit' });
+      this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, edge: o.edge || 0, kind: o.kind || 'hit' });
       if (u.hp <= 0) this.down(u);
       else if (u.side === 'enemy' && D.ENEMIES[u.kind].boss && !u.enraged && u.hp <= u.max / 2) {
-        u.enraged = true; u.step = 0; u.power += 4; this.emit('enrage', { uid: u.uid });
+        u.enraged = true; u.step = 0; u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
       }
     }
     down(u) {
       u.alive = false; this.emit('down', this.ref(u));
       if (u.side === 'hero') {
-        this.hand = this.hand.filter((c) => c.hero !== u.i); u.charge = 0;
+        this.fallen++; this.hand = this.hand.filter((c) => c.hero !== u.i); u.charge = 0;
         this.emit('hand', { snap: this.snap() });
         for (const e of this.foes()) { // intents aimed at a fallen hero pick someone else
           if (e.intent && e.intent.target === u.i && this.team().length) e.intent.target = this.rng.pick(this.team()).i;
@@ -224,30 +233,37 @@
     }
     checkOver() {
       if (this.over) return true;
-      if (!this.team().length) this.over = 'lose'; else if (!this.foes().length) this.over = 'win';
+      if (!this.team().length) this.over = 'lose'; else if (!this.foes().length) { if (this.wave < this.waves.length - 1) this.nextWave(); else this.over = 'win'; }
       if (this.over) this.emit('over', { result: this.over });
       return !!this.over;
+    }
+
+    nextWave() {
+      this.wave++; const fresh = this.waves[this.wave].map((k) => this.spawn(k)); this.enemies.push(...fresh);
+      if (!this.enemyPhase) for (const e of fresh) this.plan(e); // otherwise the next turn plans for them
+      this.emit('wave', { n: this.wave + 1, of: this.waves.length, uids: fresh.map((e) => e.uid) });
     }
 
     // ---------- enemy phase ----------
     endTurn() {
       if (this.over) return null;
-      this.emit('enemyphase', {});
+      this.emit('enemyphase', {}); this.enemyPhase = true; const wave = this.wave; // a new wave waits for the next turn
       if (this.trap && --this.trap.left === 0) {
         this.trap.left = this.trap.every;
         this.emit('trap', {});
-        for (const e of this.foes()) this.hurt(e, this.trap.dmg * (this.has('wright') ? 3 : 1), { kind: 'trap' });
+        for (const e of this.foes()) this.hurt(e, this.trap.dmg, { kind: 'trap' });
         for (const h of this.team()) if (h.shield <= 0) this.hurt(h, this.trap.dmg, { kind: 'trap' });
         if (this.checkOver()) return this.flush();
       }
-      for (const e of this.foes()) e.shield = 0;
+      if (this.wave === wave) for (const e of this.foes()) e.shield = 0;
       for (const e of this.foes()) {
-        if (!e.alive) continue;
+        if (!e.alive || this.wave !== wave) continue;
         if (e.stun) { e.stun = false; this.emit('skip', { uid: e.uid }); }
         else this.act(e);
         if (this.checkOver()) return this.flush();
       }
-      for (const e of this.foes()) if (e.bleed > 0) {
+      if (this.wave === wave) for (const e of this.foes()) if (e.weak) { e.weak--; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
+      if (this.wave === wave) for (const e of this.foes()) if (e.bleed > 0) {
         this.hurt(e, e.bleed, { pierce: true, kind: 'bleed' });
         e.bleed = Math.floor(e.bleed * 0.6); this.emit('status', { uid: e.uid, bleed: e.bleed });
       }
@@ -258,13 +274,13 @@
     act(e) {
       const m = e.intent, wall = this.team().find((h) => h.taunt);
       const aim = m.k === 'sweep' ? this.team() : m.k === 'atk' ? [wall || this.heroes[m.target]] : [];
-      this.emit('act', { uid: e.uid, k: m.k, name: m.name, hits: aim.map((h) => ({ hero: h.i, blocked: h.shield >= this.intentDamage(e) })) });
+      this.emit('act', { uid: e.uid, k: m.k, name: m.name, hits: aim.map((h) => ({ hero: h.i, blocked: h.shield >= this.incoming(e, h) })) });
       if (m.k === 'atk' || m.k === 'sweep') {
         for (const h of aim) {
           if (!h || !h.alive || !e.alive) continue;
           const thorn = this.has('thorn') && h.shield > 0;
-          this.hurt(h, this.intentDamage(e));
-          if (thorn) this.hurt(e, 7);
+          this.hurt(h, this.incoming(e, h), { edge: this.edge(e, h) > 1 ? 1 : 0 });
+          if (thorn) this.hurt(e, Math.round(7 * this.growth));
         }
       } else if (m.k === 'guard') this.shield(e, m.v);
       else if (m.k === 'rally') { for (const x of this.foes()) x.power += m.v; this.emit('rally', { v: m.v }); }

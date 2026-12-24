@@ -1,21 +1,25 @@
 # The Mender (working title)
 
-A turn-based card roguelite for phones. Lead three heroes, merge matching cards, weave combos, and reach the boss.
+A story-driven, turn-based card RPG for phones. Merge matching cards, use type advantages, level up your heroes and climb the Keep one stage at a time.
 
-**Play it:** open `index.html` in a browser. There is nothing to install or build.
+**Play it:** open `index.html` in a browser. There is nothing to install or build. Progress is saved in that browser.
 
 | File | What it holds |
 |---|---|
-| `js/data.js` | Heroes, enemies, patches and events. Change numbers here to tune the game. |
+| `js/story.js` | Chapters, stages, enemy waves, difficulty and all dialogue. **Edit this to write more story.** |
+| `js/data.js` | Heroes, enemies, types and gear sets |
 | `js/battle.js` | Combat rules |
-| `js/run.js` | Map, rewards, shop, events |
-| `js/ui.js`, `css/style.css` | Everything on screen |
-| `js/cutin.js` | The attack animations shown when a card is played |
-| `js/sound.js` | Sound effects, made in code |
-| `tools/sim.js` | `node tools/sim.js 1000` plays 1000 runs with bots and prints win rates |
-| `tools/shots.js` | Plays the real page in a browser and saves screenshots (needs Playwright) |
-| `tools/features.js`, `tools/boss.js` | Browser checks for the hero panel, ultimates, cut-ins and the boss |
+| `js/game.js` | The save: levels, ascension, skills, gear, stars, rewards |
+| `js/auto.js` | The player behind the Auto button |
+| `js/fight.js` | The battle screen |
+| `js/screens.js` | Title, story map, dialogue, stage prep, results, heroes, gear |
+| `js/cutin.js` | Attack animations |
+| `js/kit.js`, `js/art.js`, `js/sound.js` | Shared helpers, sprites and icons, sound effects made in code |
+| `tools/sim.js` | `node tools/sim.js 150 hard` plays the campaign with simulated players and prints a difficulty table |
+| `tools/check.js` | Plays the real page in a browser (needs Playwright). The parts are listed at the top of the file. |
 | `tools/pack-art.js` | Rebuilds `js/art-data.js` after changing sprites |
+
+The earlier roguelite version is in the git history, at commit `a61395e`.
 
 ## Credits and licences
 - Art: Tiny Dungeon by Kenney (kenney.nl), CC0. Licence in `art/kenney-tiny-dungeon/`.
