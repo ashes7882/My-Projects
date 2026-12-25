@@ -3,9 +3,9 @@
   // For each move: which render shows from which moment (0 to 1), when the blow lands, and the colour of its light.
   const SHOTS = {
     odo: {
-      bash: { shots: [[0, 'wind'], [0.43, 'strike']], hit: 0.5, at: [0.8, 0.72], glow: '255,190,110', sparks: 1 },
+      bash: { shots: [[0, 'wind'], [0.43, 'strike']], hit: 0.5, at: [0.87, 0.42], glow: '255,190,110', sparks: 1 },
       wall: { shots: [[0, 'guard']], hit: 0.42, at: [0.62, 0.66], glow: '120,190,255', dome: 1 },
-      gate: { shots: [[0, 'raise'], [0.52, 'strike']], hit: 0.58, at: [0.8, 0.74], glow: '255,205,120', sparks: 1.7, bars: 1 },
+      gate: { shots: [[0, 'raise'], [0.52, 'strike']], hit: 0.58, at: [0.87, 0.42], glow: '255,205,120', sparks: 1.7, bars: 1 },
     },
   };
   const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };

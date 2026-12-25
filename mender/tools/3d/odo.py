@@ -3,7 +3,7 @@ T0 = time.time(); out, res, spp, pose = sys.argv[1], int(sys.argv[2]), int(sys.a
 P0 = dict(lean=16, twist=-14, head=(-17, -20), HA=(0.16, 0.2, 0.93), HB=(0.82, -0.24, 1.36), grips=(0.12, 0.36), poles=((0, 1, -0.7), (-0.15, -1, -0.75)), yell=1.0, shield=None, cam=(2.05, -1.62, 1.22), look=(0.36, -0.06, 1.42), lens=58)
 POSE = {**P0, **{
     'wind': dict(lean=-7, twist=-30, head=(-2, 4), HA=(0.27, -0.13, 1.42), HB=(-0.36, -0.44, 1.93), grips=(0.1, 0.33), poles=((0.6, 0.5, -1), (0.2, -1, -0.5)), yell=0.6, cam=(1.75, -1.3, 1.22), look=(-0.02, -0.12, 1.53), lens=50),
-    'strike': dict(lean=24, twist=4, head=(-24, -22), HA=(0.17, -0.15, 1.17), HB=(0.94, 0.27, 1.36), grips=(0.1, 0.34), poles=((0.1, 1, -0.6), (-0.2, -1, -0.5)), yell=1.0, cam=(1.72, -0.98, 1.2), look=(0.5, 0.0, 1.37), lens=35),
+    'strike': dict(lean=24, twist=4, head=(-24, -22), HA=(0.17, -0.15, 1.24), HB=(0.74, 0.2, 1.84), grips=(0.1, 0.34), poles=((0.1, 1, -0.6), (-0.2, -1, -0.5)), yell=1.0, cam=(1.72, -0.98, 1.2), look=(0.52, 0.02, 1.4), lens=35),
     'guard': dict(lean=9, twist=-6, head=(-9, -22), HA=(0.02, -0.40, 1.0), HB=(-0.16, -0.52, 1.72), grips=(None, 0.3), poles=((0.1, 1, -0.4), (-0.5, -1, -0.2)), yell=0.3, shield=((0.46, 0.13, 1.17), (0.86, -0.42, 0.12)), cam=(1.8, -1.35, 1.2), look=(0.12, -0.1, 1.43), lens=48),
     'raise': dict(lean=-5, twist=-10, head=(-14, -22), HA=(0.2, -0.46, 1.775), HB=(0.17, 0.5, 1.8), grips=(0.68, 0.25), poles=((0.1, 1, -0.2), (0.1, -1, -0.2)), yell=1.0, cam=(1.62, -1.02, 0.98), look=(0.1, 0.0, 1.55), lens=40)}[pose]}
 YL = POSE['yell']; CAM, LOOK = POSE['cam'], POSE['look']
@@ -109,14 +109,15 @@ for i, (sh, hd, pole) in enumerate(((SH[0], grip[0], POSE['poles'][0]), (SH[1], 
     for z, r in ((0.045, 0.071), (0.19, 0.055)): tube('band', [(r * math.cos(a), r * math.sin(a), z) for a in np.linspace(0, 6.283, 49)[:-1]], 0.007, GD, 10, G, 0.5, True)
     # gloved hand closed round the haft
     HF = frame(hd, HD if POSE['grips'][i] is not None else (0, 0.3, 1), (sh - hd)); inv = HF.inverted(); wl = np.array(inv @ wr)
-    def hand(p, wl=wl):
-        d = su(ellip(p, (0.04, 0.0, 0), (0.028, 0.034, 0.046)), caps(p, (0.045, 0, 0), wl, 0.031, 0.034), 0.03)
+    fl = np.array(inv @ (wr - fa * 0.085))
+    def hand(p, wl=wl, fl=fl):
+        d = su(ellip(p, (0.04, 0.0, 0), (0.028, 0.034, 0.046)), caps(p, (0.045, 0, 0), wl, 0.031, 0.034), 0.03); d = su(d, caps(p, wl, fl, 0.034, 0.036), 0.02)
         for f in range(4):
             z = -0.034 + f * 0.0225; pr = None
             for a0, a1, r in ((0.35, 1.35, 0.0122), (1.35, 2.45, 0.0118), (2.45, 3.7, 0.0108)): R = 0.031; c = caps(p, (R * math.cos(a0), R * math.sin(a0), z), (R * math.cos(a1), R * math.sin(a1), z), r, r * 0.95); pr = c if pr is None else su(pr, c, 0.006)
             d = su(d, pr, 0.007)
         return su(d, su(caps(p, (0.03, -0.026, 0.02), (-0.006, -0.036, 0.034), 0.0142, 0.0125), caps(p, (-0.006, -0.036, 0.034), (-0.03, -0.018, 0.036), 0.0125, 0.011), 0.006), 0.01)
-    sculpt('hand', hand, (-0.06, -0.07, -0.07), (0.15, 0.07, 0.09), 0.0021, LE2, LEAN @ HF, 1, 1)
+    sculpt('hand', hand, np.minimum((-0.06, -0.07, -0.08), np.minimum(wl, fl) - 0.045), np.maximum((0.12, 0.07, 0.09), np.maximum(wl, fl) + 0.045), 0.0023, LE2, LEAN @ HF, 1, 1)
 # ---------- fur over the shoulders ----------
 def fur_s(p): q = np.stack([p[..., 0], np.abs(p[..., 1]), p[..., 2]], -1); return su(su(caps(q, (0.02, 0.05, 1.455), (0.015, 0.285, 1.385), 0.088, 0.098), caps(q, (-0.1, 0.0, 1.42), (-0.1, 0.2, 1.36), 0.09), 0.06), torso(p) - 0.01, 0.03)
 FM = Mat('furbase'); FM.set(Base_Color=(0.03, 0.02, 0.014, 1), Roughness=1.0); mask = lambda p: np.maximum(fur_s(p), np.maximum(1.315 - p[..., 2] + 0.0 * p[..., 0], (p[..., 0] - 0.105) - 0.0)); sculpt('furbase', mask, (-0.26, -0.42, 1.28), (0.16, 0.42, 1.58), 0.007, FM.m, LEAN, 1, 1)
