@@ -19,7 +19,7 @@ def key(ob, M, f):
     if ob.animation_data and ob.rotation_quaternion.dot(r) < 0: r.negate()
     ob.location, ob.rotation_quaternion, ob.scale = l, r, c; [ob.keyframe_insert(p, frame=f) for p in ('location', 'rotation_quaternion', 'scale')]
 N = MOVES['n']; LAMP = bpy.data.lights.new('lamp', 'POINT'); LAMP.color = (1, 0.55, 0.18); LAMP.shadow_soft_size = 0.03; LO = link(bpy.data.objects.new('lamp', LAMP)); [setattr(o, 'visible_shadow', False) for o in PARTS['jar'] + PARTS['fly']]; TRK = {}
-for n_ in [n for o in PARTS['jar'] for sl_ in o.material_slots for n in sl_.material.node_tree.nodes if n.type == 'EMISSION']: n_.inputs[1].default_value = 3.0; n_.inputs[0].default_value = (1, 0.36, 0.05, 1)
+for n_ in [n for o in PARTS['jar'] for sl_ in o.material_slots for n in sl_.material.node_tree.nodes if n.type == 'EMISSION']: n_.inputs[1].default_value = 1.7; n_.inputs[0].default_value = (1, 0.36, 0.05, 1)
 for f in range(-1, N + 2):
     M, F = solve(f)
     if 'warp' in MOVES: MOVES['warp'](f, M)

@@ -44,7 +44,8 @@ def thread():
 MOVES = {
  'idle': dict(n=1, tall=1.55, face=lambda f: 'A', hands=lambda f: ('hl', 'gr'), jar=1, keys=[IDLE(0), IDLE(1)]),
  'bust': dict(n=1, tall=1.15, face=lambda f: 'A', hands=lambda f: ('hl', 'gr'), jar=1, keys=[IDLE(0, (2.5, -0.95, 1.5), (0.02, -0.02, 1.4), 62), IDLE(1, (2.5, -0.95, 1.5), (0.02, -0.02, 1.4), 62)]),
- 'face': dict(n=1, tall=1.0, face=lambda f: 'A', hands=lambda f: ('hl', 'gr'), jar=1, keys=[IDLE(0, (2.1, -0.85, 1.62), (0.03, 0.0, 1.6), 150), IDLE(1, (2.1, -0.85, 1.62), (0.03, 0.0, 1.6), 150)]),
+ 'portrait': dict(n=1, tall=1.3, face=lambda f: 'A', hands=lambda f: ('hl', 'gr'), jar=1, keys=[IDLE(0, (2.6, -0.98, 1.5), (0.03, -0.03, 1.37), 78), IDLE(1, (2.6, -0.98, 1.5), (0.03, -0.03, 1.37), 78)]),
+ 'face': dict(n=1, tall=1.0, face=lambda f: 'A', hands=lambda f: ('hl', 'gr'), jar=1, keys=[IDLE(0, (2.1, -0.85, 1.6), (0.03, 0.0, 1.55), 118), IDLE(1, (2.1, -0.85, 1.6), (0.03, 0.0, 1.55), 118)]),
  'needle': dict(n=29, rim=360, sharp=(18, 19), face=lambda f: 'A' if f < 11 or f > 18 else 'B', hands=lambda f: ('hl', 'hr') if f < 19 else ('hl', 'gr'), jar=1, jaron=lambda f: f >= 19, keys=[
     k(0, 1, -10, 3, 4, -7, (0.26, 0.2, 1.16), (0.3, -0.16, 1.28), 60, 20, 95, 10, (0, 0, 0), 0.05, (2.1, -0.75, 1.52), (0.05, 0, 1.45), 56),
     k(6, 3, -14, 4, 8, -9, (0.27, 0.17, 1.2), (0.31, -0.12, 1.34), 60, 20, 60, 14, (0, 0, -0.01), 0.05, (2.05, -0.73, 1.52), (0.05, 0, 1.46), 57),
