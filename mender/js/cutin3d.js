@@ -1,0 +1,53 @@
+// Cinematic cut-ins built from 3D renders (see tools/3d). A hero without renders keeps the painted cut-in.
+(function (g) {
+  // For each move: which render shows from which moment (0 to 1), when the blow lands, and the colour of its light.
+  const SHOTS = {
+    odo: {
+      bash: { shots: [[0, 'wind'], [0.43, 'strike']], hit: 0.5, at: [0.8, 0.72], glow: '255,190,110', sparks: 1 },
+      wall: { shots: [[0, 'guard']], hit: 0.42, at: [0.62, 0.66], glow: '120,190,255', dome: 1 },
+      gate: { shots: [[0, 'raise'], [0.52, 'strike']], hit: 0.58, at: [0.8, 0.74], glow: '255,205,120', sparks: 1.7, bars: 1 },
+    },
+  };
+  const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };
+  const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))), out = (t) => 1 - (1 - t) ** 3, rnd = (i) => ((Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1 + 1) % 1, TAU = 6.2832;
+  const plan = (o) => !o.villain && SHOTS[o.hero] && SHOTS[o.hero][o.move];
+  const warm = (hero) => { for (const m of Object.values(SHOTS[hero] || {})) for (const [, n] of m.shots) load(hero + '-' + n); };
+  const ready = (o) => { const m = plan(o); return !!m && m.shots.every(([, n]) => { const i = load(o.hero + '-' + n); return i.complete && i.naturalWidth > 0; }); };
+
+  function frame(x, W, H, o, m, p, time) {
+    const hit = seg(p, m.hit, 1), struck = p >= m.hit, light = (px, py, r, c, a) => { const q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(' + c + ',' + a + ')'); q.addColorStop(0.35, 'rgba(' + c + ',' + a * 0.4 + ')'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2); };
+    const hx = m.at[0] * W, hy = m.at[1] * H, shake = struck ? (1 - hit) ** 3 * (o.ult ? 13 : 8) : 0; x.save(); x.translate(Math.sin(time * 0.09) * shake, Math.cos(time * 0.113) * shake);
+    // the dark behind: haze, shafts of light, out-of-focus embers
+    let q = x.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#0b0a12'); q.addColorStop(0.6, '#1d161c'); q.addColorStop(1, '#2c1c17'); x.fillStyle = q; x.fillRect(-20, -20, W + 40, H + 40); x.globalCompositeOperation = 'lighter'; light(W * 0.2, H * 0.05, W * 0.6, '255,150,80', 0.3); light(W * 0.86, H * 0.12, W * 0.55, '90,130,220', 0.32);
+    for (let i = 0; i < 5; i++) { x.save(); x.translate(W * (0.1 + i * 0.17), -20); x.rotate(0.42 + Math.sin(time * 0.0004 + i) * 0.03); const bw = 46 + i * 12; q = x.createLinearGradient(-bw / 2, 0, bw / 2, 0); q.addColorStop(0, 'rgba(255,205,150,0)'); q.addColorStop(0.5, 'rgba(255,205,150,.15)'); q.addColorStop(1, 'rgba(255,205,150,0)'); x.fillStyle = q; x.fillRect(-bw / 2, 0, bw, H * 1.5); x.restore(); }
+    for (let i = 0; i < 9; i++) light(((rnd(i) * W + time * (0.004 + rnd(i + 5) * 0.008)) % (W + 80)) - 40, H * (0.62 + rnd(i + 9) * 0.4), 60 + rnd(i + 2) * 60, '150,120,110', 0.075); // smoke
+    for (let i = 0; i < 16; i++) { const px = (rnd(i + 20) * W + time * 0.012 * (rnd(i) - 0.3) + W) % W, py = (rnd(i + 40) * H - time * 0.014 * (0.4 + rnd(i)) + H * 40) % H, r = 2 + rnd(i + 60) * 7; x.fillStyle = 'rgba(255,170,90,' + (0.05 + rnd(i + 80) * 0.12) + ')'; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); }
+    if (m.bars && p > 0.5) { x.globalCompositeOperation = 'source-over'; const d = seg(p, 0.5, 0.6) ** 3; for (let i = 0; i < 8; i++) { const bx = W * 0.44 + i * W * 0.078; q = x.createLinearGradient(bx, 0, bx + 13, 0); q.addColorStop(0, '#10131a'); q.addColorStop(0.35, '#8d9db0'); q.addColorStop(0.55, '#566375'); q.addColorStop(1, '#0c0e14'); x.fillStyle = q; x.fillRect(bx, -H + H * 1.02 * d, 13, H); } for (const y of [0.2, 0.55]) { q = x.createLinearGradient(0, 0, 0, 14); x.fillStyle = '#333d4b'; x.fillRect(W * 0.42, -H + H * 1.02 * d + H * y, W * 0.7, 12); x.fillStyle = 'rgba(190,210,230,.5)'; x.fillRect(W * 0.42, -H + H * 1.02 * d + H * y, W * 0.7, 2.5); } }
+    // the hero: a slow push in, a hard cut on the swing with a smear, a kick of scale on the blow
+    x.globalCompositeOperation = 'source-over'; let k = 0; m.shots.forEach(([t], i) => { if (p >= t) k = i; }); const t0 = m.shots[k][0], t1 = m.shots[k + 1] ? m.shots[k + 1][0] : 1, f = seg(p, t0, t1), im = img[o.hero + '-' + m.shots[k][1]], fresh = k > 0 ? 1 - seg(p, t0, t0 + 0.09) : 0;
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1.1 + f * 0.05 + (struck ? (1 - out(hit)) * 0.07 : 0)), w = im.naturalWidth * s, h = im.naturalHeight * s, px = (W - w) / 2 - (k ? 0 : f * W * 0.02) - fresh * W * 0.13, py = (H - h) * 0.45;
+    if (fresh > 0) for (let i = 5; i > 0; i--) { x.globalAlpha = 0.16 * fresh; x.drawImage(im, px - i * W * 0.045 * fresh, py - i * 3 * fresh, w, h); } x.globalAlpha = 1; x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 26; x.drawImage(im, px, py, w, h); x.restore();
+    if (struck && hit < 0.3) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = (1 - hit / 0.3) * 0.32; x.drawImage(im, px, py, w, h); x.globalAlpha = 1; } // lit by the blow
+    x.globalCompositeOperation = 'lighter';
+    if (m.dome && p > 0.3) { const e = out(seg(p, 0.3, 0.5)), a = 0.75 * (1 - seg(p, 0.85, 1)), cx = hx, cy = hy, R = W * 0.36 * e; for (const [r, lw, al] of [[R, 2.2, 0.95], [R * 0.985, 9, 0.22], [R * 0.93, 1, 0.4]]) { x.strokeStyle = 'rgba(160,215,255,' + al * a + ')'; x.lineWidth = lw; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.stroke(); } x.save(); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.clip(); light(cx, cy, R * 1.1, m.glow, 0.24 * a); x.strokeStyle = 'rgba(170,220,255,' + 0.26 * a + ')'; x.lineWidth = 0.9; for (let j = -7; j < 8; j++) for (let i = -7; i < 8; i++) { const gx = cx + i * 27 + (j & 1) * 13.5, gy = cy + j * 23.4; x.beginPath(); for (let c = 0; c <= 6; c++) x.lineTo(gx + Math.cos(c * 1.0472 + 0.5236) * 15, gy + Math.sin(c * 1.0472 + 0.5236) * 15); x.stroke(); } x.restore(); }
+    if (struck) {
+      const n = Math.round((m.sparks || 0.7) * 58), fl = (1 - seg(hit, 0, 0.34)) ** 2; light(hx, hy, W * 0.62, m.glow, 0.7 * fl); light(hx, hy, W * 0.16, '255,255,245', fl); for (const [d, lw] of [[0, 5], [0.06, 2]]) { const r = out(seg(hit, d, 0.6 + d)) * W * 0.5; x.strokeStyle = 'rgba(' + m.glow + ',' + 0.6 * (1 - seg(hit, d, 0.6 + d)) + ')'; x.lineWidth = lw; x.beginPath(); x.ellipse(hx, hy, r, r * 0.42, -0.12, 0, TAU); x.stroke(); }
+      x.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = -Math.PI * (0.02 + rnd(i) * 1.02) + (rnd(i + 3) - 0.5) * 0.6, v = (0.35 + rnd(i + 100) * 0.95) * W * 0.72, life = 0.45 + rnd(i + 200) * 0.5, t = hit / life; if (t >= 1) continue; const at = (u) => [hx + Math.cos(a) * v * out(u), hy + Math.sin(a) * v * out(u) + u * u * H * 0.62], [ax, ay] = at(t), [bx, by] = at(Math.max(0, t - 0.055)), hot = 1 - t; x.strokeStyle = 'rgba(255,' + Math.round(120 + 130 * hot) + ',' + Math.round(40 + 160 * hot * hot) + ',' + hot + ')'; x.lineWidth = (0.7 + rnd(i + 300) * 2) * (0.4 + hot * 0.6); x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke(); }
+    }
+    x.globalCompositeOperation = 'source-over'; if (struck) for (let i = 0; i < 12; i++) { const t = seg(hit, 0, 0.9), a = rnd(i + 7) * Math.PI, r = (24 + rnd(i + 11) * 54) * (0.5 + t); q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(150,125,110,' + 0.13 * (1 - t) * seg(hit, 0.08, 0.25) + ')'); q.addColorStop(1, 'rgba(120,98,86,0)'); x.save(); x.translate(hx + Math.cos(a) * W * 0.3 * out(t), hy + 10 - Math.sin(a) * H * 0.2 * t); x.fillStyle = q; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+    x.restore(); if (struck && hit < 0.09) { x.fillStyle = 'rgba(255,250,235,' + (1 - hit / 0.09) * 0.85 + ')'; x.fillRect(0, 0, W, H); }
+    q = x.createRadialGradient(W / 2, H * 0.45, H * 0.45, W / 2, H * 0.5, W * 0.68); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(4,2,8,.72)'); x.fillStyle = q; x.fillRect(0, 0, W, H);
+    const rim = o.ult || o.rank === 3 ? ['#fff6c8', '#f2b52e', '#8a5208'] : o.rank === 2 ? ['#ffffff', '#b3c7d5', '#526678'] : ['#fff3dc', '#cbb083', '#735434']; for (const [a, b] of [[15.5, 1.5], [H - 1.5, H - 15.5]]) { q = x.createLinearGradient(0, 0, W, 0); rim.forEach((c, i) => q.addColorStop(i * 0.3, c)); q.addColorStop(1, rim[1]); x.strokeStyle = '#0c0408'; x.lineWidth = 8; x.beginPath(); x.moveTo(-5, a); x.lineTo(W + 5, b); x.stroke(); x.strokeStyle = q; x.lineWidth = 3.6; x.stroke(); }
+  }
+
+  function play(host, o) {
+    return new Promise((done) => {
+      const m = plan(o), el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p'); el.className = 'cutin big real'; label.textContent = o.name; el.append(c, label); host.append(el);
+      const W = el.clientWidth, H = el.clientHeight, D = Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)); c.width = W * D; c.height = H * D; const x = c.getContext('2d'), ms = (o.calm ? 900 : o.ult ? 2300 : 1650) * o.speed; let t0 = 0, over = false, rang = false;
+      const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); done(); }, late = setTimeout(end, ms + 800); el.onclick = (e) => { e.stopPropagation(); end(); };
+      const tick = (now) => { if (over) return; t0 = t0 || now; const t = (now - t0) / ms; if (t >= 1) return end(); const p = o.calm ? 0.8 : seg(t, 0.05, 0.94); x.setTransform(D, 0, 0, D, 0, 0); frame(x, W, H, o, m, p, o.calm ? 0 : now - t0); if (!o.calm) el.style.transform = 'translateX(' + (t < 0.06 ? -100 * (1 - out(t / 0.06)) : t > 0.94 ? 100 * seg(t, 0.94, 1) ** 3 : 0) + '%)'; if (!rang && p >= m.hit) { rang = true; o.sound(m.dome ? 'shield' : 'slam'); } requestAnimationFrame(tick); };
+      o.sound('whoosh'); requestAnimationFrame(tick);
+    });
+  }
+  g.Cut3D = { SHOTS, plan, warm, ready, frame, play, img };
+})(window);

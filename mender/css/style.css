@@ -139,6 +139,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .cutin.vs p,.cutin.vs.big p{left:auto;right:10px;background:var(--red);color:#fff5e2}
 
+.cutin.real{height:min(236px,56vw);margin-top:calc(min(236px,56vw)/-2);transform-origin:50% 50%}@media(min-width:480px){.cutin.real{height:236px;margin-top:-118px}}.cutin.real canvas{width:100%;height:100%}
+
 /* hero and enemy sheets */
 .who{display:grid;gap:12px}.who .top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .who .pic{background:var(--c2);padding:6px;border-radius:8px}.who .top>div:last-child{display:grid;gap:6px}

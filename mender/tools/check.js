@@ -1,6 +1,6 @@
 // Drives the real game in a browser. Usage: node tools/check.js <outdir> <part>
 //   first: a new player's first stage   campaignA to campaignD: five stages each, on Auto   ink: the dark, Quill, chapters   hub: heroes, gear, prep
-//   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   hd: the cards up close   frames: cut-in stills
+//   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   hd: the cards up close   real: the 3D cut-ins   frames: cut-in stills
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const [out, part] = process.argv.slice(2), url = 'file://' + path.resolve(__dirname, '../index.html');
@@ -71,6 +71,12 @@ const { chromium } = require('playwright'); const path = require('path');
       await seed(8, 'sv.team=[1,2,3]'); await start('1-6'); await ready(); await pg.waitForTimeout(500); await shot('90-hand');
       const sharp = await pg.evaluate(() => [...document.querySelectorAll('.card .art')].every((c) => c.width >= c.clientWidth * Math.min(3, devicePixelRatio))); ok('card art is drawn at full screen resolution', sharp);
       await pg.locator('.hand .card').nth(2).click(); await pg.waitForTimeout(300); await shot('91-picked');
+    },
+    async real() { // the 3D cut-ins, frame by frame, then one played for real
+      await pg.goto(url); await pg.waitForSelector('.poster'); await pg.evaluate(() => Cut3D.warm('odo')); await pg.waitForTimeout(700); ok('3D renders load', await pg.evaluate(() => ['bash', 'wall', 'gate'].every((move) => Cut3D.ready({ hero: 'odo', move }))));
+      await pg.evaluate(() => { const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;display:grid;grid-template-columns:repeat(4,390px);gap:4px;width:1572px;align-content:start'; for (const [move, ps] of [['bash', [0.25, 0.46, 0.54, 0.72]], ['wall', [0.2, 0.44, 0.6, 0.8]], ['gate', [0.3, 0.56, 0.62, 0.78]]]) for (const p of ps) { const c = document.createElement('canvas'); c.width = 780; c.height = 472; c.style.width = '390px'; const x = c.getContext('2d'); x.scale(2, 2); const o = { hero: 'odo', move, rank: move === 'bash' ? 2 : 1, ult: move === 'gate' }; Cut3D.frame(x, 390, 236, o, Cut3D.plan(o), p, p * 1650); wrap.append(c); } document.body.append(wrap); }); await pg.setViewportSize({ width: 1572, height: 720 }); await shot('95-real'); await pg.setViewportSize({ width: 390, height: 780 });
+      await seed(8, 'sv.team=[0,2,3]'); await start('1-6'); await ready(); const c = pg.locator('.hand .card[aria-label^="Odo"]').first(); if (await c.count()) { await c.click(); await c.click(); await pg.waitForSelector('.cutin.real'); await pg.waitForTimeout(1000); await shot('96-live'); ok('a real fight uses it', true); await pg.waitForFunction(() => !document.querySelector('.cutin')); }
+      const fps = await pg.evaluate(async () => { let n = 0, run = true; const t = performance.now(), k = () => { if (run) { n++; requestAnimationFrame(k); } }; requestAnimationFrame(k); await Cutin.play(document.querySelector('.field'), { hero: 'odo', name: 'x', move: 'gate', rank: 1, ult: true, foes: [], allies: [], speed: 1, sound() {} }); run = false; return Math.round(n / ((performance.now() - t) / 1000)); }); console.log('frames a second', fps); ok('smooth', fps > 40);
     },
     async small() {
       await seed(9); await shot('50-map'); await pg.evaluate(() => __game.prep('1-10')); await shot('51-prep'); await pg.click('.foot2 >> text=Start'); await skip(); await pg.waitForSelector('.field'); await ready(); await pg.waitForTimeout(250); await shot('52-boss'); ok('no sideways scroll', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

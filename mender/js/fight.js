@@ -269,6 +269,7 @@
       clearTimeout(robot.t); if (!K.auto) return;
       robot.t = setTimeout(() => { if (!K.auto || b.over || !field.isConnected) return; if (busy) return; if (!K.sheet.hidden) return robot(); sel = null; act(() => window.Auto.act(b, window.Auto.choose(b))); }, 300 * K.speed());
     }
+    b.heroes.filter((x) => !x.out).forEach((x) => window.Cut3D.warm(D.HEROES[x.i].id));
     window.HD.warm(b.heroes.filter((x) => !x.out).map((x) => D.HEROES[x.i]));
     b.heroes.filter((x) => !x.out).forEach(addUnit); b.enemies.forEach(addUnit);
     say(o_.title, 'Shuffling your cards.');

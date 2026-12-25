@@ -227,6 +227,7 @@
   }
 
   function play(host, o) {
+    if (g.Cut3D && g.Cut3D.ready(o)) return g.Cut3D.play(host, o); // this hero has 3D renders
     return new Promise((done) => {
       const el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p');
       el.className = 'cutin' + (o.ult || o.big ? ' big' : '') + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
