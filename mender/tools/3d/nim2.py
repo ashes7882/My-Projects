@@ -22,6 +22,10 @@ if SL: # finer: a narrow jaw and small chin, slim cheeks, a neat short nose
     sm_ = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); jf = sm_(0.015, 0.075, X) * sm_(1.478, 1.503, Z)
     V[:, 1] *= 1 - SL * 0.24 * sm_(-0.01, 0.085, X) * sm_(1.470, 1.505, Z) * sm_(1.605, 1.500, Z); V[:, 1] *= 1 - SL * 0.11 * sm_(1.42, 1.465, Z) * sm_(1.535, 1.495, Z) * (1 - sm_(0.03, 0.075, X)) * sm_(0.085, 0.06, ay); V[:, 1] *= 1 - SL * 0.035 * g_(Z - 1.562, 0.02) * fr; V[:, 2] += SL * 0.0042 * jf * sm_(1.56, 1.508, Z)
     ns = g_(np.hypot(ay * 0.8, Z - 1.574), 0.0135) * sm_(0.13, 0.15, X); V[:, 1] *= 1 - SL * 0.09 * ns; V[:, 0] -= SL * 0.0013 * ns; V[:, 2] += SL * 0.0016 * ns; V[:, 1] *= 1 - SL * 0.05 * g_(Z - 1.594, 0.012) * np.clip(1 - ay / 0.016, 0, 1) * fr
+SH = float(os.environ.get('SHORT', '1' if DRAW else '0'))
+if SH: # a shorter lower face: lips close under the nose, a small round chin, full cheeks
+    sm_ = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); lift = np.interp(Z, [1.43, 1.47, 1.497, 1.512, 1.5388, 1.553, 1.566, 1.58], [0, 0.012, 0.0290, 0.0245, 0.0088, 0.0036, 0.0004, 0]); V[:, 2] += SH * lift * sm_(-0.02, 0.075, X)
+    V[:, 1] *= 1 - SH * 0.10 * sm_(1.41, 1.455, Z) * sm_(1.53, 1.49, Z) * (1 - sm_(0.03, 0.075, X)) * sm_(0.085, 0.06, ay); V[:, 1] *= 1 + SH * 0.115 * sm_(0.0, 0.08, X) * g_(Z - 1.545, 0.030) * sm_(0.012, 0.04, ay); V[:, 1] *= 1 + SH * 0.10 * sm_(0.03, 0.09, X) * g_(Z - 1.512, 0.016); V[:, 0] += SH * 0.0035 * g_(np.hypot(ay - 0.036, Z - 1.556), 0.019) * fr; V[:, 0] -= SH * 0.0030 * g_(Z - 1.508, 0.013) * fr
 if SL: # upper lids that rest low over the eyes, always lying on the eyeball and never inside it
     lx = ay - EL[1]; V[:, 2] -= 0.0013 * SL * g_(Z - (EL[2] + 0.0062), 0.0046) * np.clip(1 - (lx / 0.0185) ** 2, 0, 1) ** 0.7 * fr
     ec = np.stack([np.full(len(V), EL[0] - 0.0013), np.sign(R0[:, 1]) * EL[1], np.full(len(V), EL[2] + 0.0002)], -1); dv = V - ec; dl = np.linalg.norm(dv, axis=1); need = ERD * (EYE - 0.07 * SL) * 0.985 + 0.0007; hit = (dl < need) & (dl > 0.006) & (dv[:, 0] > 0.002) & ((D['N'] * dv).sum(1) / (dl + 1e-9) > 0.15) & (np.abs(lx) < 0.021); V[hit] = ec[hit] + dv[hit] / dl[hit][:, None] * need; print('lid points moved', int(hit.sum()))
@@ -158,7 +162,7 @@ elif STYLE == '7':
     CR = np.array((-0.5, 0.8)); CEN = np.array((3.4, 0.0))
     def ends(th, c, d): # where each lock is cut, by the direction it falls in
         a = np.abs(th); kn = np.array([-3.2, -2.7, -2.2, -1.75, -1.4, -1.12, -0.93, -0.74, -0.6, -0.49, -0.37, -0.27, -0.13, -0.02, 0.07, 0.2, 0.29, 0.42, 0.52, 0.63, 0.78, 0.95, 1.15, 1.45, 1.8, 2.25, 2.75, 3.2]); ki = np.clip(np.searchsorted(kn, th) - 1, 0, len(kn) - 2); u = (th - kn[ki]) / (kn[ki + 1] - kn[ki]); jag = np.abs(u - (0.35 + 0.3 * ((ki * 7) % 5) / 4)) * 2; dep = 0.7 + 0.6 * ((ki * 3) % 4) / 3; jag = np.clip(jag, 0, 1.1) ** 2.2 * dep # pointed locks with gaps between them
-        fringe = 163.35 + 1.5 * jag + 0.55 * np.sin(ki * 2.4) - 0.9 * (a / 0.62) ** 2 + 0.9 * (c - 0.5) + 0.7 * (d - 0.5); lockz = 155.6 + 2.2 * jag + 1.6 * (c - 0.5) + 1.2 * (d - 0.5) + 3.2 * np.clip((a - 0.72) / 0.35, 0, 1) * (a < 1.3); ear = 156.6 + 1.8 * jag + 1.4 * (c - 0.5) + 0.9 * (d - 0.5); nape = 153.4 + 1.2 * jag + 1.5 * (c - 0.5) + 0.9 * (d - 0.5); z = np.where(a < 0.64, fringe, np.where(a < 1.02, lockz, ear)); return np.where(a > 1.9, nape, z)
+        fringe = 163.35 + 1.5 * jag + 0.55 * np.sin(ki * 2.4) - 0.9 * (a / 0.62) ** 2 + 0.9 * (c - 0.5) + 0.7 * (d - 0.5); lockz = 155.6 + 1.0 * DRAW + 2.2 * jag + 1.6 * (c - 0.5) + 1.2 * (d - 0.5) + 3.2 * np.clip((a - 0.72) / 0.35, 0, 1) * (a < 1.3); ear = 156.6 + 1.8 * jag + 1.4 * (c - 0.5) + 0.9 * (d - 0.5); nape = 153.4 + 1.2 * jag + 1.5 * (c - 0.5) + 0.9 * (d - 0.5); z = np.where(a < 0.64, fringe, np.where(a < 1.02, lockz, ear)); return np.where(a > 1.9, nape, z)
     def bob(n, root, clumps, off, cl, r0=0.0078, k=30, L=33):
         c0 = RT[root(RT)]; p = c0[rng.integers(0, len(c0), n)] + rng.normal(0, 0.05, (n, 3)); ci = rng.choice(n, clumps, replace=False); nr_ = ci[cKDTree(p[ci]).query(p)[1]]; c, ind = rng.uniform(0, 1, n)[nr_], rng.uniform(0, 1, n); high = np.clip((p[:, 2] - 163) / 9, 0, 1); lay = off[0] + (off[1] - off[0]) * (0.45 * high + 0.3 * c + 0.25 * ind); q = p.copy(); path = np.zeros((n, k, 3)); path[:, 0] = q; dr = None; r2 = p[:, :2] - CR; r2 /= np.linalg.norm(r2, axis=1, keepdims=True) + 1e-6; r2 += 0.16 * (c - 0.5)[:, None] * np.stack([-r2[:, 1], r2[:, 0]], -1)
         for i in range(1, k):
@@ -198,7 +202,7 @@ if DRAW:
     for q_, sd in (('l', -1), ('r', 1)):
         A['e' + q_] = EC[sd] + Vector((Er, 0, 0)); A['ei' + q_] = at(sd * 0.0215, 1.609); A['eo' + q_] = at(sd * 0.0485, 1.612); A['eu' + q_] = EC[sd] + Vector((Er * 0.93, 0, 0.0075)); A['ed' + q_] = EC[sd] + Vector((Er * 0.93, 0, -0.0062))
         for i, y_ in enumerate((0.012, 0.024, 0.036, 0.046, 0.055)): A['b%d%s' % (i, q_)] = at(sd * y_, float(bz(y_)))
-    json.dump({k: px(v) for k, v in A.items()}, open(OUT + '.json', 'w')); MI = {}
+    A['ch'] = at(0, 1.506, 0.002); json.dump({k: px(v) for k, v in A.items()}, open(OUT + '.json', 'w')); MI = {}
     for m_ in bpy.data.materials: n_ = m_.name; m_.pass_index = MI[n_] = 1 if n_.startswith('rskin') else 2 if n_.startswith('blue') else 3 if n_.startswith('reye') else 4 if n_.startswith('teal') else 5 if n_.startswith('cream') else 6
     print(MI); vl = s.view_layers[0]; vl.use_pass_normal = vl.use_pass_z = vl.use_pass_material_index = True; f_ = s.render.image_settings
     if hasattr(f_, 'media_type'): f_.media_type = 'MULTI_LAYER_IMAGE'
