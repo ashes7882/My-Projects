@@ -10,3 +10,11 @@ v/bin/python pack.py out.png ../../art3d/odo-strike.webp
 
 - `kit3d.py`: sculpting, hair and fur strands, materials and studio lights
 - `odo.py`: Odo, and the poses his three skills use
+
+Attacks are animated. `anim.py` rigs the same model and renders a swing with motion blur, then `packseq.py` packs it:
+
+```
+v/bin/python anim.py bash seq/bash 900 34 0 28 1     # moves: bash (29 frames), gate (30 frames)
+python3 packseq.py seq/bash ../../art3d/odo-bash
+```
+
