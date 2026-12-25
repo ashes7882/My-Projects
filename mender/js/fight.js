@@ -22,7 +22,7 @@
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = A.sprite(o.art, hero ? 3.9 : d.boss ? 5.4 : d.elite ? 4.5 : 3.5); o.body.append(o.spr);
+      o.spr = A.sprite(o.art, hero ? 3.9 : d.boss ? 4.3 : d.elite ? 4.2 : 3.5); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -248,7 +248,7 @@
           } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
-        else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 5.4); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
+        else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
         else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); for (const u of units.values()) if (u.hp > 0 && (u.u.side === 'hero') === (e.result === 'win')) u.spr.act('happy'); await banner(e.result === 'win' ? 'Victory' : 'Your heroes fall', 1000, e.result === 'win' ? 'gold' : ''); }
       }
     }

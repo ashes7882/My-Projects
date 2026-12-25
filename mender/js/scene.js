@@ -22,7 +22,7 @@
     const embers = Array.from({ length: P.ink ? 9 : 20 }, () => ({ t: R(0, 1), v: R(0.1, 0.24), f: Math.floor(R(0, 99)), s: R(0.6, 1.6), p: R(0, 9) }));
     function draw(now) {
       if (!c.isConnected) { if (seen || now - last > 4000) return; requestAnimationFrame(draw); return; } seen = true;
-      if (now - last < 32) return requestAnimationFrame(draw); last = now; const t = now / 1000, w = c.clientWidth, h = c.clientHeight; if (!w) return requestAnimationFrame(draw); if (w !== W || h !== H) { W = c.width = w; H = c.height = h; }
+      if (now - last < 32 || document.querySelector('.cutin')) return requestAnimationFrame(draw); last = now; const t = now / 1000, w = c.clientWidth, h = c.clientHeight; if (!w) return requestAnimationFrame(draw); if (w !== W || h !== H) { W = c.width = w; H = c.height = h; }
       x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
       const put = (s, px, py, r, a) => { x.globalAlpha = Math.max(0, Math.min(1, a)); x.drawImage(s, px - r, py - r, r * 2, r * 2); };
       if (P.tear) { const b = 0.5 + 0.3 * Math.sin(t * 0.9) + 0.12 * Math.sin(t * 5.3); put(glow('255,60,30'), P.tear[0] * W, P.tear[1] * H, W * 0.55, 0.42 * b); }
@@ -63,7 +63,18 @@
     chest: { h: 0.783, k: 0.74, face: [0.5, 0.5, 1.02] },
     chestOpen: { h: 1.060, k: 0.86, face: [0.5, 0.55, 1.05] },
     grave: { h: 1.140, k: 0.78, face: [0.5, 0.45, 0.8] },
-    linnet: { h: 2.296, k: 0.98, face: [0.5, 0.18, 0.5] },
+    inkling: { h: 1.195, k: 0.78, face: [0.5, 0.62, 0.7] },
+    comma: { h: 1.406, k: 0.8, face: [0.6, 0.3, 0.7] },
+    foldbat: { h: 0.413, k: 0.5, face: [0.5, 0.3, 0.3] },
+    hatch: { h: 0.722, k: 0.68, face: [0.55, 0.45, 0.42] },
+    squid: { h: 1.150, k: 0.94, face: [0.48, 0.42, 0.66] },
+    footnote: { h: 1.005, k: 0.86, face: [0.62, 0.72, 0.5] },
+    copygate: { h: 1.072, k: 1.0, face: [0.5, 0.45, 0.8] },
+    proof: { h: 1.989, k: 1.12, face: [0.45, 0.24, 0.6] },
+    bookworm: { h: 1.662, k: 1.12, face: [0.46, 0.22, 0.56] },
+    copyist: { h: 1.527, k: 1.18, face: [0.53, 0.27, 0.42] },
+    copyist2: { h: 1.389, k: 1.18, face: [0.53, 0.27, 0.42] },
+    linnet: { h: 2.276, k: 0.98, face: [0.5, 0.18, 0.5] },
     traveller: { h: 2.272, k: 1.02, face: [0.5, 0.2, 0.55] },
   }/*END*/; // name: height against width of its picture
   const has = (n) => !!FIGS[n];

@@ -32,7 +32,7 @@ for f in range(-1, N + 2):
     ac = (h - lp) - lv; lv = h - lp; lp = h; sway = sway * 0.78 + Vector((-(ac.x) * 5, -(ac.y) * 5)); sw = (max(-0.7, min(0.7, sway.x)), max(-0.7, min(0.7, sway.y))); M['lamp'] = M['lamp'] @ Matrix.Rotation(sw[0], 4, 'Y') @ Matrix.Rotation(-sw[1], 4, 'X'); I_ = max(0.02, F[18]); M['flame'] = M['lamp'] @ T((0, 0, -0.184)) @ Matrix.Diagonal((I_ ** 0.4 * (1 + 0.06 * math.sin(f * 2.1)), I_ ** 0.4, I_ ** 0.55 * (1 + 0.1 * math.sin(f * 1.6 + 1)), 1)); LAMPS[f] = M['lamp'] @ Vector((0, 0, -0.15))
     for g_, e in E.items(): k = g_[:-1] if g_.startswith(('head', 'beard')) and g_[-1] in 'ABC' else g_; key(e, M[k], f + 1)
     LO.location = LAMPS[f]; LO.keyframe_insert('location', frame=f + 1); LAMP.energy = MOVES.get('lampw', 7) * I_ ** 1.2; LAMP.keyframe_insert('energy', frame=f + 1)
-studio((2, 0, 1.3), (0, 0, 1.4), 40, (res, int(res * 0.62)), spp, rimw=MOVES.get('rim', 330), keyw=MOVES.get('keyw', 120), key=(0.72, 0.78, 1.0), rim=(0.42, 0.55, 1.0)); cam = s.camera; cam.rotation_mode = 'QUATERNION'
+studio((2, 0, 1.3), (0, 0, 1.4), 40, (res, int(res * (1.25 if MOVES.get('tall') else 0.62))), spp, rimw=MOVES.get('rim', 330), keyw=MOVES.get('keyw', 120), key=(0.72, 0.78, 1.0), rim=(0.42, 0.55, 1.0)); cam = s.camera; cam.rotation_mode = 'QUATERNION'
 for f in range(-1, N + 2):
     F = at(f); c, l = Vector(F[19:22]), Vector(F[22:25]); r = (l - c).to_track_quat('-Z', 'Y')
     if f > -1 and cam.rotation_quaternion.dot(r) < 0: r.negate()

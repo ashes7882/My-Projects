@@ -27,3 +27,17 @@ v/bin/python moth.py heart seq/mheart 1200 40    # one still
 v/bin/python moth.py flame seq/mflame 900 28     # 29 frames
 v/bin/python moth.py sun seq/msun 900 28         # 30 frames
 ```
+
+## Places and characters
+
+```
+v/bin/python rooms3d.py hall out/hall.png 900 30       # places: title road yard hall cellar library paper page
+python3 packrooms.py out                               # packs them, writes flame positions into js/scene.js
+v/bin/python cast3d.py wren figs/wren.png 760 32       # a standing figure (cast_folk, cast_hero and cast_ink hold the models)
+HEAD=0.70 HSIZE=0.66 v/bin/python cast3d.py wren busts/wren.png 1000 30   # a close-up, for cards and cut-ins
+v/bin/python anim.py idle i_odo 700 34 0 0             # Odo and Moth stand from their own rigs
+v/bin/python moth.py idle i_moth 700 34 0 0
+python3 packfigs.py figs busts i_odo/00.png i_moth/00.png
+```
+
+`busts.json` says where the face is in each close-up and how large to show it.

@@ -44,6 +44,7 @@ else:
 # ---------- the swing ----------
 v3 = lambda *a: np.array(a, float)
 KEYS = {
+ 'idle': dict(N=(0, 1, 0.3), roar=99, cut=99, keys=[(t, 2, -10, 0, 2, (0.29, -0.05, 1.16), (0.16, -0.5, 0.86), (0, 0, 0), (4.6, -1.75, 1.3), (0.06, -0.06, 1.06), 62) for t in (0, 15, 30)]),
  'bash': dict(N=(-0.25, 0.1, 1), roar=11, cut=19, keys=[ # time, lean, twist, head pitch, head turn, grip centre, haft direction, hips, camera, look, lens
     (0, -3, -54, -4, 46, (0.29, -0.13, 1.44), (-0.32, -0.5, 0.8), (0, 0, 0), (2.35, 0.05, 1.42), (0.05, -0.02, 1.5), 46),
     (10, -8, -76, -3, 60, (0.25, -0.2, 1.42), (-0.74, -0.5, 0.52), (-0.07, 0, -0.03), (2.15, 0.02, 1.42), (0.03, 0.0, 1.5), 47),
@@ -98,7 +99,7 @@ def layers(ob):
     a = ob.animation_data.action
     try: return a.fcurves
     except AttributeError: return [c for l in a.layers for st in l.strips for b in st.channelbags for c in b.fcurves]
-studio((2, 0, 1.3), (0, 0, 1.4), 40, (res, int(res * 0.62)), spp, rimw=460, keyw=300); s = bpy.context.scene; cam = s.camera
+studio((2, 0, 1.3), (0, 0, 1.4), 40, (res, int(res * (1.25 if move == 'idle' else 0.62))), spp, rimw=460, keyw=300); s = bpy.context.scene; cam = s.camera
 for f in np.arange(-1, 32, 1.0):
     F = at(f); c, l = Vector(F[13:16]), Vector(F[16:19]); cam.location = c; cam.rotation_mode = 'QUATERNION'; r = (l - c).to_track_quat('-Z', 'Y'); 
     if f > -1 and cam.rotation_quaternion.dot(r) < 0: r.negate()
@@ -128,4 +129,4 @@ for f in range(a, b + 1, st):
     roar = f >= KEYS['roar']
     for o in A: o.hide_render = roar
     for o in B: o.hide_render = not roar
-    s.render.use_motion_blur = not (move == 'bash' and f in (18, 19)); s.frame_set(f + 1); t = time.time(); render(os.path.join(outdir, '%02d.png' % f)); print('frame', f, round(time.time() - t, 1), 's', flush=True)
+    s.render.use_motion_blur = move != 'idle' and not (move == 'bash' and f in (18, 19)); s.frame_set(f + 1); t = time.time(); render(os.path.join(outdir, '%02d.png' % f)); print('frame', f, round(time.time() - t, 1), 's', flush=True)

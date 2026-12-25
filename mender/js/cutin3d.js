@@ -16,9 +16,15 @@
   };
   // Heroes and bosses shown from one close-up. face: where the face is in the picture (across, down); size: height against the screen's.
   const FACES = /*FACES*/{
-
+    wren: { face: [0.55, 0.35], size: 1.32, look: 1 },
+    pell: { face: [0.53, 0.33], size: 1.32, look: 1 },
+    quill: { face: [0.6, 0.45], size: 1.4, look: 1 },
+    castellan: { face: [0.52, 0.34], size: 1.3, look: 1 },
+    castellan2: { face: [0.55, 0.42], size: 1.45, look: 1 },
+    copyist: { face: [0.55, 0.45], size: 1.45, look: 1 },
+    copyist2: { face: [0.55, 0.45], size: 1.45, look: 1 },
   }/*END*/;
-  const rush = (o) => ({ bust: 1, hit: 0.46, at: [0.62, 0.5], sparks: 1.5, ms: 1700, ...o }), calmly = (o) => ({ bust: 1, gentle: 1, hit: 0.3, at: [0.4, 0.5], ms: 1650, ...o });
+  const rush = (o) => ({ bust: 1, hit: 0.46, at: o.foe ? [0.26, 0.52] : [0.74, 0.52], sparks: 1.5, ms: 1700, ...o }), calmly = (o) => ({ bust: 1, gentle: 1, hit: 0.3, at: o.foe ? [0.24, 0.62] : [0.76, 0.62], ms: 1650, ...o });
   SHOTS.wren = { needle: rush({ glow: '255,150,110', cut: 1 }), drop: rush({ glow: '255,80,90', cut: 2 }), burst: rush({ glow: '255,190,110', cut: 9, sparks: 2.2, ms: 2300 }) };
   SHOTS.pell = { sunder: rush({ glow: '255,200,110', cut: 1, shatter: 0.56 }), horn: calmly({ glow: '255,190,90' }), oath: rush({ glow: '255,215,120', cut: 3, sparks: 2.2, ms: 2300 }) };
   SHOTS.quill = { blot: rush({ glow: '205,210,230', cut: 2 }), pen: calmly({ glow: '200,215,255' }), page: rush({ glow: '255,250,235', cut: 5, sparks: 1.6, ms: 2300 }) };
@@ -47,12 +53,12 @@
     x.globalCompositeOperation = 'source-over';
     if (m.bust) {
       const n = whoOf(o), im = img['bust/' + n], F = FACES[n], dir = m.foe ? -1 : 1, gather = seg(p, 0, m.hit - 0.1), go = m.gentle ? 0 : seg(p, m.hit - 0.1, m.hit) ** 2.2, rest = blow ? out(hit) : 0, sc = (F.size || 1.5) * H / im.naturalHeight * (m.gentle ? 1 + 0.05 * p : 1 - 0.05 * Math.sin(gather * 1.57) + 0.5 * go - 0.2 * rest), w = im.naturalWidth * sc, h = im.naturalHeight * sc, flip = dir * (F.look || 1) < 0;
-      const cx = W * (0.5 - dir * (m.gentle ? 0.13 - 0.02 * p : 0.13 + 0.035 * gather - 0.17 * go + 0.05 * rest)), cy = H * (0.42 + 0.05 * go), fig = (dx, dy, al) => { x.save(); x.globalAlpha = al; x.translate(cx + dx, cy + dy); if (flip) x.scale(-1, 1); x.drawImage(im, -F.face[0] * w, -F.face[1] * h, w, h); x.restore(); };
+      const cx = W * (0.5 - dir * (m.gentle ? 0.15 - 0.02 * p : 0.17 + 0.04 * gather - 0.17 * go + 0.05 * rest)), cy = H * (0.36 + 0.06 * go), fig = (dx, dy, al) => { x.save(); x.globalAlpha = al; x.translate(cx + dx, cy + dy); if (flip) x.scale(-1, 1); x.drawImage(im, -F.face[0] * w, -F.face[1] * h, w, h); x.restore(); };
       if (go > 0 && go < 1) for (let i = 7; i > 0; i--) fig(-dir * i * W * 0.03 * go, i * 2 * go, 0.13); x.save(); x.shadowColor = 'rgba(' + m.glow + ',.55)'; x.shadowBlur = 30; fig(0, 0, 1); x.restore();
       x.globalCompositeOperation = 'lighter'; if (blow && hit < 0.3) fig(0, 0, (1 - hit / 0.3) * 0.4); light(W * (0.5 - dir * 0.42), H * 1.05, W * 0.5, m.glow, 0.28);
       if (m.cut && blow) for (let i = 0; i < m.cut; i++) { // the strokes of the blow
         const t0 = i * 0.035, u = seg(hit, t0, t0 + 0.3); if (u <= 0 || u >= 1) continue; const a0 = m.cut === 1 ? -0.55 : -0.9 + (i / Math.max(1, m.cut - 1)) * 1.8 + rnd(i) * 0.3, L2 = W * (0.62 + rnd(i + 5) * 0.2), A = -L2 + 2 * L2 * Math.max(0, u * 1.8 - 0.8), B = -L2 + 2 * L2 * Math.min(1, u * 3.2); x.save(); x.translate(hx + (rnd(i + 2) - 0.5) * W * 0.16, hy + (rnd(i + 8) - 0.5) * H * 0.24); x.rotate(a0 * dir);
-        for (const [tk, col, al] of [[34, m.glow, 0.35], [17, m.glow, 0.9], [6, '255,255,255', 1]]) { x.fillStyle = 'rgba(' + col + ',' + al * (1 - u) + ')'; x.beginPath(); x.moveTo(A, 0); x.quadraticCurveTo((A + B) / 2, -tk - 26, B, 0); x.quadraticCurveTo((A + B) / 2, tk * 0.35 - 26, A, 0); x.fill(); } x.restore(); }
+        for (const [tk, col, al] of [[64, m.glow, 0.3], [34, m.glow, 0.85], [15, '255,255,255', 1]]) { x.fillStyle = 'rgba(' + col + ',' + al * (1 - u) + ')'; x.beginPath(); x.moveTo(A, 0); x.quadraticCurveTo((A + B) / 2, -tk - 26, B, 0); x.quadraticCurveTo((A + B) / 2, tk * 0.35 - 26, A, 0); x.fill(); } x.restore(); }
       x.globalCompositeOperation = 'source-over';
     } else if (m.seq) {
       const f = beat(m, p), a = Math.floor(f), mixed = f - a, list = reel || names(o.hero, m).map((n) => img[n]), im = list[Math.min(m.n - 1, a)], nx = list[Math.min(m.n - 1, a + 1)], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih) * (1.03 + (struck ? (1 - out(hit)) * 0.05 : 0)), w = iw * s, h = ih * s, px = (W - w) / 2, py = (H - h) * (m.low ? 1 : 0.5) - (m.low || 0);
@@ -83,7 +89,7 @@
       for (let i = 0; i < 44; i++) { const u = (rnd(i) + p * (0.5 + rnd(i + 9) * 0.7)) % 1, mx = hx + (rnd(i + 20) - 0.56) * W * 0.95 + Math.sin(time * 0.0016 + i * 2) * 9, my = H * (1.05 - u * 1.1), r = (1.6 + rnd(i + 30) * 3.4) * (0.7 + 0.3 * Math.sin(time * 0.008 + i)), al = a2 * Math.sin(u * Math.PI); light(mx, my, r * 4.2, '255,200,110', 0.55 * al); light(mx, my, r * 1.3, '255,248,220', 0.9 * al); }
     }
     if (struck && !m.gentle) {
-      const n = Math.round((m.sparks || 0.7) * 58), fl = (1 - seg(hit, 0, 0.34)) ** 2; light(hx, hy, W * 0.62, m.glow, 0.7 * fl); light(hx, hy, W * 0.16, '255,255,245', fl); if (!m.shatter && !m.lamp) for (const [d, lw] of [[0, 5], [0.06, 2]]) { const r = out(seg(hit, d, 0.6 + d)) * W * 0.5; x.strokeStyle = 'rgba(' + m.glow + ',' + 0.6 * (1 - seg(hit, d, 0.6 + d)) + ')'; x.lineWidth = lw; x.beginPath(); x.ellipse(hx, hy, r, r * 0.42, -0.12, 0, TAU); x.stroke(); }
+      const n = Math.round((m.sparks || 0.7) * 58), fl = (1 - seg(hit, 0, 0.34)) ** 2; light(hx, hy, W * 0.62, m.glow, 0.7 * fl); light(hx, hy, W * 0.16, '255,255,245', fl); if (!m.shatter && !m.lamp && !m.bust) for (const [d, lw] of [[0, 5], [0.06, 2]]) { const r = out(seg(hit, d, 0.6 + d)) * W * 0.5; x.strokeStyle = 'rgba(' + m.glow + ',' + 0.6 * (1 - seg(hit, d, 0.6 + d)) + ')'; x.lineWidth = lw; x.beginPath(); x.ellipse(hx, hy, r, r * 0.42, -0.12, 0, TAU); x.stroke(); }
       x.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = -Math.PI * (0.02 + rnd(i) * 1.02) + (rnd(i + 3) - 0.5) * 0.6, v = (0.35 + rnd(i + 100) * 0.95) * W * 0.72, life = 0.45 + rnd(i + 200) * 0.5, t = hit / life; if (t >= 1) continue; const at = (u) => [hx + Math.cos(a) * v * out(u), hy + Math.sin(a) * v * out(u) + u * u * H * 0.62], [ax, ay] = at(t), [bx, by] = at(Math.max(0, t - 0.055)), hot = 1 - t; x.strokeStyle = 'rgba(255,' + Math.round(120 + 130 * hot) + ',' + Math.round(40 + 160 * hot * hot) + ',' + hot + ')'; x.lineWidth = (0.7 + rnd(i + 300) * 2) * (0.4 + hot * 0.6); x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke(); }
     }
     x.globalCompositeOperation = 'source-over'; if (struck && !m.gentle) for (let i = 0; i < 12; i++) { const t = seg(hit, 0, 0.9), a = rnd(i + 7) * Math.PI, r = (24 + rnd(i + 11) * 54) * (0.5 + t); q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(150,125,110,' + 0.13 * (1 - t) * seg(hit, 0.08, 0.25) + ')'); q.addColorStop(1, 'rgba(120,98,86,0)'); x.save(); x.translate(hx + Math.cos(a) * W * 0.3 * out(t), hy + 10 - Math.sin(a) * H * 0.2 * t); x.fillStyle = q; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
