@@ -21,7 +21,7 @@ else:
     exec(part("ST, DK, GD =", "# ---------- head:")); headsrc = part("# ---------- head:", "# ---------- helmet"); 
     for v, y in (('A', 0.3), ('B', 1.0)): tag('head' + v); YL = y; POSE['yell'] = y; exec(headsrc)
     tag('head'); exec(part("# ---------- helmet", "# ---------- torso")); tag('body'); exec(part("# ---------- torso", "# ---------- arms"))
-    arms = part("# ---------- arms", "# ---------- fur over").replace("    sculpt('sleeve'", "    tag('ua%d' % i); REST['ua%d' % i] = frame(sh, ua, pole_(pole, ua)); REST['fa%d' % i] = frame(el, fa, pole_(pole, fa))\n    sculpt('sleeve'").replace("    G = LEAN @ frame(el, fa, ua); lathe('elbow'", "    tag('fa%d' % i); G = LEAN @ frame(el, fa, ua); lathe('elbow'").replace("    # gloved hand closed", "    tag('ham')\n    # gloved hand closed").replace("d = su(d, caps(p, wl, fl, 0.034, 0.036), 0.02)", "d = su(d, ball(p, wl, 0.036), 0.02)")
+    arms = part("# ---------- arms", "# ---------- fur over").replace("    sculpt('sleeve'", "    tag('ua%d' % i); REST['ua%d' % i] = frame(sh, ua, pole_(pole, ua)); REST['fa%d' % i] = frame(el, fa, pole_(pole, fa))\n    sculpt('sleeve'").replace("    G = LEAN @ frame(el, fa, ua); lathe('elbow'", "    tag('fa%d' % i); G = LEAN @ frame(el, fa, ua); lathe('elbow'").replace("    # gloved hand closed", "    tube('gaunt', [el + fa * 0.17, el + fa * 0.23, wr, wr + fa * 0.035, wr + fa * 0.062], [0.045, 0.043, 0.039, 0.035, 0.022], LE2, 28, LEAN)\n    tag('ham')\n    # gloved hand closed").replace("d = su(d, caps(p, wl, fl, 0.034, 0.036), 0.02)", "d = su(d, ball(p, wl, 0.036), 0.02)")
     REST = {}; pole_ = lambda p, d: Vector(p); exec(arms); tag('body'); exec(part("# ---------- fur over", "# ---------- hammer")); tag('ham'); exec(part("# ---------- hammer", "if SHD:")); REST['ham'] = HF.copy(); REST['head'] = HM.copy(); REST['body'] = Matrix.Identity(4); BP = Vector((0, 0.075, -0.09)); REST['beard'] = HM @ Matrix.Translation(BP)
     # ---------- legs: heavy trousers and fur-topped boots, planted ----------
     tag('legs'); TR = cloth('trousers', (0.035, 0.022, 0.016), (0.08, 0.05, 0.034))
@@ -58,11 +58,11 @@ KEYS = {
     (0, -4, -22, -8, -6, (0.24, 0.0, 1.72), (-0.35, 0.05, 0.93), (0, 0, 0), (2.5, -1.35, 0.95), (0.08, 0, 1.66), 45),
     (9, -15, -24, 0, -6, (0.1, 0.0, 1.8), (-0.86, 0.05, 0.5), (-0.05, 0, -0.04), (2.4, -1.3, 0.85), (0.03, 0, 1.62), 47),
     (12, -4, -22, -6, -6, (0.3, 0.0, 1.84), (-0.1, 0.0, 1), (0.0, 0, -0.03), (2.35, -1.28, 0.75), (0.18, -0.02, 1.55), 40),
-    (14, 18, -20, -16, -6, (0.52, 0.0, 1.62), (0.75, 0, 0.66), (0.08, 0, -0.08), (2.35, -1.3, 0.62), (0.45, -0.13, 1.15), 32),
-    (15.5, 42, -18, -30, -8, (0.5, 0.0, 1.36), (0.95, 0, 0.12), (0.12, 0, -0.17), (2.4, -1.32, 0.52), (0.6, -0.2, 0.74), 30),
-    (16.5, 50, -18, -36, -8, (0.46, 0.0, 1.3), (0.97, 0, -0.06), (0.12, 0, -0.22), (2.42, -1.33, 0.5), (0.62, -0.2, 0.66), 31),
-    (19, 48, -18, -34, -8, (0.46, 0.0, 1.31), (0.97, 0, -0.03), (0.12, 0, -0.21), (2.42, -1.33, 0.5), (0.6, -0.2, 0.7), 31),
-    (30, 46, -18, -36, -10, (0.46, 0.0, 1.31), (0.97, 0, -0.01), (0.11, 0, -0.2), (2.25, -1.22, 0.5), (0.55, -0.18, 0.76), 33)])}[move]
+    (14, 18, -20, -16, -6, (0.52, 0.0, 1.62), (0.75, 0, 0.66), (0.08, 0, -0.08), (2.4, -1.33, 0.7), (0.47, -0.13, 1.08), 31),
+    (15.5, 42, -18, -30, -8, (0.5, 0.0, 1.36), (0.95, 0, 0.12), (0.12, 0, -0.17), (2.5, -1.37, 0.66), (0.6, -0.2, 0.6), 29),
+    (16.5, 50, -18, -36, -8, (0.46, 0.0, 1.3), (0.97, 0, -0.06), (0.12, 0, -0.22), (2.52, -1.38, 0.66), (0.62, -0.21, 0.55), 30),
+    (19, 50, -18, -35, -8, (0.46, 0.0, 1.3), (0.97, 0, -0.06), (0.12, 0, -0.22), (2.52, -1.38, 0.66), (0.6, -0.2, 0.57), 30),
+    (30, 50, -18, -41, -11, (0.46, 0.0, 1.3), (0.97, 0, -0.06), (0.12, 0, -0.22), (2.36, -1.28, 0.66), (0.56, -0.18, 0.6), 31)])}[move]
 K = KEYS['keys']; tm = [k[0] for k in K]; flat = np.array([[*k[1:5], *k[5], *k[6], *k[7], *k[8], *k[9], k[10]] for k in K], float)
 def at(t): # smooth through the keys, never overshooting; a cut starts a new shot
     c = KEYS['cut']; idx = [i for i, q in enumerate(tm) if (q >= c) == (t >= c - 0.75)]; T, F = np.array(tm)[idx], flat[idx]; t = min(max(t, T[0]), T[-1]); i = min(int(np.searchsorted(T, t, 'right')) - 1, len(T) - 2); h = T[i + 1] - T[i]; u = (t - T[i]) / h; d = np.diff(F, axis=0) / np.diff(T)[:, None]
@@ -111,9 +111,12 @@ if move == 'gate': # flagstones, and the rubble thrown up where the hammer lands
     # the floor dissolves into the dark away from the blow
     tr = SG.n('ShaderNodeBsdfTransparent'); mx = SG.n('ShaderNodeMixShader'); ge = SG.n('ShaderNodeNewGeometry'); dv = SG.n('ShaderNodeVectorMath', operation='DISTANCE'); dv.inputs[1].default_value = (0.75, -0.15, 0); SG.l(ge.outputs['Position'], dv.inputs[0]); mt = SG.n('ShaderNodeMath', operation='DIVIDE'); mt.inputs[1].default_value = 4.0; SG.l(dv.outputs['Value'], mt.inputs[0]); SG.l(SG.ramp(mt.outputs[0], (0.24, (1, 1, 1)), (0.68, (0, 0, 0))), mx.inputs[0]); outp = next(n for n in SG.t.nodes if n.type == 'OUTPUT_MATERIAL'); SG.l(tr.outputs[0], mx.inputs[1]); SG.l(SG.b.outputs[0], mx.inputs[2]); SG.l(mx.outputs[0], outp.inputs[0])
     M, _ = solve(16.5); hit = M['ham'] @ Vector((0.17, 0, (HB - HA).length)); print('hammer lands at', [round(q, 2) for q in hit]); top = hit.z - 0.02
+    s.cycles.transparent_max_bounces = 64
     for i in range(-9, 6):
         for j in range(-9, 9):
-            x, y = i * 0.46 + (j % 2) * 0.23, j * 0.4; d = math.hypot(x - hit.x, y - hit.y); tilt = 0.32 * max(0, 1 - d / 0.75); o = box('slab', (0.45, 0.39, 0.12), SG.m, Matrix.Translation((x, y, -0.06)), 0.012); n = Vector((y - hit.y, hit.x - x, 0)); n = n.normalized() if n.length > 1e-3 else Vector((1, 0, 0)); o.rotation_mode = 'QUATERNION'; q0 = o.rotation_quaternion.copy(); o.keyframe_insert('rotation_quaternion', frame=17); o.keyframe_insert('location', frame=17); from mathutils import Quaternion; o.rotation_quaternion = Quaternion(n, tilt); o.location.z += -0.05 * max(0, 1 - d / 0.4) + 0.035 * max(0, 1 - abs(d - 0.6) / 0.3); o.keyframe_insert('rotation_quaternion', frame=19); o.keyframe_insert('location', frame=19)
+            x, y = i * 0.46 + (j % 2) * 0.23, j * 0.4
+            if math.hypot(x - 0.75, y + 0.15) > 2.75: continue
+            d = math.hypot(x - hit.x, y - hit.y); tilt = 0.32 * max(0, 1 - d / 0.75); o = box('slab', (0.45, 0.39, 0.12), SG.m, Matrix.Translation((x, y, -0.06)), 0.012); n = Vector((y - hit.y, hit.x - x, 0)); n = n.normalized() if n.length > 1e-3 else Vector((1, 0, 0)); o.rotation_mode = 'QUATERNION'; q0 = o.rotation_quaternion.copy(); o.keyframe_insert('rotation_quaternion', frame=17); o.keyframe_insert('location', frame=17); from mathutils import Quaternion; o.rotation_quaternion = Quaternion(n, tilt); o.location.z += -0.05 * max(0, 1 - d / 0.4) + 0.035 * max(0, 1 - abs(d - 0.6) / 0.3); o.keyframe_insert('rotation_quaternion', frame=19); o.keyframe_insert('location', frame=19)
     for i in range(95):
         r0 = 0.007 + 0.034 * rng.random() ** 2.2 + (0.022 if i % 12 == 0 else 0); pts = rng.normal(size=(14, 3)); pts /= np.linalg.norm(pts, axis=1, keepdims=True); sculpt('rock', lambda p: np.max(np.stack([(p @ k) - r0 * w_ for k, w_ in zip(pts, 0.7 + 0.35 * rng.random(14))], -1), -1), (-r0 * 1.7,) * 3, (r0 * 1.7,) * 3, r0 / 7, SG.m); o = bpy.context.scene.objects[-1]; a = rng.uniform(0, 6.28); sp = rng.uniform(1.2, 4.6); vz = rng.uniform(1.0, 4.6) * (1.25 if r0 < 0.02 else 0.75); p0 = Vector((hit.x + math.cos(a) * 0.1, hit.y + math.sin(a) * 0.1, 0.0)); w = rng.uniform(-9, 9, 3)
         for f in range(16, 32): tt = max(0, (f - 16.5) / 24 * 0.62); z = p0.z + vz * tt - 4.9 * tt * tt * 1.6; o.location = (p0.x + math.cos(a) * sp * tt, p0.y + math.sin(a) * sp * tt, max(-0.12 if tt == 0 else r0 * 0.4, z)); o.rotation_euler = [q * tt for q in w]; o.keyframe_insert('location', frame=f + 1); o.keyframe_insert('rotation_euler', frame=f + 1)
