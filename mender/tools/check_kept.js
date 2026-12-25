@@ -1,11 +1,11 @@
-// Plays KEPT's first stage in a browser, as a new player would. Usage: node tools/check_kept.js <outdir>
+// Plays KEPT's first stage in a browser, as a new player would. Usage: node tools/check_kept.js <outdir> [address, such as http://localhost:8137/index.html#painted]
 const { chromium } = require('playwright'), path = require('path');
 (async () => {
-  const out = process.argv[2], br = await chromium.launch(); let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n); };
+  const out = process.argv[2], br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n); };
   const pg = await br.newPage({ viewport: { width: 390, height: 780 } }); pg.setDefaultTimeout(12000); pg.on('pageerror', (e) => { bad++; console.log('ERROR', e.message, (e.stack || '').split('\n')[1]); }); pg.on('requestfailed', (r) => { bad++; console.log('MISSING', r.url().split('/').slice(-3).join('/')); });
   const shot = (n) => pg.screenshot({ path: out + '/' + n + '.png' }), rest = () => pg.waitForFunction(() => !document.querySelector('#app.busy'));
   try {
-    await pg.goto('file://' + path.resolve(__dirname, '../index.html')); await pg.waitForSelector('.poster'); await pg.waitForTimeout(3000); await shot('k01-title'); await pg.click('text=New game'); await pg.waitForSelector('.talk'); await pg.waitForTimeout(1500); await shot('k02-market');
+    await pg.goto(process.argv[3] || 'file://' + path.resolve(__dirname, '../index.html')); await pg.waitForSelector('.poster'); await pg.waitForTimeout(3000); await shot('k01-title'); await pg.click('text=New game'); await pg.waitForSelector('.talk'); await pg.waitForTimeout(1500); await shot('k02-market');
     const say = async () => { const t = await pg.locator('.said p').getAttribute('aria-label'); return t; }; let n = 0;
     for (; n < 40 && !(await pg.locator('.field').count()); n++) { const line = await say(); if (/fake|Feel how/.test(line)) { await pg.waitForTimeout(1300); await shot('k03-nim'); } if (/blinking/.test(line)) { await pg.waitForTimeout(700); await shot('k04-pruett'); } if (/pinky swear/.test(line)) { await pg.waitForTimeout(700); await shot('k05-fib'); } await pg.click('.talk', { position: { x: 200, y: 650 } }); await pg.waitForTimeout(60); }
     ok('the opening leads into the fight', await pg.locator('.field').count()); await rest(); await pg.waitForTimeout(900); await shot('k06-fight'); ok('Nim fights alone with five cards', (await pg.locator('.hero').count()) === 1 && (await pg.locator('.hand .card').count()) >= 4);

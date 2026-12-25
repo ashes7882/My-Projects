@@ -140,5 +140,5 @@
       if (!on) { on = true; requestAnimationFrame(step); }
     };
   }
-  g.Scene = { moment, MOMENTS, warmMoments, room, figure, face, has, vfx, load, PLACES, FIGS, imgs };
+  g.Scene = { moment, MOMENTS, warmMoments, room, figure, face, has, vfx, load, PLACES, FIGS, imgs, MOVES };
 })(window);

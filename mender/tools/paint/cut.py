@@ -1,0 +1,14 @@
+import sys
+import numpy as np, cv2, time
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G, binary_erosion, binary_dilation, label, median_filter
+from pymatting import estimate_alpha_cf, estimate_foreground_ml
+d=sys.argv[1]+'/'; t=time.time(); I=np.asarray(Image.open(d+'src/2.webp').convert('RGB'),np.float64)/255; H,W=I.shape[:2]
+edge=np.concatenate([I[:20].reshape(-1,3),I[:,:20].reshape(-1,3),I[:,-20:].reshape(-1,3)]); print('bg',edge.mean(0)*255,edge.std(0)*255)
+dist=np.linalg.norm(I-np.median(edge,0),axis=-1); far=binary_erosion(dist<0.045,iterations=6); w=G(far.astype(float),60)+1e-6; B=np.stack([G(I[...,c]*far,60)/w for c in range(3)],-1); D=I-B; dist=np.linalg.norm(D,axis=-1); chroma=np.linalg.norm(D-D.mean(-1,keepdims=True),axis=-1)
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); body=binary_erosion(G(dist,1.2)>0.16,iterations=5); l,n=label(body); sz=np.bincount(l.ravel()); sz[0]=0; body=l==sz.argmax()
+deep=binary_erosion(np.asarray(cv2.morphologyEx(body.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)),bool),iterations=4)
+sure_bg=(G(dist,0.6)<0.05)&~deep; sure_bg=cv2.morphologyEx(sure_bg.astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8)).astype(bool); fg=binary_erosion(G(dist,0.6)>0.30,iterations=1)|deep; tri=np.full((H,W),0.5); tri[fg]=1; tri[sure_bg]=0; print('trimap',[(v,round((tri==v).mean(),3)) for v in (0,.5,1)])
+y,x=np.nonzero(tri>0); y0,y1,x0,x1=max(0,y.min()-4),min(H,y.max()+5),max(0,x.min()-4),min(W,x.max()+5); Ic,tc=I[y0:y1,x0:x1],tri[y0:y1,x0:x1];  good=(chroma>0.20)|(dist>0.62); Fh=np.stack([G(I[...,c]*good,9)/(G(good.astype(float),9)+1e-3) for c in range(3)],-1); V=Fh-B; proj=(D*V).sum(-1)/((V*V).sum(-1)+1e-4); ah=np.clip(np.maximum((proj-0.10)/0.75,sm(0.07,0.26,chroma)),0,1); near_=binary_dilation(sure_bg,iterations=22); yy,xx=np.mgrid[0:H,0:W]; hz=((yy<455)&(xx<430))|(yy<345); core=binary_erosion(deep,iterations=3)&~(near_&(chroma<0.16)&(I.min(-1)>0.42)&hz); core|=binary_erosion(cv2.morphologyEx((dist>0.10).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)).astype(bool),iterations=2)&~hz; ah=np.where(core,1,ah); ah=np.minimum(ah,sm(0.03,0.12,dist)+core); a=ah[y0:y1,x0:x1]; a=np.clip((a-0.05)/0.9,0,1); l,n=label(a>0.02); sz=np.bincount(l.ravel()); sz[0]=0; a=np.where(np.isin(l,np.flatnonzero(sz>300)),a,0); 
+Bc=B[y0:y1,x0:x1]; un=np.clip((Ic-(1-a[...,None])*Bc)/np.maximum(a,0.12)[...,None],0,1); F=np.where((a<0.985)[...,None],un*0.5+Fh[y0:y1,x0:x1]*0.5,Ic); out=np.dstack([F,a]); Image.fromarray((out.clip(0,1)*255).astype(np.uint8)).save(d+'stand.png'); print('cut',out.shape,(x0,y0),round(time.time()-t),'s')
+o=out; chk=np.concatenate([o[...,:3]*o[...,3:]+np.array(c)*(1-o[...,3:]) for c in ((.05,.06,.12),(.95,.3,.8))],1); Image.fromarray((chk*255).astype(np.uint8)).save(d+'chk.png'); Image.fromarray((chk[:560,100:760]*255).astype(np.uint8)).resize((1320,1120)).save(d+'chkh.png')

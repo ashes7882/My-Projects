@@ -10,6 +10,7 @@
     'pell|sunder': ['bust/pell', 0.5, 0.34, 128, 0], 'pell|horn': ['bust/pell', 0.54, 0.35, 160, 1], 'pell|oath': ['bust/pell', 0.5, 0.36, 112, 0],
     'quill|blot': ['bust/quill', 0.58, 0.46, 112, 0], 'quill|pen': ['bust/quill', 0.62, 0.47, 150, 1], 'quill|page': ['bust/quill', 0.56, 0.45, 98, 0],
   }/*END*/;
+  if (g.Living) Object.assign(ART, g.Living.cards);
   // light, colour and shadow of each skill
   const TONE = { bash: ['#a9d6ff', '#2f6cab', '#07132a'], wall: ['#a8fff0', '#1f7d80', '#051d24'], gate: ['#ffe9a8', '#c07a1c', '#1d0a06'], needle: ['#ffc2a0', '#b5382a', '#22060c'], drop: ['#ff9db0', '#8a1230', '#1b0410'], burst: ['#ffe2a0', '#d0461f', '#22060a'], jar: ['#ffe08a', '#1f7d72', '#041a1c'], flame: ['#ffc37a', '#8a3a9c', '#170724'], heart: ['#fff0b8', '#4f8f4c', '#071c14'], sun: ['#fff0b0', '#e07a18', '#240a08'], sunder: ['#ffe0a0', '#b0701a', '#210e05'], horn: ['#ffd09a', '#b8481c', '#200804'], oath: ['#fff0b8', '#d08a1c', '#1f0b05'], blot: ['#e8ecf5', '#5a5f70', '#0a0a10'], pen: ['#dfe8ff', '#5a6c9c', '#0a0d18'], page: ['#ffffff', '#8a8578', '#0d0c0b'] };
   const METAL = { 1: ['#f0d8b8', '#a9764a', '#4a2a16', '#d3a27a'], 2: ['#ffffff', '#a5b6c6', '#414e5e', '#e6f0f8'], 3: ['#fffbe0', '#eebb45', '#7d4a0a', '#ffe58a'] }, base = {};
