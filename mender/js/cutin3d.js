@@ -6,7 +6,7 @@
       // Animated: `beats` maps the moment in the cut-in to a frame, so the wind-up is slow, the swing fast, and the blow holds.
       bash: { seq: 'odo-bash', n: 29, flip: 1, beats: [[0, 0], [0.33, 10], [0.4, 12.5], [0.475, 18], [0.56, 18], [0.5601, 19], [0.72, 24], [1, 28]], hit: 0.475, at: [0.52, 0.5], glow: '255,205,140', sparks: 1.5, shatter: 0.56, ms: 1900 },
       wall: { shots: [[0, 'guard']], hit: 0.42, at: [0.62, 0.66], glow: '120,190,255', dome: 1 },
-      gate: { seq: 'odo-gate', n: 30, beats: [[0, 0], [0.3, 9], [0.38, 12], [0.455, 16.5], [0.5, 17], [0.72, 23], [1, 29]], hit: 0.455, at: [0.6, 0.86], glow: '255,205,120', sparks: 2, bars: 1, ms: 2600 },
+      gate: { seq: 'odo-gate', n: 30, beats: [[0, 0], [0.3, 9], [0.38, 12], [0.455, 16.5], [0.5, 17], [0.72, 23], [1, 29]], hit: 0.455, at: [0.6, 0.84], glow: '255,205,120', sparks: 2, bars: 1, low: 5, ms: 2600 },
     },
   };
   const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };
@@ -29,7 +29,7 @@
     // the hero: a slow push in, a hard cut on the swing with a smear, a kick of scale on the blow
     x.globalCompositeOperation = 'source-over';
     if (m.seq) {
-      const f = beat(m, p), a = Math.floor(f), mixed = f - a, list = reel || names(o.hero, m).map((n) => img[n]), im = list[Math.min(m.n - 1, a)], nx = list[Math.min(m.n - 1, a + 1)], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih) * (1.03 + (struck ? (1 - out(hit)) * 0.05 : 0)), w = iw * s, h = ih * s, px = (W - w) / 2, py = (H - h) * 0.5;
+      const f = beat(m, p), a = Math.floor(f), mixed = f - a, list = reel || names(o.hero, m).map((n) => img[n]), im = list[Math.min(m.n - 1, a)], nx = list[Math.min(m.n - 1, a + 1)], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih) * (1.03 + (struck ? (1 - out(hit)) * 0.05 : 0)), w = iw * s, h = ih * s, px = (W - w) / 2, py = (H - h) * (m.low ? 1 : 0.5) - (m.low || 0);
       x.save(); if (m.flip) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(im, px, py, w, h); const slow = p < m.beats[1][0] || p > m.beats[m.beats.length - 3][0]; if (slow && mixed > 0.05 && a !== 18) { x.globalAlpha = mixed; x.drawImage(nx, px, py, w, h); x.globalAlpha = 1; }
       if (struck && hit < 0.16) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = (1 - hit / 0.16) * 0.3; x.drawImage(im, px, py, w, h); } x.restore();
     } else {
