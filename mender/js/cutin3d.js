@@ -9,14 +9,14 @@
       gate: { seq: 'odo-gate', n: 30, beats: [[0, 0], [0.3, 9], [0.38, 12], [0.455, 16.5], [0.5, 17], [0.72, 23], [1, 29]], hit: 0.455, at: [0.6, 0.84], glow: '255,205,120', sparks: 2, bars: 1, low: 5, ms: 2600 },
     },
     moth: {
-      flame: { seq: 'moth-flame', n: 29, beats: [[0, 0], [0.33, 9], [0.41, 12.5], [0.49, 17], [0.55, 17.9], [0.8, 24], [1, 28]], hit: 0.49, at: [0.66, 0.76], glow: '255,165,70', sparks: 1.6, ms: 2100 },
+      flame: { seq: 'moth-flame', n: 29, beats: [[0, 0], [0.33, 9], [0.41, 12.5], [0.49, 17], [0.54, 17.9], [0.78, 23.5], [1, 28]], hit: 0.49, at: [0.66, 0.76], glow: '255,165,70', sparks: 1.6, crisp: 1, ms: 2100 },
       heart: { shots: [[0, 'heart']], hit: 0.3, at: [0.63, 0.72], glow: '255,200,120', gentle: 1 },
       sun: { seq: 'moth-sun', n: 30, beats: [[0, 0], [0.24, 6], [0.4, 13], [0.5, 17], [0.74, 22], [1, 29]], hit: 0.42, at: [0.7, 0.4], glow: '255,190,90', sparks: 1.8, sun: 1, ms: 2700 },
     },
   };
   // Where the lantern is on screen in each frame (across, down, and for the sun its radius against the height).
   SHOTS.moth.flame.lamp = [[0.652, 0.736], [0.653, 0.736], [0.654, 0.736], [0.655, 0.736], [0.656, 0.735], [0.657, 0.733], [0.656, 0.729], [0.643, 0.708], [0.624, 0.673], [0.61, 0.649], [0.605, 0.638], [0.617, 0.629], [0.647, 0.616], [0.668, 0.678], [0.663, 0.763], [0.647, 0.754], [0.65, 0.762], [0.652, 0.766], [0.653, 0.769], [0.655, 0.771], [0.657, 0.775], [0.66, 0.78], [0.664, 0.785], [0.667, 0.79], [0.671, 0.795], [0.674, 0.8], [0.676, 0.804], [0.678, 0.807], [0.679, 0.808]];
-  SHOTS.moth.sun.lamp = [[0.744, 0.766, 0.001], [0.744, 0.769, 0.001], [0.745, 0.776, 0.001], [0.746, 0.785, 0.001], [0.746, 0.794, 0.001], [0.746, 0.8, 0.001], [0.745, 0.802, 0.001], [0.744, 0.772, 0.001], [0.74, 0.701, 0.001], [0.733, 0.615, 0], [0.725, 0.532, 0], [0.716, 0.466, 0], [0.708, 0.423, 0], [0.703, 0.405, 0], [0.701, 0.403, 0.104], [0.7, 0.404, 0.168], [0.699, 0.405, 0.192], [0.698, 0.406, 0.202], [0.697, 0.406, 0.211], [0.698, 0.405, 0.214], [0.698, 0.405, 0.212], [0.699, 0.405, 0.223], [0.7, 0.404, 0.234], [0.702, 0.404, 0.232], [0.703, 0.403, 0.237], [0.704, 0.403, 0.253], [0.705, 0.402, 0.255], [0.706, 0.402, 0.253], [0.706, 0.402, 0.265], [0.707, 0.402, 0.276]];
+  SHOTS.moth.sun.lamp = [[0.744, 0.766, 0.001], [0.744, 0.768, 0.001], [0.745, 0.775, 0.001], [0.746, 0.784, 0.001], [0.746, 0.793, 0.001], [0.746, 0.8, 0.001], [0.745, 0.802, 0.001], [0.744, 0.772, 0.001], [0.74, 0.701, 0.001], [0.733, 0.614, 0], [0.725, 0.532, 0], [0.716, 0.466, 0], [0.708, 0.423, 0], [0.703, 0.405, 0], [0.701, 0.403, 0.104], [0.7, 0.404, 0.168], [0.699, 0.405, 0.192], [0.698, 0.406, 0.201], [0.697, 0.406, 0.211], [0.698, 0.406, 0.213], [0.698, 0.405, 0.212], [0.699, 0.405, 0.223], [0.7, 0.405, 0.234], [0.702, 0.404, 0.231], [0.703, 0.404, 0.237], [0.704, 0.403, 0.252], [0.705, 0.402, 0.255], [0.706, 0.402, 0.252], [0.706, 0.402, 0.265], [0.707, 0.402, 0.275]];
   const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))), out = (t) => 1 - (1 - t) ** 3, rnd = (i) => ((Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1 + 1) % 1, TAU = 6.2832;
   const plan = (o) => !o.villain && SHOTS[o.hero] && SHOTS[o.hero][o.move];
@@ -38,7 +38,7 @@
     x.globalCompositeOperation = 'source-over';
     if (m.seq) {
       const f = beat(m, p), a = Math.floor(f), mixed = f - a, list = reel || names(o.hero, m).map((n) => img[n]), im = list[Math.min(m.n - 1, a)], nx = list[Math.min(m.n - 1, a + 1)], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih) * (1.03 + (struck ? (1 - out(hit)) * 0.05 : 0)), w = iw * s, h = ih * s, px = (W - w) / 2, py = (H - h) * (m.low ? 1 : 0.5) - (m.low || 0);
-      x.save(); if (m.flip) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(im, px, py, w, h); const slow = p < m.beats[1][0] || p > m.beats[m.beats.length - 3][0]; if (slow && mixed > 0.05 && a !== 18) { x.globalAlpha = mixed; x.drawImage(nx, px, py, w, h); x.globalAlpha = 1; }
+      x.save(); if (m.flip) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(im, px, py, w, h); const slow = p < m.beats[1][0] || p > m.beats[m.beats.length - 3][0]; const mix = m.crisp ? seg(mixed, 0.65, 1) : mixed; if (slow && mix > 0.05 && a !== 18) { x.globalAlpha = mix; x.drawImage(nx, px, py, w, h); x.globalAlpha = 1; }
       if (struck && hit < 0.16) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = (1 - hit / 0.16) * 0.3; x.drawImage(im, px, py, w, h); } x.restore();
       if (m.lamp) {
         const A = m.lamp[Math.min(m.n - 1, a)], B = m.lamp[Math.min(m.n - 1, a + 1)], v = (i) => A[i] + (B[i] - A[i]) * mixed, lx = px + v(0) * w, ly = py + v(1) * h, R = m.sun ? v(2) * h : 0, fl = 1 + Math.sin(time * 0.021) * 0.06 + Math.sin(time * 0.047) * 0.05, pow = struck ? 1 : 0.55 + 0.45 * seg(p, 0, m.hit);
