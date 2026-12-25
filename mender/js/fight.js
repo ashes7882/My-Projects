@@ -11,7 +11,7 @@
     ctl.append(weave, tip, end); dock.append(info, hand, ctl);
     const trap = h('div', 'trap'); trap.hidden = !b.trap;
     const waveTag = h('div', 'wave'); const waves = () => { waveTag.textContent = b.waves.length > 1 ? 'Wave ' + (b.wave + 1) + ' of ' + b.waves.length : ''; }; waves();
-    field.append(K.room(o_.seed || 3, o_.place), waveTag, trap, foes, team);
+    field.append(K.room(o_.seed || 3, o_.place), waveTag, trap, foes, team); const burst = g.Scene.vfx(field);
     const autoB = btn('tog' + (K.auto ? ' on' : ''), 'Auto', () => { K.auto = !K.auto; autoB.classList.toggle('on', K.auto); robot(); }), fastB = btn('tog' + (K.double ? ' on' : ''), '2x', () => { K.double = !K.double; fastB.classList.toggle('on', K.double); });
     show(K.bar(o_.title, autoB, fastB, btn('', 'Menu', () => K.menu(btn('btn alt', 'Leave this fight <small>You keep nothing from it</small>', () => { K.close(); o_.onLeave(); })))), field, dock);
 
@@ -40,7 +40,7 @@
       (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
     }
     function paint(o) {
-      const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; t.textContent = o.hp + '/' + o.u.max; o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
+      const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; o.bar.style.setProperty('--v', o.hp / o.u.max); t.textContent = o.hp + '/' + o.u.max; o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
       o.tags.innerHTML = (o.shield ? '<div class="tag sh">' + A.icon('wall') + o.shield + '</div>' : '') + (o.bleed ? '<div class="tag bl">' + A.icon('drop') + o.bleed + '</div>' : '') + (o.u.power ? '<div class="tag pw">' + A.icon('up') + o.u.power + '</div>' : '') + (o.u.weak && o.hp > 0 ? '<div class="tag wk">Weak</div>' : '') + (o.u.dull && o.hp > 0 ? '<div class="tag">Dull</div>' : '') + (o.might ? '<div class="tag pw">' + A.icon('up') + o.might + '%</div>' : '') + (o.stun ? '<div class="tag st">Stunned</div>' : '') + (o.taunt ? '<div class="tag">Taunt</div>' : '');
       if (o.u.side === 'hero') { [...o.pips.children].forEach((p, n) => p.classList.toggle('on', n < o.charge)); o.el.classList.toggle('ready', o.ready && o.hp > 0); }
       o.el.classList.toggle('dead', o.hp <= 0);
@@ -224,21 +224,21 @@
           else if (e.skill === 2) await banner(s.name, 700); else await wait(140); }
         else if (e.t === 'weave') { snd('weave'); await banner(e.kind === 'solid' ? 'Solid weave' : 'Patchwork weave', 520); }
         else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; if (!e.v) u.ready = false; paint(u); }
-        else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
-        else if (e.t === 'heal') { o.hp = e.hp; paint(o); if (e.n) { snd('heal'); pop(o, '+' + e.n, 'heal'); await wait(130); } }
-        else if (e.t === 'shield') { o.shield = e.v; paint(o); snd('shield'); pop(o, '+' + e.n, 'sh'); await wait(90); }
+        else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); burst(o.body, e.n ? 'hit' : 'block', e.crit || e.edge > 0); if (e.crit || (e.n && e.n > o.u.max * 0.3)) twitch(field, 'quake'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
+        else if (e.t === 'heal') { o.hp = e.hp; paint(o); if (e.n) { snd('heal'); burst(o.body, 'heal'); pop(o, '+' + e.n, 'heal'); await wait(130); } }
+        else if (e.t === 'shield') { o.shield = e.v; paint(o); snd('shield'); burst(o.body, 'shield'); pop(o, '+' + e.n, 'sh'); await wait(90); }
         else if (e.t === 'status') { o.bleed = e.bleed; paint(o); }
         else if (e.t === 'light') { let n = 0; for (const id of e.uids) { const u = units.get('e' + id); if (u && !u.lit) { u.lit = true; n++; paint(u); twitch(u.body, 'flare'); } } if (n) { intents(); snd('heal'); await wait(200); } }
         else if (e.t === 'dim') { if (o) { o.lit = false; paint(o); } }
         else if (e.t === 'snuff') { snd('down'); twitch(field, 'gust'); for (const u of units.values()) if (u.u.side === 'enemy') { u.lit = false; paint(u); } intents(); await wait(420); }
         else if (e.t === 'lift') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'bump'); snd('merge'); await wait(230); }
         else if (e.t === 'erase') { o.shield = 0; paint(o); }
-        else if (e.t === 'might') { for (const u of units.values()) if (u.u.side === 'hero' && u.hp > 0) { u.might = e.v; paint(u); if (e.v) pop(u, '+' + e.v + '%', 'heal'); } if (e.v) { snd('weave'); await wait(220); } }
+        else if (e.t === 'might') { for (const u of units.values()) if (u.u.side === 'hero' && u.hp > 0) { u.might = e.v; paint(u); if (e.v) { burst(u.body, 'power'); pop(u, '+' + e.v + '%', 'heal'); } } if (e.v) { snd('weave'); await wait(220); } }
         else if (e.t === 'wave') { await wait(250); for (const [id, u] of units) if (id[0] === 'e' && u.hp <= 0) { u.el.remove(); units.delete(id); } for (const id of e.uids) { addUnit(b.enemies.find((x) => x.uid === id)); if (b.dark) { const u = units.get('e' + id); u.lit = b.has('wick'); paint(u); } } waves(); intents(); snd('whoosh'); await banner(e.n === e.of ? 'Final wave' : 'Wave ' + e.n, 650); }
         else if (e.t === 'taunt') { units.get('h' + e.hero).taunt = true; paint(units.get('h' + e.hero)); }
         else if (e.t === 'stun') { o.stun = true; paint(o); }
         else if (e.t === 'skip') { o.stun = false; pop(o, 'Stunned'); await wait(400); }
-        else if (e.t === 'down') { snd('down'); paint(o); await wait(260); }
+        else if (e.t === 'down') { snd('down'); burst(o.body, 'die'); paint(o); await wait(420); }
         else if (e.t === 'enemyphase') { sel = null; lay(); for (const u of units.values()) if (u.u.side === 'enemy') { u.shield = 0; } await wait(200); }
         else if (e.t === 'trap') { snd('trap'); twitch(field, 'shake'); await banner('Spikes!', 420); }
         else if (e.t === 'act') { twitch(o.body, 'lunge-d'); o.spr.act(e.k === 'guard' ? 'guard' : 'strike', 420 * K.speed());
@@ -246,7 +246,7 @@
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
             await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); continue;
           } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); await wait(170); }
-        else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); pop(u, 'Power +' + e.v); } await wait(350); }
+        else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
         else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 5.4); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
         else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); for (const u of units.values()) if (u.hp > 0 && (u.u.side === 'hero') === (e.result === 'win')) u.spr.act('happy'); await banner(e.result === 'win' ? 'Victory' : 'Your heroes fall', 1000, e.result === 'win' ? 'gold' : ''); }

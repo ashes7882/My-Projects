@@ -34,7 +34,7 @@
     const t = out.join(', '); return t[0].toUpperCase() + t.slice(1) + '.';
   }
 
-  const room = (seed, place) => g.Rooms.paint(seed, place);
+  const room = (seed, place) => g.Scene.room(seed, place);
   // A view of a room across the top of a page.
   function strip(names, scale, place, seed, extra) {
     const s = h('div', 'strip'), c = h('div', 'cast'); c.append(...names.map((n) => A.sprite(n, scale))); if (extra) c.insertAdjacentHTML('beforeend', extra);

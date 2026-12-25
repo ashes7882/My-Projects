@@ -8,7 +8,7 @@
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, live = new Set();
   // A living character. unit = CSS pixels per drawing unit; it takes up 48 by 48 units of layout.
-  function actor(name, unit) {
+  function actor(name, unit) { if (g.Scene.has(name)) return g.Scene.figure(name, unit);
     const r = unit * HD.density(), c = document.createElement('canvas'), x = c.getContext('2d'); c.className = 'px doll'; c.width = Math.ceil(L.BW * r); c.height = Math.ceil(L.BH * r);
     c.style.cssText = 'width:' + L.BW * unit + 'px;height:' + L.BH * unit + 'px;margin:' + L.BY * unit + 'px ' + (48 - L.BX - L.BW) * unit + 'px ' + (48 - L.BY - L.BH) * unit + 'px ' + L.BX * unit + 'px;animation-delay:-' + (Math.random() * 3).toFixed(2) + 's';
     let hold = 0; const draw = (pose) => { x.clearRect(0, 0, c.width, c.height); x.drawImage(doll(name, pose, r), 0, 0); }; draw('idle');
@@ -22,7 +22,7 @@
     const r = css / w * Math.min(3, Math.max(2, g.devicePixelRatio || 1)), c = document.createElement('canvas'); c.className = 'px'; c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext('2d').drawImage(doll(name, pose, r), (L.BX - x0) * r, (L.BY - y0) * r); c.style.width = css + 'px'; c.style.height = css * h / w + 'px'; return c;
   }
   const HEAD = { moth: [8, -9, 34], odo: [7, -1, 36] };
-  const face = (name, css) => { const [x, y, w] = HEAD[name] || [10, 0, 30]; return crop(name, 'idle', x, y, w, w, css); };
+  const face = (name, css) => { if (g.Scene.has(name)) return g.Scene.face(name, css); const [x, y, w] = HEAD[name] || [10, 0, 30]; return crop(name, 'idle', x, y, w, w, css); };
   const sprite = (name, scale) => (scale < 2.8 ? (L.WHO[name] && /^chest/.test(name) ? crop(name, 'idle', 3, 1, 42, 46, 18 * scale) : face(name, 18 * scale)) : actor(name, scale / 2));
 
   const P = {

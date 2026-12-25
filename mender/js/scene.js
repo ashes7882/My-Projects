@@ -1,0 +1,87 @@
+// The 3D look: rendered places with living light over them, rendered characters, and sparks in battle.
+(function (g) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a);
+  const imgs = {}, load = (src) => imgs[src] || (imgs[src] = Object.assign(new Image(), { src: 'art3d/' + src + '.webp' }));
+  // Each place: its flames (across, down, size, all against the width or height), the colour of its haze, and what drifts in the air.
+  const PLACES = /*PLACES*/{
+    title: { fire: [[0.069, 0.603, 0.0254], [0.694, 0.6, 0.0145], [0.441, 0.599, 0.01], [0.702, 0.593, 0.0075], [0.482, 0.579, 0.0059], [0.568, 0.556, 0.0048]], tall: 1, tear: [0.68, 0.2], haze: '200,190,255' },
+    road: { fire: [[0.176, 0.664, 0.0303], [0.639, 0.56, 0.0165], [0.458, 0.522, 0.0112], [0.641, 0.494, 0.0083], [0.487, 0.465, 0.0066], [0.547, 0.432, 0.0053]], tear: [0.68, 0.12], haze: '200,190,255' },
+    yard: { fire: [[0.065, 0.651, 0.0569], [0.935, 0.651, 0.0569], [0.382, 0.326, 0.0321], [0.618, 0.326, 0.0321], [0.283, 0.483, 0.0284], [0.717, 0.483, 0.0284], [0.355, 0.427, 0.0189], [0.645, 0.427, 0.0189]], tear: [0.5, 0.03], haze: '210,185,240' },
+    hall: { fire: [[0.164, 0.355, 0.0639], [0.836, 0.355, 0.0639], [0.287, 0.34, 0.0405], [0.713, 0.34, 0.0405], [0.344, 0.333, 0.0296], [0.656, 0.333, 0.0296]], shine: [0.5, 0.18, '255,190,170', 0.3], haze: '255,220,185' },
+    cellar: { fire: [[0.047, 0.404, 0.0615], [0.793, 0.386, 0.0398], [0.28, 0.379, 0.0299], [0.61, 0.381, 0.0217]], shine: [0.5, 0.42, '120,230,205', 0.3], haze: '170,230,210' },
+    library: { fire: [[0.014, 0.371, 0.0464], [0.986, 0.371, 0.0464], [0.155, 0.355, 0.033], [0.845, 0.355, 0.033], [0.233, 0.346, 0.0256], [0.767, 0.346, 0.0256], [0.28, 0.341, 0.021], [0.72, 0.341, 0.021], [0.109, 0.692, 0.0094], [0.098, 0.693, 0.0094], [0.119, 0.68, 0.0093], [0.796, 0.609, 0.0073]], shine: [0.5, 0.33, '130,170,255', 0.42], haze: '185,205,255' },
+    paper: { fire: [], shine: [0.5, 0.2, '255,250,235', 0.4], haze: '240,238,230', ink: 1 },
+    page: { fire: [[0.075, 0.813, 0.013], [0.947, 0.81, 0.0129], [0.931, 0.82, 0.0128], [0.074, 0.804, 0.0126], [0.071, 0.806, 0.0126], [0.924, 0.809, 0.0125], [0.757, 0.629, 0.0081], [0.249, 0.616, 0.008], [0.234, 0.629, 0.0079], [0.239, 0.631, 0.0079], [0.774, 0.632, 0.0079], [0.748, 0.618, 0.0079]], shine: [0.5, 0.24, '255,248,228', 0.4], haze: '240,238,230', ink: 1 },
+  }/*END*/;
+  const soft = {}; // round glows, painted once
+  function glow(c) { if (soft[c]) return soft[c]; const s = document.createElement('canvas'), x = s.getContext('2d'); s.width = s.height = 128; const q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(' + c + ',1)'); q.addColorStop(0.25, 'rgba(' + c + ',.45)'); q.addColorStop(0.6, 'rgba(' + c + ',.1)'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); return (soft[c] = s); }
+
+  function live(c, P) { // flicker, embers, dust and low mist
+    const x = c.getContext('2d'); let W = 0, H = 0, last = 0, seen = false;
+    const dust = Array.from({ length: 26 }, () => ({ x: R(0, 1), y: R(0, 1), z: R(0.3, 1), p: R(0, 9) })), mist = Array.from({ length: 5 }, (_, i) => ({ x: R(0, 1), y: R(0.5, 0.95), s: R(0.5, 1), v: R(0.006, 0.02) * (i % 2 ? 1 : -1) }));
+    const embers = Array.from({ length: P.ink ? 9 : 20 }, () => ({ t: R(0, 1), v: R(0.1, 0.24), f: Math.floor(R(0, 99)), s: R(0.6, 1.6), p: R(0, 9) }));
+    function draw(now) {
+      if (!c.isConnected) { if (seen || now - last > 4000) return; requestAnimationFrame(draw); return; } seen = true;
+      if (now - last < 32) return requestAnimationFrame(draw); last = now; const t = now / 1000, w = c.clientWidth, h = c.clientHeight; if (!w) return requestAnimationFrame(draw); if (w !== W || h !== H) { W = c.width = w; H = c.height = h; }
+      x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+      const put = (s, px, py, r, a) => { x.globalAlpha = Math.max(0, Math.min(1, a)); x.drawImage(s, px - r, py - r, r * 2, r * 2); };
+      if (P.tear) { const b = 0.5 + 0.3 * Math.sin(t * 0.9) + 0.12 * Math.sin(t * 5.3); put(glow('255,60,30'), P.tear[0] * W, P.tear[1] * H, W * 0.55, 0.42 * b); }
+      if (P.shine) put(glow(P.shine[2]), P.shine[0] * W, P.shine[1] * H, W * P.shine[3], 0.3 + 0.07 * Math.sin(t * 0.7));
+      P.fire.forEach(([fx, fy, s], i) => { const f = 0.72 + 0.16 * Math.sin(t * 11 + i * 4) + 0.12 * Math.sin(t * 23.7 + i * 9), sz = s * W; put(glow('255,140,50'), fx * W, fy * H, sz * 5.2 * (0.94 + f * 0.1), 0.42 * f); put(glow('255,225,160'), fx * W + Math.sin(t * 13 + i) * sz * 0.08, fy * H - sz * 0.12 * f, sz * 0.95 * f, 0.75 * f); });
+      if (P.fire.length || P.ink) for (const e of embers) { e.t += e.v * 0.032; if (e.t > 1) { e.t = 0; e.f = Math.floor(R(0, 99)); e.p = R(0, 9); } const src = P.fire[e.f % (P.fire.length || 1)] || [R(0, 1), 1, 0.05], a = Math.sin(e.t * Math.PI) * (0.7 + 0.3 * Math.sin(t * 9 + e.p)); put(glow(P.ink ? '255,70,50' : '255,170,80'), src[0] * W + Math.sin(e.p + e.t * 7) * W * 0.05 + (e.p - 4.5) * 5 * e.t, src[1] * H - e.t * H * 0.26, 3.4 * e.s, a); }
+      for (const d of dust) { const px = (d.x + t * 0.006 * d.z + Math.sin(t * 0.3 + d.p) * 0.015) % 1, py = (d.y - t * 0.009 * d.z + 9) % 1; put(glow(P.haze), px * W, py * H, 2.6 * d.z + 0.6, 0.34 * d.z * (0.6 + 0.4 * Math.sin(t * 0.9 + d.p))); }
+      for (const m of mist) { m.x += m.v * 0.032; if (m.x > 1.4) m.x = -0.4; if (m.x < -0.4) m.x = 1.4; x.globalAlpha = 0.085 * m.s; const r = W * 0.5 * m.s; x.drawImage(glow(P.haze), m.x * W - r, m.y * H - r * 0.32, r * 2, r * 0.64); }
+      x.globalAlpha = 1; requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+  function room(seed, place) {
+    const P = PLACES[place]; if (!P) return g.Rooms.paint(seed, place);
+    const el = document.createElement('div'), box = document.createElement('div'), im = document.createElement('img'), c = document.createElement('canvas'); el.className = 'room' + (P.tall ? ' tall' : ''); box.className = 'room-in'; im.alt = ''; im.src = load('room/' + place).src;
+    im.onerror = () => { if (place !== 'title') el.replaceWith(g.Rooms.paint(seed, place)); }; box.append(im, c); el.append(box); if (!calm) live(c, P); return el;
+  }
+
+  // ---------- characters ----------
+  const FIGS = /*FIGS*/{}/*END*/; // name: height against width of its picture
+  const has = (n) => !!FIGS[n];
+  const MOVES = {
+    strike: [{ transform: 'none' }, { transform: 'translateY(4%) scale(.97,.95)', offset: 0.3 }, { transform: 'translate(7%,-7%) scale(1.08) rotate(4deg)', offset: 0.55 }, { transform: 'none' }], cast: [{ transform: 'none' }, { transform: 'translateY(-7%) scale(1.05)', filter: 'brightness(1.5) drop-shadow(0 0 14px #ffd27a)', offset: 0.5 }, { transform: 'none' }],
+    hurt: [{ transform: 'none', filter: 'none' }, { transform: 'translate(-8%,2%) rotate(-6deg)', filter: 'brightness(2.6) saturate(.2)', offset: 0.25 }, { transform: 'none', filter: 'none' }], guard: [{ transform: 'none' }, { transform: 'scale(1.05,.95)', filter: 'brightness(1.35) drop-shadow(0 0 12px #8fd0ff)', offset: 0.4 }, { transform: 'none' }],
+    happy: [{ transform: 'none' }, { transform: 'translateY(-9%) scale(.98,1.04)', offset: 0.3 }, { transform: 'scale(1.04,.95)', offset: 0.6 }, { transform: 'none' }],
+  };
+  // A standing figure: 48 units wide on the page, like the painted ones, but as tall as its render.
+  function figure(name, unit) {
+    const el = document.createElement('div'), im = document.createElement('img'), w = 48 * unit; el.className = 'px doll fig'; el.style.cssText = 'width:' + w + 'px;height:' + w * 1.22 + 'px;animation-delay:-' + R(0, 3).toFixed(2) + 's'; im.alt = ''; im.draggable = false; im.src = load('who/' + name).src; im.style.cssText = 'position:absolute;left:50%;bottom:-3%;height:' + 103 * (FIGS[name].k || 1) + '%;max-width:none;translate:-50% 0;transform-origin:50% 92%'; el.append(im);
+    el.act = (pose, ms) => { if (!calm && MOVES[pose]) im.animate(MOVES[pose], { duration: Math.max(260, ms || 700), easing: 'ease-out', iterations: pose === 'happy' && !ms ? 3 : 1 }); }; el.blink = () => {}; return el;
+  }
+  // Head and shoulders. css = width on the page.
+  function face(name, css) { const el = document.createElement('div'), im = document.createElement('img'), f = FIGS[name].face || [0.5, 0.2, 0.42]; el.className = 'px bust'; el.style.cssText = 'position:relative;overflow:hidden;width:' + css + 'px;height:' + css + 'px'; im.alt = ''; im.src = load('who/' + name).src; const W = css / f[2]; im.style.cssText = 'position:absolute;max-width:none;width:' + W + 'px;left:' + (css / 2 - f[0] * W) + 'px;top:' + (css / 2 - f[1] * W * FIGS[name].h) + 'px'; el.append(im); el.act = () => {}; return el; }
+
+  // ---------- sparks in battle ----------
+  function vfx(field) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), P = []; c.id = 'vfx'; field.append(c); let on = false, D = Math.min(2, g.devicePixelRatio || 1);
+    const step = () => {
+      if (!P.length || !c.isConnected) { on = false; x.clearRect(0, 0, c.width, c.height); return; } x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.t += 0.0167; const u = p.t / p.life; if (u >= 1) { P.splice(i, 1); continue; } if (u < 0) continue; const a = 1 - u;
+        if (p.k === 'spark') { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.955; p.vy *= 0.955; x.strokeStyle = 'rgba(' + p.c + ',' + a + ')'; x.lineWidth = p.r * a; x.beginPath(); x.moveTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4); x.lineTo(p.x, p.y); x.stroke(); }
+        else if (p.k === 'mote') { p.x += Math.sin(p.t * 5 + p.p) * 0.5; p.y += p.vy; const r = p.r * (0.5 + a); x.globalAlpha = Math.sin(u * Math.PI); x.drawImage(glow(p.c), p.x - r, p.y - r, r * 2, r * 2); x.globalAlpha = 1; }
+        else if (p.k === 'flash') { x.globalAlpha = a * a; const r = p.r * (0.6 + u * 0.7); x.drawImage(glow(p.c), p.x - r, p.y - r, r * 2, r * 2); x.globalAlpha = 1; }
+        else if (p.k === 'ring') { const e = 1 - (1 - u) ** 3; x.strokeStyle = 'rgba(' + p.c + ',' + a * 0.9 + ')'; x.lineWidth = 6 * a + 0.5; x.beginPath(); x.ellipse(p.x, p.y, p.r * e, p.r * e * (p.q || 1), 0, 0, TAU); x.stroke(); }
+        else if (p.k === 'slash') { const e = Math.min(1, u * 2.6), f = Math.max(0, u * 1.7 - 0.7); x.save(); x.translate(p.x, p.y); x.rotate(p.p); for (const [w, col] of [[13, p.c], [5, '255,255,255']]) { x.fillStyle = 'rgba(' + col + ',' + a + ')'; x.beginPath(); const A = -p.r + 2 * p.r * f, B = -p.r + 2 * p.r * e; x.moveTo(A, 0); x.quadraticCurveTo((A + B) / 2, -w - p.r * 0.22, B, 0); x.quadraticCurveTo((A + B) / 2, w * 0.1 - p.r * 0.22, A, 0); x.fill(); } x.restore(); }
+      } requestAnimationFrame(step);
+    };
+    return function burst(el, kind, big) {
+      if (calm || !el.isConnected) return; const b = el.getBoundingClientRect(), f = field.getBoundingClientRect(); if (c.width !== Math.round(f.width * D)) { c.width = Math.round(f.width * D); c.height = Math.round(f.height * D); }
+      const X = b.left - f.left + b.width / 2, Y = b.top - f.top + b.height * 0.5, add = (k, o) => P.push({ k, x: X, y: Y, t: 0, life: 0.5, r: 3, g: 0.14, c: '255,190,90', ...o });
+      if (kind === 'hit') { add('flash', { r: big ? 120 : 78, life: 0.26, c: '255,150,70' }); add('slash', { r: big ? 84 : 58, p: R(-0.9, -0.3), life: 0.36, c: '255,110,60' }); if (big) add('slash', { r: 78, p: R(0.5, 1), t: -0.07, life: 0.36, c: '255,190,80' }); for (let i = 0; i < (big ? 46 : 26); i++) { const a = R(0, TAU), v = R(2, big ? 13 : 9); add('spark', { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: R(0.3, 0.75), r: R(1, 3.2), c: ['255,220,150', '255,150,60', '255,90,50'][i % 3] }); } }
+      else if (kind === 'block') { add('flash', { r: 74, life: 0.3, c: '110,180,255' }); add('ring', { r: 66, life: 0.45, c: '160,215,255' }); for (let i = 0; i < 16; i++) { const a = R(0, TAU), v = R(2, 7); add('spark', { vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(0.25, 0.5), r: 2, c: '190,230,255' }); } }
+      else if (kind === 'shield') { add('ring', { r: 70, life: 0.6, c: '130,195,255' }); add('flash', { r: 80, life: 0.5, c: '80,150,255' }); }
+      else if (kind === 'heal') { add('flash', { r: 90, life: 0.6, c: '150,255,140' }); for (let i = 0; i < 20; i++) add('mote', { x: X + R(-46, 46), y: Y + R(0, 56), vy: R(-1.9, -0.7), t: -R(0, 0.3), life: R(0.6, 1.1), r: R(5, 12), p: R(0, 9), c: i % 3 ? '170,255,150' : '255,235,150' }); }
+      else if (kind === 'power') { add('ring', { y: Y + b.height * 0.42, r: 74, q: 0.3, life: 0.6, c: '255,200,90' }); for (let i = 0; i < 18; i++) add('mote', { x: X + R(-42, 42), y: Y + R(20, 60), vy: R(-3.2, -1.3), t: -R(0, 0.2), life: R(0.5, 0.9), r: R(5, 10), p: R(0, 9), c: '255,190,80' }); }
+      else if (kind === 'die') { for (let i = 0; i < 34; i++) add('mote', { x: X + R(-40, 40), y: Y + R(-46, 46), vy: R(-2.6, -0.5), t: -R(0, 0.25), life: R(0.6, 1.2), r: R(4, 11), p: R(0, 9), c: i % 2 ? '255,120,60' : '255,210,140' }); add('flash', { r: 110, life: 0.45, c: '255,170,90' }); }
+      if (!on) { on = true; requestAnimationFrame(step); }
+    };
+  }
+  g.Scene = { room, figure, face, has, vfx, load, PLACES, FIGS, imgs };
+})(window);

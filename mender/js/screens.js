@@ -28,8 +28,8 @@
   // ---------- title ----------
   function title() {
     sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
-    for (const n of ['odo', 'wren', 'moth']) cast.append(A.sprite(n, 4.6));
-    p.append(K.room(4, 'yard'), h('h1', '', 'The Mender'), cast);
+    for (const n of ['wren', 'odo', 'moth']) if (window.Scene.has(n)) cast.append(A.sprite(n, n === 'odo' ? 5.2 : 4.9));
+    p.append(K.room(4, 'title'), cast, h('div', 'logo', '<small>The</small><h1>Mender</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="#ff4231" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.'));
     const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
     if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
@@ -55,17 +55,17 @@
       else K.popup('Star chest', h('p', '', st === 'taken' ? 'Already opened.' : 'Opens when you have ' + c.at + ' stars in this chapter.'));
     }); b.append(A.sprite(st === 'taken' ? 'chestOpen' : 'chest', 2), h('span', '', String(c.at))); b.setAttribute('aria-label', 'Star chest, ' + c.at + ' stars, ' + st); chests.append(b); });
     const STEP = 104, H = list.length * STEP + 190, box = h('div', 'climb'), path = h('div', 'path2'); path.style.height = H + 'px';
-    const at = (n) => [50 + 24 * Math.sin(n * 1.15 + 0.4), H - 78 - n * STEP]; let lines = '';
-    list.forEach((s, n) => { const [x1, y1] = at(n), [x2, y2] = at(n + 1), done = G.cleared(sv, s.id, hard); lines += '<line x1="' + x1 + '%" y1="' + y1 + '" x2="' + x2 + '%" y2="' + y2 + '" stroke="' + (done ? '#d8432b' : '#f1e3c6') + '" stroke-width="' + (done ? 4 : 2) + '" stroke-dasharray="8 6" opacity="' + (done ? 1 : 0.35) + '"/>'; });
-    path.innerHTML = '<svg class="path" aria-hidden="true">' + lines + '</svg>'; let now = null;
+    const at = (n) => [50 + 24 * Math.sin(n * 1.15 + 0.4), H - 78 - n * STEP], curve = (a, z) => { let d = ''; for (let n = a; n <= z + 0.001; n += 0.1) { const [x, y] = at(n); d += (d ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(1); } return d; }, sewn = list.filter((s) => G.cleared(sv, s.id, hard)).length;
+    path.innerHTML = '<svg class="path" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="way" d="' + curve(sewn, list.length) + '"/>' + (sewn ? '<path class="sewn" d="' + curve(0, sewn) + '"/>' : '') + '</svg>'; let now = null;
     list.forEach((s, n) => {
       const can = G.open(sv, s.id, hard), done = G.cleared(sv, s.id, hard), [x, y] = at(n);
       const b = btn('stage' + (done ? ' done' : can ? ' open' : '') + (s.boss ? ' boss' : s.elite ? ' elite' : '') + (x > 50 ? ' left' : ''), '<b>' + (s.boss ? A.icon('crown') : can ? n + 1 : A.icon('lock')) + '</b><span><strong>' + (can ? s.name : 'Locked') + '</strong>' + (can ? stars(G.starsOf(sv, s.id, hard)) : '') + '</span>', () => prep(s.id));
       b.disabled = !can; b.style.left = x + '%'; b.style.top = y + 'px'; path.append(b); if (can && !done) now = b;
     });
     const [nx, ny] = at(list.length), ready2 = after && G.chapterOpen(sv, after.id), nb = btn('stage boss next' + (nx > 50 ? ' left' : '') + (ready2 ? ' ready' : ''), '<b>' + A.icon(ready2 ? 'up' : 'ask') + '</b><span><strong>' + (after ? 'Chapter ' + after.id + ': ' + after.name : 'Next: ' + S.NEXT.name) + '</strong></span>', () => (after ? turnTo(after.id) : K.popup(S.NEXT.name, h('p', '', S.NEXT.text)))); nb.style.left = nx + '%'; nb.style.top = ny + 'px'; path.append(nb);
-    box.append(path); head.append(chests); hub('story', head, box);
-    box.scrollTop = now ? now.offsetTop - box.clientHeight / 2 : openHard && !hard ? 0 : 0;
+    const world = h('div', 'world'), sky = K.room(4, ch.id === 2 ? 'page' : 'title'); world.append(sky, h('div', 'veil'), box); box.append(path); head.append(chests); hub('story', head, world);
+    const far = sky.firstChild, glide = () => { if (far && far.style) far.style.top = -(far.offsetHeight - world.clientHeight) * Math.min(1, box.scrollTop / Math.max(1, box.scrollHeight - box.clientHeight)) + 'px'; }; box.onscroll = glide;
+    box.scrollTop = now ? now.offsetTop - box.clientHeight / 2 : 0; glide();
   }
 
   // ---------- dialogue ----------
@@ -81,7 +81,7 @@
       if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 7)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
       if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
-      const p = h('p', 'fadein'); p.textContent = text; box.append(p, h('small', '', 'Tap to continue'));
+      const p = h('p'); p.setAttribute('aria-label', text); if (K.calm) p.textContent = text; else [...text].forEach((ch, i) => { const b = h('b'); b.textContent = ch; b.style.animationDelay = i * 14 + 'ms'; p.append(b); }); box.append(p, h('small', '', 'Tap to continue'));
     };
     const skip = btn('skip', 'Skip', () => { n = lines.length; done(); }); skip.onclick = (e) => { e.stopPropagation(); snd('tap'); n = lines.length; done(); };
     t.append(skip); t.onclick = next; t.onkeydown = (e) => { if (e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } };
@@ -148,7 +148,7 @@
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
-    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, st.place, st.n + 20); if (r.win) v.querySelectorAll('.doll').forEach((c) => c.act('happy')); return v; })(), pg);
+    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
   }
 
   // ---------- heroes ----------
