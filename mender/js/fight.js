@@ -218,10 +218,11 @@
         else if (e.t === 'merge') { await wait(150); setHand(e.snap, { gone: e.eaten, into: e.card }); snd('merge'); const c = cards.get(e.card); if (c) twitch(c, 'bump'); await wait(230); }
         else if (e.t === 'moved' || e.t === 'hand') { setHand(e.snap); await wait(160); }
         else if (e.t === 'fray') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'shake'); snd('down'); await wait(300); }
-        else if (e.t === 'play') { setHand(e.snap); const u = units.get('h' + e.hero); twitch(u.body, 'lunge-u'); u.spr.act(e.skill === 0 ? 'strike' : 'cast', 520 * K.speed()); const em = info.querySelector('em'); if (em) em.remove();
+        else if (e.t === 'play') { setHand(e.snap); const u = units.get('h' + e.hero); if (!u.spr.perform) { twitch(u.body, 'lunge-u'); u.spr.act(e.skill === 0 ? 'strike' : 'cast', 520 * K.speed()); } const em = info.querySelector('em'); if (em) em.remove();
           const d = D.HEROES[e.hero], s = e.skill === 2 ? d.ult : d.skills[e.skill];
           if (window.Cutin.on) await window.Cutin.play(field, { hero: d.id, heroName: d.name, move: s.icon, name: s.name, rank: e.rank, ult: e.skill === 2, foes: e.foes.map((x) => units.get('e' + x).art), allies: e.allies.map((x) => D.HEROES[x].id), speed: K.speed(), calm, sound: snd });
-          else if (e.skill === 2) await banner(s.name, 700); else await wait(140); }
+          else if (e.skill === 2) await banner(s.name, 700); else await wait(140);
+          if (u.spr.perform) { snd('whoosh'); await u.spr.perform(s.icon, e.foes.map((x) => units.get('e' + x).body), field, K.speed()); } }
         else if (e.t === 'weave') { snd('weave'); await banner(e.kind === 'solid' ? (g.STORY.WEAVE || ['Solid weave'])[0] : (g.STORY.WEAVE || ['', 'Patchwork weave'])[1], 520); }
         else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; if (!e.v) u.ready = false; paint(u); }
         else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); burst(o.body, e.n ? 'hit' : 'block', e.crit || e.edge > 0); if (e.crit || (e.n && e.n > o.u.max * 0.3)) twitch(field, 'quake'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
@@ -241,11 +242,11 @@
         else if (e.t === 'down') { snd('down'); burst(o.body, 'die'); paint(o); await wait(420); }
         else if (e.t === 'enemyphase') { sel = null; lay(); for (const u of units.values()) if (u.u.side === 'enemy') { u.shield = 0; } await wait(200); }
         else if (e.t === 'trap') { snd('trap'); twitch(field, 'shake'); await banner('Spikes!', 420); }
-        else if (e.t === 'act') { twitch(o.body, 'lunge-d'); o.spr.act(e.k === 'guard' ? 'guard' : 'strike', 420 * K.speed());
+        else if (e.t === 'act') { const live = o.spr.perform && (e.k === 'atk' || e.k === 'sweep'); if (!o.spr.perform) twitch(o.body, 'lunge-d'); if (!live) o.spr.act(e.k === 'guard' ? 'guard' : 'strike', 420 * K.speed());
           if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
             await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); continue;
-          } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); await wait(170); }
+          } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } else await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
         else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }

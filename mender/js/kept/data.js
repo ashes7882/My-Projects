@@ -19,7 +19,7 @@
     },
   ];
   const ENEMIES = {
-    fib: { name: 'Fib', type: 'spite', hp: 60, moves: [{ name: 'Pinch', k: 'atk', v: 22 }, { name: 'Fingers Crossed', k: 'guard', v: 16 }, { name: 'Pinky Swear', k: 'atk', v: 27 }], lore: 'When a child breaks a pinky promise, one of these climbs out of it.' },
+    fib: { name: 'Fib', type: 'spite', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Fingers Crossed', k: 'guard', v: 16 }, { name: 'Pinky Swear', k: 'atk', v: 27 }], lore: 'When a child breaks a pinky promise, one of these climbs out of it.' },
     whopper: { name: 'Whopper', type: 'duty', hp: 215, elite: true, moves: [{ name: 'Fingers Crossed', k: 'guard', v: 34 }, { name: 'Tall Tale', k: 'atk', v: 38 }, { name: "It Wasn't Me", k: 'sweep', v: 26 }, { name: 'Tall Tale', k: 'atk', v: 42 }], lore: 'What a Fib becomes when nobody owns up to it.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };

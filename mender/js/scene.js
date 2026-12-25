@@ -52,9 +52,9 @@
     pell: { h: 2.136, k: 0.98, face: [0.62, 0.2, 0.52] },
     quill: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
     quill0: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
-    nim: { h: 2.319, k: 1.12, face: [0.5, 0.13, 0.42] },
-    fib: { h: 1.176, k: 0.8, face: [0.5, 0.6, 0.9] },
-    whopper: { h: 1.309, k: 1.05, face: [0.5, 0.62, 0.8] },
+    nim: { h: 1.879, k: 1.2, face: [0.52, 0.1, 0.26] },
+    fib: { h: 0.963, k: 0.78, face: [0.74, 0.46, 0.52] },
+    whopper: { h: 0.897, k: 0.92, face: [0.67, 0.42, 0.5] },
     pruett: { h: 1.779, k: 1.06, face: [0.5, 0.18, 0.5] },
     stranger: { h: 1.623, k: 0.8, face: [0.5, 0.2, 0.5] },
     rat: { h: 0.504, k: 0.58, face: [0.78, 0.36, 0.44] },
@@ -111,7 +111,7 @@
       x.lineCap = 'round'; for (let i = sp.length - 1; i >= 0; i--) { const p = sp[i]; p.t += 0.0167; if (p.t > p.l) { sp.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy; p.vy += 0.13; x.globalAlpha = 1 - p.t / p.l; x.strokeStyle = 'rgb(255,' + Math.round(220 - 110 * p.t / p.l) + ',90)'; x.lineWidth = 2; x.beginPath(); x.moveTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8); x.lineTo(p.x, p.y); x.stroke(); } if (!calm || t < 1) requestAnimationFrame(draw);
     }; requestAnimationFrame(draw); return el;
   }
-  const MOMENTS = { 'nim-thread': { n: 34, ms: 4200, zoom: 1.62, at: [0.33, 0.52], glow: [0.44, 0.73], c: '255,170,60', from: 0.1, to: 0.62 } };
+  const MOMENTS = { 'nim-thread': { n: 0 } }; // drawn live in living.js
   const warmMoments = (lines) => (lines || []).forEach(([, , fx]) => { if (fx && fx.scene && MOMENTS[fx.scene]) for (let i = 0; i < MOMENTS[fx.scene].n; i++) load(fx.scene + '/' + String(i).padStart(2, '0')); });
 
   // ---------- sparks in battle ----------

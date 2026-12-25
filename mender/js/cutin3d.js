@@ -29,11 +29,6 @@
   SHOTS.pell = { sunder: rush({ glow: '255,200,110', cut: 1, shatter: 0.56 }), horn: calmly({ glow: '255,190,90' }), oath: rush({ glow: '255,215,120', cut: 3, sparks: 2.2, ms: 2300 }) };
   SHOTS.quill = { blot: rush({ glow: '205,210,230', cut: 2 }), pen: calmly({ glow: '200,215,255' }), page: rush({ glow: '255,250,235', cut: 5, sparks: 1.6, ms: 2300 }) };
   const BOSS = { atk: rush({ glow: '255,120,80', cut: 1, foe: 1, shatter: 0.56 }), sweep: rush({ glow: '255,120,80', cut: 3, foe: 1, sparks: 2 }), guard: calmly({ glow: '130,185,255', foe: 1 }), fray: rush({ glow: '255,70,70', cut: 2, foe: 1 }), summon: calmly({ glow: '255,120,70', foe: 1 }), snuff: calmly({ glow: '150,150,170', foe: 1 }), rally: calmly({ glow: '255,110,60', foe: 1 }) };
-  SHOTS.nim = {
-    needle: { seq: 'nim-needle', n: 29, cut: 18, beats: [[0, 0], [0.3, 9], [0.39, 12.5], [0.47, 17.6], [0.52, 18], [0.5201, 19], [0.72, 23], [1, 28]], hit: 0.47, at: [0.5, 0.45], glow: '255,190,90', sparks: 1.4, ms: 1900 },
-    jar: { seq: 'nim-jar', n: 29, beats: [[0, 0], [0.24, 6], [0.38, 12.5], [0.47, 16.6], [0.53, 17.3], [0.78, 22.5], [1, 28]], hit: 0.47, at: [0.5, 0.45], glow: '255,190,80', sparks: 1.2, shatter: 0.54, ms: 2100 },
-    burst: { seq: 'nim-burst', n: 30, beats: [[0, 0], [0.26, 7], [0.36, 11.5], [0.44, 14], [0.8, 23.5], [1, 29]], hit: 0.4, at: [0.5, 0.42], glow: '255,190,100', sparks: 1.8, ms: 2700 },
-  };
   if (g.Living) SHOTS.nim = g.Living.shots;
   // Where the lantern is on screen in each frame (across, down, and for the sun its radius against the height).
   SHOTS.moth.flame.lamp = [[0.652, 0.736], [0.653, 0.736], [0.654, 0.736], [0.655, 0.736], [0.656, 0.735], [0.657, 0.733], [0.656, 0.729], [0.643, 0.708], [0.624, 0.673], [0.61, 0.649], [0.605, 0.638], [0.617, 0.629], [0.647, 0.616], [0.668, 0.678], [0.663, 0.763], [0.647, 0.754], [0.65, 0.762], [0.652, 0.766], [0.653, 0.769], [0.655, 0.771], [0.657, 0.775], [0.66, 0.78], [0.664, 0.785], [0.667, 0.79], [0.671, 0.795], [0.674, 0.8], [0.676, 0.804], [0.678, 0.807], [0.679, 0.808]];
@@ -41,9 +36,9 @@
   const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))), out = (t) => 1 - (1 - t) ** 3, rnd = (i) => ((Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1 + 1) % 1, TAU = 6.2832;
   const plan = (o) => (o.villain ? FACES[o.art] && BOSS[o.move] : SHOTS[o.hero] && SHOTS[o.hero][o.move] && (!SHOTS[o.hero][o.move].bust || FACES[o.hero]) ? SHOTS[o.hero][o.move] : null), whoOf = (o) => (o.villain ? o.art : o.hero);
-  const names = (hero, m) => (m.uses ? m.uses : m.bust ? ['bust/' + hero] : m.seq ? Array.from({ length: m.n }, (_, i) => m.seq + '/' + String(i).padStart(2, '0')) : m.shots.map(([, n]) => hero + '-' + n));
+  const names = (hero, m) => (m.paint ? [] : m.bust ? ['bust/' + hero] : m.seq ? Array.from({ length: m.n }, (_, i) => m.seq + '/' + String(i).padStart(2, '0')) : m.shots.map(([, n]) => hero + '-' + n));
   const warm = (hero) => { if (FACES[hero]) load('bust/' + hero); for (const m of Object.values(SHOTS[hero] || {})) if (!m.bust || FACES[hero]) names(hero, m).forEach(load); };
-  const ready = (o) => { const m = plan(o); return !!m && names(whoOf(o), m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
+  const ready = (o) => { const m = plan(o); return !!m && (!m.paint || g.Living.ready()) && names(whoOf(o), m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
   const beat = (m, p) => { const b = m.beats; let i = 0; while (i < b.length - 2 && p >= b[i + 1][0]) i++; const u = seg(p, b[i][0], b[i + 1][0]); return b[i][1] + (b[i + 1][1] - b[i][1]) * u; };
 
   function frame(x, W, H, o, m, p, time, reel) { // reel: decoded frames, when there are any
@@ -112,12 +107,13 @@
     const rim = o.ult || o.rank === 3 ? ['#fff6c8', '#f2b52e', '#8a5208'] : o.rank === 2 ? ['#ffffff', '#b3c7d5', '#526678'] : ['#fff3dc', '#cbb083', '#735434']; for (const [a, b] of [[15.5, 1.5], [H - 1.5, H - 15.5]]) { q = x.createLinearGradient(0, 0, W, 0); rim.forEach((c, i) => q.addColorStop(i * 0.3, c)); q.addColorStop(1, rim[1]); x.strokeStyle = '#0c0408'; x.lineWidth = 8; x.beginPath(); x.moveTo(-5, a); x.lineTo(W + 5, b); x.stroke(); x.strokeStyle = q; x.lineWidth = 3.6; x.stroke(); }
   }
 
+  let sharp = 1; // falls by itself when a phone cannot keep up, and climbs back when it can
   function play(host, o) {
     return new Promise((done) => {
       const m = plan(o), el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p'); el.className = 'cutin big real' + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
-      const W = el.clientWidth, H = el.clientHeight, D = Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)); c.width = W * D; c.height = H * D; const x = c.getContext('2d'), ms = (o.calm ? 900 : m.ms || (o.ult ? 2300 : 1650)) * o.speed; let t0 = 0, over = false, rang = false, whooshed = false;
-      const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); if (reel) reel.forEach((b) => b.close()); done(); }, late = setTimeout(end, ms + 1800); el.onclick = (e) => { e.stopPropagation(); end(); };
-      let reel = null; const tick = (now) => { if (over) return; t0 = t0 || now; const t = (now - t0) / ms; if (t >= 1) return end(); const p = o.calm ? 0.8 : seg(t, 0.05, 0.94); x.setTransform(D, 0, 0, D, 0, 0); frame(x, W, H, o, m, p, o.calm ? 0 : now - t0, reel); if (!o.calm) el.style.transform = 'translateX(' + (t < 0.06 ? -100 * (1 - out(t / 0.06)) : t > 0.94 ? 100 * seg(t, 0.94, 1) ** 3 : 0) + '%)'; if (!whooshed && m.beats && p >= m.beats[2][0] - 0.02) { whooshed = true; o.sound('whoosh'); } if (!rang && p >= m.hit) { rang = true; o.sound(m.gentle ? 'heal' : m.dome ? 'shield' : 'slam'); } requestAnimationFrame(tick); };
+      const W = el.clientWidth, H = el.clientHeight, D = Math.max(1, Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)) * (m.paint ? sharp : 1)); c.width = W * D; c.height = H * D; const x = c.getContext('2d'), ms = (o.calm ? 900 : m.ms || (o.ult ? 2300 : 1650)) * o.speed; let t0 = 0, over = false, rang = false, whooshed = false;
+      let frames = 0; const end = () => { if (over) return; over = true; if (m.paint && t0 && frames > 8) { const fps = frames / (performance.now() - t0) * 1000; sharp = fps < 42 ? Math.max(0.45, sharp * 0.72) : fps > 56 ? Math.min(1, sharp * 1.12) : sharp; } clearTimeout(late); el.remove(); if (reel) reel.forEach((b) => b.close()); done(); }, late = setTimeout(end, ms + 1800); el.onclick = (e) => { e.stopPropagation(); end(); };
+      let reel = null; const tick = (now) => { if (over) return; t0 = t0 || now; frames++; const t = (now - t0) / ms; if (t >= 1) return end(); const p = o.calm ? 0.8 : seg(t, 0.05, 0.94); x.setTransform(D, 0, 0, D, 0, 0); frame(x, W, H, o, m, p, o.calm ? 0 : now - t0, reel); if (!o.calm) el.style.transform = 'translateX(' + (t < 0.06 ? -100 * (1 - out(t / 0.06)) : t > 0.94 ? 100 * seg(t, 0.94, 1) ** 3 : 0) + '%)'; if (!whooshed && m.beats && p >= m.beats[2][0] - 0.02) { whooshed = true; o.sound('whoosh'); } if (!rang && p >= m.hit) { rang = true; o.sound(m.gentle ? 'heal' : m.dome ? 'shield' : 'slam'); } requestAnimationFrame(tick); };
       // Unpack every frame before the first one shows, so nothing stutters mid-swing.
       const go = () => { if (!over) { o.sound('whoosh'); requestAnimationFrame(tick); } };
       if (m.seq && g.createImageBitmap) { el.style.transform = 'translateX(-100%)'; Promise.all(names(o.hero, m).map((n) => createImageBitmap(img[n]))).then((r) => { reel = r; go(); }, go); } else go();
