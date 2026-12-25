@@ -14,7 +14,7 @@ A story-driven, turn-based card RPG for phones. Merge matching cards, use type a
 | `js/fight.js` | The battle screen |
 | `js/screens.js` | Title, story map, dialogue, stage prep, results, heroes, gear |
 | `js/cutin.js` | Painted attack animations |
-| `js/cutin3d.js`, `art3d/` | Cinematic cut-ins made from 3D renders, for heroes that have them (Odo so far). Sources in `tools/3d/` |
+| `js/cutin3d.js`, `art3d/` | Cinematic cut-ins made from 3D renders, for heroes that have them (Odo and Moth so far). Sources in `tools/3d/` |
 | `js/doll.js`, `js/foes.js` | The characters, described as shapes and poses: heroes, then enemies, story characters and props |
 | `js/hd.js` | Paints the characters smoothly at screen resolution, and the cards they appear on |
 | `js/rooms.js` | Paints the seven backgrounds |

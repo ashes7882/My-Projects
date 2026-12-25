@@ -18,3 +18,12 @@ v/bin/python anim.py bash seq/bash 900 34 0 28 1     # moves: bash (29 frames), 
 python3 packseq.py seq/bash ../../art3d/odo-bash
 ```
 
+
+Moth is one script for all three moves: `moth.py` sculpts and rigs, `moth_moves.py` holds the poses and effects, `moth_play.py` animates and renders.
+Each run also writes `track.json`, the lantern's place on screen, which `js/cutin3d.js` uses for its glow.
+
+```
+v/bin/python moth.py heart seq/mheart 1200 40    # one still
+v/bin/python moth.py flame seq/mflame 900 28     # 29 frames
+v/bin/python moth.py sun seq/msun 900 28         # 30 frames
+```
