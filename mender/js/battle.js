@@ -76,7 +76,7 @@
     moveValue(e, m) { return ['atk', 'sweep', 'guard', 'rally'].includes(m.k) ? Math.max(1, Math.round(m.v * this.scale.dmg)) : m.v; }
     incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + e.power) * this.edge(e, h) * (e.dull ? 0.75 : 1) * 200 / (100 + h.def))); }
 
-    get handSize() { return 1 + 2 * this.size + (this.has('pockets') ? 1 : 0); }
+    get handSize() { return Math.max(D.HAND_MIN || 0, 1 + 2 * this.size) + (this.has('pockets') ? 1 : 0); }
 
     draw() {
       const kinds = [];
@@ -176,7 +176,7 @@
         bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
         selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
         heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
-        taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
+        steal: !!s.steal, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
       };
     }
 
@@ -195,6 +195,7 @@
         const foes = this.foes();
         for (const e of st.all ? foes : [foes.find((x) => x.uid === targetUid) || foes[0]]) {
           if (!e) continue;
+          if (st.steal && e.shield > 0) { const n = e.shield; e.shield = 0; this.emit('erase', { uid: e.uid }); this.shield(h, n); }
           const crit = this.has('eye') && this.rng.next() < 0.2;
           const edge = this.edge(h, e), d = st.dmg * edge * (e.weak ? 1.3 : 1) * (this.seen(e) ? 1 : 0.7) * (crit ? 1.6 : 1);
           this.hurt(e, Math.round(d), { crit, edge: edge > 1 ? 1 : edge < 1 ? -1 : 0, pierce: st.pierce });

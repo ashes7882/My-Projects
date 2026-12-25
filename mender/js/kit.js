@@ -12,7 +12,7 @@
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
   const btn = (cls, html, fn) => { const b = h('button', cls, html); b.type = 'button'; b.onclick = () => { snd('tap'); fn(b); }; return b; };
   function show(...els) { app.replaceChildren(...els); }
-  const theme = (ch) => document.body.classList.toggle('ink', ch === 2); // the Ink has no colour of its own
+  if (g.STORY.SAVE) document.body.classList.add('kept'); const theme = (ch) => document.body.classList.toggle('ink', ch === 2 && !g.STORY.SAVE); // the Ink has no colour of its own
   const close = () => { sheet.hidden = true; };
   function popup(title, node, label) {
     const d = h('div'); d.append(h('h2', '', title), node, btn('btn', label || 'Close', close));
@@ -26,7 +26,7 @@
   function effects(s, hero) {
     const out = [];
     if (s.dmg) out.push(s.dmg + ' damage to ' + (s.all ? 'all enemies' : 'one enemy'));
-    if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
+    if (s.steal) out.push('steals its shield'); if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
     if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll);
     if (s.might) out.push('everyone deals ' + s.might + '% more damage for 2 turns'); if (s.weaken) out.push('the enemy takes 30% more damage for ' + s.weaken + ' turns'); if (s.pierce) out.push('ignores shields');
     if (s.lift) out.push('raises your ' + (s.lift === 1 ? 'weakest card' : s.lift + ' weakest cards') + ' by 1 rank'); if (s.erase) out.push('wipes away shields and power'); if (s.dull) out.push((s.all ? 'enemies deal' : 'the enemy deals') + ' 25% less damage for ' + s.dull + ' turns');
@@ -42,18 +42,19 @@
   }
   function help() {
     const dl = h('dl');
+    const S = g.STORY, T = Object.values(D.TYPES), dark = S.CHAPTERS.some((c) => c.dark), traps = S.CHAPTERS.some((c) => c.stages.some((s) => s.trap));
     dl.innerHTML = [
       ['Three actions a turn', 'Playing a card costs one. So does moving a card.'],
       ['Merge', 'Two identical cards side by side merge into a stronger one, up to rank 3. Drag a card next to its twin.'],
-      ['Types', 'Ember beats Thorn, Thorn beats Tide, Tide beats Ember. The stronger side deals 30% more and the weaker side 20% less. Pick a card and arrows show who it is good against.'],
+      ['Types', T.map((t) => t.name + ' beats ' + D.TYPES[t.beats].name).join(', ') + '. The stronger side deals 30% more and the weaker side 20% less. Pick a card and arrows show who it is good against.'],
       ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains a shield. The same hero three times: the third card is 50% stronger.'],
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
-      ['Shield', 'Blocks damage until your next turn. A shielded hero is safe from spikes. Enemies are not.'],
-      ['The dark', 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
+      ['Shield', 'Blocks damage until your next turn.' + (traps ? ' A shielded hero is safe from spikes. Enemies are not.' : '')],
+      dark && ['The dark', 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Wear three pieces of one gear set for its bonus. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
-    ].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
+    ].filter(Boolean).map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
     popup('How to play', dl);
   }
   function menu(...extra) {

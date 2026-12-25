@@ -18,7 +18,7 @@
       v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
       const hidden = foes.filter((e) => !b.seen(e)).length; if (hidden && b.actions > 1) v += (D.HEROES[c.hero].type === 'ember' ? 7 * hidden : s.dmg ? 5 : 0) * b.growth;
       if (s.dull) v += coming * 0.12; if (s.lift) v += Math.min(s.lift, b.hand.filter((k) => k.skill < 2 && k.rank < 3).length - 1) * 11 * b.growth;
-      if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
+      if (s.steal && t) v += t.shield * 1.4; if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
       if (s.might) v += b.might ? 0 : s.might * 0.8 * b.growth * (b.actions / 3 + 0.5);
       v += Math.min(s.shield * team.length + s.selfShield, Math.max(0, coming - shields)) * 0.9;
       if (trapSoon && s.shield && !shields) v += 20 * b.growth;

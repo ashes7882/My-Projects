@@ -5,7 +5,7 @@
 @font-face{font-family:Body;font-weight:700;src:url(../fonts/alegreya-700.woff2) format("woff2");font-display:swap;size-adjust:112%}
 @font-face{font-family:Body;font-weight:800;src:url(../fonts/alegreya-800.woff2) format("woff2");font-display:swap;size-adjust:112%}
 /* Night, gold and one red thread. */
-:root{color-scheme:dark;--bg:#0b0910;--deep:#08070c;--panel:#17131f;--panel2:#221c2e;--ivory:#f4ead7;--linen:#f4ead7;--dim:#b3a797;--ink:#0d0b12;--gold:#e6bd6c;--gold1:#fff0c2;--gold2:#a87632;--gold3:#5d3c14;--line:#d9ae5e55;--red:#c4232e;--hot:#ff5b45;--wine:#5a0f1b;--odo:#2f5f96;--wren:#a83a26;--moth:#6c3691;--pell:#a26a15;--quill:#5c5c5a;
+:root{color-scheme:dark;--bg:#0b0910;--deep:#08070c;--panel:#17131f;--panel2:#221c2e;--ivory:#f4ead7;--linen:#f4ead7;--dim:#b3a797;--ink:#0d0b12;--gold:#e6bd6c;--gold1:#fff0c2;--gold2:#a87632;--gold3:#5d3c14;--line:#d9ae5e55;--red:#c4232e;--hot:#ff5b45;--wine:#5a0f1b;--odo:#2f5f96;--wren:#a83a26;--moth:#6c3691;--pell:#a26a15;--quill:#5c5c5a;--nim:#b06f1c;
 --metal:linear-gradient(178deg,#fff3cd,#e6bd6c 32%,#a87632 58%,#f0cd85 78%,#8a5c22);
 --glass:linear-gradient(180deg,#251e33e6,#120f19f2);
 --inlay:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23d2a558'%3E%3Cpath d='M13 1.5H47M13 58.5H47M1.5 13V47M58.5 13V47M1.5 13Q12 12 13 1.5M47 1.5Q48 12 58.5 13M58.5 47Q48 48 47 58.5M13 58.5Q12 48 1.5 47'/%3E%3Cpath stroke-opacity='.4' d='M17 4.5H43M17 55.5H43M4.5 17V43M55.5 17V43'/%3E%3C/g%3E%3Cpath fill='%23f0cd85' d='M5 2l3 3-3 3-3-3zM55 2l3 3-3 3-3-3zM55 52l3 3-3 3-3-3zM5 52l3 3-3 3-3-3z'/%3E%3C/svg%3E")}
@@ -221,7 +221,7 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .climb{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
 .cname{display:flex;align-items:center;gap:10px}.turn{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:16px;color:var(--gold)}.turn.prev .ic{rotate:-90deg}.turn.next .ic{rotate:90deg}.stage.next.ready{opacity:1}
 .path2{position:relative}.path2 svg.path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.path .way{fill:none;stroke:#f4ead7;stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round;opacity:.5;vector-effect:non-scaling-stroke}.path .sewn{fill:none;stroke:#ff3b2e;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 5px #ff2a1c);vector-effect:non-scaling-stroke}
-.stage{position:absolute;display:flex;align-items:center;gap:13px;transform:translate(-31px,-50%);text-align:left}
+.kept .path .sewn{stroke:#ffc24a;filter:drop-shadow(0 0 5px #ff9d1c)}.stage{position:absolute;display:flex;align-items:center;gap:13px;transform:translate(-31px,-50%);text-align:left}
 .stage>b{position:relative;flex:none;width:62px;height:62px;display:grid;place-items:center;border-radius:50%;font:400 35px/1 Title,serif;color:#9d9184;background:radial-gradient(circle at 40% 28%,#3a3148,#15111d 70%);box-shadow:0 0 0 1.5px #000,0 0 0 4px #57493a,0 0 0 5px #000,0 8px 16px #000a,inset 0 2px 4px #ffffff26}
 .stage strong{display:block;font:400 22px/1.15 Title,serif;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 9px #000,0 0 3px #000}.stage:disabled{opacity:.72;cursor:default}.stage:disabled strong{color:#a89c8c}
 .stage.left{flex-direction:row-reverse;transform:translate(calc(-100% + 31px),-50%);text-align:right}
@@ -246,7 +246,7 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .said.plain p{text-align:center;margin:auto;color:#f7ecd6;font-size:20px}
 .said p b{font-weight:inherit;opacity:0;animation:letter .2s forwards}@keyframes letter{to{opacity:1}}
 .skip{position:absolute;top:12px;right:12px;min-height:40px;padding:0 20px;border-radius:20px;z-index:3}
-.fadein{animation:fade .25s}
+.fadein{animation:fade .25s}.fadein2{animation:fade .9s}.talk.quake{animation:quake .5s}.moment{position:absolute;inset:0;z-index:2;background:radial-gradient(circle at 50% 38%,#1a1220,#050308 75%);animation:fade .6s}.moment canvas{position:absolute;inset:0;width:100%;height:100%}.lore{font-weight:500;font-size:16px;line-height:1.4;color:#d9cebd;font-style:italic}
 
 /* prep and results */
 .foesline{display:flex;flex-wrap:wrap;gap:7px}.foesline span{display:flex;align-items:center;background:#050408aa;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:4px 12px 4px 6px;font-size:14px}.foesline .ty{padding:0;background-clip:padding-box;box-shadow:0 0 0 1px #000,0 0 0 2px var(--gold2),inset 0 5px 5px #ffffff66,inset 0 -4px 5px #0008}

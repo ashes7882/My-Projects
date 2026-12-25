@@ -4,7 +4,7 @@
   let sv = null, hard = false, slot = -1, chap = 1;
 
   // ---------- saving ----------
-  const KEY = 'mender.save';
+  const KEY = S.SAVE || 'mender.save', TT = S.TITLE || { small: 'The', big: 'Mender', place: 'title', cast: [['wren', 7], ['odo', 7.4], ['moth', 7]], text: 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.', thread: '#ff4231' };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {} };
   const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 2 ? s : null; } catch (e) { return null; } };
 
@@ -28,11 +28,11 @@
   // ---------- title ----------
   function title() {
     sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
-    for (const n of ['wren', 'odo', 'moth']) if (window.Scene.has(n)) cast.append(A.sprite(n, n === 'odo' ? 7.4 : 7));
-    p.append(K.room(4, 'title'), cast, h('div', 'logo', '<small>The</small><h1>Mender</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="#ff4231" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
-    f.append(h('p', '', 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.'));
+    for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
+    p.append(K.room(4, TT.place), cast, h('div', 'logo', '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
+    f.append(h('p', '', TT.text));
     const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
-    if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
+    if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
     f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
       if (!old) return begin();
       const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
@@ -48,9 +48,9 @@
     const name = h('div', 'cname', '<div><small>Chapter ' + ch.id + (hard ? ', hard' : '') + '</small><h1>' + ch.name + '</h1></div>'); const go = (n, t) => { const b = btn('turn', A.icon('up'), () => turnTo(n)); b.classList.add(t); b.setAttribute('aria-label', t === 'prev' ? 'Previous chapter' : 'Next chapter'); return b; };
     if (ch.id > 1) name.prepend(go(ch.id - 1, 'prev')); if (after) name.append(go(ch.id + 1, 'next')); head.append(name);
     const sw = h('div', 'seg'); for (const [m, n] of [[false, 'Normal'], [true, 'Hard']]) { const b = btn(m === hard ? 'on' : '', (m && !openHard ? A.icon('lock') : '') + n, () => { if (m && !openHard) { K.popup('Hard mode', h('p', '', 'Finish the chapter to unlock it. Enemies are much stronger, and they drop better gear.')); return; } hard = m; storyMap(); }); sw.append(b); }
-    head.append(sw);
-    const chests = h('div', 'chests', '<p>' + A.icon('star') + got + '/30</p>');
-    G.CHESTS.forEach((c, n) => { const st = G.chestState(sv, ch.id, hard, n), b = btn('ch ' + st, '', () => {
+    if (S.HARD !== false) head.append(sw);
+    const chests = h('div', 'chests', '<p>' + A.icon('star') + got + '/' + list.length * 3 + '</p>');
+    G.CHESTS.forEach((c, n) => { if (c.at > list.length * 3) return; const st = G.chestState(sv, ch.id, hard, n), b = btn('ch ' + st, '', () => {
       if (st === 'ready') { const r = G.openChest(sv, ch.id, hard, n), m = hard ? 2 : 1; save(); snd('win'); storyMap(); K.popup('Star chest', h('p', 'big', ['coin', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k] * m)).join(' '))); }
       else K.popup('Star chest', h('p', '', st === 'taken' ? 'Already opened.' : 'Opens when you have ' + c.at + ' stars in this chapter.'));
     }); b.append(A.sprite(st === 'taken' ? 'chestOpen' : 'chest', 2), h('span', '', String(c.at))); b.setAttribute('aria-label', 'Star chest, ' + c.at + ' stars, ' + st); chests.append(b); });
@@ -63,21 +63,22 @@
       b.disabled = !can; b.style.left = x + '%'; b.style.top = y + 'px'; path.append(b); if (can && !done) now = b;
     });
     const [nx, ny] = at(list.length), ready2 = after && G.chapterOpen(sv, after.id), nb = btn('stage boss next' + (nx > 50 ? ' left' : '') + (ready2 ? ' ready' : ''), '<b>' + A.icon(ready2 ? 'up' : 'ask') + '</b><span><strong>' + (after ? 'Chapter ' + after.id + ': ' + after.name : 'Next: ' + S.NEXT.name) + '</strong></span>', () => (after ? turnTo(after.id) : K.popup(S.NEXT.name, h('p', '', S.NEXT.text)))); nb.style.left = nx + '%'; nb.style.top = ny + 'px'; path.append(nb);
-    const world = h('div', 'world'), sky = K.room(4, ch.id === 2 ? 'page' : 'title'); world.append(sky, h('div', 'veil'), box); box.append(path); head.append(chests); hub('story', head, world);
+    const world = h('div', 'world'), sky = K.room(4, (S.MAP || { 1: 'title', 2: 'page' })[ch.id]); world.append(sky, h('div', 'veil'), box); box.append(path); head.append(chests); hub('story', head, world);
     const far = sky.firstChild, glide = () => { if (far && far.style) far.style.top = -(far.offsetHeight - world.clientHeight) * Math.min(1, box.scrollTop / Math.max(1, box.scrollHeight - box.clientHeight)) + 'px'; }; box.onscroll = glide;
     box.scrollTop = now ? now.offsetTop - box.clientHeight / 2 : 0; glide();
   }
 
   // ---------- dialogue ----------
   const WHO = { castellan: ['The Castellan', 'castellan', '#b9413a'], quill0: ['Someone', 'quill0', '#4a4a46'], traveller: ['A traveller', 'traveller', '#4a4a46'], proof: ['The Proofreader', 'proof', '#4a4a46'], copyist: ['The Copyist', 'copyist', '#1c1c1a'], linnet: ['Linnet', 'linnet', '#d8432b'] };
-  D.HEROES.forEach((d) => { WHO[d.id] = [d.name, d.id, 'var(--' + d.id + ')']; });
+  Object.assign(WHO, S.WHO); D.HEROES.forEach((d) => { WHO[d.id] = [d.name, d.id, 'var(--' + d.id + ')']; });
   function talk(lines, place, done) {
     if (!lines || !lines.length) return done();
-    const t = h('div', 'talk'), stage = h('div', 'set'), box = h('div', 'said'), sides = [null, null], els = [h('div', 'who2 l'), h('div', 'who2 r')]; let n = -1, last = 1;
+    const t = h('div', 'talk'), stage = h('div', 'set'), box = h('div', 'said'), sides = [null, null], els = [h('div', 'who2 l'), h('div', 'who2 r')]; let n = -1, last = 1, here = place, film = null;
     stage.append(K.room(9, place), ...els); t.append(stage, box); t.tabIndex = 0;
     const next = () => {
       if (!t.isConnected && n >= 0) return; if (++n >= lines.length) return done(); if (n) snd('tap');
-      const [who, text] = lines[n], w = who && WHO[who]; let side = sides.indexOf(who);
+      const [who, text, fx = {}] = lines[n], w = who && WHO[who]; if (fx.place && fx.place !== here) { here = fx.place; const old = stage.querySelector('.room'), rm = K.room(9, here); rm.classList.add('fadein2'); old.after(rm); setTimeout(() => old.remove(), 900); } if (fx.clear) { sides.fill(null); els.forEach((e) => e.replaceChildren()); }
+      if (fx.shake) { t.classList.remove('quake'); void t.offsetWidth; t.classList.add('quake'); snd('slam'); } if (film) { film.remove(); film = null; } if (fx.scene) { film = window.Scene.moment(fx.scene, snd); stage.append(film); } let side = sides.indexOf(who);
       if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 11)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
       if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
@@ -89,7 +90,7 @@
   }
 
   // ---------- before a stage ----------
-  const TIPS = {
+  const TIPS = S.TIPS || {
     '1-1': [['Tap a card to read it', 'Tap it again to play it. You get 3 actions a turn.'], ['Merge to get stronger', 'Drag a card next to its twin. A move costs 1 action.'], ['Watch the badges', 'They show what each enemy does next. Shields last until your next turn.']],
     '1-2': [['Aim before you attack', 'Tap an enemy to aim at it. Tap it again for its details.'], ['Finish a weave', "Play one hero's cards three times in a turn. The third is 50% stronger."]],
     '1-4': [['Use the types', 'Pick a card. A gold arrow marks an enemy it is strong against.'], ['Three heroes, one weave', 'Play a card from each hero in one turn and everyone gains a shield.']],
@@ -120,6 +121,7 @@
     show(K.bar(isHard ? 'Hard mode' : 'Story', btn('', 'Back', storyMap)), view, pg, foot);
   }
   function enter(st, isHard, first) {
+    window.Scene.warmMoments(st.after); window.Scene.warmMoments(st.before);
     const fight = () => window.Fight.play({
       battle: G.battle(sv, st.id, isHard), title: st.name, place: st.place, seed: st.n + 20, tips: first && !isHard ? TIPS[st.id] : null,
       onLeave: () => prep(st.id),
@@ -140,7 +142,7 @@
       const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
       const next = after && G.open(sv, after.id, isHard) ? after : null, stuck = G.waiting(sv); if (stuck.length) pg.append(h('p', 'note', list(stuck) + (stuck.length > 1 ? ' are' : ' is') + ' at the level cap and can ascend. Until then, experience is wasted.'));
       const up = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i)); if (up) pg.append(btn('btn alt push', 'Upgrade heroes', () => heroes()));
-      pg.append(btn('btn' + (up ? '' : ' push'), next ? (next.ch !== st.ch ? 'Chapter ' + next.ch : 'Next stage') + ' <small>' + next.name + '</small>' : 'Story map', () => (next ? prep(next.id) : storyMap()))); if (next) pg.append(btn('btn alt', 'Story map', storyMap));
+      pg.append(btn('btn' + (up ? '' : ' push'), next ? (next.ch !== st.ch ? 'Chapter ' + next.ch : 'Next stage') + ' <small>' + next.name + '</small>' : 'Story map', () => (next ? prep(next.id) : storyMap()))); if (next) pg.append(btn('btn alt', 'Story map', storyMap)); else if (S.SOON && r.first) pg.insertBefore(h('p', 'note', S.NEXT.text), rows);
       if (st.boss && r.first && !isHard) pg.insertBefore(h('p', 'note', 'Hard mode is open for this chapter. Enemies hit much harder there, and drop better gear.'), rows);
     } else {
       const low = G.teamPower(sv) < G.recommended(st, isHard);
@@ -165,7 +167,7 @@
     const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
     const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
     const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 8.4)); if (flash) pic.firstChild.act('happy', 900);
-    top.append(K.room(5, { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' }[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
+    top.append(K.room(5, (S.HOME || { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' })[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
     pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
     // level
     const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);

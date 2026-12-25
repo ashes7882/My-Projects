@@ -3,7 +3,7 @@
 //   fight: panels, arrows, dragging, ultimates   small: a 360x640 phone   hd: the cards up close   real, moth: the 3D cut-ins   frames: cut-in stills
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const [out, part] = process.argv.slice(2), url = 'file://' + path.resolve(__dirname, '../index.html');
+  const [out, part] = process.argv.slice(2), url = 'file://' + path.resolve(__dirname, '../mender.html');
   const br = await chromium.launch(); let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n); };
   const pg = await br.newPage({ viewport: part === 'small' ? { width: 360, height: 640 } : { width: 390, height: 780 } , deviceScaleFactor: part === 'hd' ? 3 : 1 }); pg.setDefaultTimeout(9000);
   pg.on('pageerror', (e) => { bad++; console.log('ERROR', e.message, (e.stack || '').split('\n')[1]); });

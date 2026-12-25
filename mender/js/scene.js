@@ -4,6 +4,9 @@
   const imgs = {}, load = (src) => imgs[src] || (imgs[src] = Object.assign(new Image(), { src: 'art3d/' + src + '.webp' }));
   // Each place: its flames (across, down, size, all against the width or height), the colour of its haze, and what drifts in the air.
   const PLACES = /*PLACES*/{
+    hock: { fire: [[0.112, 0.829, 0.0256], [0.241, 0.808, 0.0221], [0.89, 0.805, 0.0196], [0.624, 0.827, 0.0111], [0.114, 0.818, 0.0099], [0.241, 0.747, 0.0088], [0.247, 0.716, 0.0083], [0.114, 0.733, 0.0081], [0.99, 0.776, 0.008], [0.758, 0.733, 0.0079], [0.146, 0.759, 0.0078], [0.654, 0.682, 0.0077]], tall: 1, shine: [0.5, 0.31, '255,215,150', 0.3], haze: '170,200,255' },
+    market: { fire: [[-0.009, 0.878, 0.0344], [-0.006, 0.677, 0.0301], [0.948, 0.141, 0.027], [0.974, 0.642, 0.0269], [0.064, 0.64, 0.0268], [0.793, 0.194, 0.0265], [0.645, 0.205, 0.0263], [0.955, 0.443, 0.0261], [0.5, 0.216, 0.026], [-0.031, 0.558, 0.0259], [0.357, 0.207, 0.0258], [0.076, 0.168, 0.0256]], shine: [0.5, 0.16, '255,215,150', 0.16], haze: '255,225,180' },
+    alley: { fire: [[0.338, 0.395, 0.0233], [0.234, 0.798, 0.0223], [0.265, 0.778, 0.0211], [0.788, 0.771, 0.0208], [0.259, 0.642, 0.0173], [0.609, 0.389, 0.0135], [0.649, 0.614, 0.0117], [0.362, 0.599, 0.0109], [0.624, 0.57, 0.0092]], shine: [0.5, 0.36, '255,170,80', 0.4], haze: '255,215,170' },
     title: { fire: [[0.069, 0.603, 0.0254], [0.694, 0.6, 0.0145], [0.441, 0.599, 0.01], [0.702, 0.593, 0.0075], [0.482, 0.579, 0.0059], [0.568, 0.556, 0.0048]], tall: 1, tear: [0.68, 0.2], haze: '200,190,255' },
     road: { fire: [[0.176, 0.664, 0.0303], [0.639, 0.56, 0.0165], [0.458, 0.522, 0.0112], [0.641, 0.494, 0.0083], [0.487, 0.465, 0.0066], [0.547, 0.432, 0.0053]], tear: [0.68, 0.12], haze: '200,190,255' },
     yard: { fire: [[0.065, 0.651, 0.0569], [0.935, 0.651, 0.0569], [0.382, 0.326, 0.0321], [0.618, 0.326, 0.0321], [0.283, 0.483, 0.0284], [0.717, 0.483, 0.0284], [0.355, 0.427, 0.0189], [0.645, 0.427, 0.0189]], tear: [0.5, 0.03], haze: '210,185,240' },
@@ -49,6 +52,11 @@
     pell: { h: 2.136, k: 0.98, face: [0.62, 0.2, 0.52] },
     quill: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
     quill0: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
+    nim: { h: 2.319, k: 1.12, face: [0.5, 0.13, 0.42] },
+    fib: { h: 1.176, k: 0.8, face: [0.5, 0.6, 0.9] },
+    whopper: { h: 1.309, k: 1.05, face: [0.5, 0.62, 0.8] },
+    pruett: { h: 1.779, k: 1.06, face: [0.5, 0.18, 0.5] },
+    stranger: { h: 1.623, k: 0.8, face: [0.5, 0.2, 0.5] },
     rat: { h: 0.504, k: 0.58, face: [0.78, 0.36, 0.44] },
     slime: { h: 0.946, k: 0.72, face: [0.5, 0.55, 0.8] },
     bat: { h: 0.394, k: 0.5, face: [0.5, 0.42, 0.34] },
@@ -91,6 +99,21 @@
   // Head and shoulders. css = width on the page.
   function face(name, css) { const el = document.createElement('div'), im = document.createElement('img'), f = FIGS[name].face || [0.5, 0.2, 0.42]; el.className = 'px bust'; el.style.cssText = 'position:relative;overflow:hidden;width:' + css + 'px;height:' + css + 'px'; im.alt = ''; im.src = load('who/' + name).src; const W = css / f[2]; im.style.cssText = 'position:absolute;max-width:none;width:' + W + 'px;left:' + (css / 2 - f[0] * W) + 'px;top:' + (css / 2 - f[1] * W * FIGS[name].h) + 'px'; el.append(im); el.act = () => {}; return el; }
 
+  // A story moment: a rendered sequence filling the screen, with its own light. Its last frame holds until the player moves on.
+  function moment(name, snd) {
+    const F = MOMENTS[name], el = document.createElement('div'), c = document.createElement('canvas'), x = c.getContext('2d'); el.className = 'moment'; el.append(c); if (!F) return el; const list = Array.from({ length: F.n }, (_, i) => load(name + '/' + String(i).padStart(2, '0'))), sp = []; let t0 = 0, rang = false, W = 0, H = 0;
+    const draw = (now) => {
+      if (!c.isConnected) { if (t0) return; return requestAnimationFrame(draw); } if (!list.every((i) => i.complete)) return requestAnimationFrame(draw); if (!t0) { t0 = now; const D = Math.min(2, g.devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0); }
+      const t = (now - t0) / F.ms, f = calm ? F.n - 1 : Math.min(F.n - 1, t * (F.n - 1)), a = Math.floor(f), im = list[a], nx = list[Math.min(F.n - 1, a + 1)], w = W * F.zoom * (1 + 0.05 * Math.min(1, t)), h = w * im.naturalHeight / im.naturalWidth, px = W * 0.5 - F.at[0] * w, py = H * 0.36 - F.at[1] * h, live_ = t > F.from && t < F.to; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+      const lx = px + F.glow[0] * w, ly = py + F.glow[1] * h, pow = Math.max(0, Math.min(1, (t - F.from) * 6)) * (live_ ? 1 : 0.45 + 0.1 * Math.sin(now * 0.004)), put = (s, X, Y, r, al) => { x.globalAlpha = Math.max(0, Math.min(1, al)); x.drawImage(s, X - r, Y - r, r * 2, r * 2); }; x.globalCompositeOperation = 'lighter'; put(glow(F.c), lx, ly, W * 0.95, 0.34 * pow); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.drawImage(im, px, py, w, h); x.globalAlpha = f - a; x.drawImage(nx, px, py, w, h); x.globalAlpha = 1;
+      x.globalCompositeOperation = 'destination-out'; for (const [y0, y1] of [[py - 1, py + h * 0.2], [py + h + 1, py + h * 0.72]]) { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
+      x.globalCompositeOperation = 'lighter'; put(glow(F.c), lx, ly, W * 0.34 * (1 + 0.06 * Math.sin(now * 0.02)), 0.5 * pow); if (live_) { put(glow('255,240,200'), lx, ly, W * 0.1 * (1 + 0.3 * Math.random()), 0.7); for (let i = 0; i < 3; i++) sp.push({ x: lx + R(-12, 12), y: ly + R(-10, 10), vx: R(-3.4, 3.4), vy: R(-5, 0.5), t: 0, l: R(0.4, 1.1) }); if (!rang) { rang = true; snd('ult'); } }
+      x.lineCap = 'round'; for (let i = sp.length - 1; i >= 0; i--) { const p = sp[i]; p.t += 0.0167; if (p.t > p.l) { sp.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy; p.vy += 0.13; x.globalAlpha = 1 - p.t / p.l; x.strokeStyle = 'rgb(255,' + Math.round(220 - 110 * p.t / p.l) + ',90)'; x.lineWidth = 2; x.beginPath(); x.moveTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8); x.lineTo(p.x, p.y); x.stroke(); } if (!calm || t < 1) requestAnimationFrame(draw);
+    }; requestAnimationFrame(draw); return el;
+  }
+  const MOMENTS = { 'nim-thread': { n: 34, ms: 4200, zoom: 1.62, at: [0.33, 0.52], glow: [0.44, 0.73], c: '255,170,60', from: 0.1, to: 0.62 } };
+  const warmMoments = (lines) => (lines || []).forEach(([, , fx]) => { if (fx && fx.scene && MOMENTS[fx.scene]) for (let i = 0; i < MOMENTS[fx.scene].n; i++) load(fx.scene + '/' + String(i).padStart(2, '0')); });
+
   // ---------- sparks in battle ----------
   function vfx(field) {
     const c = document.createElement('canvas'), x = c.getContext('2d'), P = []; c.id = 'vfx'; field.append(c); let on = false, D = Math.min(2, g.devicePixelRatio || 1);
@@ -117,5 +140,5 @@
       if (!on) { on = true; requestAnimationFrame(step); }
     };
   }
-  g.Scene = { room, figure, face, has, vfx, load, PLACES, FIGS, imgs };
+  g.Scene = { moment, MOMENTS, warmMoments, room, figure, face, has, vfx, load, PLACES, FIGS, imgs };
 })(window);

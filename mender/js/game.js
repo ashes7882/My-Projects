@@ -8,7 +8,7 @@
   const HARD_SETS = ['knot', 'oil', 'pockets', 'gold', 'motley', 'mono'];
 
   const newHero = (lv = 1) => ({ lv, xp: 0, asc: 0, skill: [1, 1, 1], gear: [0, 0, 0] });
-  const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: { 0: newHero(), 1: newHero() }, team: [0, 1], gear: [], next: 1, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
+  const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: Object.fromEntries((D.START || [0, 1]).map((i) => [i, newHero()])), team: [...(D.START || [0, 1])], gear: [], next: 1, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
 
   // ---------- stages ----------
   const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.id - 1) * 10 + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));

@@ -41,3 +41,9 @@ python3 packfigs.py figs busts i_odo/00.png i_moth/00.png
 ```
 
 `busts.json` says where the face is in each close-up and how large to show it.
+
+Nim (`nim.py`, `nim_moves.py`, `nim_play.py`) works like Moth: one rig, many moves. `cast_kept.py` holds the Fib, the Whopper and the people of Hock; `rooms_kept.py` holds the market, the alley and the skyline.
+
+```
+v/bin/python nim.py idle out 760 34        # also: bust, face, needle (29 frames), jar (29), burst (30), thread (34)
+```

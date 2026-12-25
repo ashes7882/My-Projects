@@ -95,3 +95,4 @@ elif who in ('copyist', 'copyist2'):
         for k in range(12): a = U(-2.4, 2.4); p = Vector(fn(0.98, a)); tb([p, p + Vector((3 * math.cos(a), 3 * math.sin(a), -1.0))], [1.6, 0.4], WET)
         sheet('pool', lambda u, a: ((40 + 6 * math.sin(a * 5) + 4 * math.sin(a * 9)) * u * math.cos(a), (43 + 6 * math.sin(a * 5) + 4 * math.sin(a * 9)) * u * math.sin(a), 0.6 - 0.5 * u ** 4), 10, 80, WET, 0.2); orb((28, 0, 30), 0.1, (1, 0.12, 0.08), 0, 6)
     CAM.update(az=-20, el=3)
+exec(open(os.path.join(HERE, 'cast_kept.py')).read()) if os.path.exists(os.path.join(HERE, 'cast_kept.py')) else None
