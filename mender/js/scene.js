@@ -42,7 +42,30 @@
   }
 
   // ---------- characters ----------
-  const FIGS = /*FIGS*/{}/*END*/; // name: height against width of its picture
+  const FIGS = /*FIGS*/{
+    odo: { h: 1.859, k: 1.0, face: [0.56, 0.16, 0.5] },
+    moth: { h: 1.865, k: 1.12, face: [0.4, 0.15, 0.5] },
+    wren: { h: 2.084, k: 0.96, face: [0.52, 0.25, 0.46] },
+    pell: { h: 2.136, k: 0.98, face: [0.62, 0.2, 0.52] },
+    quill: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
+    quill0: { h: 2.348, k: 1.12, face: [0.62, 0.285, 0.46] },
+    rat: { h: 0.504, k: 0.58, face: [0.78, 0.36, 0.44] },
+    slime: { h: 0.946, k: 0.72, face: [0.5, 0.55, 0.8] },
+    bat: { h: 0.394, k: 0.5, face: [0.5, 0.42, 0.34] },
+    spider: { h: 0.681, k: 0.66, face: [0.6, 0.42, 0.44] },
+    ghost: { h: 1.341, k: 1.0, face: [0.5, 0.26, 0.62] },
+    bones: { h: 1.863, k: 1.12, face: [0.42, 0.28, 0.44] },
+    hexer: { h: 1.715, k: 1.08, face: [0.5, 0.24, 0.5] },
+    mimic: { h: 1.097, k: 0.82, face: [0.55, 0.3, 0.9] },
+    ogre: { h: 0.995, k: 1.0, face: [0.62, 0.25, 0.5] },
+    castellan: { h: 1.576, k: 1.12, face: [0.56, 0.2, 0.44] },
+    castellan2: { h: 1.401, k: 1.14, face: [0.62, 0.27, 0.46] },
+    chest: { h: 0.783, k: 0.74, face: [0.5, 0.5, 1.02] },
+    chestOpen: { h: 1.060, k: 0.86, face: [0.5, 0.55, 1.05] },
+    grave: { h: 1.140, k: 0.78, face: [0.5, 0.45, 0.8] },
+    linnet: { h: 2.296, k: 0.98, face: [0.5, 0.18, 0.5] },
+    traveller: { h: 2.272, k: 1.02, face: [0.5, 0.2, 0.55] },
+  }/*END*/; // name: height against width of its picture
   const has = (n) => !!FIGS[n];
   const MOVES = {
     strike: [{ transform: 'none' }, { transform: 'translateY(4%) scale(.97,.95)', offset: 0.3 }, { transform: 'translate(7%,-7%) scale(1.08) rotate(4deg)', offset: 0.55 }, { transform: 'none' }], cast: [{ transform: 'none' }, { transform: 'translateY(-7%) scale(1.05)', filter: 'brightness(1.5) drop-shadow(0 0 14px #ffd27a)', offset: 0.5 }, { transform: 'none' }],

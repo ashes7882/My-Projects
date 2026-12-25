@@ -22,7 +22,7 @@
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = A.sprite(o.art, hero ? 4 : d.boss ? 5.4 : d.elite ? 5 : 4); o.body.append(o.spr);
+      o.spr = A.sprite(o.art, hero ? 3.9 : d.boss ? 5.4 : d.elite ? 4.5 : 3.5); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -270,6 +270,7 @@
       robot.t = setTimeout(() => { if (!K.auto || b.over || !field.isConnected) return; if (busy) return; if (!K.sheet.hidden) return robot(); sel = null; act(() => window.Auto.act(b, window.Auto.choose(b))); }, 300 * K.speed());
     }
     b.heroes.filter((x) => !x.out).forEach((x) => window.Cut3D.warm(D.HEROES[x.i].id));
+    b.waves.flat().forEach((k) => { const d = D.ENEMIES[k]; if (d && d.boss) { window.Cut3D.warm(K.artOf(k)); window.Cut3D.warm(d.angryArt); if (g.Scene.has(d.angryArt)) g.Scene.load('who/' + d.angryArt); } });
     window.HD.warm(b.heroes.filter((x) => !x.out).map((x) => D.HEROES[x.i]));
     b.heroes.filter((x) => !x.out).forEach(addUnit); b.enemies.forEach(addUnit);
     say(o_.title, 'Shuffling your cards.');

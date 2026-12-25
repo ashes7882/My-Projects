@@ -28,7 +28,7 @@
   // ---------- title ----------
   function title() {
     sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
-    for (const n of ['wren', 'odo', 'moth']) if (window.Scene.has(n)) cast.append(A.sprite(n, n === 'odo' ? 5.2 : 4.9));
+    for (const n of ['wren', 'odo', 'moth']) if (window.Scene.has(n)) cast.append(A.sprite(n, n === 'odo' ? 7.4 : 7));
     p.append(K.room(4, 'title'), cast, h('div', 'logo', '<small>The</small><h1>Mender</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="#ff4231" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.'));
     const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
@@ -78,7 +78,7 @@
     const next = () => {
       if (!t.isConnected && n >= 0) return; if (++n >= lines.length) return done(); if (n) snd('tap');
       const [who, text] = lines[n], w = who && WHO[who]; let side = sides.indexOf(who);
-      if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 7)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
+      if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 11)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
       if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
       const p = h('p'); p.setAttribute('aria-label', text); if (K.calm) p.textContent = text; else [...text].forEach((ch, i) => { const b = h('b'); b.textContent = ch; b.style.animationDelay = i * 14 + 'ms'; p.append(b); }); box.append(p, h('small', '', 'Tap to continue'));
@@ -155,7 +155,7 @@
   function heroes() {
     const pg = h('div', 'page'), grid = h('div', 'grid');
     D.HEROES.forEach((d, i) => {
-      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 4.4));
+      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 6.6));
       b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>Not met yet</b>'); grid.append(b);
     });
     pg.append(h('h1', '', 'Heroes'), grid); hub('heroes', pg);
@@ -164,8 +164,8 @@
   function hero(i, flash) {
     const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
     const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
-    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 4.6)); if (flash) pic.firstChild.act('happy', 900);
-    top.append(pic, h('div', '', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
+    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 8.4)); if (flash) pic.firstChild.act('happy', 900);
+    top.append(K.room(5, { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' }[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
     pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
     // level
     const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);

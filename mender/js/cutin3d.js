@@ -14,15 +14,24 @@
       sun: { seq: 'moth-sun', n: 30, beats: [[0, 0], [0.24, 6], [0.4, 13], [0.5, 17], [0.74, 22], [1, 29]], hit: 0.42, at: [0.7, 0.4], glow: '255,190,90', sparks: 1.8, sun: 1, ms: 2700 },
     },
   };
+  // Heroes and bosses shown from one close-up. face: where the face is in the picture (across, down); size: height against the screen's.
+  const FACES = /*FACES*/{
+
+  }/*END*/;
+  const rush = (o) => ({ bust: 1, hit: 0.46, at: [0.62, 0.5], sparks: 1.5, ms: 1700, ...o }), calmly = (o) => ({ bust: 1, gentle: 1, hit: 0.3, at: [0.4, 0.5], ms: 1650, ...o });
+  SHOTS.wren = { needle: rush({ glow: '255,150,110', cut: 1 }), drop: rush({ glow: '255,80,90', cut: 2 }), burst: rush({ glow: '255,190,110', cut: 9, sparks: 2.2, ms: 2300 }) };
+  SHOTS.pell = { sunder: rush({ glow: '255,200,110', cut: 1, shatter: 0.56 }), horn: calmly({ glow: '255,190,90' }), oath: rush({ glow: '255,215,120', cut: 3, sparks: 2.2, ms: 2300 }) };
+  SHOTS.quill = { blot: rush({ glow: '205,210,230', cut: 2 }), pen: calmly({ glow: '200,215,255' }), page: rush({ glow: '255,250,235', cut: 5, sparks: 1.6, ms: 2300 }) };
+  const BOSS = { atk: rush({ glow: '255,120,80', cut: 1, foe: 1, shatter: 0.56 }), sweep: rush({ glow: '255,120,80', cut: 3, foe: 1, sparks: 2 }), guard: calmly({ glow: '130,185,255', foe: 1 }), fray: rush({ glow: '255,70,70', cut: 2, foe: 1 }), summon: calmly({ glow: '255,120,70', foe: 1 }), snuff: calmly({ glow: '150,150,170', foe: 1 }), rally: calmly({ glow: '255,110,60', foe: 1 }) };
   // Where the lantern is on screen in each frame (across, down, and for the sun its radius against the height).
   SHOTS.moth.flame.lamp = [[0.652, 0.736], [0.653, 0.736], [0.654, 0.736], [0.655, 0.736], [0.656, 0.735], [0.657, 0.733], [0.656, 0.729], [0.643, 0.708], [0.624, 0.673], [0.61, 0.649], [0.605, 0.638], [0.617, 0.629], [0.647, 0.616], [0.668, 0.678], [0.663, 0.763], [0.647, 0.754], [0.65, 0.762], [0.652, 0.766], [0.653, 0.769], [0.655, 0.771], [0.657, 0.775], [0.66, 0.78], [0.664, 0.785], [0.667, 0.79], [0.671, 0.795], [0.674, 0.8], [0.676, 0.804], [0.678, 0.807], [0.679, 0.808]];
   SHOTS.moth.sun.lamp = [[0.744, 0.766, 0.001], [0.744, 0.768, 0.001], [0.745, 0.775, 0.001], [0.746, 0.784, 0.001], [0.746, 0.793, 0.001], [0.746, 0.8, 0.001], [0.745, 0.802, 0.001], [0.744, 0.772, 0.001], [0.74, 0.701, 0.001], [0.733, 0.614, 0], [0.725, 0.532, 0], [0.716, 0.466, 0], [0.708, 0.423, 0], [0.703, 0.405, 0], [0.701, 0.403, 0.104], [0.7, 0.404, 0.168], [0.699, 0.405, 0.192], [0.698, 0.406, 0.201], [0.697, 0.406, 0.211], [0.698, 0.406, 0.213], [0.698, 0.405, 0.212], [0.699, 0.405, 0.223], [0.7, 0.405, 0.234], [0.702, 0.404, 0.231], [0.703, 0.404, 0.237], [0.704, 0.403, 0.252], [0.705, 0.402, 0.255], [0.706, 0.402, 0.252], [0.706, 0.402, 0.265], [0.707, 0.402, 0.275]];
   const img = {}, load = (src) => { if (!img[src]) { const i = new Image(); i.src = 'art3d/' + src + '.webp'; img[src] = i; } return img[src]; };
   const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))), out = (t) => 1 - (1 - t) ** 3, rnd = (i) => ((Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1 + 1) % 1, TAU = 6.2832;
-  const plan = (o) => !o.villain && SHOTS[o.hero] && SHOTS[o.hero][o.move];
-  const names = (hero, m) => (m.seq ? Array.from({ length: m.n }, (_, i) => m.seq + '/' + String(i).padStart(2, '0')) : m.shots.map(([, n]) => hero + '-' + n));
-  const warm = (hero) => { for (const m of Object.values(SHOTS[hero] || {})) names(hero, m).forEach(load); };
-  const ready = (o) => { const m = plan(o); return !!m && names(o.hero, m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
+  const plan = (o) => (o.villain ? FACES[o.art] && BOSS[o.move] : SHOTS[o.hero] && SHOTS[o.hero][o.move] && (!SHOTS[o.hero][o.move].bust || FACES[o.hero]) ? SHOTS[o.hero][o.move] : null), whoOf = (o) => (o.villain ? o.art : o.hero);
+  const names = (hero, m) => (m.bust ? ['bust/' + hero] : m.seq ? Array.from({ length: m.n }, (_, i) => m.seq + '/' + String(i).padStart(2, '0')) : m.shots.map(([, n]) => hero + '-' + n));
+  const warm = (hero) => { if (FACES[hero]) load('bust/' + hero); for (const m of Object.values(SHOTS[hero] || {})) if (!m.bust || FACES[hero]) names(hero, m).forEach(load); };
+  const ready = (o) => { const m = plan(o); return !!m && names(whoOf(o), m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
   const beat = (m, p) => { const b = m.beats; let i = 0; while (i < b.length - 2 && p >= b[i + 1][0]) i++; const u = seg(p, b[i][0], b[i + 1][0]); return b[i][1] + (b[i + 1][1] - b[i][1]) * u; };
 
   function frame(x, W, H, o, m, p, time, reel) { // reel: decoded frames, when there are any
@@ -36,7 +45,16 @@
     if (m.bars && p > m.hit) { x.globalCompositeOperation = 'source-over'; const d = seg(p, m.hit + 0.02, m.hit + 0.13) ** 3; for (let i = 0; i < 8; i++) { const bx = W * 0.44 + i * W * 0.078; q = x.createLinearGradient(bx, 0, bx + 13, 0); q.addColorStop(0, '#10131a'); q.addColorStop(0.35, '#8d9db0'); q.addColorStop(0.55, '#566375'); q.addColorStop(1, '#0c0e14'); x.fillStyle = q; x.fillRect(bx, -H + H * 1.02 * d, 13, H); } for (const y of [0.2, 0.55]) { q = x.createLinearGradient(0, 0, 0, 14); x.fillStyle = '#333d4b'; x.fillRect(W * 0.42, -H + H * 1.02 * d + H * y, W * 0.7, 12); x.fillStyle = 'rgba(190,210,230,.5)'; x.fillRect(W * 0.42, -H + H * 1.02 * d + H * y, W * 0.7, 2.5); } }
     // the hero: a slow push in, a hard cut on the swing with a smear, a kick of scale on the blow
     x.globalCompositeOperation = 'source-over';
-    if (m.seq) {
+    if (m.bust) {
+      const n = whoOf(o), im = img['bust/' + n], F = FACES[n], dir = m.foe ? -1 : 1, gather = seg(p, 0, m.hit - 0.1), go = m.gentle ? 0 : seg(p, m.hit - 0.1, m.hit) ** 2.2, rest = blow ? out(hit) : 0, sc = (F.size || 1.5) * H / im.naturalHeight * (m.gentle ? 1 + 0.05 * p : 1 - 0.05 * Math.sin(gather * 1.57) + 0.5 * go - 0.2 * rest), w = im.naturalWidth * sc, h = im.naturalHeight * sc, flip = dir * (F.look || 1) < 0;
+      const cx = W * (0.5 - dir * (m.gentle ? 0.13 - 0.02 * p : 0.13 + 0.035 * gather - 0.17 * go + 0.05 * rest)), cy = H * (0.42 + 0.05 * go), fig = (dx, dy, al) => { x.save(); x.globalAlpha = al; x.translate(cx + dx, cy + dy); if (flip) x.scale(-1, 1); x.drawImage(im, -F.face[0] * w, -F.face[1] * h, w, h); x.restore(); };
+      if (go > 0 && go < 1) for (let i = 7; i > 0; i--) fig(-dir * i * W * 0.03 * go, i * 2 * go, 0.13); x.save(); x.shadowColor = 'rgba(' + m.glow + ',.55)'; x.shadowBlur = 30; fig(0, 0, 1); x.restore();
+      x.globalCompositeOperation = 'lighter'; if (blow && hit < 0.3) fig(0, 0, (1 - hit / 0.3) * 0.4); light(W * (0.5 - dir * 0.42), H * 1.05, W * 0.5, m.glow, 0.28);
+      if (m.cut && blow) for (let i = 0; i < m.cut; i++) { // the strokes of the blow
+        const t0 = i * 0.035, u = seg(hit, t0, t0 + 0.3); if (u <= 0 || u >= 1) continue; const a0 = m.cut === 1 ? -0.55 : -0.9 + (i / Math.max(1, m.cut - 1)) * 1.8 + rnd(i) * 0.3, L2 = W * (0.62 + rnd(i + 5) * 0.2), A = -L2 + 2 * L2 * Math.max(0, u * 1.8 - 0.8), B = -L2 + 2 * L2 * Math.min(1, u * 3.2); x.save(); x.translate(hx + (rnd(i + 2) - 0.5) * W * 0.16, hy + (rnd(i + 8) - 0.5) * H * 0.24); x.rotate(a0 * dir);
+        for (const [tk, col, al] of [[34, m.glow, 0.35], [17, m.glow, 0.9], [6, '255,255,255', 1]]) { x.fillStyle = 'rgba(' + col + ',' + al * (1 - u) + ')'; x.beginPath(); x.moveTo(A, 0); x.quadraticCurveTo((A + B) / 2, -tk - 26, B, 0); x.quadraticCurveTo((A + B) / 2, tk * 0.35 - 26, A, 0); x.fill(); } x.restore(); }
+      x.globalCompositeOperation = 'source-over';
+    } else if (m.seq) {
       const f = beat(m, p), a = Math.floor(f), mixed = f - a, list = reel || names(o.hero, m).map((n) => img[n]), im = list[Math.min(m.n - 1, a)], nx = list[Math.min(m.n - 1, a + 1)], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih) * (1.03 + (struck ? (1 - out(hit)) * 0.05 : 0)), w = iw * s, h = ih * s, px = (W - w) / 2, py = (H - h) * (m.low ? 1 : 0.5) - (m.low || 0);
       x.save(); if (m.flip) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(im, px, py, w, h); const slow = p < m.beats[1][0] || p > m.beats[m.beats.length - 3][0]; const mix = m.crisp ? seg(mixed, 0.65, 1) : mixed; if (slow && mix > 0.05 && a !== 18) { x.globalAlpha = mix; x.drawImage(nx, px, py, w, h); x.globalAlpha = 1; }
       if (struck && hit < 0.16) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = (1 - hit / 0.16) * 0.3; x.drawImage(im, px, py, w, h); } x.restore();
@@ -83,7 +101,7 @@
 
   function play(host, o) {
     return new Promise((done) => {
-      const m = plan(o), el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p'); el.className = 'cutin big real'; label.textContent = o.name; el.append(c, label); host.append(el);
+      const m = plan(o), el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p'); el.className = 'cutin big real' + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
       const W = el.clientWidth, H = el.clientHeight, D = Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)); c.width = W * D; c.height = H * D; const x = c.getContext('2d'), ms = (o.calm ? 900 : m.ms || (o.ult ? 2300 : 1650)) * o.speed; let t0 = 0, over = false, rang = false, whooshed = false;
       const end = () => { if (over) return; over = true; clearTimeout(late); el.remove(); if (reel) reel.forEach((b) => b.close()); done(); }, late = setTimeout(end, ms + 1800); el.onclick = (e) => { e.stopPropagation(); end(); };
       let reel = null; const tick = (now) => { if (over) return; t0 = t0 || now; const t = (now - t0) / ms; if (t >= 1) return end(); const p = o.calm ? 0.8 : seg(t, 0.05, 0.94); x.setTransform(D, 0, 0, D, 0, 0); frame(x, W, H, o, m, p, o.calm ? 0 : now - t0, reel); if (!o.calm) el.style.transform = 'translateX(' + (t < 0.06 ? -100 * (1 - out(t / 0.06)) : t > 0.94 ? 100 * seg(t, 0.94, 1) ** 3 : 0) + '%)'; if (!whooshed && m.beats && p >= m.beats[2][0] - 0.02) { whooshed = true; o.sound('whoosh'); } if (!rang && p >= m.hit) { rang = true; o.sound(m.gentle ? 'heal' : m.dome ? 'shield' : 'slam'); } requestAnimationFrame(tick); };
@@ -92,5 +110,5 @@
       if (m.seq && g.createImageBitmap) { el.style.transform = 'translateX(-100%)'; Promise.all(names(o.hero, m).map((n) => createImageBitmap(img[n]))).then((r) => { reel = r; go(); }, go); } else go();
     });
   }
-  g.Cut3D = { SHOTS, plan, warm, ready, frame, play, img };
+  g.Cut3D = { SHOTS, FACES, BOSS, plan, warm, ready, frame, play, img };
 })(window);
