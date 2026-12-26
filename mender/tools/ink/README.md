@@ -9,6 +9,7 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `wrist.py` | Her raised hand, close up, for the scene where the sun mark burns into her cuff |
 | `toon.py` | Mr Pruett and the stranger: the approved paintings redrawn as flat tones and ink lines |
 | `beasts.py` | The Nightfox and the Gloomhorn: form from the 3D shapes, fur drawn as layered brush tufts |
+| `cub.py` | Soot, the shadow fox cub, in three versions (shapes from `tools/3d/cast_cub.py`, rendered as `soota`, `sootb`, `sootc` at 1900). `soot-designs.jpg` shows them side by side; none is in the game yet |
 | `ink.py` | The market, the alley and the city: true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
 | `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
 | `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
