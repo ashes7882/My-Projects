@@ -6,6 +6,7 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | Script | What it draws |
 | --- | --- |
 | `stand.py`, `attacks.py` | Nim: cuts the drawings in `src` into parts, bakes the joint maps, joins the attack poses to her legs. Uses `src/steal.webp` and `src/throw.webp` (full size) when they exist, else the small previews enlarged |
+| `wrist.py` | Her raised hand, close up, for the scene where the sun mark burns into her cuff |
 | `toon.py` | Mr Pruett and the stranger: the approved paintings redrawn as flat tones and ink lines |
 | `beasts.py` | The Nightfox and the Gloomhorn: form from the 3D shapes, fur drawn as layered brush tufts |
 | `ink.py` | The market, the alley and the city: true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
