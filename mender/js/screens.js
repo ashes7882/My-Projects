@@ -80,7 +80,8 @@
       const [who, text, fx = {}] = lines[n], w = who && WHO[who]; if (fx.place && fx.place !== here) { here = fx.place; const old = stage.querySelector('.room'), rm = K.room(9, here); rm.classList.add('fadein2'); old.after(rm); setTimeout(() => old.remove(), 900); } if (fx.clear) { sides.fill(null); els.forEach((e) => e.replaceChildren()); }
       if (fx.shake) { t.classList.remove('quake'); void t.offsetWidth; t.classList.add('quake'); snd('slam'); } if (film) { film.remove(); film = null; } if (fx.scene) { film = window.Scene.moment(fx.scene, snd); stage.append(film); } let side = sides.indexOf(who);
       if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 11)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
-      if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', !!w && i === side));
+      if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', (!!w && i === side) || (!!fx.rest && sides[i] === fx.rest)));
+      const voice = w && els[side].firstElementChild; if (voice && voice.say) voice.say(text); if (fx.rest) { const still = els[sides.indexOf(fx.rest)]; if (still && still.firstElementChild.act) still.firstElementChild.act('rest'); }
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
       const p = h('p'); p.setAttribute('aria-label', text); if (K.calm) p.textContent = text; else [...text].forEach((ch, i) => { const b = h('b'); b.textContent = ch; b.style.animationDelay = i * 14 + 'ms'; p.append(b); }); box.append(p, h('small', '', 'Tap to continue'));
     };

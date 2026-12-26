@@ -36,7 +36,7 @@
           ['nim', 'Sure. Whatever you like.'],
           ['stranger', 'Say it.'],
           ['nim', "I promise I'll bring back the morning. There. Can I have my hand back?"],
-          [null, 'He smiles like a man putting down something heavy. Then he is gone.', { clear: 1 }],
+          [null, 'He smiles like a man putting down something heavy. Then he is gone.', { rest: 'stranger' }],
           [null, 'A gold thread burns itself around her wrist.', { scene: 'nim-thread' }],
           ['nim', 'Ow. Ow! What did you do? Hey. Hey, wake up.'],
           ['nim', 'I take it back!'],
