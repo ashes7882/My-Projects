@@ -11,7 +11,7 @@ python3 cut.py nim        # the standing picture, out of its grey background
 python3 matte.py nim      # the attack pictures, out of the dark
 python3 rig.py nim        # splits her into parts, builds the whole-body attack poses, bakes the maps
 python3 beast_rig.py nim  # the Fib and the Whopper (rendered by tools/3d/cast3d.py fibfox | whopbeast, 900 px, 34 samples)
-python3 two.py nim        # Mr Pruett and the stranger, from nim/two/pruett.webp and stranger.webp (or the small previews until those exist)
+python3 two.py nim        # Mr Pruett and the stranger, from nim/two/pruett.webp and stranger.webp
 python3 pack.py nim       # writes art3d/nim3, art3d/who and js/kept/art.js
 ```
 

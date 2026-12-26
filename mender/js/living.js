@@ -19,8 +19,8 @@
     face: { w: 1205, h: 1599, foot: [600, 1599], head: [640, 560], torso: [600, 1500], limb: [0, 0], ty: [1250, 760], hy: [3000, 2900], cx: 600, unit: 2, eyes: [[584, 268, 40, 17, 0.1], [716, 294, 34, 16, 0.08]], parts: [{ t: 'face', maps: 1 }] },
     fib: { w: 514, h: 495, foot: [285, 478], head: [315, 330], torso: [200, 400], limb: [130, 335], ty: [440, 300], hy: [475, 380], cx: 260, unit: 0.5, eyes: [], parts: [{ t: 'fib', maps: 1 }] },
     whopper: { w: 534, h: 479, foot: [300, 465], head: [290, 230], torso: [260, 420], limb: [312, 238], ty: [430, 220], hy: [470, 330], cx: 300, unit: 0.5, eyes: [], parts: [{ t: 'whopper', maps: 1 }] },
-    pruett: { w: 1024, h: 1536, foot: [540, 1508], head: [530, 300], torso: [560, 800], limb: [105, 400], ty: [900, 420], hy: [1420, 800], cx: 560, unit: 1, eyes: [[408, 180, 14, 8, 0.2], [477, 175, 21, 10, -0.1]], parts: [{ t: 'pruett', maps: 1 }, { t: 'phat', box: [350, 4, 306, 216], tw: 1, hw: 1, own: 'hat' }] },
-    stranger: { w: 1254, h: 1254, foot: [640, 1215], head: [490, 300], torso: [480, 860], limb: [0, 0], ty: [900, 430], hy: [5000, 4900], cx: 480, unit: 0.9, eyes: [[434, 153, 19, 9, -0.3], [496, 134, 17, 8, -0.3]], parts: [{ t: 'stranger', maps: 1 }, { t: 'shand', box: [736, 340, 224, 244], tw: 0.9, own: 'hand' }] },
+    pruett: { w: 1024, h: 1536, foot: [540, 1508], head: [530, 300], torso: [560, 800], limb: [105, 400], ty: [900, 420], hy: [1420, 800], cx: 560, unit: 1, eyes: [[407, 177, 11, 7, 0.12], [470, 177, 17, 8.5, 0.08]], parts: [{ t: 'pruett', maps: 1 }, { t: 'phat', box: [350, 4, 306, 216], tw: 1, hw: 1, own: 'hat' }] },
+    stranger: { w: 1254, h: 1254, foot: [640, 1215], head: [490, 300], torso: [480, 860], limb: [0, 0], ty: [900, 430], hy: [5000, 4900], cx: 480, unit: 0.9, eyes: [[444, 151, 18, 9, -0.16], [506, 134, 15, 8.5, -0.14]], parts: [{ t: 'stranger', maps: 1 }, { t: 'shand', box: [736, 340, 224, 244], tw: 0.9, own: 'hand' }] },
   };
   // Browsers will not pass pictures from some pages to the graphics chip, so the art is also carried inside js/kept/art.js.
   const pics = {}, src = (n) => { if (pics[n]) return pics[n]; const i = (pics[n] = new Image()), file = 'art3d/' + DIR + n + '.webp', d = (g.KEPT_ART || {})[n]; if (d) i.onerror = () => { i.onerror = null; i.src = file; }; i.src = d ? 'data:image/webp;base64,' + d : file; return i; }, files = (n) => PUP[n].parts.flatMap((q) => (q.maps ? [q.t, q.t + '-map', q.t + '-bone'] : [q.t])), NIM = ['stand', 'leap', 'cast', 'steal', 'throw', 'face'], uses = [...Object.keys(PUP).flatMap(files), 'gold0', 'gold1', 'gold2'];
@@ -187,7 +187,7 @@ void main(){ vec2 p = uv; float ink = 0.;
       requestAnimationFrame(step);
     }; requestAnimationFrame(step); return el;
   };
-  const EYES = { fib: [[369, 246, 22], [427, 237, 14]], whopper: [[334, 178, 20], [387, 175, 15]], stranger: [[434, 153, 9], [496, 134, 9]] };
+  const EYES = { fib: [[369, 246, 22], [427, 237, 14]], whopper: [[334, 178, 20], [387, 175, 15]], stranger: [[444, 151, 9], [506, 134, 9]] };
   S.face = function (name, css) { const el = oldFace(name, css); if (name !== 'nim') return el; const im = el.querySelector('img'), W = css / 0.44; im.src = src('face').src; im.style.cssText = 'position:absolute;max-width:none;width:' + W + 'px;left:' + (css / 2 - 0.535 * W) + 'px;top:' + (css / 2 - 0.2 * W * 1599 / 1205) + 'px'; return el; };
 
   // ---------- cut-ins ----------
