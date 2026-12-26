@@ -108,7 +108,7 @@
         o.intent.style.visibility = ''; o.stun = e.stun; if (!o.lit) { o.intent.className = 'intent calm'; o.intent.innerHTML = '<span>?</span>'; paint(o); continue; }
         const calmMove = !['atk', 'sweep'].includes(m.k); o.intent.className = 'intent' + (calmMove ? ' calm' : '');
         const ic = MOVE_ICON[m.k];
-        o.intent.innerHTML = A.icon(ic) + '<span>' + (m.k === 'atk' ? b.incoming(e, b.team().find((x) => x.taunt) || b.heroes[m.target]) : m.k === 'sweep' ? span(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: 'Fray', summon: 'Call', snuff: 'Snuff' }[m.k]) + '</span>';
+        o.intent.innerHTML = A.icon(ic) + '<span>' + (m.k === 'atk' ? b.incoming(e, b.team().find((x) => x.taunt) || b.heroes[m.target]) : m.k === 'sweep' ? span(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: (g.STORY && g.STORY.FRAY && 'Dims a card') || 'Fray', summon: 'Call', snuff: 'Snuff' }[m.k]) + '</span>';
         if (m.k === 'atk') { const wall = b.team().find((x) => x.taunt); o.intent.append(A.sprite(D.HEROES[wall ? wall.i : m.target].id, 1.25)); }
         paint(o);
       }
@@ -246,7 +246,7 @@
           if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
             await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); continue;
-          } if (e.k === 'fray') pop(o, 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } else await wait(170); }
+          } if (e.k === 'fray') pop(o, (g.STORY && g.STORY.FRAY) || 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } else await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
         else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }

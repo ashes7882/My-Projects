@@ -80,8 +80,8 @@
       const [who, text, fx = {}] = lines[n], w = who && WHO[who]; if (fx.place && fx.place !== here) { here = fx.place; const old = stage.querySelector('.room'), rm = K.room(9, here); rm.classList.add('fadein2'); old.after(rm); setTimeout(() => old.remove(), 900); } if (fx.clear) { sides.fill(null); els.forEach((e) => e.replaceChildren()); }
       if (fx.shake) { t.classList.remove('quake'); void t.offsetWidth; t.classList.add('quake'); snd('slam'); } if (film) { film.remove(); film = null; } if (fx.place || fx.rest) stage.classList.remove('sunlit'); if (fx.light) { stage.classList.add('sunlit'); const he = els[sides.indexOf(fx.light)]; if (he && he.firstElementChild.act) he.firstElementChild.act('light'); snd('ult'); } if (fx.scene) { film = window.Scene.moment(fx.scene, snd); stage.append(film); } let side = sides.indexOf(who);
       if (w && side < 0) { side = sides[0] === null ? 0 : sides[1] === null ? 1 : 1 - last; sides[side] = who; els[side].replaceChildren(A.sprite(w[1], 11)); els[side].classList.remove('in'); void els[side].offsetWidth; els[side].classList.add('in'); }
-      if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', (!!w && i === side) || (!!fx.rest && sides[i] === fx.rest) || (!!fx.light && sides[i] === fx.light)));
-      const voice = w && els[side].firstElementChild; if (voice && voice.say) voice.say(text); if (fx.rest) { const still = els[sides.indexOf(fx.rest)]; if (still && still.firstElementChild.act) still.firstElementChild.act('rest'); }
+      if (w) last = side; els.forEach((e, i) => e.classList.toggle('on', (!!w && i === side) || (!!fx.rest && sides[i] === fx.rest) || (!!fx.light && sides[i] === fx.light) || (!!fx.gift && sides[i] === fx.gift)));
+      const voice = w && els[side].firstElementChild; if (voice && fx.bare && voice.act) voice.act('bare'); if (voice && voice.say) voice.say(text); if (fx.gift) { const he = els[sides.indexOf(fx.gift)]; if (he) he.firstElementChild.act('gift'); snd('heal'); } if (fx.rest) { const still = els[sides.indexOf(fx.rest)]; if (still && still.firstElementChild.act) still.firstElementChild.act('rest'); }
       box.className = 'said' + (w ? '' : ' plain') + (side === 1 ? ' r' : ''); box.replaceChildren(); if (w) { const nm = h('h3', '', w[0]); nm.style.background = w[2]; box.append(nm); }
       const p = h('p'); p.setAttribute('aria-label', text); if (K.calm) p.textContent = text; else [...text].forEach((ch, i) => { const b = h('b'); b.textContent = ch; b.style.animationDelay = i * 14 + 'ms'; p.append(b); }); box.append(p, h('small', '', 'Tap to continue'));
     };
@@ -113,8 +113,8 @@
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {
       pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), s = G.stats(sv, i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); draw(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.face(d.id, 52)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
-      const p = G.teamPower(sv), want = G.recommended(st, isHard), sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
-      pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
+      const p = G.teamPower(sv), alone = st.early && !sv.heroes[st.joins], want = Math.round(G.recommended(st, isHard) * (alone ? 0.055 : 0.1)) * 10, sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
+      pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (alone ? '<br><small>Help is closer than you think.</small>' : '') + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember')) pow.innerHTML += '<br><small>No Ember hero, so nobody carries a lamp.</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
     draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
@@ -128,7 +128,13 @@
       onLeave: () => prep(st.id),
       onEnd: (b) => { const r = G.finish(sv, st.id, isHard, b); save(); const res = () => result(st, isHard, b, r); if (r.win && r.first && !isHard) talk(st.after, st.place, res); else res(); },
     });
-    const key = 'b' + st.id; if (first && !isHard && !sv.seen[key]) { sv.seen[key] = 1; save(); talk(st.before, st.place, fight); } else fight();
+    const key = 'b' + st.id, go = () => (st.early && !sv.heroes[st.joins] ? welcome(st, fight) : fight()); if (first && !isHard && !sv.seen[key]) { sv.seen[key] = 1; save(); talk(st.before, st.place, go); } else go();
+  }
+
+  // Somebody joins in the middle of a stage, just before the fight.
+  function welcome(st, then) {
+    G.join(sv, st); save(); const d = D.HEROES[st.joins], pg = h('div', 'page'), v = K.strip([D.HEROES[0].id, d.id], 4.4, st.place, st.n + 20); v.firstChild.after(h('div', 'glory')); v.querySelectorAll('.doll').forEach((c) => c.act('happy')); const card = h('div', 'joined'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[st.joins].lv + '</p>'));
+    const list = h('div', 'news'); [...d.skills, d.ult].forEach((s, i) => list.insertAdjacentHTML('beforeend', '<p>' + A.icon(s.icon) + '<span><b>' + s.name + '</b>' + (i === 2 ? ' <em>Ultimate</em>' : '') + '<br>' + S.SKILLS[s.icon] + '</span></p>')); pg.append(card, list, btn('btn push', 'To the fight', then)); show(K.bar(st.name), v, pg); snd('win');
   }
 
   // ---------- after a stage ----------

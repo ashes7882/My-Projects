@@ -94,6 +94,42 @@ elif place == 'alley':
     for i in range(7): jar(((-1.5, -1.4, 1.75, 1.6, -1.6, 1.7, -1.75)[i], (-2.4, -2.1, -2.0, 2.4, 3.2, 5.2, -0.8)[i], (0, 0, 0, 0, 0, 0, 0.6)[i]), 1.0, None, 12)
     tube('sg', [(2.4, -0.2, 3.5), (1.55, -0.2, 3.55)], 0.03, IR, 8); [bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13, location=p) or bpy.context.object.data.materials.append(GD) or bpy.ops.object.shade_smooth() for p in ((1.6, -0.2, 3.25), (1.95, -0.2, 3.25), (1.775, -0.2, 2.98))]
     sky(tear=False, z=26); area((2, -2, 14), (0, 3, 0), 420, 3, (0.35, 0.55, 1.0)); area((0, -9, 5), (0, 2, 1), 90, 3, (0.4, 0.58, 1.0)); fog(0.02, (0.8, 0.9, 1.0), (14, 40, 16), (0, 6, 7)); cam, look, lens, expo, ambient = (0, -7.4, 2.7), (0, 3, 1.5), 28, 0.95, (0.01, 0.02, 0.04)
+elif place == 'loft': # Nim's home: the room behind the big clock
+    PLK = [wood(c) for c in ((0.13, 0.07, 0.035), (0.1, 0.052, 0.026), (0.15, 0.085, 0.04))]; DK = wood((0.055, 0.03, 0.018)); BZ = Mat('bronze').set(Base_Color=(0.42, 0.22, 0.07, 1), Metallic=0.6, Roughness=0.45).m; CZ, CR, CY = 3.75, 2.45, 9.2
+    for i in range(24): # floorboards
+        x = -4.6 + i * 0.4; y = -8 - U(0, 2)
+        while y < 9.2: L = U(2.2, 3.6); box('fl', (0.385, L - 0.02, 0.1), PLK[int(rng.integers(3))], T((x + 0.2, y + L / 2, -0.05 + U(-0.008, 0.008))) @ RX(U(-0.6, 0.6), 'Y')); y += L
+    wall(-4.8, 4.8, 0, 8.4, T((0, CY, 0)), 0.62, 0.32, hole=lambda x, z: math.hypot(x, z - CZ) < CR + 0.12)
+    ringp = lambda r_, y, n=90: [(r_ * math.cos(a), y, CZ + r_ * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n + 1)[:-1]]
+    lathe('face', [(0, 0), (CR + 0.1, 0), (CR + 0.1, 0.05), (0, 0.06)], emit('clk', (1, 0.70, 0.34), 1.9), 96, T((0, CY + 0.32, CZ)) @ RX(90, 'X')); tube('rim', ringp(CR + 0.1, CY - 0.1), 0.17, BZ, 14, close=True); tube('rim2', ringp(CR * 0.70, CY + 0.12), 0.05, IR, 8, close=True); tube('hub', ringp(0.3, CY + 0.05), 0.09, BZ, 10, close=True)
+    for k in range(12): a = k * math.pi / 6; tube('sp', [(0.3 * math.sin(a), CY + 0.12, CZ + 0.3 * math.cos(a)), (CR * math.sin(a), CY + 0.12, CZ + CR * math.cos(a))], 0.03, IR, 6); tube('nm', [(CR * 0.76 * math.sin(a), CY + 0.2, CZ + CR * 0.76 * math.cos(a)), (CR * 0.93 * math.sin(a), CY + 0.2, CZ + CR * 0.93 * math.cos(a))], 0.075 if k % 3 else 0.12, DK, 8)
+    for a, L, w_ in ((-0.18, 1.25, 0.12), (0.42, 1.95, 0.085)): tube('hd', [(-0.35 * math.sin(a), CY + 0.22, CZ - 0.35 * math.cos(a)), (L * 0.6 * math.sin(a), CY + 0.22, CZ + L * 0.6 * math.cos(a)), (L * math.sin(a), CY + 0.22, CZ + L * math.cos(a))], [w_, w_ * 1.1, 0.02], DK, 8)
+    def gear(p, r_, n, th=0.16, spokes=5, tilt=0.0, mat=None): # a cog standing upright, facing the room
+        M = T(p) @ RX(90, 'X') @ RX(tilt, 'Z'); m_ = mat or BZ; lathe('gr', [(r_ * 0.76, -th / 2), (r_, -th / 2), (r_, th / 2), (r_ * 0.76, th / 2), (r_ * 0.76, -th / 2)], m_, 72, M); lathe('gh', [(0, -th * 0.8), (r_ * 0.2, -th * 0.8), (r_ * 0.2, th * 0.8), (0, th * 0.8)], m_, 32, M)
+        for k in range(n): box('th', (0.62 * 2 * math.pi * r_ / n * 0.75, 0.17 * r_ ** 0.5, th), m_, M @ RX(360 * k / n, 'Z') @ T((0, r_ + 0.07 * r_ ** 0.5, 0)), 0.02)
+        for k in range(spokes): box('sk', (r_ * 0.11, r_ * 0.62, th * 0.7), m_, M @ RX(360 * k / spokes, 'Z') @ T((0, r_ * 0.48, 0)), 0.02)
+    gear((-3.35, 8.5, 5.0), 1.25, 24, 0.2, 6, 4); gear((-3.75, 8.2, 2.85), 0.72, 14, 0.18, 5, 9, IR); gear((3.45, 8.5, 5.5), 0.95, 18, 0.2, 5, 0); gear((3.75, 8.3, 3.95), 0.55, 11, 0.16, 4, 5, IR); tube('ax', [(0, CY + 0.1, CZ), (0, 7.4, CZ)], 0.07, IR, 10); gear((0, 7.5, CZ), 0.34, 10, 0.12, 4, 0)
+    for s in (-1, 1): # planked walls, rafters and the slope of the roof
+        for i in range(40): y = -8 + i * 0.44; box('wl', (0.07, 0.425, 3.5), PLK[int(rng.integers(3))], T((s * 4.45 + U(-0.012, 0.012), y + 0.22, 1.75)))
+        for i in range(12): t = (i + 0.5) / 12; box('rf', (0.5, 17.4, 0.05), DK, T((s * 4.6 * (1 - t), 0.6, 3.45 + 4.2 * t + 0.12)) @ RX(s * 42.4, 'Y'))
+        for y in (-5.6, -2.7, 0.2, 3.1, 6.0, 8.7): beam(Matrix.Identity(4), (s * 4.5, y, 3.3), (0, y, 7.55), 0.2, 0.17); beam(Matrix.Identity(4), (s * 4.32, y, 0), (s * 4.32, y, 3.5), 0.2, 0.17); beam(Matrix.Identity(4), (s * 4.3, y, 2.5), (s * 3.3, y, 4.3), 0.12, 0.1)
+    for y in (-2.7, 3.1, 8.7): beam(Matrix.Identity(4), (-3.0, y, 4.72), (3.0, y, 4.72), 0.2, 0.17) if y != 8.7 else None
+    beam(Matrix.Identity(4), (0, -8, 7.5), (0, 9, 7.5), 0.2, 0.2)
+    for (y, z, n_, sg) in ((-1.2, 4.35, 8, 0.75), (2.2, 4.6, 9, 0.8), (5.6, 4.9, 8, 0.75)): string((-4.2, y + U(-0.4, 0.4), z), (4.2, y + U(-0.4, 0.4), z + U(-0.2, 0.2)), n_, sg, 1.15, 26, 3)
+    # the workbench, where sunlight is made out of fireflies
+    box('tb', (1.05, 3.3, 0.1), PLK[2], T((-3.7, 2.3, 1.0))); [box('lg', (0.1, 0.1, 0.96), DK, T((-3.7 + dx, 2.3 + dy, 0.48))) for dx in (-0.42, 0.42) for dy in (-1.5, 1.5)]
+    for i in range(11): jar((-3.95 + (i % 2) * 0.46 + U(-0.05, 0.05), 0.95 + i * 0.27, 1.05), U(0.85, 1.25), 0 if i % 3 else 4, 8 if i % 4 == 1 else 0)
+    for z in (1.95, 2.65): box('sh', (0.42, 3.0, 0.06), DK, T((-4.2, 2.3, z))); [jar((-4.18, 1.0 + k * 0.33 + U(-0.05, 0.05), z + 0.03), U(0.8, 1.15), None, 0) for k in range(8)]
+    # the bed: patchwork, stolen one square at a time
+    box('bf', (1.5, 3.0, 0.3), DK, T((3.55, 2.9, 0.22))); box('hb', (1.6, 0.12, 1.15), DK, T((3.55, 4.45, 0.6))); box('mt', (1.4, 2.85, 0.26), cloth('mat', (0.4, 0.36, 0.3), (0.55, 0.5, 0.42)), T((3.55, 2.9, 0.48)), 0.08); QC = [cloth('q%d' % i, c, [x * 1.5 for x in c]) for i, c in enumerate(((0.25, 0.04, 0.05), (0.3, 0.16, 0.03), (0.05, 0.12, 0.17), (0.16, 0.06, 0.18), (0.06, 0.14, 0.07), (0.34, 0.27, 0.18)))]
+    for i in range(4):
+        for j in range(6): box('q', (0.385, 0.37, 0.07), QC[(i * 2 + j * 3 + (i * j) % 3) % 6], T((2.98 + i * 0.38, 1.66 + j * 0.365, 0.66 + 0.03 * math.sin(i * 1.7 + j))) @ RX(U(-3, 3), 'X') @ RX(U(-3, 3), 'Y'), 0.03)
+    for j in range(6): box('q', (0.07, 0.37, 0.42), QC[(j * 5 + 1) % 6], T((2.78, 1.66 + j * 0.365, 0.45)), 0.03)
+    box('pl', (1.0, 0.55, 0.22), cloth('pil', (0.55, 0.5, 0.42), (0.7, 0.66, 0.56)), T((3.55, 4.05, 0.72)) @ RX(8, 'X'), 0.09)
+    for x, y, r_, z in ((3.7, -0.6, 0.62, 0), (3.6, -1.35, 0.5, 0), (3.72, -0.7, 0.42, 0.62), (-3.8, -0.7, 0.6, 0), (-3.7, -1.5, 0.48, 0), (2.9, 7.6, 0.6, 0), (3.6, 7.5, 0.7, 0), (-2.6, 7.7, 0.55, 0)): box('crate', (r_, r_, r_), WD, T((x, y, r_ / 2 + z)) @ RX(U(-14, 14), 'Z'), 0.02)
+    for p, k in (((3.72, -0.7, 1.04), 0), ((-3.8, -0.7, 0.6), 4), ((3.6, -1.35, 0.5), 1), ((2.9, 7.6, 0.6), 2), ((-2.6, 7.7, 0.55), 0), ((-2.7, 0.2, 0.0), 0), ((2.35, 0.7, 0.0), 4), ((-2.9, 4.9, 0.0), 0), ((2.3, 5.4, 0.0), 3), ((-2.3, -2.6, 0), 0), ((2.75, -2.5, 0), 4)): jar(p, U(1.0, 1.35), k, 12)
+    box('rug', (3.0, 4.4, 0.03), cloth('rug', (0.2, 0.035, 0.05), (0.3, 0.06, 0.07)), T((0, 1.6, 0.012))); [box('rg', (2.7, 0.12, 0.035), cloth('rg%d' % k, (0.4, 0.22, 0.05), (0.55, 0.32, 0.08)), T((0, -0.35 + k * 3.9, 0.014))) for k in (0, 1)]
+    area((0, 8.9, CZ), (0, 0, 0.4), 620, 3.4, (1, 0.66, 0.30)); area((0, -8, 5.5), (0, 2, 1), 110, 4, (0.45, 0.58, 1.0)); area((0, 0, 7.0), (0, 1, 0), 60, 3, (0.5, 0.6, 1.0)); fog(0.012, (1.0, 0.92, 0.8), (12, 24, 12), (0, 2, 4)); cam, look, lens, expo, ambient = (0, -7.4, 2.7), (0, 3, 1.75), 27, 0.75, (0.012, 0.018, 0.035)
 else: # hock: the whole hill, the clock, and a dawn that is only a line
     hill = lambda x, y: 17 * math.exp(-((x / 9.5) ** 2 + ((y - 38) / 11.5) ** 2)) - 1.5; gz = lambda X, Y: 17 * np.exp(-((X / 9.5) ** 2 + ((Y - 38) / 11.5) ** 2)) - 1.9 + 0.15 * fbm(X * 0.4, Y * 0.4, 4); terrain(-90, 90, 2, 110, gz, stone('ground', (0.03, 0.032, 0.04), moss=0.4), 200); proto = []
     for q in range(6): # a few whole houses, reused

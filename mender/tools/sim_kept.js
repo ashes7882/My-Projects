@@ -4,7 +4,7 @@ const { DATA: D, Game: G, Auto, RNG } = globalThis, assert = require('assert'), 
 for (const st of G.LIST) for (const how of ['careful', 'random']) {
   let win = 0, turns = 0, hp = 0, three = 0; const steals = [];
   for (let s = 1; s <= N; s++) {
-    const sv = G.newSave(); sv.seed = s * 7919; const b = G.battle(sv, st.id), r = new RNG(s); b.start(); let stole = 0;
+    const sv = G.newSave(); sv.seed = s * 7919; for (const was of G.LIST.slice(0, G.LIST.indexOf(st))) { if (was.early) G.join(sv, was); const w = G.battle(sv, was.id); w.over = 'win'; w.turn = was.turns; G.finish(sv, was.id, false, w); } if (st.early) G.join(sv, st); if (s === 1 && how === 'careful') console.log(st.id, 'team power', G.teamPower(sv), 'suggested', G.recommended(st)); const b = G.battle(sv, st.id), r = new RNG(s); b.start(); let stole = 0;
     while (!b.over) {
       const a = how === 'random' ? (b.actions && b.hand.length ? { play: r.int(b.hand.length), target: r.pick(b.foes()).uid } : { end: true }) : Auto.choose(b); const ev = Auto.act(b, a); assert(ev, 'refused'); stole += ev.filter((e) => e.t === 'erase').length;
       if (!b.over && b.actions < 1 && !b.freeMove) b.endTurn(); assert(b.turn < 120, 'endless'); for (const u of [...b.heroes, ...b.enemies]) assert(u.hp >= 0 && u.shield >= 0 && Number.isInteger(u.hp));

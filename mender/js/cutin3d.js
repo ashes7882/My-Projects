@@ -29,7 +29,7 @@
   SHOTS.pell = { sunder: rush({ glow: '255,200,110', cut: 1, shatter: 0.56 }), horn: calmly({ glow: '255,190,90' }), oath: rush({ glow: '255,215,120', cut: 3, sparks: 2.2, ms: 2300 }) };
   SHOTS.quill = { blot: rush({ glow: '205,210,230', cut: 2 }), pen: calmly({ glow: '200,215,255' }), page: rush({ glow: '255,250,235', cut: 5, sparks: 1.6, ms: 2300 }) };
   const BOSS = { atk: rush({ glow: '255,120,80', cut: 1, foe: 1, shatter: 0.56 }), sweep: rush({ glow: '255,120,80', cut: 3, foe: 1, sparks: 2 }), guard: calmly({ glow: '130,185,255', foe: 1 }), fray: rush({ glow: '255,70,70', cut: 2, foe: 1 }), summon: calmly({ glow: '255,120,70', foe: 1 }), snuff: calmly({ glow: '150,150,170', foe: 1 }), rally: calmly({ glow: '255,110,60', foe: 1 }) };
-  if (g.Living) SHOTS.nim = g.Living.shots;
+  if (g.Living) { SHOTS.nim = g.Living.shots; SHOTS.soot = g.Living.sootShots; }
   // Where the lantern is on screen in each frame (across, down, and for the sun its radius against the height).
   SHOTS.moth.flame.lamp = [[0.652, 0.736], [0.653, 0.736], [0.654, 0.736], [0.655, 0.736], [0.656, 0.735], [0.657, 0.733], [0.656, 0.729], [0.643, 0.708], [0.624, 0.673], [0.61, 0.649], [0.605, 0.638], [0.617, 0.629], [0.647, 0.616], [0.668, 0.678], [0.663, 0.763], [0.647, 0.754], [0.65, 0.762], [0.652, 0.766], [0.653, 0.769], [0.655, 0.771], [0.657, 0.775], [0.66, 0.78], [0.664, 0.785], [0.667, 0.79], [0.671, 0.795], [0.674, 0.8], [0.676, 0.804], [0.678, 0.807], [0.679, 0.808]];
   SHOTS.moth.sun.lamp = [[0.744, 0.766, 0.001], [0.744, 0.768, 0.001], [0.745, 0.775, 0.001], [0.746, 0.784, 0.001], [0.746, 0.793, 0.001], [0.746, 0.8, 0.001], [0.745, 0.802, 0.001], [0.744, 0.772, 0.001], [0.74, 0.701, 0.001], [0.733, 0.614, 0], [0.725, 0.532, 0], [0.716, 0.466, 0], [0.708, 0.423, 0], [0.703, 0.405, 0], [0.701, 0.403, 0.104], [0.7, 0.404, 0.168], [0.699, 0.405, 0.192], [0.698, 0.406, 0.201], [0.697, 0.406, 0.211], [0.698, 0.406, 0.213], [0.698, 0.405, 0.212], [0.699, 0.405, 0.223], [0.7, 0.405, 0.234], [0.702, 0.404, 0.231], [0.703, 0.404, 0.237], [0.704, 0.403, 0.252], [0.705, 0.402, 0.255], [0.706, 0.402, 0.252], [0.706, 0.402, 0.265], [0.707, 0.402, 0.275]];
@@ -38,7 +38,7 @@
   const plan = (o) => (o.villain ? FACES[o.art] && BOSS[o.move] : SHOTS[o.hero] && SHOTS[o.hero][o.move] && (!SHOTS[o.hero][o.move].bust || FACES[o.hero]) ? SHOTS[o.hero][o.move] : null), whoOf = (o) => (o.villain ? o.art : o.hero);
   const names = (hero, m) => (m.paint ? [] : m.bust ? ['bust/' + hero] : m.seq ? Array.from({ length: m.n }, (_, i) => m.seq + '/' + String(i).padStart(2, '0')) : m.shots.map(([, n]) => hero + '-' + n));
   const warm = (hero) => { if (FACES[hero]) load('bust/' + hero); for (const m of Object.values(SHOTS[hero] || {})) if (!m.bust || FACES[hero]) names(hero, m).forEach(load); };
-  const ready = (o) => { const m = plan(o); return !!m && (!m.paint || g.Living.ready()) && names(whoOf(o), m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
+  const ready = (o) => { const m = plan(o); return !!m && (!m.paint || g.Living.ready(o.hero)) && names(whoOf(o), m).every((n) => { const i = load(n); return i.complete && i.naturalWidth > 0; }); };
   const beat = (m, p) => { const b = m.beats; let i = 0; while (i < b.length - 2 && p >= b[i + 1][0]) i++; const u = seg(p, b[i][0], b[i + 1][0]); return b[i][1] + (b[i + 1][1] - b[i][1]) * u; };
 
   function frame(x, W, H, o, m, p, time, reel) { // reel: decoded frames, when there are any

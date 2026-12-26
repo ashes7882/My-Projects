@@ -3,7 +3,7 @@ import os; W=os.environ.get('WORK','work').rstrip('/')+'/'; REPO=os.path.abspath
 import sys, numpy as np, cv2, OpenEXR
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, maximum_filter, minimum_filter
-S=W+''; n=sys.argv[1]; sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+S=W; n=sys.argv[1]; sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 f=OpenEXR.File(S+'b3d/lines/%s.exr'%n); P={}
 for part in f.parts:
     for k,c in part.channels.items(): P[k]=np.asarray(c.pixels,np.float32)
@@ -22,12 +22,11 @@ A8=(np.clip(A,0,1)**0.45*255).astype(np.uint8); A8=cv2.medianBlur(cv2.medianBlur
 def fat(m,r): return G(maximum_filter(m.astype(np.float32),2*r+1),0.7) if r else G(m.astype(np.float32),0.6)
 ink=np.maximum.reduce([fat(sil,2)*(0.5+0.5*far),fat(idl,1)*(0.35+0.65*far),fat(crease,1)*(0.25+0.75*far)*0.95,fat(tex,1)*0.8*far])
 # tones
-B=np.asarray(Image.open(REPO+'art3d/room/%s.webp'%n).convert('RGB') if '-src' not in sys.argv else Image.open(S+'b3d/rmf/%s.png'%n).convert('RGB')); B=cv2.resize(cv2.cvtColor(B,cv2.COLOR_RGB2BGR),(W,H),interpolation=cv2.INTER_CUBIC)
+B=np.asarray(Image.open(REPO+'art3d/room/%s.webp'%n).convert('RGB') if '-src' not in sys.argv and n!='loft' else Image.open(S+'b3d/rmf/%s.png'%n).convert('RGB')); B=cv2.resize(cv2.cvtColor(B,cv2.COLOR_RGB2BGR),(W,H),interpolation=cv2.INTER_CUBIC)
 for _ in range(4): B=cv2.bilateralFilter(B,9,34,9)
 B=cv2.pyrMeanShiftFiltering(B,12,16); L=cv2.cvtColor(B,cv2.COLOR_BGR2LAB).astype(np.float32); l=L[...,0]/255
 k=6.5; q=np.floor(l*k); fr=l*k-q; t=(q+sm(0.42,0.58,fr))/k; t=0.75*t+0.25*l; t=np.clip((t-0.10)*1.28,0,1); L[...,0]=t*255; sat=0.95 if n=='hock' else 1.3; L[...,1:]=128+(L[...,1:]-128)*sat; C=cv2.cvtColor(np.clip(L,0,255).astype(np.uint8),cv2.COLOR_LAB2RGB).astype(np.float32)/255
-sky=(I==np.bincount(I[:60].astype(int).ravel()).argmax())|((Z>100)&(n=='hock')); y,x=np.mgrid[0:H,0:W].astype(np.float32)
-C0=np.asarray(Image.open(REPO+'art3d/room/%s.webp'%n).convert('RGB'))
+sky=(n!='loft')&(I==np.bincount(I[:60].astype(int).ravel()).argmax())|((Z>100)&(n=='hock')); y,x=np.mgrid[0:H,0:W].astype(np.float32)
 lit=sm(0.80,0.95,l) # lights stay clean
 ink*=1-0.9*lit; ink*=1-minimum_filter(sky.astype(np.float32),9)
 if sky.any() and n!='x': # a clean night sky with stars, a few flat clouds and a pale moonlit horizon
@@ -43,6 +42,9 @@ if n=='alley': # the arch at the end opens on more night, not on daylight
     for a,b in((662,722),(716,694),(732,728),(764,742),(806,706),(826,742),(716,762),(806,772)): far_=np.where(((np.abs(x-a)<5)&(np.abs(y-b)<8))[...,None],np.array((1.0,0.78,0.36)),far_)
     C=C*(1-m[...,None])+far_*m[...,None]; lit=lit*(1-m)
  
+if n=='loft': # the back of the big clock, lit by the city's lanterns: dark hands on amber glass, and night everywhere else
+    cx,cy,cr=750,687,214; rr=np.hypot(x-cx,y-cy)/cr; disc=(rr<1.0)&(Z>16.0); jars=sm(0.55,0.75,l)*(Z<15.5)*(A.sum(-1)<0.03); jars=G(jars.astype(np.float32),0.7); lum=C.mean(-1,keepdims=True); C=(C**1.22)*np.array((0.70,0.56,0.58))+np.array((0.012,0.014,0.055))*(1-lum); pool=np.exp(-(((x-750)/430)**2+((y-1050)/520)**2)); C*=(0.62+0.62*pool[...,None])
+    g_=np.clip(rr,0,1)[...,None]; glass=np.array((1.0,0.83,0.50))*(1-g_**1.6)+np.array((0.80,0.40,0.15))*g_**1.6; band=np.where((np.floor(rr*5)%2==0)[...,None],1.0,0.965); glass=glass*band; back=int(np.bincount(I[disc].astype(int)).argmax()); sil=disc&(I.astype(int)!=back); m=G(disc.astype(np.float32),0.8)[...,None]; C=C*(1-m)+glass*m; k_=G(maximum_filter(sil.astype(np.float32),3),0.8)[...,None]; C=C*(1-k_)+np.array((0.13,0.06,0.07))*k_; ink=ink*(1-disc*0.9); hal=np.exp(-np.maximum(rr-1,0)*2.1)*(rr>=1); C=1-(1-C)*(1-hal[...,None]*np.array((0.30,0.14,0.04))*(Z>9)[...,None]); lit=jars; C=np.where((jars>0.5)[...,None],np.array((1.0,0.90,0.62)),C)
 dark=np.array((0.045,0.03,0.075)); C=C*(1-0.93*ink[...,None])+dark*0.93*ink[...,None]
 glow=sum(np.stack([G(C[...,i]*lit,r) for i in range(3)],-1)*w for r,w in ((6,0.35),(28,0.45))); C=1-(1-C)*(1-np.clip(glow,0,1)); 
 O=Image.fromarray((C.clip(0,1)*255).astype(np.uint8)); O.save(S+'nim/anime/%s-ink.png'%n); Image.fromarray((255-ink.clip(0,1)*255).astype(np.uint8)).save(S+'nim/anime/%s-line.png'%n); print(O.size)

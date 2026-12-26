@@ -1,6 +1,6 @@
 # Daybreak Thieves: outline
 
-Status: approved. The game is called **Daybreak Thieves**. Stage 1 is written into the game. Replaces the storyline in `kept-part-1.md`.
+Status: approved. The game is called **Daybreak Thieves**. Stages 1 (Real Sunlight) and 2 (Afraid of the Dark) are written into the game. Replaces the storyline in `kept-part-1.md`.
 
 ## In one sentence
 

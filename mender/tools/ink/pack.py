@@ -3,7 +3,12 @@ import os, base64, numpy as np
 from PIL import Image
 r=W+'nim/anime/'; old=W+'nim/rig/'; m=REPO; d=m+'art3d/nim3/'
 c=np.asarray(Image.open(r+'coin-4.png').convert('RGB'),np.float32)/255; al=np.asarray(Image.open(r+'rig/coin.png').resize((c.shape[1],c.shape[0]),Image.LANCZOS),np.float32)[...,3]/255; C=Image.fromarray((np.dstack([c,np.clip((al-0.3)/0.4,0,1)])*255).astype(np.uint8)); b=C.getbbox(); C=C.crop(b); C.resize((120,int(120*C.height/C.width))).save(r+'rig/gold0.png'); C.rotate(70,expand=True,resample=Image.BICUBIC).resize((120,120)).save(r+'rig/gold1.png')
-new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand']; keep=[]
+new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb']; keep=[]
+def fit(src,dst,k): # the brush pictures are drawn bigger than the game needs
+    a=Image.open(r+'rig/%s.png'%src); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(r+'rig/%s.png'%dst); [Image.open(r+'rig/%s%s.png'%(src,m_)).save(r+'rig/%s%s.png'%(dst,m_)) for m_ in('-map','-bone')]
+for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55)): fit(a_,b_,k)
+[os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb') for m_ in('-map','-bone')]
+Image.open(r+'soot-jar.png').resize((131,231),Image.LANCZOS).save(r+'rig/sjar.png')
 for f in os.listdir(d): os.remove(d+f)
 for n,src in [(n,r+'rig/') for n in new]+[(n,old) for n in keep]:
     Image.open(src+n+'.png').save(d+n+'.webp',quality=90,method=6)
@@ -16,3 +21,6 @@ for n in('fib','whopper','pruett','stranger'):
     if n=='pruett': h=Image.open(r+'rig/phat.png'); a.alpha_composite(h,(350,4))
     if n=='stranger': h=Image.open(r+'rig/shand.png'); a.alpha_composite(h,(736,340))
     k=min(1,900/max(a.size)); a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS).save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+a=Image.open(r+'rig/s-tail.png'); a.alpha_composite(Image.open(r+'rig/s-body.png')); j=Image.open(r+'rig/sjar.png'); a.alpha_composite(j,(746-65,900)); a.resize((round(a.width*0.68),round(a.height*0.68)),Image.LANCZOS).save(m+'art3d/who/soot.webp',quality=88,method=6)
+a=Image.open(r+'rig/h-wb.png'); a.alpha_composite(Image.open(r+'rig/h-body.png')); a.alpha_composite(Image.open(r+'rig/h-wa.png')); a.resize((round(a.width*0.5),round(a.height*0.5)),Image.LANCZOS).save(m+'art3d/who/hush.webp',quality=88,method=6)
+a=Image.open(r+'loft-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/loft.webp',quality=86,method=6)

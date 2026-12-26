@@ -17,9 +17,19 @@
       ],
       ult: { name: 'Everything Must Go', icon: 'burst', target: 'enemies', dmg: 44, dull: 2 },
     },
+    {
+      id: 'soot', name: 'Soot', role: 'Fox Cub', type: 'moon', max: 86, atk: 100, def: 104, color: '#8f78e0',
+      bio: 'A shadow fox who is afraid of the dark. The pack left Soot behind. Nim lent Soot a jar, and has not asked for it back.',
+      skills: [
+        { name: 'Pounce', icon: 'pounce', target: 'enemy', dmg: [15, 24, 40], weaken: 2 },
+        { name: 'Night Light', icon: 'light', target: 'ally', heal: [14, 23, 22], healAllFrom: 3 },
+      ],
+      ult: { name: 'Little Sunrise', icon: 'dawn', target: 'enemies', dmg: 32, healAll: 20 },
+    },
   ];
   const ENEMIES = {
     fib: { name: 'Nightfox', type: 'sun', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Dark Coat', k: 'guard', v: 16 }, { name: 'Pounce', k: 'atk', v: 27 }], lore: 'A fox made of shadow. It hunts anything that shines.' },
+    hush: { name: 'Hushwing', type: 'star', hp: 74, moves: [{ name: 'Swoop', k: 'atk', v: 24 }, { name: 'Blow Out', k: 'fray', v: 1 }, { name: 'Talons', k: 'atk', v: 29 }], lore: 'It makes no sound at all. You only notice when the lights go out.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };

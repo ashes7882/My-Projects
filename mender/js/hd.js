@@ -60,7 +60,7 @@
   }
 
   // ---------- the scene behind each skill ----------
-  const HUE = { odo: ['#9fd2ff', '#3f78b5', '#152c55'], wren: ['#ffc3a0', '#cf4f3c', '#4c1226'], moth: ['#e9b8ff', '#7f3fa0', '#2a1048'], pell: ['#ffe39a', '#c98a1c', '#4e2508'], quill: ['#ffffff', '#a9a8a2', '#33323a'] };
+  const HUE = { soot: ['#d9c8ff', '#6d55c0', '#1c1240'], nim: ['#ffe0a0', '#c0792a', '#3a1508'], odo: ['#9fd2ff', '#3f78b5', '#152c55'], wren: ['#ffc3a0', '#cf4f3c', '#4c1226'], moth: ['#e9b8ff', '#7f3fa0', '#2a1048'], pell: ['#ffe39a', '#c98a1c', '#4e2508'], quill: ['#ffffff', '#a9a8a2', '#33323a'] };
   // A hero's second skill gets its own colour, so two cards by the same hero never look alike.
   const HUE2 = { wall: ['#d2fff4', '#2f938f', '#0a3440'], drop: ['#ffb3c2', '#93203f', '#2c0718'], heart: ['#fff6c4', '#5da062', '#123c30'], horn: ['#ffd3a4', '#c6562a', '#481507'], pen: ['#eef3ff', '#7788b0', '#20283e'] };
   const hue = (d, icon) => HUE2[icon] || HUE[d];
