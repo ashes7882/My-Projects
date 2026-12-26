@@ -1,4 +1,4 @@
-// Plays KEPT's stages with simulated players. Usage: node tools/sim_kept.js [fights]
+// Plays Daybreak Thieves' stages with simulated players. Usage: node tools/sim_kept.js [fights]
 for (const f of ['data', 'kept/data', 'kept/story', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Auto, RNG } = globalThis, assert = require('assert'), N = +process.argv[2] || 1000;
 for (const st of G.LIST) for (const how of ['careful', 'random']) {

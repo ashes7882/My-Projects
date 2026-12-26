@@ -1,16 +1,16 @@
-// KEPT: heroes, the Broken, and the reasons people make promises. Same shape as js/data.js, which the older game uses.
+// DAYBREAK THIEVES: heroes, shadow beasts and card types. Same shape as js/data.js, which the older game uses.
 (function (g) {
   const old = g.DATA;
-  // Love softens Spite, Spite defies Duty, Duty binds Love.
+  // The Sun fades the Stars, the Stars guide through the Moon's dark, and the Moon covers the Sun.
   const TYPES = {
-    love: { name: 'Love', beats: 'spite', icon: 'heart', color: '#d2436b' },
-    spite: { name: 'Spite', beats: 'duty', icon: 'flame', color: '#d9822b' },
-    duty: { name: 'Duty', beats: 'love', icon: 'wall', color: '#3f86bf' },
+    sun: { name: 'Sun', beats: 'star', icon: 'sun', color: '#e39a22' },
+    star: { name: 'Star', beats: 'moon', icon: 'star', color: '#c9467e' },
+    moon: { name: 'Moon', beats: 'sun', icon: 'moon', color: '#4a78cc' },
   };
   const HEROES = [
     {
-      id: 'nim', name: 'Nim', role: 'Con Artist', type: 'spite', max: 112, atk: 108, def: 100, color: '#e0a13c',
-      bio: 'Sells other people\'s promises, most of them fake. Has never kept one of her own. Always buys two pieces of bread, and couldn\'t tell you why.',
+      id: 'nim', name: 'Nim', role: 'Thief', type: 'sun', max: 112, atk: 108, def: 100, color: '#e0a13c',
+      bio: 'Sells fireflies as real sunlight. Grew up alone in the market and trusts nobody. All she has from before is a necklace of three coins.',
       skills: [
         { name: 'Sleight', icon: 'needle', target: 'enemy', dmg: [17, 27, 45], steal: true },
         { name: 'Firefly Jar', icon: 'jar', target: 'enemies', dmg: [8, 13, 22], dull: 1 },
@@ -19,8 +19,8 @@
     },
   ];
   const ENEMIES = {
-    fib: { name: 'Fib', type: 'spite', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Fingers Crossed', k: 'guard', v: 16 }, { name: 'Pinky Swear', k: 'atk', v: 27 }], lore: 'When a child breaks a pinky promise, one of these climbs out of it.' },
-    whopper: { name: 'Whopper', type: 'duty', hp: 215, elite: true, moves: [{ name: 'Fingers Crossed', k: 'guard', v: 34 }, { name: 'Tall Tale', k: 'atk', v: 38 }, { name: "It Wasn't Me", k: 'sweep', v: 26 }, { name: 'Tall Tale', k: 'atk', v: 42 }], lore: 'What a Fib becomes when nobody owns up to it.' },
+    fib: { name: 'Nightfox', type: 'sun', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Dark Coat', k: 'guard', v: 16 }, { name: 'Pounce', k: 'atk', v: 27 }], lore: 'A fox made of shadow. It hunts anything that shines.' },
+    whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };
 })(typeof window !== 'undefined' ? window : globalThis);

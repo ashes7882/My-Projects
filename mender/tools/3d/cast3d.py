@@ -14,6 +14,7 @@ def eye(p, r, look=(1, 0, 0), c1=(0.7, 0.35, 0.03), c2=(0.4, 0.12, 0.01), big=0.
     if slit: cx = next(n for n in nt.nodes if n.type == 'COMBXYZ'); mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 0.45; nt.links.new(cx.inputs[1].links[0].from_socket, mu.inputs[0]); nt.links.new(mu.outputs[0], cx.inputs[1])
     o = bal(p, 1.27, m); o.matrix_world = T(Vector(p) * C) @ Vector((0, 0, 1)).rotation_difference(Vector(look)).to_matrix().to_4x4() @ Sc(r / 1.27, r / 1.27, r / 1.27); return o
 def fur(f, box_, n, length, flow, rad, mat, keep=lambda p: p[:, 2] > -99, clump=0, curl=0.25, k=8, lift=0.5):
+    if os.environ.get('LINES'): return # only shapes wanted: the fur is drawn in ink later
     p, g_ = surf(n, box_, keep, f); tg = flow(p, g_); tg = tg / (np.linalg.norm(tg, axis=-1, keepdims=True) + 1e-6); L = length(p) if callable(length) else np.full(len(p), float(length)); strands('fur', grow(p, g_, L, tg, k, curl, clump or max(8, n // 40), lift, 0.45) * C, rad * C, rad * C * 0.25, mat)
 def tooth(a, b, r, mat): tb([Vector(a).lerp(Vector(b), t) for t in np.linspace(0, 1, 7)], [r * (1 - t) ** 0.7 + 0.03 for t in np.linspace(0, 1, 7)], mat, 12)
 def sheet(name, fn, nu, nv, mat, thick=0.4, inner=None, sub=1, close=True): # fn(u, angle or 0..1) -> cm
@@ -134,4 +135,12 @@ for o in s.objects:
 P = np.array([list(p) for p in P]); lo, hi = P.min(0), P.max(0); ctr = Vector((lo + hi) / 2); size = float(np.linalg.norm(hi - lo)); HEAD = os.environ.get('HEAD'); (ctr, size) = (Vector((0.03, 0, float(HEAD))), float(os.environ.get('HSIZE', 0.42))) if HEAD else (ctr, size); az, el = math.radians(CAM['az']), math.radians(CAM['el']); d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); dist = size * CAM['lens'] / 36 * (1.0 if HEAD else 1.12)
 studio(ctr + d * dist, ctr, CAM['lens'], (res, res), spp, rimw=LIGHT.get('rim', 330) * size ** 2 / 2.2, keyw=LIGHT.get('key', 230) * size ** 2 / 2.2, **LIGHT.get('kw', {}))
 for l in [o for o in s.objects if o.type == 'LIGHT' and o.data.type == 'AREA']: l.location = ctr + (l.location - ctr) * (size / 1.5); l.data.size *= size / 1.5
+if os.environ.get('LINES'):
+    import json; M = {}
+    for i_, m_ in enumerate(bpy.data.materials): m_.pass_index = i_ + 1; M[i_ + 1] = [m_.name, sum(1 for o_ in s.objects if o_.type in ('MESH', 'CURVE') and m_.name in [x.name for x in o_.data.materials if x])]
+    ON = {}
+    for i_, o_ in enumerate(s.objects): o_.pass_index = i_ + 1; ON[i_ + 1] = o_.name
+    vl = s.view_layers[0]; vl.use_pass_normal = vl.use_pass_z = vl.use_pass_object_index = vl.use_pass_material_index = vl.use_pass_position = True; c_ = s.cycles; c_.samples = spp; c_.use_denoising = False; c_.max_bounces = 0; c_.use_adaptive_sampling = False; f_ = s.render.image_settings
+    if hasattr(f_, 'media_type'): f_.media_type = 'MULTI_LAYER_IMAGE'
+    f_.file_format = 'OPEN_EXR_MULTILAYER'; f_.color_depth = '32'; render(out); json.dump({'mats': M, 'objs': ON, 'd': list(d), 'C': C}, open(out + '.json', 'w')); print(who, 'shapes done', round(time.time() - T0), 's', flush=True); sys.exit()
 render(out); im = bpy.data.images.load(out); a = np.array(im.pixels[:], np.float32).reshape(res, res, 4); ys, xs = np.where(a[..., 3] > 0.03); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; a = a[y0:y1, x0:x1]; n = bpy.data.images.new('o', x1 - x0, y1 - y0, alpha=True); n.pixels = a.ravel(); n.filepath_raw = out; n.file_format = 'PNG'; n.save(); print(who, 'done', round(time.time() - T0), 's', (x1 - x0, y1 - y0), 'real height', round(float(hi[2] - lo[2]) * 100), 'cm', flush=True)

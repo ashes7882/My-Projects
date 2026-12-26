@@ -14,9 +14,9 @@ A story-driven, turn-based card RPG for phones. Merge matching cards, use type a
 | `js/fight.js` | The battle screen |
 | `js/screens.js` | Title, story map, dialogue, stage prep, results, heroes, gear |
 | `js/cutin.js` | Painted attack animations |
-| `index.html`, `js/kept/` | **Kept**, the new story: its heroes, monsters, script and settings. The full Part 1 script is in `story/` |
+| `index.html`, `js/kept/` | **Daybreak Thieves**, the current game: its heroes, shadow beasts, script and settings. The story outline is `story/stolen-sun.md` |
 | `mender.html` | The earlier game, The Mender, on the same engine |
-| `tools/check_kept.js`, `tools/sim_kept.js` | Plays Kept's stages in a browser, and simulates them for balance |
+| `tools/check_kept.js`, `tools/sim_kept.js` | Plays the stages of Daybreak Thieves in a browser, and simulates them for balance |
 | `js/scene.js`, `js/cards3d.js` | The 3D look: places with living light, character figures, battle sparks and card faces |
 | `js/cutin3d.js`, `art3d/` | Cinematic cut-ins made from 3D renders, for heroes that have them (Odo and Moth so far). Sources in `tools/3d/` |
 | `js/doll.js`, `js/foes.js` | The characters, described as shapes and poses: heroes, then enemies, story characters and props |

@@ -5,6 +5,7 @@ def onskin(f, c, d, off): # from c outward along d to the surface
     for _ in range(60): v = -float(f((c + d * t)[None])[0]); t += max(0.05, v * 0.8) if v > 0 else v * 0.6
     return Vector(c + d * (t + off))
 def wrap(f, c, ax, r, off, mat, tilt=0.0, turns=1.0, start=0.0, tail=None, wob=0.12, n=64): # a thread wound round a limb; tail = where its broken end flies
+    if os.environ.get('LINES'): return []
     ax = Vector(ax).normalized(); a = ax.orthogonal().normalized(); b = ax.cross(a); P = []
     for i in range(int(n * turns) + 1): t = start + 2 * math.pi * i / n; d = a * math.cos(t) + b * math.sin(t); cc = Vector(c) + ax * (tilt * math.sin(t) + (i / n) * tilt * 0.8); P.append(onskin(f, cc, d + ax * wob * math.sin(t * 3 + start), off))
     if tail: e, k = P[-1], P[-1] - P[-4]; q = Vector(tail); P += [e.lerp(q, u) + k * 2.2 * math.sin(u * math.pi) + Vector((math.sin(u * 9 + start), math.cos(u * 7), math.sin(u * 8 + 1))) * r * 2.6 * u for u in np.linspace(0.06, 1, 26)]

@@ -268,4 +268,13 @@ cd = bpy.data.cameras.new('c'); cd.lens = lens; cd.clip_end = 400; co = link(bpy
 from bpy_extras.object_utils import world_to_camera_view as w2c
 F = [];
 for p, k in LIT: q = w2c(s, co, p); F.append([round(q.x, 3), round(1 - q.y, 3), round(0.36 * k * lens / 36 / q.z, 4)]) if q.z > 0 and -0.05 < q.x < 1.05 and -0.05 < q.y < 1.05 else None
-json.dump(F, open(out.replace('.png', '.json'), 'w')); print('built', round(time.time() - T0), 's', len(bpy.context.scene.objects), 'objects', len([o for o in bpy.context.scene.objects if o.type == 'LIGHT']), 'lights', flush=True); render(out); grade(out); print(place, 'done', round(time.time() - T0), 's', flush=True)
+json.dump(F, open(out.replace('.png', '.json'), 'w')); print('built', round(time.time() - T0), 's', len(bpy.context.scene.objects), 'objects', len([o for o in bpy.context.scene.objects if o.type == 'LIGHT']), 'lights', flush=True)
+if os.environ.get('LINES'): # only shapes: which object, which way it faces, how far away
+    for i_, o_ in enumerate(bpy.context.scene.objects): o_.pass_index = i_ % 32000 + 1
+    for o_ in list(bpy.context.scene.objects):
+        if o_.type == 'LIGHT' or (o_.type == 'MESH' and any(m_ and m_.use_nodes and any(l_.to_socket.name == 'Volume' for l_ in m_.node_tree.links) for m_ in o_.data.materials)): bpy.data.objects.remove(o_)
+    s.world.use_nodes and [setattr(n_.inputs[1], 'default_value', 0) for n_ in s.world.node_tree.nodes if n_.type == 'BACKGROUND']; [s.world.node_tree.links.remove(l_) for l_ in list(s.world.node_tree.links) if l_.to_socket.name == 'Volume']
+    vl = s.view_layers[0]; vl.use_pass_normal = vl.use_pass_z = vl.use_pass_object_index = vl.use_pass_diffuse_color = True; c.samples = spp; c.use_denoising = False; c.max_bounces = 0; f_ = s.render.image_settings
+    if hasattr(f_, 'media_type'): f_.media_type = 'MULTI_LAYER_IMAGE'
+    f_.file_format = 'OPEN_EXR_MULTILAYER'; f_.color_depth = '16'; render(out); print(place, 'lines done', round(time.time() - T0), 's', flush=True); sys.exit()
+render(out); grade(out); print(place, 'done', round(time.time() - T0), 's', flush=True)

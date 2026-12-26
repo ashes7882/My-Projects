@@ -1,6 +1,6 @@
-# The Stolen Sun: outline
+# Daybreak Thieves: outline
 
-Status: waiting for approval. Replaces the storyline in `kept-part-1.md`. Nothing in the game has changed yet.
+Status: approved. The game is called **Daybreak Thieves**. Stage 1 is written into the game. Replaces the storyline in `kept-part-1.md`.
 
 ## In one sentence
 

@@ -1,0 +1,18 @@
+# The ink look
+
+Everything on screen shares one style: bold ink outlines, flat tones, gold and blue edge light. `WORK` is a scratch folder
+holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`), `b3d` (the scripts in `tools/3d`) and `b3d/lines`.
+
+| Script | What it draws |
+| --- | --- |
+| `stand.py`, `attacks.py` | Nim: cuts the drawings in `src` into parts, bakes the joint maps, joins the attack poses to her legs. Uses `src/steal.webp` and `src/throw.webp` (full size) when they exist, else the small previews enlarged |
+| `toon.py` | Mr Pruett and the stranger: the approved paintings redrawn as flat tones and ink lines |
+| `beasts.py` | The Nightfox and the Gloomhorn: form from the 3D shapes, fur drawn as layered brush tufts |
+| `ink.py` | The market, the alley and the city: true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
+| `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
+| `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
+
+Shapes come from `LINES=1 python rooms3d.py market lines/market.exr 1500 3` and `LINES=1 python cast3d.py fibfox lines/fibfox.exr 2100 4`.
+
+Nim's drawings were made with Canva's AI image tool: check Canva's current AI terms before release.
+Inside the code the Nightfox is still `fib` and the Gloomhorn `whopper`.
