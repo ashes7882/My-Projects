@@ -15,6 +15,8 @@ def fit(src,dst,k): # the brush pictures are drawn bigger than the game needs
     a=Image.open(r+'rig/%s.png'%src); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(r+'rig/%s.png'%dst); [Image.open(r+'rig/%s%s.png'%(src,m_)).save(r+'rig/%s%s.png'%(dst,m_)) for m_ in('-map','-bone')]
 for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55),('l-body','lbody',0.62),('l-head','lhead',0.62),('w-body','cold',0.6),('b-bailb','bail',0.62),('b-baila','baila',0.62),('b-bailk','bailk',0.62)): fit(a_,b_,k)
 [os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb','lhead','baila','bailk') for m_ in('-map','-bone')]
+for n in('hwa','hwb','baila','bailk'): # a layer that rides on another keeps only the part with ink on it
+    a=Image.open(r+'rig/%s.png'%n).convert('RGBA'); x0,y0,x1,y1=a.getchannel('A').point(lambda v:255*(v>2)).getbbox(); x0,y0,x1,y1=max(0,x0-4),max(0,y0-4),min(a.width,x1+4),min(a.height,y1+4); a.crop((x0,y0,x1,y1)).save(r+'rig/%s.png'%n); print('box',n,[x0,y0,x1-x0,y1-y0])
 Image.open(r+'soot-jar.png').resize((131,231),Image.LANCZOS).save(r+'rig/sjar.png')
 for f in os.listdir(d): os.remove(d+f)
 for n,src in [(n,r+'rig/') for n in new]+[(n,old) for n in keep]:

@@ -10,7 +10,7 @@
     const info = h('div', 'info'), hand = h('div', 'hand'), ctl = h('div', 'ctl'), weave = h('div', 'weave'), tip = h('p'), end = btn('btn', 'End turn', () => act(() => b.endTurn()));
     ctl.append(weave, tip, end); dock.append(info, hand, ctl);
     const trap = h('div', 'trap'); trap.hidden = !b.trap;
-    const waveTag = h('div', 'wave'); const waves = () => { waveTag.textContent = b.waves.length > 1 ? 'Wave ' + (b.wave + 1) + ' of ' + b.waves.length : ''; }; waves();
+    const waveTag = h('div', 'wave'); const waves = () => { waveTag.textContent = b.waves.length > 1 ? 'Wave ' + (b.wave + 1) + ' of ' + b.waves.length : ''; waveTag.classList.toggle('left', b.enemies.length > 1 && b.enemies[b.enemies.length - 1].kind === 'bail'); }; waves();
     field.append(K.room(o_.seed || 3, o_.place), waveTag, trap, foes, team); const burst = g.Scene.vfx(field);
     const autoB = btn('tog' + (K.auto ? ' on' : ''), 'Auto', () => { K.auto = !K.auto; autoB.classList.toggle('on', K.auto); robot(); }), fastB = btn('tog' + (K.double ? ' on' : ''), '2x', () => { K.double = !K.double; fastB.classList.toggle('on', K.double); });
     show(K.bar(o_.title, autoB, fastB, btn('', 'Menu', () => K.menu(btn('btn alt', 'Leave this fight <small>You keep nothing from it</small>', () => { K.close(); o_.onLeave(); })))), field, dock);
