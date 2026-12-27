@@ -22,7 +22,7 @@
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = A.sprite(o.art, hero ? (b.size === 1 ? 5.1 : 3.9) : d.boss ? 4.3 : d.elite ? 4.2 : b.size === 1 ? 4 : 3.5); o.body.append(o.spr);
+      o.spr = A.sprite(o.art, hero ? (b.size === 1 ? 5.1 : 3.9) : d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 ? 4 : 3.5); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -81,7 +81,7 @@
     function foeSheet(o) {
       if (!o.lit) return K.popup('Something in the dark', h('p', '', 'You cannot see what it is or what it is about to do, and it takes 30% less damage. Hit it to light it up, or play any Ember card to light them all.'));
       const e = o.u, d = D.ENEMIES[e.kind], box = h('div', 'who foe-sheet'), top = h('div', 'top'), pic = h('div', 'pic'), side = h('div'), dmg = (m) => m.k === 'atk' || m.k === 'sweep';
-      box.style.setProperty('--c2', '#5b2f2b'); pic.append(A.sprite(o.art, 3.6)); pic.classList.add('fl2'); const ty = b.typeOf(e), T = D.TYPES;
+      box.style.setProperty('--c2', '#5b2f2b'); pic.append(A.sprite(o.art, /^lamp/.test(o.art) ? 2.7 : 3.6)); pic.classList.add('fl2'); const ty = b.typeOf(e), T = D.TYPES;
       side.append(h('p', 'ln', K.type(ty) + (d.boss ? 'Boss' : d.elite ? 'Elite' : 'Enemy')), h('p', 'small', T[ty].name + '. Weak to ' + Object.values(T).find((t) => t.beats === ty).name + '.'), h('div', 'hp', '<i style="transform:scaleX(' + o.hp / e.max + ')"></i><b>' + o.hp + '/' + e.max + '</b>')); side.querySelector('.hp').style.setProperty('--v', o.hp / e.max); top.append(pic, side);
       const st = [];
       if (o.shield) st.push(['wall', o.shield + ' shield', 'Blocks that much damage. Fades when its turn starts.']);
@@ -90,7 +90,7 @@
       if (e.weak) st.push(['sunder', 'Weakened', 'Takes 30% more damage from cards.']);
       if (e.dull) st.push(['blot', 'Dulled', 'Deals 25% less damage.']);
       if (o.stun) st.push(['stun', 'Stunned', 'Misses its next move.']);
-      if (d.boss && !e.enraged) st.push(['crown', 'Coming undone', 'At half health it changes form and type, hits harder and uses new moves.']);
+      if (d.boss && !e.enraged) st.push(['crown', d.half || 'Coming undone', 'At half health it changes form and type, hits harder and uses new moves.']);
       const list = h('div', 'st', st.length ? st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join('') : '<p class="small">No shield or other effects right now.</p>');
       const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(MOVE_ICON[m.k]) + '<p><b>' + m.name + '</b> ' + moveText(m.k, v, d.minion && 'a ' + D.ENEMIES[d.minion].name) + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
       const mv = h('div', 'mv'), all = b.moveList(e), m = e.intent; let s = '';
@@ -245,11 +245,11 @@
         else if (e.t === 'act') { const live = o.spr.perform && (e.k === 'atk' || e.k === 'sweep'); if (!o.spr.perform) twitch(o.body, 'lunge-d'); if (!live) o.spr.act(e.k === 'guard' ? 'guard' : 'strike', 420 * K.speed());
           if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
-            await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); continue;
+            await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } if (e.k === 'summon' && def.call) pop(o, def.call); if (e.k === 'fray' && g.STORY) pop(o, g.STORY.FRAY || 'Fray'); continue;
           } if (e.k === 'fray') pop(o, (g.STORY && g.STORY.FRAY) || 'Fray'); if (e.k === 'summon') pop(o, 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } else await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
-        else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind]; o.art = def.angryArt; o.spr = A.sprite(o.art, 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
+        else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind], turns = g.Living && g.Living.foeShots[def.angryArt]; o.art = def.angryArt; if (turns && turns.enrage && window.Cutin.on) await window.Cutin.play(field, { villain: true, angry: true, art: def.angryArt, move: 'enrage', name: def.angryText, big: true, hits: [], speed: K.speed(), calm, sound: snd }); o.spr = A.sprite(o.art, def.size || 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
         else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); for (const u of units.values()) if (u.hp > 0 && (u.u.side === 'hero') === (e.result === 'win')) u.spr.act('happy'); await banner(e.result === 'win' ? 'Victory' : 'Your heroes fall', 1000, e.result === 'win' ? 'gold' : ''); }
       }
     }
@@ -271,7 +271,7 @@
       robot.t = setTimeout(() => { if (!K.auto || b.over || !field.isConnected) return; if (busy) return; if (!K.sheet.hidden) return robot(); sel = null; act(() => window.Auto.act(b, window.Auto.choose(b))); }, 300 * K.speed());
     }
     b.heroes.filter((x) => !x.out).forEach((x) => window.Cut3D.warm(D.HEROES[x.i].id));
-    b.waves.flat().forEach((k) => { const d = D.ENEMIES[k]; if (d && d.boss) { window.Cut3D.warm(K.artOf(k)); window.Cut3D.warm(d.angryArt); if (g.Scene.has(d.angryArt)) g.Scene.load('who/' + d.angryArt); } });
+    b.waves.flat().forEach((k) => { const d = D.ENEMIES[k]; if (d && d.boss) { if (g.Living && g.Living.foeShots[K.artOf(k)]) setTimeout(() => g.Living.warm('lbust'), 900); window.Cut3D.warm(K.artOf(k)); window.Cut3D.warm(d.angryArt); if (g.Scene.has(d.angryArt)) g.Scene.load('who/' + d.angryArt); } });
     window.HD.warm(b.heroes.filter((x) => !x.out).map((x) => D.HEROES[x.i]));
     b.heroes.filter((x) => !x.out).forEach(addUnit); b.enemies.forEach(addUnit);
     say(o_.title, 'Shuffling your cards.');

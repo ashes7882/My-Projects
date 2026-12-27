@@ -52,7 +52,7 @@ button:focus-visible{outline:2px solid var(--gold1);outline-offset:2px}
 canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .room-in{position:absolute;left:50%;top:0;width:max(100cqw,83.4cqh);aspect-ratio:1/1.2;translate:-50% 0;transform-origin:50% 30%;animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:scale(1.005)}to{transform:scale(1.065)}}
 .room-in>*{position:absolute;inset:0;width:100%;height:100%}
-.room.tall .room-in{width:max(100cqw,52.7cqh);aspect-ratio:1/1.9;top:auto;bottom:0;transform-origin:50% 40%}
+.room.tall .room-in{width:max(100cqw,52.7cqh);aspect-ratio:1/1.9;top:auto;bottom:0;transform-origin:50% 40%}.strip .room.tall:has([src*=morning]) .room-in{bottom:auto;top:-42cqw}
 .room::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,#0000 55%,#05040899),linear-gradient(#0000 70%,#05040888)}
 
 /* title */
@@ -228,7 +228,7 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .stage.done>b{color:#ffe9c4;background:radial-gradient(circle at 40% 25%,#e2525a,#7d1722 55%,#3c0811)}.stage.done>b,.stage.open>b,.stage.boss>b{box-shadow:0 0 0 1.5px #2a0b08,0 0 0 4.5px var(--gold2),0 0 0 5.5px #ffe6a8,0 0 0 7px #000c,0 9px 18px #000b,inset 0 3px 6px #ffffff4d}
 .stage.boss>b{width:76px;height:76px;font-size:34px;color:var(--gold)}.stage.done.boss>b{color:#ffe9c4}
 .stage.open>b{color:#2a1604;background:radial-gradient(circle at 40% 25%,#fff8dc,#f0c263 50%,#a4701f)}.stage.open>b::before{content:"";position:absolute;inset:-26px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(#ffcf6b88 0 6deg,#0000 11deg 30deg);-webkit-mask:radial-gradient(#0000 38%,#000 40%,#0000 70%);mask:radial-gradient(#0000 38%,#000 40%,#0000 70%);animation:turn 16s linear infinite}.stage.open>b::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #ffe6a8;animation:ping 1.7s ease-out infinite}@keyframes ping{to{transform:scale(1.55);opacity:0}}
-.stage.next{opacity:.85}
+.stage.next{opacity:.85}.stage.next strong{white-space:normal;max-width:132px}.world.dawned>.veil{background:linear-gradient(#1a122a2e,#1a122a66)}.world.dawned .stage strong{text-shadow:0 1px 2px #1c0f24,0 0 7px #1c0f24,0 0 7px #1c0f24,0 0 14px #1c0f24}.title.dawned .logo small,.title.dawned .foot p{color:#fff8e6;text-shadow:0 1px 3px #1c0f24,0 0 10px #1c0f24,0 0 16px #1c0f24}
 .ink .stage.open>b{background:radial-gradient(circle at 40% 25%,#fff,#dcd8cc 50%,#8f8b80)}
 .stars{display:inline-flex;gap:3px;font-size:16px;color:#0009;filter:drop-shadow(0 1px 1px #000)}.stars .on{color:#ffd071;filter:drop-shadow(0 0 5px #ffae2e)}
 .bigstars{text-align:center;padding:6px 0}.bigstars .stars{font-size:58px;gap:12px}.bigstars i:nth-child(2){margin-top:-12px}.bigstars i.on{animation:popin .6s .25s cubic-bezier(.2,1.6,.4,1) both}.bigstars i.on:nth-child(2){animation-delay:.5s}.bigstars i.on:nth-child(3){animation-delay:.75s}
@@ -237,7 +237,7 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 
 /* dialogue */
 .talk{flex:1;display:flex;flex-direction:column;position:relative;cursor:pointer;min-height:0;outline:0}
-.set{position:absolute;inset:0;overflow:hidden}
+.set{position:absolute;inset:0;overflow:hidden;isolation:isolate}
 .who2{position:absolute;bottom:196px;filter:brightness(.38) saturate(.7);transition:filter .3s,transform .3s;transform:scale(.88);transform-origin:bottom;z-index:1}.who2.l{left:-9%}.who2.r{right:-9%}.who2.on{filter:drop-shadow(0 8px 16px #000a);transform:none;z-index:2}
 .who2.in .px{animation:slip .45s cubic-bezier(.2,.8,.3,1)}@keyframes slip{from{transform:translateX(-60px);opacity:0}}.who2.r.in .px{animation-name:slipr}@keyframes slipr{from{transform:translateX(60px);opacity:0}}
 .said{position:absolute;inset:auto 10px 14px;z-index:2;background:linear-gradient(#1c1628f2,#0d0a13fa);border:14px solid #0000;border-image:var(--inlay) 14;min-height:178px;padding:16px 10px 4px;display:flex;flex-direction:column;font:500 19px/1.42 Body,sans-serif;box-shadow:0 12px 40px #000}

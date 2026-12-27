@@ -30,8 +30,13 @@
   const ENEMIES = {
     fib: { name: 'Nightfox', type: 'sun', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Dark Coat', k: 'guard', v: 16 }, { name: 'Pounce', k: 'atk', v: 27 }], lore: 'A fox made of shadow. It hunts anything that shines.' },
     hush: { name: 'Hushwing', type: 'star', hp: 74, moves: [{ name: 'Swoop', k: 'atk', v: 24 }, { name: 'Blow Out', k: 'fray', v: 1 }, { name: 'Talons', k: 'atk', v: 29 }], lore: 'It makes no sound at all. You only notice when the lights go out.' },
+    lamp2: { name: 'The Lamplighter', type: 'sun', hp: 1, moves: [], lore: '' },
     cold: { name: 'Coldwick', type: 'moon', hp: 62, moves: [{ name: 'Snuff', k: 'atk', v: 25 }, { name: 'Polish', k: 'guard', v: 18 }, { name: 'Cold Flame', k: 'sweep', v: 15 }], lore: 'One of the Lamplighter\'s servants. It bows, it dusts, it fights. There is nobody inside.' },
     bail: { name: 'The Bailiff', type: 'star', hp: 200, elite: true, moves: [{ name: 'Collect', k: 'atk', v: 34 }, { name: 'Lock Up', k: 'guard', v: 36 }, { name: 'Final Notice', k: 'atk', v: 44 }, { name: 'Rattle', k: 'sweep', v: 20 }], lore: 'He comes when you cannot pay. He has a key for everybody.' },
+    lamp: { name: 'The Lamplighter', type: 'star', hp: 420, boss: true, size: 3.8, minion: 'cold', call: 'Boys!', half: 'Half a bottle left', angryArt: 'lamp2', angryType: 'sun', angryText: 'He drinks the sunlight',
+      moves: [{ name: 'Lamp-Pole', k: 'atk', v: 48 }, { name: 'Boys!', k: 'summon' }, { name: 'Gaslight', k: 'sweep', v: 30 }, { name: 'Tip of the Hat', k: 'guard', v: 40 }, { name: 'Lights Out', k: 'fray', v: 2 }],
+      enraged: [{ name: 'Wildfire', k: 'sweep', v: 37 }, { name: 'Paid in Full', k: 'atk', v: 62 }, { name: 'Lights Out', k: 'fray', v: 2 }, { name: 'Boys!', k: 'summon' }],
+      lore: 'He sold light to a city that had none, and wrote down everyone who could not pay. He has never once been in the dark.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };

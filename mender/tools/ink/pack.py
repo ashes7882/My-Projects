@@ -10,11 +10,11 @@ Image.Image.save=save
 def done(): [j.result() for j in jobs]; jobs.clear()
 r=W+'nim/anime/'; old=W+'nim/rig/'; m=REPO; d=m+'art3d/nim3/'
 c=np.asarray(Image.open(r+'coin-4.png').convert('RGB'),np.float32)/255; al=np.asarray(Image.open(r+'rig/coin.png').resize((c.shape[1],c.shape[0]),Image.LANCZOS),np.float32)[...,3]/255; C=Image.fromarray((np.dstack([c,np.clip((al-0.3)/0.4,0,1)])*255).astype(np.uint8)); b=C.getbbox(); C=C.crop(b); C.resize((120,int(120*C.height/C.width))).save(r+'rig/gold0.png'); C.rotate(70,expand=True,resample=Image.BICUBIC).resize((120,120)).save(r+'rig/gold1.png')
-new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb','lbody','lhead','cold','bail','baila','bailk']; keep=[]
+new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb','lbody','lhead','cold','bail','baila','bailk','lbust','lbusth']; keep=[]
 def fit(src,dst,k): # the brush pictures are drawn bigger than the game needs
     a=Image.open(r+'rig/%s.png'%src); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(r+'rig/%s.png'%dst); [Image.open(r+'rig/%s%s.png'%(src,m_)).save(r+'rig/%s%s.png'%(dst,m_)) for m_ in('-map','-bone')]
-for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55),('l-body','lbody',0.62),('l-head','lhead',0.62),('w-body','cold',0.6),('b-bailb','bail',0.62),('b-baila','baila',0.62),('b-bailk','bailk',0.62)): fit(a_,b_,k)
-[os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb','lhead','baila','bailk') for m_ in('-map','-bone')]
+for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55),('l-body','lbody',0.62),('l-head','lhead',0.62),('w-body','cold',0.6),('b-bailb','bail',0.62),('b-baila','baila',0.62),('b-bailk','bailk',0.62),('z-lampb','lbust',0.72),('z-lamph','lbusth',0.72)): fit(a_,b_,k)
+[os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb','lhead','baila','bailk','lbusth') for m_ in('-map','-bone')]
 for n in('hwa','hwb','baila','bailk'): # a layer that rides on another keeps only the part with ink on it
     a=Image.open(r+'rig/%s.png'%n).convert('RGBA'); x0,y0,x1,y1=a.getchannel('A').point(lambda v:255*(v>2)).getbbox(); x0,y0,x1,y1=max(0,x0-4),max(0,y0-4),min(a.width,x1+4),min(a.height,y1+4); a.crop((x0,y0,x1,y1)).save(r+'rig/%s.png'%n); print('box',n,[x0,y0,x1-x0,y1-y0])
 Image.open(r+'soot-jar.png').resize((131,231),Image.LANCZOS).save(r+'rig/sjar.png')
@@ -39,4 +39,9 @@ still('lampa.png',0.38,['l-body'],'lamp'); w=Image.open(r+'rig/w-body.png').conv
 a=Image.open(r+'rig/b-baila.png').convert('RGBA'); [a.alpha_composite(Image.open(r+'rig/b-bail%s.png'%c_).convert('RGBA')) for c_ in 'bk']; a.resize((round(a.width*0.55),round(a.height*0.55)),Image.LANCZOS).save(m+'art3d/who/bail.webp',quality=88,method=6)
 a=Image.open(r+'vault-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/vault.webp',quality=86,method=6)
 a=Image.open(r+'gallery-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/gallery.webp',quality=86,method=6)
+done()
+# stage 5: the emptied hall, the first morning, and the city cut out of its sky, by night and by day
+Image.open(r+'gallery2-ink.png').convert('RGB').resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/gallery2.webp',quality=86,method=6)
+Image.open(r+'hockday-ink.png').convert('RGB').resize((1200,2280),Image.LANCZOS).save(m+'art3d/room/morning.webp',quality=86,method=6)
+for n,a in(('citynight',Image.open(m+'art3d/room/hock.webp').convert('RGB')),('cityday',Image.open(r+'hockday-ink.png').convert('RGB').resize((1200,2280),Image.LANCZOS))): a.putalpha(Image.open(r+'hockday-solid.png').convert('L').resize((1200,2280),Image.LANCZOS)); a.save(m+'art3d/room/%s.webp'%n,quality=84,method=6)
 done()
