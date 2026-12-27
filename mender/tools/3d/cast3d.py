@@ -128,6 +128,7 @@ exec(open(os.path.join(HERE, 'cast_folk.py')).read()) if os.path.exists(os.path.
 if who in ('fibfox', 'whopbeast'): exec(open(os.path.join(HERE, 'cast_beast.py')).read())
 if who[:4] == 'soot': exec(open(os.path.join(HERE, 'cast_cub.py')).read())
 if who[:4] == 'lamp': exec(open(os.path.join(HERE, 'cast_lamp.py')).read())
+if who == 'wick': exec(open(os.path.join(HERE, 'cast_wick.py')).read())
 if who == 'hush': exec(open(os.path.join(HERE, 'cast_owl.py')).read())
 
 # ---------- frame it and render, feet at the bottom ----------

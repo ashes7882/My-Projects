@@ -1,24 +1,31 @@
-import os; W=os.environ.get('WORK','work').rstrip('/')+'/'
+import os; W=os.environ.get('WORK','work').rstrip('/')+'/'; REPO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'
 # The Lamplighter in ink: clothes, brass, wax and glass from 3D shapes, in flat tones with brush lines, hatching and painted fire. suit.py <lampa|lampb|lampc>
 import sys, json, math, subprocess, numpy as np, cv2, OpenEXR
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, maximum_filter, label
-S=W; name=sys.argv[1]; V=name[-1]; rs=np.random.default_rng(5); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); PAD=210
+S=W; name=sys.argv[1]; LAY=sys.argv[2] if len(sys.argv)>2 else ''; OUT=sys.argv[3] if len(sys.argv)>3 else ''; LIVE=bool(OUT); V='w' if name=='wick' else name[-1]; rs=np.random.default_rng(5); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); PAD=210 if not LIVE else 60
 P={}
-for q in OpenEXR.File(S+'b3d/lines/%s.exr'%name).parts:
-    for k,c in q.channels.items(): P[k.replace('ViewLayer.','')]=np.asarray(c.pixels,np.float32)
-J=json.load(open(S+'b3d/lines/%s.exr.json'%name)); MT=json.load(open(S+'b3d/lines/%s.exr.cub.json'%name)); al=P['Combined'][...,3]; ys,xs=np.nonzero(al>0.1); hh,ww=al.shape; y0,y1,x0,x1=max(0,ys.min()-PAD),min(hh,ys.max()+70),max(0,xs.min()-PAD),min(ww,xs.max()+PAD); P={k:v[y0:y1,x0:x1] for k,v in P.items()}
+def load(p):
+    P={}
+    for q in OpenEXR.File(p).parts:
+        for k,c in q.channels.items(): P[k.replace('ViewLayer.','')]=np.asarray(c.pixels,np.float32)
+    return P
+P=load(S+'b3d/lines/%s.exr'%name)
+J=json.load(open(S+'b3d/lines/%s.exr.json'%name)); MT=json.load(open(S+'b3d/lines/%s.exr.cub.json'%name)); al=P['Combined'][...,3]; ys,xs=np.nonzero(al>0.1); hh,ww=al.shape; y0,y1,x0,x1=max(0,ys.min()-PAD),min(hh,ys.max()+70),max(0,xs.min()-PAD),min(ww,xs.max()+PAD); P={k:v[y0:y1,x0:x1] for k,v in P.items()}; P0=P
+if LAY: P={k:v[y0:y1,x0:x1] for k,v in load(S+'b3d/lines/%s%s.exr'%(name,LAY)).items()}
 N=np.stack([P['Normal.'+c] for c in 'XYZ'],-1); X=np.stack([P['Position.'+c] for c in 'XYZ'],-1)*100; Z=P['Depth.Z']; M=np.round(P['Material Index.X']).astype(int); O=np.round(P['Object Index.X']).astype(int); solid=P['Combined'][...,3]>0.5; H,W=Z.shape; mats={v[0]:int(k) for k,v in J['mats'].items() if v[1]}; is_=lambda m:(M==mats[m]) if m in mats else np.zeros((H,W),bool); lampm=is_([k for k in mats if k.startswith('em')][0]) if any(k.startswith('em') for k in mats) else np.zeros((H,W),bool)
 oname={int(k):v.split('.')[0] for k,v in J['objs'].items()}; obj=lambda n:np.isin(O,[k for k,v in oname.items() if v==n])
-d=np.array(J['d']); R=np.array((-d[1],d[0],0)); R/=np.linalg.norm(R); U_=np.cross(d,R); U_*=np.sign(U_[2])/np.linalg.norm(U_); yy,xx=np.nonzero(solid); pk=rs.choice(len(yy),4000); A_=[]; b_=[]
-for i in pk: q=X[yy[i],xx[i]]; u,v=xx[i],yy[i]; A_+=[[*q,1,0,0,0,0,*(-u*q)],[0,0,0,0,*q,1,*(-v*q)]]; b_+=[u,v]
+d=np.array(J['d']); R=np.array((-d[1],d[0],0)); R/=np.linalg.norm(R); U_=np.cross(d,R); U_*=np.sign(U_[2])/np.linalg.norm(U_); X0=np.stack([P0['Position.'+c] for c in 'XYZ'],-1)*100; yy,xx=np.nonzero(P0['Combined'][...,3]>0.5); pk=rs.choice(len(yy),4000); A_=[]; b_=[]
+for i in pk: q=X0[yy[i],xx[i]]; u,v=xx[i],yy[i]; A_+=[[*q,1,0,0,0,0,*(-u*q)],[0,0,0,0,*q,1,*(-v*q)]]; b_+=[u,v]
 c_=np.linalg.lstsq(np.array(A_),np.array(b_),rcond=None)[0]
 def pr(p): p=np.asarray(p,float); w=p@c_[8:11]+1; return np.stack([(p@c_[0:3]+c_[3])/w,(p@c_[4:7]+c_[7])/w],-1)
 px=np.linalg.norm(pr(R*20+np.array((0,0,100)))-pr(np.array((0,0,100.))))/20; INK=np.array((9,6,16))/255.
 PALS={'a':dict(coat=((15,17,36),(36,44,84),(74,90,150)),lin=((72,10,22),(134,22,36),(196,52,50)),vest=((66,30,14),(140,66,24),(206,120,46)),trs=((18,18,32),(42,44,72),(82,88,132)),blk=((10,9,16),(26,25,40),(74,78,116)),wht=((120,112,140),(206,196,200),(255,248,236)),glove=((120,112,140),(210,202,206),(255,250,240))),
  'b':dict(coat=((150,128,156),(240,228,216),(255,253,244)),lin=((20,14,44),(40,30,88),(70,56,142)),vest=((26,18,34),(52,38,66),(92,72,112)),trs=((128,110,140),(218,204,202),(252,244,232)),blk=((18,12,24),(40,28,48),(88,70,104)),wht=((130,114,140),(222,210,206),(255,250,238)),glove=((26,18,34),(56,42,70),(104,84,124))),
- 'c':dict(coat=((44,12,52),(94,28,98),(152,58,144)),lin=((44,12,52),(94,28,98),(152,58,144)),vest=((60,20,20),(120,44,30),(180,90,50)),trs=((20,16,30),(40,34,58),(70,64,100)),blk=((12,8,14),(28,20,30),(64,54,74)),wht=((150,130,140),(226,214,206),(255,250,240)),glove=((150,130,140),(226,214,206),(255,250,240)))}[V]
+ 'c':dict(coat=((44,12,52),(94,28,98),(152,58,144)),lin=((44,12,52),(94,28,98),(152,58,144)),vest=((60,20,20),(120,44,30),(180,90,50)),trs=((20,16,30),(40,34,58),(70,64,100)),blk=((12,8,14),(28,20,30),(64,54,74)),wht=((150,130,140),(226,214,206),(255,250,240)),glove=((150,130,140),(226,214,206),(255,250,240))),
+ 'w':dict(blk=((12,16,36),(30,42,82),(72,98,160)),wht=((96,112,150),(186,204,228),(244,250,255)))}[V]
 PALS.update(mask=((176,96,20),(240,176,52),(255,236,150)),ruby=((90,8,20),(190,24,40),(255,120,110)),gld=((96,48,14),(206,130,32),(255,222,120)),glass=((40,22,14),(96,52,18),(180,110,40)),pale=((150,134,160),(226,216,220),(255,252,244)),wax=((168,104,58),(234,192,128),(255,240,196)))
+if V=='w': PALS['gld']=((26,34,62),(88,112,158),(206,228,252))
 key=-0.55*R+0.70*U_+0.50*d; key/=np.linalg.norm(key); sh=N@key; sh=sh+0.05*G(rs.normal(size=(H,W)).astype(np.float32),(16,5))*28; edge=1-np.clip(N@d,0,1); left=-(N@R); up=N@U_
 C=np.zeros((H,W,3),np.float32); a=solid.astype(np.float32); T1,T2={'gld':(0.10,0.80),'wax':(0.22,0.70)},0
 for m,pal in PALS.items():
@@ -70,8 +77,9 @@ def flame(p,h,w,lean=0.0,seed=0): # a painted flame: ink, orange, yellow, white
     over(INK,G(maximum_filter(poly2(shape(1.0)),max(3,int(px*0.7)|1)),0.8)); over((0.95,0.42,0.08),poly2(shape(1.0))); over((1.0,0.74,0.20),poly2(shape(0.74,h*0.05))); over((1.0,0.97,0.78),poly2(shape(0.42,h*0.09)))
 halo=np.zeros((H,W,3),np.float32); lite=np.zeros((H,W,3),np.float32)
 def glow(p,r,k=1.0,c=(1,0.58,0.16)): global halo,lite; q=np.hypot(XX-p[0],Y-p[1])/px; halo+=np.exp(-(q/r)**2)[...,None]*np.array(c)*k*0.75; lite+=np.exp(-(q/(r*0.8))**2)[...,None]*np.array((0.46,0.22,0.05))*k
-if V=='a': # a face made of fire, behind glass
-    F=MT['face']; o=np.array(F['o']); ez=(np.array(F['z'])-o); c3=o+ez*15.2; c=pr(c3); upv=pr(c3+ez*5)-pr(c3-ez*5); upv/=np.linalg.norm(upv); rt=np.array((-upv[1],upv[0])); gm=is_('glass')&obj('lglass'); u=((XX-c[0])*rt[0]+(Y-c[1])*rt[1])/px; v=((XX-c[0])*upv[0]+(Y-c[1])*upv[1])/px; gr=np.clip((v+13)/28,0,1)[...,None]; ms=G(gm.astype(np.float32),0.7); bg_=np.array((0.62,0.20,0.05))*(1-gr)+np.array((0.16,0.05,0.09))*gr; over(bg_,ms)
+if LIVE and V in 'aw': gm=is_('glass')&(obj('hdglass')|obj('wglass')); C[gm]=0; a=a*(1-G(maximum_filter(gm.astype(np.float32),1),0.5)*(gm))
+if V=='a' and not LIVE: # a face made of fire, behind glass
+    F=MT['face']; o=np.array(F['o']); ez=(np.array(F['z'])-o); c3=o+ez*15.2; c=pr(c3); upv=pr(c3+ez*5)-pr(c3-ez*5); upv/=np.linalg.norm(upv); rt=np.array((-upv[1],upv[0])); gm=is_('glass')&obj('hdglass'); u=((XX-c[0])*rt[0]+(Y-c[1])*rt[1])/px; v=((XX-c[0])*upv[0]+(Y-c[1])*upv[1])/px; gr=np.clip((v+13)/28,0,1)[...,None]; ms=G(gm.astype(np.float32),0.7); bg_=np.array((0.62,0.20,0.05))*(1-gr)+np.array((0.16,0.05,0.09))*gr; over(bg_,ms)
     pt=lambda q:np.array([c+rt*(a_-1.0)*px*1.16+upv*(b_+0.6)*px*1.22 for a_,b_ in q]); from scipy.interpolate import splprep,splev
     def blob(L): tck,_=splprep(np.r_[np.array(L,float),np.array(L[:1],float)].T,s=0,per=True); return pt(np.array(splev(np.linspace(0,1,160),tck)).T)
     fl=[(0.5,-12.2),(-6.0,-11.2),(-9.6,-6),(-10.2,0.5),(-8.6,5),(-8.8,9.2),(-5.4,6.8),(-3.8,10.4),(-2.6,14.8),(0.6,11.2),(2.4,8.2),(4.6,12.6),(6.4,7.2),(9.0,8.4),(9.4,3),(10.4,-1),(9.6,-7),(6.6,-11.2)]; f1=poly2(blob(fl))*ms; over((0.96,0.45,0.08),f1); over((1.0,0.70,0.18),poly2(blob([(a_*0.80,b_*0.80-1.4) for a_,b_ in fl]))*ms); over((1.0,0.90,0.52),poly2(blob([(a_*0.52+0.4,b_*0.46-5.6) for a_,b_ in fl]))*ms*0.9)
@@ -96,21 +104,31 @@ if V=='b':
         c=pr(p); ix,iy=int(c[0]),int(c[1])
         if 0<=ix<W and 0<=iy<H and lampm[iy,ix]: over((1.0,0.97,0.80),np.clip((px*1.35-np.hypot(XX-c[0],(Y-c[1])*0.8))/1.5,0,1)*vis); glow(c,7,0.42)
 if V=='c': gm=lampm&(Y<pr((0,0,160))[1]+px*6)&(Y>0); jw=gm&obj('Sphere')
-for i,(p,h_,w_) in enumerate(MT.get('flames',[])):
+for i,(p,h_,w_) in enumerate([] if LIVE else MT.get('flames',[])):
     c=pr(p); iy,ix=int(np.clip(c[1],0,H-1)),int(np.clip(c[0],0,W-1)); dep=float(np.linalg.norm(0)); 
     q=np.array(p); behind=(i>0 or V=='c') and solid[iy,ix] and (X[iy,ix]-q)@d>4.0
     if behind: continue
     flame(c,h_*px*0.82,w_*px*0.62*1.15,0.08,i); glow(c-np.array((0,h_*px*0.4)),max(7,h_*1.25),0.62 if h_>10 else 0.36)
-if 'vial' in MT: # bottled daylight
+if 'vial' in MT and (is_('glass')&obj('vial')).any(): # bottled daylight
     a_,b2=pr(MT['vial'][0]),pr(MT['vial'][1]); vm=G((is_('glass')&obj('vial')).astype(np.float32),0.7); t=np.clip((Y-b2[1])/(a_[1]-b2[1]),0,1)[...,None]; over(np.array((1.0,0.93,0.62))*(1-t)+np.array((1.0,0.72,0.18))*t,vm); c=(a_+b2)/2; over((1,1,0.95),np.clip((px*2.3-np.hypot(XX-c[0],(Y-c[1]-px)*0.7))/3,0,1)*vm); over((1,1,1),np.clip((px*0.45-np.abs(XX-c[0]+px*2.4))/1.5,0,1)*vm*(Y>c[1]-3*px)); glow(c,17,0.9,(1,0.78,0.30))
-    for i in range(10): an=2*math.pi*i/10; q0,q1=c+np.array((math.cos(an),math.sin(an)))*px*7.0,c+np.array((math.cos(an),math.sin(an)))*px*(11.5 if i%2 else 9.4); m_=poly2([q0+np.array((-math.sin(an),math.cos(an)))*px*0.42,q1,q0-np.array((-math.sin(an),math.cos(an)))*px*0.42]); over((1.0,0.86,0.42),m_*(1-solid))
+    for i in range(10): an=2*math.pi*i/10; q0,q1=c+np.array((math.cos(an),math.sin(an)))*px*7.0,c+np.array((math.cos(an),math.sin(an)))*px*(11.5 if i%2 else 9.4); LIVE or over((0,0,0),X[...,0]*0); m_=(0 if LIVE else 1)*poly2([q0+np.array((-math.sin(an),math.cos(an)))*px*0.42,q1,q0-np.array((-math.sin(an),math.cos(an)))*px*0.42]); over((1.0,0.86,0.42),m_*(1-solid))
 if 'spark' in MT: # a stolen spark
     c=pr(MT['spark']); glow(c,16,0.9,(1,0.78,0.30)); q=np.hypot(XX-c[0],Y-c[1])/px
     for i in range(10): an=2*math.pi*i/10; v=np.array((math.cos(an),math.sin(an))); n_=np.array((-v[1],v[0])); m_=poly2([c+v*px*4.6+n_*px*0.7,c+v*px*(9.6 if i%2 else 7.4),c+v*px*4.6-n_*px*0.7]); over(INK,maximum_filter(m_,3)*0.0); over((1.0,0.84,0.36),m_)
     over(INK,np.clip((4.7-q)*px/1.2,0,1)); over((1.0,0.72,0.18),np.clip((4.1-q)*px/1.2,0,1)); over((1.0,0.97,0.78),np.clip((2.7-q)*px/1.2,0,1))
-if 'smoke' in MT and V!='b': # a curl of smoke
+if 'smoke' in MT and V!='b' and not LIVE: # a curl of smoke
     c=pr(MT['smoke']); t=np.linspace(0,1,40); s_=1 if V=='a' else 0.8; P2=np.c_[c[0]+np.sin(t*7.5)*px*(1.0+4.2*t)*s_,c[1]-t*px*17*s_]; stroke(P2,px*2.5,INK); stroke(P2,px*1.5,(0.46,0.44,0.62))
 lite=np.minimum(lite,0.55); C=1-(1-C)*(1-np.clip(lite,0,0.8)*(1-0.6*(C.mean(-1,keepdims=True)>0.8))); a=np.clip(a,0,1)
 # the line-art enlarger cleans the pen lines
 gr=0.80; F=C*a[...,None]+gr*(1-a[...,None]); t1,t2=S+'nim/anime/%s-1.png'%name,S+'nim/anime/%s-2.png'%name; Image.fromarray((F.clip(0,1)*255).astype(np.uint8)).resize((W//2,H//2),Image.LANCZOS).save(t1); subprocess.run([S+'nim/up/bin/python',S+'nim/enlarge.py',t1,t2],check=True,stdout=subprocess.DEVNULL); B=np.asarray(Image.open(t2).resize((W,H),Image.LANCZOS),np.float32)/255; F=np.clip((B-gr*(1-a[...,None]))/np.maximum(a[...,None],0.25),0,1); F=np.where((a>0.98)[...,None],B,F)
+if LIVE:
+    Image.fromarray((np.dstack([F,a]).clip(0,1)*255).astype(np.uint8)).save(S+'nim/anime/rig/%s.png'%OUT); from scipy.ndimage import distance_transform_edt as edt2; idx=edt2(~solid,return_distances=False,return_indices=True); z_=X[...,2]; z0=np.zeros((H,W),np.float32); y_=X[...,1]; coat=z0.copy(); limb=z0.copy(); L=lambda p:[round(float(v),1) for v in pr(p)]
+    if V=='a':
+        p0,p1=np.array(MT['pole'][0]),np.array(MT['pole'][1]); u=p1-p0; u/=np.linalg.norm(u); w_=X-p0; dist=np.linalg.norm(w_-(w_@u)[...,None]*u,axis=-1); tail=(is_('coat')|is_('lin')|(is_('gld')&(dist>4.5)))&(z_<96); coat=np.where(tail,sm(96,22,z_),0); limb=np.where((z_>92)&(y_>19),sm(20,30,y_),0)
+    else:
+        p0,p1=np.array(MT['wand'][0]),np.array(MT['wand'][1]); u=p1-p0; u/=np.linalg.norm(u); w_=X-p0; dist=np.linalg.norm(w_-(w_@u)[...,None]*u,axis=-1); limb=np.where((y_<-19)|((dist<8)&(z_>40)&(y_<-12))|(dist<2.6),1.0,0); limb=np.maximum(limb,np.where((y_<-11.5)&(z_>21)&(z_<34),sm(-12,-20,y_),0))
+    f_=lambda q,b:Image.fromarray((np.clip(G(q[idx[0],idx[1]].astype(np.float32),b),0,1)*255).astype(np.uint8)).resize((W//4,H//4),Image.BILINEAR); Image.merge('RGB',[f_(z0,1),f_(coat,7),f_(z0,1)]).save(S+'nim/anime/rig/%s-map.png'%OUT); Image.merge('RGB',[f_(z0,1),f_(limb,5),f_(z0,1)]).save(S+'nim/anime/rig/%s-bone.png'%OUT)
+    info=dict(w=W,h=H,px=round(float(px),2),neck=L(MT['neck']),arm=L(MT['arm']),pane=[L(p) for p in MT['pane']],face=L(np.array(MT['face']['o'])+(np.array(MT['face']['z'])-np.array(MT['face']['o']))*15),up=L(np.array(MT['face']['o'])+(np.array(MT['face']['z'])-np.array(MT['face']['o']))*25),foot=L((0,0,0)))
+    if V=='a': info.update(flame=L(MT['flames'][0][0]),vial=L((np.array(MT['vial'][0])+np.array(MT['vial'][1]))/2),smoke=L(MT['smoke']))
+    json.dump(info,open(S+'nim/anime/rig/%s.json'%OUT,'w')); print(OUT,info); sys.exit()
 Image.fromarray((np.dstack([F,a]).clip(0,1)*255).astype(np.uint8)).save(S+'nim/anime/%s.png'%name); ef=np.minimum.reduce([XX,W-1-XX,Y,H-1-Y])/(PAD*0.9); hm=np.clip(halo.max(-1),0,1)*sm(0,1,ef); Image.fromarray((np.dstack([halo/np.maximum(hm,1e-3)[...,None],hm*0.75]).clip(0,1)*255).astype(np.uint8)).save(S+'nim/anime/%s-glow.png'%name); json.dump(dict(w=W,h=H,px=float(px),foot=float(pr((0,0,0))[1]),cx=float(pr((0,0,60))[0])),open(S+'nim/anime/%s.json'%name,'w')); print(name,(W,H),'px/cm',round(px,2))

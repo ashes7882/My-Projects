@@ -130,6 +130,40 @@ elif place == 'loft': # Nim's home: the room behind the big clock
     for p, k in (((3.72, -0.7, 1.04), 0), ((-3.8, -0.7, 0.6), 4), ((3.6, -1.35, 0.5), 1), ((2.9, 7.6, 0.6), 2), ((-2.6, 7.7, 0.55), 0), ((-2.7, 0.2, 0.0), 0), ((2.35, 0.7, 0.0), 4), ((-2.9, 4.9, 0.0), 0), ((2.3, 5.4, 0.0), 3), ((-2.3, -2.6, 0), 0), ((2.75, -2.5, 0), 4)): jar(p, U(1.0, 1.35), k, 12)
     box('rug', (3.0, 4.4, 0.03), cloth('rug', (0.2, 0.035, 0.05), (0.3, 0.06, 0.07)), T((0, 1.6, 0.012))); [box('rg', (2.7, 0.12, 0.035), cloth('rg%d' % k, (0.4, 0.22, 0.05), (0.55, 0.32, 0.08)), T((0, -0.35 + k * 3.9, 0.014))) for k in (0, 1)]
     area((0, 8.9, CZ), (0, 0, 0.4), 620, 3.4, (1, 0.66, 0.30)); area((0, -8, 5.5), (0, 2, 1), 110, 4, (0.45, 0.58, 1.0)); area((0, 0, 7.0), (0, 1, 0), 60, 3, (0.5, 0.6, 1.0)); fog(0.012, (1.0, 0.92, 0.8), (12, 24, 12), (0, 2, 4)); cam, look, lens, expo, ambient = (0, -7.4, 2.7), (0, 3, 1.75), 27, 0.75, (0.012, 0.018, 0.035)
+elif place == 'gallery': # the Lamplighter's house: a hall with four hundred lamps, and one that is far too bright
+    DK = wood((0.05, 0.024, 0.015)); BZ = Mat('bronze').set(Base_Color=(0.5, 0.27, 0.08, 1), Metallic=0.6, Roughness=0.4).m; MB, MW = stone('mblk', (0.03, 0.03, 0.045), var=0.2), stone('mwht', (0.42, 0.39, 0.36), var=0.15); CU, CU2 = cloth('cur', (0.24, 0.02, 0.035), (0.4, 0.05, 0.06)), cloth('crp', (0.22, 0.02, 0.035), (0.34, 0.045, 0.055)); PLW = Mat('panel').set(Base_Color=(0.075, 0.055, 0.075, 1), Roughness=0.8).m
+    for i in range(13): # a chequered marble floor
+        for j in range(24): x, y = -4.55 + i * 0.76, -8.4 + j * 0.76; box('fl', (0.745, 0.745, 0.1), MB if (i + j) % 2 else MW, T((x, y, -0.05)))
+    box('crp', (1.9, 17.0, 0.03), CU2, T((0, 0.4, 0.012))); [box('cg', (0.10, 17.0, 0.036), BZ, T((s * 0.84, 0.4, 0.014))) for s in (-1, 1)]
+    for s in (-1, 1): # the shelves
+        box('wl', (0.1, 18, 7.2), PLW, T((s * 4.75, 0.6, 3.6)))
+        for q, z in enumerate((0.35, 1.12, 1.89, 2.66, 3.43, 4.20, 4.97)):
+            box('sh', (0.62, 17.4, 0.06), DK, T((s * 4.42, 0.4, z))); box('sl', (0.05, 17.4, 0.05), BZ, T((s * 4.10, 0.4, z + 0.02)))
+            for k in range(29): y = -7.6 + k * 0.58 + U(-0.06, 0.06); jar((s * (4.36 + U(-0.06, 0.06)), y, z + 0.03), U(1.55, 2.05), (0, 4, 0, 1, 4, 0, 2, 4, 3)[int(rng.integers(9))], 9 if (k * 3 + q * 5) % 23 == 0 else 0)
+        for y in (-6.4, -3.4, -0.4, 2.6, 5.6, 8.4): box('up', (0.34, 0.22, 6.2), DK, T((s * 4.2, y, 3.1))); box('uc', (0.44, 0.34, 0.16), BZ, T((s * 4.2, y, 5.55))); box('ub', (0.44, 0.34, 0.24), BZ, T((s * 4.2, y, 0.12)))
+        box('cor', (0.6, 17.6, 0.4), DK, T((s * 4.4, 0.4, 5.95))); box('cog', (0.1, 17.6, 0.1), BZ, T((s * 4.08, 0.4, 5.85)))
+        box('rail', (0.06, 17.4, 0.06), BZ, T((s * 3.98, 0.4, 4.45)))
+    for dx in (-0.21, 0.21): tube('ld', [(3.05, -1.2 + dx, 0), (3.97, -1.2 + dx, 4.5)], 0.045, DK, 8) # a ladder on a rail
+    for q in range(11): t = (q + 0.7) / 11.4; tube('lr', [(3.05 + 0.92 * t, -1.41, 4.5 * t), (3.05 + 0.92 * t, -0.99, 4.5 * t)], 0.03, DK, 8)
+    wall(-4.8, 4.8, 0, 7.2, T((0, 9.2, 0)), 0.9, 0.45, hole=opening(1.95, 3.2)); arch(0, 3.2, 1.95, T((0, 9.05, 0)), 19, 0.36, 0.5, mat=MW); [pillar(s * 2.75, 8.6, 5.6, 0.27, MW) for s in (-1, 1)]
+    # the lamp in the alcove, behind its curtains
+    box('bk', (4.4, 0.1, 5.6), PLW, T((0, 11.2, 2.8))); lathe('bigb', [(0, 0), (1.0, 0), (1.05, 0.12), (0.5, 0.3), (0.34, 0.9), (0.6, 1.15), (0.95, 1.25), (0.98, 1.4), (0, 1.4)], BZ, 64, T((0, 10.2, 0))); lathe('bigl', [(0, 1.38), (0.86, 1.4), (1.16, 2.1), (1.12, 2.8), (0.7, 3.45), (0, 3.6)], emit('clk', (1, 0.78, 0.40), 4.2), 64, T((0, 10.2, 0))); [tube('cage', [(0.92 * math.cos(a), 10.2 + 0.92 * math.sin(a), 1.4), (1.22 * math.cos(a), 10.2 + 1.22 * math.sin(a), 2.1), (1.18 * math.cos(a), 10.2 + 1.18 * math.sin(a), 2.8), (0.74 * math.cos(a), 10.2 + 0.74 * math.sin(a), 3.5), (0.1 * math.cos(a), 10.2 + 0.1 * math.sin(a), 3.8)], 0.045, BZ, 8) for a in np.linspace(0.26, 6.54, 13)[:-1]]; lathe('crn', [(0, 3.55), (0.62, 3.55), (0.4, 3.9), (0.12, 4.1), (0.2, 4.3), (0, 4.45)], BZ, 48, T((0, 10.2, 0)))
+    for s in (-1, 1): # curtains, drawn back in folds and tied
+        nu, nv = 46, 40; v = []
+        for j in range(nv + 1):
+            t = j / nv; w = 1.25 - 0.78 * math.exp(-((t - 0.62) / 0.24) ** 2) - 0.12 * t; z = 5.0 - 4.95 * t
+            for i in range(nu + 1): u = i / nu; v.append((s * (2.08 - u * w), 9.42 + 0.10 * math.sin(u * 31 + t * 1.5) * (0.6 + 0.4 * w), z))
+        o = mesh('curt', v, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], CU, sub=0); o.modifiers.new('t', 'SOLIDIFY').thickness = 0.03; tube('tie', [(s * 2.12, 9.25, 1.9), (s * 1.85, 9.2, 1.95), (s * 1.60, 9.28, 2.05)], 0.06, BZ, 10)
+    tube('rod', [(-2.2, 9.35, 5.05), (2.2, 9.35, 5.05)], 0.06, BZ, 10)
+    for R_, z, n_ in ((1.55, 5.05, 12), (0.95, 5.55, 8)): # a chandelier
+        tube('ch', [(R_ * math.cos(a), 2.2 + R_ * math.sin(a), z) for a in np.linspace(0, 6.283, 61)[:-1]], 0.055, BZ, 10, close=True); [jar((R_ * math.cos(a), 2.2 + R_ * math.sin(a), z + 0.05), 1.25, 0 if k % 3 else 4, 16 if k % 4 == 0 else 0) for k, a in enumerate(np.linspace(0, 6.283, n_ + 1)[:-1])]; [tube('cw', [(R_ * math.cos(a), 2.2 + R_ * math.sin(a), z), (0, 2.2, 6.9)], 0.02, BZ, 6) for a in np.linspace(0, 6.283, 5)[:-1]]
+    tube('cc', [(0, 2.2, 6.7), (0, 2.2, 7.6)], 0.04, BZ, 8)
+    for i in range(9): y = -7.8 + i * 2.1; box('bm', (9.6, 0.3, 0.34), DK, T((0, y, 6.55)))
+    for x in (-3.2, -1.1, 1.1, 3.2): box('bl', (0.24, 17.6, 0.26), DK, T((x, 0.6, 6.62)))
+    box('cl', (9.8, 18, 0.08), PLW, T((0, 0.6, 6.82)))
+    for s, y in ((-1, -2.0), (1, 3.4), (-1, 5.2)): # glass cases with the dearest lights in them
+        box('cs', (0.85, 0.85, 0.9), DK, T((s * 2.55, y, 0.45))); box('ct', (0.95, 0.95, 0.07), BZ, T((s * 2.55, y, 0.93))); jar((s * 2.55, y, 0.97), 2.7, 0 if y < 4 else 4, 40); [tube('ce', [(s * 2.55 + dx, y + dy, 0.95), (s * 2.55 + dx, y + dy, 1.95)], 0.02, BZ, 6) for dx in (-0.4, 0.4) for dy in (-0.4, 0.4)]; [tube('cf', [(s * 2.55 - 0.4, y + d_, 1.95), (s * 2.55 + 0.4, y + d_, 1.95)], 0.02, BZ, 6) for d_ in (-0.4, 0.4)]; [tube('cf', [(s * 2.55 + d_, y - 0.4, 1.95), (s * 2.55 + d_, y + 0.4, 1.95)], 0.02, BZ, 6) for d_ in (-0.4, 0.4)]
+    [area((s * 3.4, 0.5, 2.8), (-s * 1.5, 0.5, 0), 210, 6, (1, 0.62, 0.28), 3.5) for s in (-1, 1)]; area((0, 9.0, 2.6), (0, -2, 0.6), 520, 2.2, (1, 0.74, 0.38)); area((0, 2.2, 5.0), (0, 2, 0), 120, 1.6, (1, 0.7, 0.36)); area((0, -8, 5.5), (0, 2, 1), 130, 4, (0.5, 0.58, 1.0)); fog(0.012, (1.0, 0.92, 0.8), (12, 26, 12), (0, 2, 4)); cam, look, lens, expo, ambient = (0, -7.4, 2.6), (0, 3, 1.95), 27, 0.55, (0.014, 0.016, 0.032)
 else: # hock: the whole hill, the clock, and a dawn that is only a line
     hill = lambda x, y: 17 * math.exp(-((x / 9.5) ** 2 + ((y - 38) / 11.5) ** 2)) - 1.5; gz = lambda X, Y: 17 * np.exp(-((X / 9.5) ** 2 + ((Y - 38) / 11.5) ** 2)) - 1.9 + 0.15 * fbm(X * 0.4, Y * 0.4, 4); terrain(-90, 90, 2, 110, gz, stone('ground', (0.03, 0.032, 0.04), moss=0.4), 200); proto = []
     for q in range(6): # a few whole houses, reused
