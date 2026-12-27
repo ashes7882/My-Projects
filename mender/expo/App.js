@@ -15,7 +15,7 @@ import pieces from './assets/game-text';
 
 const SHELF = 'game:'; // where the second copy of the save lives
 const droid = Platform.OS === 'android';
-const PATIENCE = 12000; // how long one way of opening the game may take before the next is tried
+const PATIENCE = 20000; // how long one way of opening the game may take before the next is tried
 const info = {
   about: `${Device.manufacturer ?? ''} ${Device.modelName ?? 'phone'}, ${Device.osName ?? Platform.OS} ${Device.osVersion ?? ''}`.trim(),
   version: `${Constants.expoConfig?.version ?? '?'}${Constants.expoConfig?.extra?.test ? ' test' : ''}`,
@@ -39,6 +39,10 @@ const WAYS = [
     return { source: { uri: file }, mine: (url) => !/^https?:/.test(url) };
   },
 ];
+
+// Settings of the page view that only one kind of phone knows. Kept apart on purpose: a setting of the wrong kind (a word where Android wants a list) stops the whole app before it shows anything.
+const forAndroid = { allowFileAccess: true, textZoom: 100, setSupportMultipleWindows: false, setBuiltInZoomControls: false, overScrollMode: 'never' };
+const forApple = { allowsInlineMediaPlayback: true, bounces: false, scrollEnabled: false, contentInsetAdjustmentBehavior: 'never', automaticallyAdjustContentInsets: false, textInteractionEnabled: false, allowsLinkPreview: false, allowsBackForwardNavigationGestures: false, dataDetectorTypes: ['none'] };
 
 export default function App() {
   const web = useRef(null);
@@ -103,7 +107,8 @@ export default function App() {
     else if (m.t === 'oops') note(String(m.text).slice(0, 200));
   }, [note, answer]);
 
-  const again = useCallback(() => { setPlaying(false); setRound((n) => n + 1); }, []); // the phone ran out of memory: start the page again instead of closing the app
+  // The phone took the page away. In the middle of a game it is out of memory: start the page again instead of closing the app. Before the game has started, try the other way, so this can never go round in circles.
+  const again = useCallback(() => { if (playing) { setPlaying(false); setRound((n) => n + 1); } else next('the page view stopped'); }, [playing, next]);
 
   return (
     <SafeAreaProvider style={s.night}>
@@ -117,35 +122,20 @@ export default function App() {
             style={s.night}
             source={page.source}
             originWhitelist={['*']}
-            allowFileAccess
-            allowingReadAccessToURL={page.source.uri}
             onShouldStartLoadWithRequest={(r) => page.mine(r.url)} // the game has no links
             onMessage={hear}
             onLoadProgress={(e) => { loaded.current = `${Math.round(e.nativeEvent.progress * 100)}%`; }}
             onLoadEnd={() => { loaded.current = 'loaded'; answer(); }}
             onError={(e) => next(`${e.nativeEvent.description} (${e.nativeEvent.code})`)}
             renderError={() => <View style={s.night} />}
-            onRenderProcessGone={again}
-            onContentProcessDidTerminate={again}
             javaScriptEnabled
             domStorageEnabled
             mediaPlaybackRequiresUserAction={false}
-            allowsInlineMediaPlayback
-            textZoom={100}
-            setSupportMultipleWindows={false}
-            setBuiltInZoomControls={false}
-            overScrollMode="never"
-            bounces={false}
-            scrollEnabled={droid}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            contentInsetAdjustmentBehavior="never"
-            automaticallyAdjustContentInsets={false}
-            textInteractionEnabled={false}
-            allowsLinkPreview={false}
-            allowsBackForwardNavigationGestures={false}
-            dataDetectorTypes="none"
             webviewDebuggingEnabled={__DEV__}
+            {...(droid ? forAndroid : forApple)}
+            {...(droid ? { onRenderProcessGone: again } : { onContentProcessDidTerminate: again, allowingReadAccessToURL: page.source.uri })}
           />
         ) : null}
         {playing ? null : (

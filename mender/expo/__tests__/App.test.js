@@ -52,10 +52,15 @@ test('the back button asks the game first, and closes the app only from the titl
 });
 
 test('starts the page again when the phone runs out of memory', async () => {
-  await open(); const before = mockView; mockInject.mockClear(); await act(async () => { before.onContentProcessDidTerminate(); }); await waitFor(() => screen.getByTestId('game')); await say({ t: 'hello' }); expect(mockInject).toHaveBeenCalled();
+  await open(); await say({ t: 'on' }); const before = mockView; mockInject.mockClear(); await act(async () => { (before.onRenderProcessGone || before.onContentProcessDidTerminate)(); }); await waitFor(() => screen.getByTestId('game')); await say({ t: 'hello' }); expect(mockInject).toHaveBeenCalled();
 });
 
 const { fireEvent } = require('@testing-library/react-native');
+
+test('does not go round in circles when the page view keeps stopping', async () => {
+  const stop = () => act(async () => { (mockView.onRenderProcessGone || mockView.onContentProcessDidTerminate)(); });
+  await open(); await stop(); await waitFor(() => expect(mockView.source).toEqual({ uri: FILE })); await stop(); await waitFor(() => screen.getByText('The game did not open')); screen.getByText(/way 2: the page view stopped/);
+});
 
 test('covers the page until the game has started', async () => {
   await open(); screen.getByText('Opening the game'); await say({ t: 'hello' }); screen.getByTestId('cover'); await say({ t: 'on' }); expect(screen.queryByTestId('cover')).toBeNull();
@@ -77,8 +82,8 @@ test('never waits forever: a silent page is tried the other way, then the reason
   try {
     render(<App />); await act(async () => { await jest.advanceTimersByTimeAsync(100); }); expect(mockView.source).toEqual(TEXT);
     await say({ t: 'oops', text: 'bad thing line 3' });
-    await act(async () => { await jest.advanceTimersByTimeAsync(13000); }); expect(mockView.source).toEqual({ uri: FILE });
-    await act(async () => { await jest.advanceTimersByTimeAsync(13000); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(21000); }); expect(mockView.source).toEqual({ uri: FILE });
+    await act(async () => { await jest.advanceTimersByTimeAsync(21000); });
     screen.getByText('The game did not open'); const why = screen.getByText(/way 1/).props.children; expect(why).toContain('bad thing line 3'); expect(why).toContain('way 2: the page did not answer (not loaded)');
   } finally { jest.useRealTimers(); }
 });
@@ -97,3 +102,13 @@ test('says so when neither way works, and can try again', async () => {
 });
 
 test('ignores messages it does not understand', async () => { await open(); await act(async () => { await mockView.onMessage({ nativeEvent: { data: 'not json' } }); }); await say({ t: 'something' }); });
+
+// A word where Android wants a list once stopped the whole app in Expo Go, before it could show anything.
+test('every setting of the page view has the kind the phone expects', async () => {
+  const spec = require('fs').readFileSync(require.resolve('react-native-webview/package.json').replace('package.json', 'src/RNCWebViewNativeComponent.ts'), 'utf8').split('export interface NativeProps')[1];
+  const kind = (k) => { const m = spec.match(new RegExp(`\\n  ${k}\\??: ([\\s\\S]*?);\\n`)); if (!m) return null; const v = m[1].replace(/\s+/g, ' '); return /EventHandler/.test(v) ? 'function' : /Array<|\[\]/.test(v) ? 'list' : /boolean/.test(v) ? 'boolean' : /Int32|Double/.test(v) ? 'number' : /Readonly</.test(v) ? 'object' : 'string'; };
+  expect(kind('dataDetectorTypes')).toBe('list'); expect(kind('textZoom')).toBe('number'); expect(kind('overScrollMode')).toBe('string');
+  await open(); let seen = 0;
+  for (const [k, v] of Object.entries(mockView)) { const want = kind(k); if (!want || v === undefined) continue; seen++; expect(`${k}: ${Array.isArray(v) ? 'list' : typeof v}`).toBe(`${k}: ${want}`); }
+  expect(seen).toBeGreaterThan(8); expect('dataDetectorTypes' in mockView).toBe(require('react-native').Platform.OS === 'ios');
+});

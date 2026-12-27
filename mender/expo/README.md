@@ -25,7 +25,7 @@ The game is on Expo's servers, on the channel `test`. To send a new version to i
 
 The code to scan never changes. It says: `exp://u.expo.dev/<project id>?runtime-version=exposdk:54.0.0&channel-name=test`. Expo Go opens it only when signed in to the account that owns the project, and only the SDK 54 version of Expo Go fits.
 
-If the game does not open, the app tries a second way and then writes the reason on the screen. A white square with the app's name is Expo Go's own waiting screen, before the app has started.
+If the game does not open, the app tries a second way and then writes the reason on the screen. A white square with the app's name is Expo Go's own waiting screen, before the app has started. If it stays, the app crashed at once: run the project in Expo Go on an emulator and read `adb logcat`. (Once it was a setting of the page view with the wrong kind of value, which only Android minds; a test now checks every setting.)
 
 ## Building and releasing (needs an Expo account)
 
