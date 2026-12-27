@@ -11,8 +11,8 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `beasts.py` | The Nightfox and the Gloomhorn: form from the 3D shapes, fur drawn as layered brush tufts |
 | `cub.py` | Soot, the shadow fox cub, in the three designs shown to choose from (Ember, `soota`, won; shapes from `tools/3d/cast_cub.py`, rendered as `soota`, `sootb`, `sootc` at 1900). `soot-designs.jpg` shows them side by side |
 | `brush.py` | Soot (sitting, pouncing, glowing, close-up) and the Hushwing, with their moving parts on separate layers and their joints baked. Shapes: `tools/3d/cast_cub.py`, `cast_owl.py`; `ONLY=tl` or `ONLY=-tl` renders one part by itself |
-| `suit.py` | The Lamplighter (`lampa`, the Lantern, was chosen from the three in `lamplighter-designs.jpg`) and his servant the Coldwick (`wick`): clothes, brass, wax, glass and painted fire. With a layer and an output name it leaves the glass empty, because `js/living.js` draws the fire and its faces live. Shapes: `tools/3d/cast_lamp.py`, `cast_wick.py` |
-| `ink.py` | The market, the alley, the city, Nim's loft and the Lamplighter's hall: true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
+| `suit.py` | The Lamplighter (`lampa`, the Lantern, was chosen from the three in `lamplighter-designs.jpg`) his servant the Coldwick (`wick`) and the Bailiff (`bail`, inked in three layers so the key can swing: `suit.py bail a b-baila`, `b b-bailb`, `k b-bailk`): clothes, brass, wax, glass and painted fire. With a layer and an output name it leaves the glass empty, because `js/living.js` draws the fire and its faces live. Shapes: `tools/3d/cast_lamp.py`, `cast_wick.py`, `cast_bail.py` (`ONLY=karm`, `ONLY=kkey`, `ONLY=-karm,kkey` render the layers) |
+| `ink.py` | The market, the alley, the city, Nim's loft, the Lamplighter's hall and his cellar (`vault`): true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
 | `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
 | `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
 

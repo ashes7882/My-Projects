@@ -11,6 +11,7 @@ if len(sys.argv)>2: print({k:v.shape for k,v in P.items()}); sys.exit()
 g=lambda s:next(v for k,v in P.items() if s in k)
 N=np.stack([g('Normal.'+c) for c in 'XYZ'],-1); Z=g('Depth.Z'); I=g('Object Index'); A=g('Diffuse Color')
 Z=Z[...,0] if Z.ndim==3 else Z; I=I[...,0] if I.ndim==3 else I; N=N[...,:3]; A=A[...,:3]; H,W=Z.shape; Z=np.minimum(Z,400)
+if n=='vault': N=np.stack([cv2.medianBlur(cv2.medianBlur(np.ascontiguousarray(N[...,i]),5),5) for i in range(3)],-1); N/=np.maximum(np.linalg.norm(N,axis=-1,keepdims=True),1e-3) # smooth blankets
 def step(a,r=1): return np.maximum(np.abs(a-np.roll(a,-r,1)),np.abs(a-np.roll(a,-r,0)))
 far=sm(60,14,Z) # lines get lighter with distance
 zi=1/np.maximum(Z,0.3); lap=np.abs(4*zi-np.roll(zi,1,0)-np.roll(zi,-1,0)-np.roll(zi,1,1)-np.roll(zi,-1,1))/zi
@@ -22,11 +23,11 @@ A8=(np.clip(A,0,1)**0.45*255).astype(np.uint8); A8=cv2.medianBlur(cv2.medianBlur
 def fat(m,r): return G(maximum_filter(m.astype(np.float32),2*r+1),0.7) if r else G(m.astype(np.float32),0.6)
 ink=np.maximum.reduce([fat(sil,2)*(0.5+0.5*far),fat(idl,1)*(0.35+0.65*far),fat(crease,1)*(0.25+0.75*far)*0.95,fat(tex,1)*0.8*far])
 # tones
-B=np.asarray(Image.open(REPO+'art3d/room/%s.webp'%n).convert('RGB') if '-src' not in sys.argv and n not in('loft','gallery') else Image.open(S+'b3d/rmf/%s.png'%n).convert('RGB')); B=cv2.resize(cv2.cvtColor(B,cv2.COLOR_RGB2BGR),(W,H),interpolation=cv2.INTER_CUBIC)
+B=np.asarray(Image.open(REPO+'art3d/room/%s.webp'%n).convert('RGB') if '-src' not in sys.argv and n not in('loft','gallery','vault') else Image.open(S+'b3d/rmf/%s.png'%n).convert('RGB')); B=cv2.resize(cv2.cvtColor(B,cv2.COLOR_RGB2BGR),(W,H),interpolation=cv2.INTER_CUBIC)
 for _ in range(4): B=cv2.bilateralFilter(B,9,34,9)
 B=cv2.pyrMeanShiftFiltering(B,12,16); L=cv2.cvtColor(B,cv2.COLOR_BGR2LAB).astype(np.float32); l=L[...,0]/255
 k=6.5; q=np.floor(l*k); fr=l*k-q; t=(q+sm(0.42,0.58,fr))/k; t=0.75*t+0.25*l; t=np.clip((t-0.10)*1.28,0,1); L[...,0]=t*255; sat=0.95 if n=='hock' else 1.3; L[...,1:]=128+(L[...,1:]-128)*sat; C=cv2.cvtColor(np.clip(L,0,255).astype(np.uint8),cv2.COLOR_LAB2RGB).astype(np.float32)/255
-sky=(n not in('loft','gallery'))&(I==np.bincount(I[:60].astype(int).ravel()).argmax())|((Z>100)&(n=='hock')); y,x=np.mgrid[0:H,0:W].astype(np.float32)
+sky=(n not in('loft','gallery','vault'))&(I==np.bincount(I[:60].astype(int).ravel()).argmax())|((Z>100)&(n=='hock')); y,x=np.mgrid[0:H,0:W].astype(np.float32)
 lit=sm(0.80,0.95,l) # lights stay clean
 ink*=1-0.9*lit; ink*=1-minimum_filter(sky.astype(np.float32),9)
 if sky.any() and n!='x': # a clean night sky with stars, a few flat clouds and a pale moonlit horizon
@@ -44,6 +45,10 @@ if n=='alley': # the arch at the end opens on more night, not on daylight
  
 if n=='gallery': # four hundred lights, and one far too bright: warm bottles, cool marble, a glow at the end of the carpet
     A_=A.sum(-1); jars=sm(0.42,0.62,l)*(A_<0.03)*(Z<15.6); big=(A_<0.03)&(Z>15.6)&(np.abs(x-750)<190)&(y>560)&(y<1030); lum=C.mean(-1,keepdims=True); C=(C**1.12)*np.array((0.80,0.70,0.74))+np.array((0.010,0.012,0.05))*(1-lum); gray=((A.max(-1)-A.min(-1))<0.05)&(A_>0.03); gm_=G(gray.astype(np.float32),1.0)[...,None]; lu=C.mean(-1,keepdims=True); cool=lu*0.62+C*0.38; C=C*(1-gm_)+(cool*np.array((0.86,0.86,1.10))*1.02)*gm_; g_=np.clip(np.hypot((x-750)/120,(y-830)/150),0,1)[...,None]; core=np.array((1.0,0.97,0.80))*(1-g_)+np.array((1.0,0.74,0.26))*g_; m=G(big.astype(np.float32),0.7)[...,None]; C=C*(1-m)+core*m; ink=ink*(1-big*0.85); jr=G(jars.astype(np.float32),0.8)[...,None]; t_=np.clip((l-0.42)/0.4,0,1)[...,None]; C=C*(1-jr)+(np.array((0.98,0.62,0.20))*(1-t_)+np.array((1.0,0.93,0.66))*t_)*jr; hal=np.exp(-(np.hypot((x-750)/300,(y-830)/330))**2)[...,None]; C=1-(1-C)*(1-hal*np.array((0.40,0.22,0.06))*(Z>9)[...,None]); lit=np.maximum(jars*0.55,big*1.0).astype(np.float32)
+if n=='vault': # cold blue stone and sheets, and the only warm thing is what is in the glass
+    A_=A.sum(-1); em=cv2.morphologyEx(((A_<0.03)&(l>0.46)).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))>0; em&=A_<0.03; copper=G(((A[...,0]>A[...,2]*2.0)&(A_>0.03)).astype(np.float32),0.8)[...,None]; C0=C; still=em&(np.abs(x-750)<150)&(y>620)&(y<920)&(Z>13); pipe=em&~still; lum=C.mean(-1,keepdims=True); C=(lum*0.55+C*0.45)*np.array((0.64,0.80,1.12)); C=C**1.06+np.array((0.006,0.014,0.045))*(1-lum); C=C*(1-copper)+(lum*0.35+C0*0.65)**1.1*np.array((1.12,0.62,0.42))*copper
+    e_=G(em.astype(np.float32),0.8)[...,None]; t_=np.clip((l-0.30)/0.5,0,1)[...,None]; gold=np.array((0.98,0.60,0.16))*(1-t_)+np.array((1.0,0.90,0.52))*t_; g_=np.clip(np.hypot((x-750)/135,(y-810)/150),0,1)[...,None]; core=np.array((1.0,0.96,0.76))*(1-g_)+np.array((1.0,0.68,0.20))*g_; m=G(still.astype(np.float32),0.7)[...,None]; C=C*(1-e_)+gold*e_; C=C*(1-m)+core*m; ink=ink*(1-still*0.85)
+    hal=np.exp(-(np.hypot((x-750)/330,(y-820)/300))**2)[...,None]; C=1-(1-C)*(1-hal*np.array((0.46,0.24,0.05))*(Z>7)[...,None]); near=np.clip(G(pipe.astype(np.float32),16)*3.0,0,1)[...,None]; C=1-(1-C)*(1-near*np.array((0.34,0.17,0.03))*(1-e_)); lit=np.maximum(pipe*0.6,still*1.0).astype(np.float32)
 if n=='loft': # the back of the big clock, lit by the city's lanterns: dark hands on amber glass, and night everywhere else
     cx,cy,cr=750,687,214; rr=np.hypot(x-cx,y-cy)/cr; disc=(rr<1.0)&(Z>16.0); jars=sm(0.55,0.75,l)*(Z<15.5)*(A.sum(-1)<0.03); jars=G(jars.astype(np.float32),0.7); lum=C.mean(-1,keepdims=True); C=(C**1.22)*np.array((0.70,0.56,0.58))+np.array((0.012,0.014,0.055))*(1-lum); pool=np.exp(-(((x-750)/430)**2+((y-1050)/520)**2)); C*=(0.62+0.62*pool[...,None])
     g_=np.clip(rr,0,1)[...,None]; glass=np.array((1.0,0.83,0.50))*(1-g_**1.6)+np.array((0.80,0.40,0.15))*g_**1.6; band=np.where((np.floor(rr*5)%2==0)[...,None],1.0,0.965); glass=glass*band; back=int(np.bincount(I[disc].astype(int)).argmax()); sil=disc&(I.astype(int)!=back); m=G(disc.astype(np.float32),0.8)[...,None]; C=C*(1-m)+glass*m; k_=G(maximum_filter(sil.astype(np.float32),3),0.8)[...,None]; C=C*(1-k_)+np.array((0.13,0.06,0.07))*k_; ink=ink*(1-disc*0.9); hal=np.exp(-np.maximum(rr-1,0)*2.1)*(rr>=1); C=1-(1-C)*(1-hal[...,None]*np.array((0.30,0.14,0.04))*(Z>9)[...,None]); lit=jars; C=np.where((jars>0.5)[...,None],np.array((1.0,0.90,0.62)),C)

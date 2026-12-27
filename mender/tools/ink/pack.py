@@ -1,20 +1,27 @@
 import os; W=os.environ.get('WORK','work').rstrip('/')+'/'; REPO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'
 import os, base64, numpy as np
 from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+pool=ThreadPoolExecutor(4); jobs=[]; plain=Image.Image.save
+def save(self,to,*a,**k): # slow pictures are squeezed four at a time
+    if str(to).endswith('.webp'): self.load(); jobs.append(pool.submit(plain,self.copy(),to,*a,**k))
+    else: plain(self,to,*a,**k)
+Image.Image.save=save
+def done(): [j.result() for j in jobs]; jobs.clear()
 r=W+'nim/anime/'; old=W+'nim/rig/'; m=REPO; d=m+'art3d/nim3/'
 c=np.asarray(Image.open(r+'coin-4.png').convert('RGB'),np.float32)/255; al=np.asarray(Image.open(r+'rig/coin.png').resize((c.shape[1],c.shape[0]),Image.LANCZOS),np.float32)[...,3]/255; C=Image.fromarray((np.dstack([c,np.clip((al-0.3)/0.4,0,1)])*255).astype(np.uint8)); b=C.getbbox(); C=C.crop(b); C.resize((120,int(120*C.height/C.width))).save(r+'rig/gold0.png'); C.rotate(70,expand=True,resample=Image.BICUBIC).resize((120,120)).save(r+'rig/gold1.png')
-new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb','lbody','lhead','cold']; keep=[]
+new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb','lbody','lhead','cold','bail','baila','bailk']; keep=[]
 def fit(src,dst,k): # the brush pictures are drawn bigger than the game needs
     a=Image.open(r+'rig/%s.png'%src); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(r+'rig/%s.png'%dst); [Image.open(r+'rig/%s%s.png'%(src,m_)).save(r+'rig/%s%s.png'%(dst,m_)) for m_ in('-map','-bone')]
-for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55),('l-body','lbody',0.62),('l-head','lhead',0.62),('w-body','cold',0.6)): fit(a_,b_,k)
-[os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb','lhead') for m_ in('-map','-bone')]
+for a_,b_,k in(('s-body','soot',0.8),('s-tail','sootail',0.8),('s-pounce','spounce',0.8),('s-glow','sglow',0.75),('s-face','sface',0.8),('h-body','hush',0.55),('h-wa','hwa',0.55),('h-wb','hwb',0.55),('l-body','lbody',0.62),('l-head','lhead',0.62),('w-body','cold',0.6),('b-bailb','bail',0.62),('b-baila','baila',0.62),('b-bailk','bailk',0.62)): fit(a_,b_,k)
+[os.remove(r+'rig/%s%s.png'%(n,m_)) for n in('hwa','hwb','lhead','baila','bailk') for m_ in('-map','-bone')]
 Image.open(r+'soot-jar.png').resize((131,231),Image.LANCZOS).save(r+'rig/sjar.png')
 for f in os.listdir(d): os.remove(d+f)
 for n,src in [(n,r+'rig/') for n in new]+[(n,old) for n in keep]:
     Image.open(src+n+'.png').save(d+n+'.webp',quality=90,method=6)
     if os.path.exists(src+n+'-map.png'): [Image.open(src+n+k+'.png').save(d+n+k+'.webp',lossless=True) for k in('-map','-bone')]
 Image.open(r+'rig/whole.png').resize((683,1024),Image.LANCZOS).save(m+'art3d/who/nim.webp',quality=88,method=6)
-open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)) if f!='whole.webp')+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
+done(); open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)) if f!='whole.webp')+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
 
 for n in('fib','whopper','pruett','stranger'):
     a=Image.open(r+'rig/%s.png'%n)
@@ -27,3 +34,7 @@ a=Image.open(r+'loft-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZO
 def still(n,k,parts,dst): # plain pictures of the lamp people, for pages that cannot draw the live fire
     a=Image.new('RGBA',Image.open(r+'rig/%s.png'%parts[0]).size); b=Image.open(r+n).convert('RGBA'); a=b; a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(m+'art3d/who/%s.webp'%dst,quality=88,method=6)
 still('lampa.png',0.38,['l-body'],'lamp'); w=Image.open(r+'rig/w-body.png').convert('RGBA'); g=Image.new('RGBA',w.size); import json; from PIL import ImageDraw; J=json.load(open(r+'rig/w-body.json')); D=ImageDraw.Draw(g); P=[tuple(p) for p in J['pane']]; D.polygon([P[4],P[5],P[0],P[1],P[7],P[6],P[11],P[10]],fill=(20,44,110,255)); x,y=J['face']; D.ellipse((x-95,y-60,x+95,y+130),fill=(70,130,240,255)); D.ellipse((x-62,y-10,x+62,y+115),fill=(190,220,255,255)); g.alpha_composite(w); g.resize((round(w.width*0.62),round(w.height*0.62)),Image.LANCZOS).save(m+'art3d/who/cold.webp',quality=88,method=6)
+a=Image.open(r+'rig/b-baila.png').convert('RGBA'); [a.alpha_composite(Image.open(r+'rig/b-bail%s.png'%c_).convert('RGBA')) for c_ in 'bk']; a.resize((round(a.width*0.55),round(a.height*0.55)),Image.LANCZOS).save(m+'art3d/who/bail.webp',quality=88,method=6)
+a=Image.open(r+'vault-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/vault.webp',quality=86,method=6)
+a=Image.open(r+'gallery-ink.png').convert('RGB'); a.resize((1200,1440),Image.LANCZOS).save(m+'art3d/room/gallery.webp',quality=86,method=6)
+done()

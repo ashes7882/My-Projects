@@ -1,6 +1,6 @@
 # Daybreak Thieves: outline
 
-Status: approved. The game is called **Daybreak Thieves**. Stages 1 (Real Sunlight), 2 (Afraid of the Dark) and 3 (Light for Sale) are written into the game. The Lamplighter is a gentleman with a street lantern for a head. His lamps carry the names of people who could not pay. Still to come in chapter 1: 4 (The Cellar) and 5 (the fight with him, and the first sunrise). Replaces the storyline in `kept-part-1.md`.
+Status: approved. The game is called **Daybreak Thieves**. Stages 1 (Real Sunlight), 2 (Afraid of the Dark), 3 (Light for Sale) and 4 (The Cellar) are written into the game. The Lamplighter is a gentleman with a street lantern for a head. His lamps carry the names of people who could not pay. In the cellar, people who could not pay are asleep in rows while their light is bottled; one of them is Mr Pruett, grey and quiet until Nim pulls the cork. She says sorry for the firefly. Still to come in chapter 1: 5 (First Light: the fight with the Lamplighter, and the first sunrise). Replaces the storyline in `kept-part-1.md`.
 
 ## In one sentence
 
