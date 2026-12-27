@@ -16,10 +16,18 @@ One app for Android and iPhone. The game itself stays in the folder above, in on
 
 The free Expo Go in Apple's App Store stops at SDK 54. Newer versions need a paid Apple developer membership just to try the game on an iPhone. To move up later: `npx expo install expo@latest --fix`, then `npm test` and `npm run check`.
 
+## Trying it with Expo Go, without a computer
+
+The game is on Expo's servers, on the channel `test`. To send a new version to it:
+
+    npm run pack
+    npx eas-cli@latest update --channel test --message "what changed"
+
+The code to scan never changes. It says: `exp://u.expo.dev/<project id>?runtime-version=exposdk:54.0.0&channel-name=test`. Expo Go opens it only when signed in to the account that owns the project, and only the SDK 54 version of Expo Go fits.
+
 ## Building and releasing (needs an Expo account)
 
     npx eas-cli@latest login
-    npx eas-cli@latest init                               # once
     npx eas-cli@latest build --profile test               # a version for testers
     npx eas-cli@latest build --profile shop               # a version for the shops
     npx eas-cli@latest submit --profile shop

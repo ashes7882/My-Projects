@@ -1,6 +1,9 @@
 // APP_KIND=test makes the version for testers: its own id, so it can sit next to the shop version on one phone.
 const test = process.env.APP_KIND === 'test', id = 'com.daybreakthieves.game' + (test ? '.expotest' : ''), night = '#0b0910';
 
+// The project on expo.dev. Filled in once it is connected; with it, new versions can be sent to phones without a new install.
+const project = '6ed40c94-c0c6-4759-806c-538e1b3c9640';
+
 export default {
   name: 'Daybreak Thieves',
   slug: 'daybreak-thieves',
@@ -11,7 +14,9 @@ export default {
   backgroundColor: night,
   platforms: ['ios', 'android'],
   assetBundlePatterns: ['assets/*'],
-  extra: { test },
+  extra: { test, ...(project && { eas: { projectId: project } }) },
+  runtimeVersion: { policy: 'sdkVersion' }, // what Expo Go looks for
+  ...(project && { updates: { url: `https://u.expo.dev/${project}`, fallbackToCacheTimeout: 0 } }),
   ios: { bundleIdentifier: id, buildNumber: '1', supportsTablet: false, requireFullScreen: true, config: { usesNonExemptEncryption: false } },
   android: {
     package: id,
