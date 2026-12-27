@@ -194,7 +194,7 @@
           ['lamp', 'Boys! LIGHTS OUT!', { mood: 'angry', shake: 1 }],
         ],
         after: [
-          [null, 'The great flame shrinks, and shrinks, until it is no bigger than a match.', { place: 'gallery2' }],
+          [null, 'His flame shrinks, and shrinks, until it is no bigger than a match.', { place: 'gallery2' }],
           ['lamp', 'No. No, no. Not the dark. Please.', { side: 1, stay: 'lamp', mood: 'low' }],
           ['soot', "Nim. He's scared of the dark."],
           ['nim', 'Good.'],
