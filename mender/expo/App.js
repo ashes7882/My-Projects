@@ -4,19 +4,18 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as NavigationBar from 'expo-navigation-bar';
-import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, Pressable, Share, StyleSheet, Text, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, Share, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 import game from './assets/game.html';
-
-SplashScreen.preventAutoHideAsync().catch(() => {});
+import pieces from './assets/game-text';
 
 const SHELF = 'game:'; // where the second copy of the save lives
 const droid = Platform.OS === 'android';
+const PATIENCE = 12000; // how long one way of opening the game may take before the next is tried
 const info = {
   about: `${Device.manufacturer ?? ''} ${Device.modelName ?? 'phone'}, ${Device.osName ?? Platform.OS} ${Device.osVersion ?? ''}`.trim(),
   version: `${Constants.expoConfig?.version ?? '?'}${Constants.expoConfig?.extra?.test ? ' test' : ''}`,
@@ -30,19 +29,50 @@ async function savedGame() {
   return Object.fromEntries((await AsyncStorage.multiGet(keys)).filter(([, v]) => v !== null).map(([k, v]) => [k.slice(SHELF.length), v]));
 }
 
+// Two ways to open the packed page. As text it needs no permission at all, under an address that can never exist on the internet. The file is the spare: Expo Go does not let every phone open it.
+const HOME = 'https://daybreak.invalid/';
+const WAYS = [
+  async () => ({ source: { html: pieces.join(''), baseUrl: HOME }, mine: (url) => !/^https?:/.test(url) || url.startsWith(HOME) }),
+  async () => {
+    const a = await Asset.fromModule(game).downloadAsync(), file = a.localUri || a.uri;
+    if (!file) throw new Error('the packed game was not found');
+    return { source: { uri: file }, mine: (url) => !/^https?:/.test(url) };
+  },
+];
+
 export default function App() {
   const web = useRef(null);
-  const [uri, setUri] = useState(null);
-  const [trouble, setTrouble] = useState(false);
+  const [page, setPage] = useState(null);
+  const [way, setWay] = useState(0);
   const [round, setRound] = useState(0); // a new number starts the page again
+  const [playing, setPlaying] = useState(false);
+  const [trouble, setTrouble] = useState(null);
+  const notes = useRef([]);
+  const loaded = useRef('not loaded');
   useKeepAwake();
+  const note = useCallback((t) => { notes.current = [...notes.current, t].slice(-5); }, []);
 
-  const unpack = useCallback(() => {
-    setTrouble(false);
-    Asset.fromModule(game).downloadAsync().then((a) => setUri(a.localUri ?? a.uri)).catch(() => setTrouble(true));
-  }, []);
-  useEffect(unpack, [unpack]);
-  useEffect(() => { if (trouble) SplashScreen.hideAsync().catch(() => {}); }, [trouble]);
+  // Unpack the page and show it, one way after the other, until the game answers.
+  const next = useCallback((why) => {
+    note(`way ${way + 1}: ${why}`);
+    if (way + 1 < WAYS.length) { setPage(null); setWay(way + 1); } else setTrouble(notes.current.join('\n'));
+  }, [way, note]);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      try {
+        const p = await WAYS[way]();
+        if (!off) setPage(p);
+      } catch (e) { if (!off) next(String(e?.message ?? e)); }
+    })();
+    return () => { off = true; };
+  }, [way, round, next]);
+  useEffect(() => {
+    if (playing || trouble) return undefined;
+    const t = setTimeout(() => next(page ? `the page did not answer (${loaded.current})` : 'unpacking took too long'), PATIENCE + (page ? 0 : 20000));
+    return () => clearTimeout(t);
+  }, [playing, trouble, page, next]);
+  const retry = useCallback(() => { notes.current = []; setTrouble(null); setPage(null); setWay(0); setRound((n) => n + 1); }, []);
   useEffect(() => { if (droid) NavigationBar.setVisibilityAsync('hidden').catch(() => {}); }, []);
 
   // The back button: the game steps back by itself, and only from its title screen does the app close.
@@ -55,42 +85,46 @@ export default function App() {
     return () => s.remove();
   }, []);
 
+  // Hands the saved game to the page, when it asks and also as soon as it has loaded, in case its question got lost.
+  const answer = useCallback(async () => {
+    const kept = await savedGame().catch(() => ({}));
+    web.current?.injectJavaScript(`window.hello && hello(${forPage(kept)}, ${forPage(info)}); true;`);
+  }, []);
+
   const hear = useCallback(async (e) => {
     let m;
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.t === 'hello') {
-      const kept = await savedGame().catch(() => ({}));
-      web.current?.injectJavaScript(`window.hello && hello(${forPage(kept)}, ${forPage(info)}); true;`);
-      SplashScreen.hideAsync().catch(() => {});
-    } else if (m.t === 'keep') AsyncStorage.setItem(SHELF + m.k, String(m.v)).catch(() => {});
+    if (m.t === 'hello') await answer();
+    else if (m.t === 'on') setPlaying(true);
+    else if (m.t === 'keep') AsyncStorage.setItem(SHELF + m.k, String(m.v)).catch(() => {});
     else if (m.t === 'share') Share.share({ message: String(m.text) }).catch(() => {}); // the player sees the text and chooses where it goes
     else if (m.t === 'hint') { if (droid) ToastAndroid.show(String(m.text), ToastAndroid.SHORT); }
     else if (m.t === 'back' && !m.done) BackHandler.exitApp();
-  }, []);
+    else if (m.t === 'oops') note(String(m.text).slice(0, 200));
+  }, [note, answer]);
 
-  const again = useCallback(() => setRound((n) => n + 1), []); // the phone ran out of memory: start the page again instead of closing the app
+  const again = useCallback(() => { setPlaying(false); setRound((n) => n + 1); }, []); // the phone ran out of memory: start the page again instead of closing the app
 
   return (
     <SafeAreaProvider style={s.night}>
       <StatusBar hidden />
       <SafeAreaView style={s.night} edges={['top', 'left', 'right', 'bottom']}>
-        {trouble ? (
-          <View style={s.middle}>
-            <Text style={s.words}>The game could not be unpacked. Please check that the phone has some free space.</Text>
-            <Pressable onPress={unpack} style={s.button}><Text style={s.words}>Try again</Text></Pressable>
-          </View>
-        ) : uri ? (
+        {page && !trouble ? (
           <WebView
-            key={round}
+            key={`${way}-${round}`}
             ref={web}
             testID="game"
             style={s.night}
-            source={{ uri }}
+            source={page.source}
             originWhitelist={['*']}
             allowFileAccess
-            allowingReadAccessToURL={uri}
-            onShouldStartLoadWithRequest={(r) => !/^https?:/.test(r.url) || r.url.startsWith(uri)} // the game has no links
+            allowingReadAccessToURL={page.source.uri}
+            onShouldStartLoadWithRequest={(r) => page.mine(r.url)} // the game has no links
             onMessage={hear}
+            onLoadProgress={(e) => { loaded.current = `${Math.round(e.nativeEvent.progress * 100)}%`; }}
+            onLoadEnd={() => { loaded.current = 'loaded'; answer(); }}
+            onError={(e) => next(`${e.nativeEvent.description} (${e.nativeEvent.code})`)}
+            renderError={() => <View style={s.night} />}
             onRenderProcessGone={again}
             onContentProcessDidTerminate={again}
             javaScriptEnabled
@@ -114,6 +148,24 @@ export default function App() {
             webviewDebuggingEnabled={__DEV__}
           />
         ) : null}
+        {playing ? null : (
+          <View style={s.cover} testID="cover">
+            {trouble ? (
+              <>
+                <Text style={s.title}>The game did not open</Text>
+                <Text style={s.words}>Please send a picture of this page to the maker of the game.</Text>
+                <Text style={s.small} selectable>{`${trouble}\n${info.about}, ${Constants.executionEnvironment ?? ''}, version ${info.version}`}</Text>
+                <Pressable onPress={retry} style={s.button}><Text style={s.words}>Try again</Text></Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={s.title}>Daybreak Thieves</Text>
+                <ActivityIndicator color="#e6bd6c" size="large" />
+                <Text style={s.small}>{way ? 'Opening the game another way' : 'Opening the game'}</Text>
+              </>
+            )}
+          </View>
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -121,7 +173,9 @@ export default function App() {
 
 const s = StyleSheet.create({
   night: { flex: 1, backgroundColor: '#0b0910' },
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 20 },
+  cover: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 20, backgroundColor: '#0b0910' },
+  title: { color: '#e6bd6c', fontSize: 26, textAlign: 'center' },
+  small: { color: '#b3a797', fontSize: 14, textAlign: 'center' },
   words: { color: '#f4ead7', fontSize: 17, textAlign: 'center' },
   button: { paddingVertical: 14, paddingHorizontal: 28, borderRadius: 8, backgroundColor: '#8f1d2a' },
 });

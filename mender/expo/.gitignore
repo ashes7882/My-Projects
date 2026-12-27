@@ -13,3 +13,4 @@ ios/
 *.mobileprovision
 credentials.json
 .env*
+assets/game-text.js
