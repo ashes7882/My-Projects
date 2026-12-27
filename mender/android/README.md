@@ -1,6 +1,6 @@
 # The Android app
 
-A small native shell round the game. The game stays plain web files in the folder above; the build copies only what Daybreak Thieves uses into the app (see `copyGame` in `app/build.gradle`) and adds two phone-only files from `app/src/main/shell/`.
+A small native shell round the game. The game stays plain web files in the folder above; the build copies only what Daybreak Thieves uses into the app (see `copyGame` in `app/build.gradle`) and adds two phone-only files from `../phone/`, which the Expo app shares.
 
 - **Offline.** No permissions at all, not even internet. Every request is answered from the app's own files.
 - **Back button** closes what is open, or opens the menu. Only the title screen lets go of the app.

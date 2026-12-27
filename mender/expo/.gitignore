@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+# made by "npm run pack" and by "expo prebuild"
+assets/game.html
+android/
+ios/
+# signing keys never go into the repository
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+credentials.json
+.env*

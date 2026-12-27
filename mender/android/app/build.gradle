@@ -2,14 +2,13 @@ plugins { id 'com.android.application' }
 
 // The game is plain web files one folder up. Only what Daybreak Thieves uses goes into the app.
 def game = file('../..')
-def art = [who: ['fib', 'whopper', 'hush', 'cold', 'bail', 'lamp', 'lamp2', 'nim', 'soot', 'pruett', 'stranger', 'chest', 'chestOpen', 'grave'],
-           room: ['market', 'alley', 'loft', 'gallery', 'gallery2', 'vault', 'hock', 'morning', 'citynight', 'cityday']]
+def art = new groovy.json.JsonSlurper().parse(file('../../phone/files.json')) // the pictures in use, shared with the Expo app
 def assetsDir = layout.buildDirectory.dir('game-assets')
 def copyGame = tasks.register('copyGame', Sync) {
     into assetsDir.get().dir('www')
     from(game) { include 'css/**', 'fonts/**', 'js/**', 'art3d/nim3/**'; exclude 'js/story.js' }
     art.each { folder, names -> from("$game/art3d/$folder") { into "art3d/$folder"; names.each { include "${it}.webp" } } }
-    from('src/main/shell') { include 'phone.js', 'phone-start.js'; into 'js' }
+    from("$game/phone") { include 'phone.js', 'phone-start.js'; into 'js' }
     // The app's page is the game's page with the two phone files added, so the two can never drift apart.
     from(game) { include 'index.html'; filter { line -> line.replace('<script src="js/data.js"></script>', '<script src="js/phone-start.js"></script>\n<script src="js/data.js"></script>').replace('</body>', '<script src="js/phone.js"></script>\n</body>') } }
 }

@@ -45,7 +45,7 @@
   }
   function room(seed, place) {
     const P = PLACES[place]; if (!P) return g.Rooms.paint(seed, place);
-    const el = document.createElement('div'), box = document.createElement('div'), im = document.createElement('img'), c = document.createElement('canvas'); el.className = 'room' + (P.tall ? ' tall' : ''); box.className = 'room-in'; im.alt = ''; im.src = load('room/' + place).src;
+    const el = document.createElement('div'), box = document.createElement('div'), im = document.createElement('img'), c = document.createElement('canvas'); el.className = 'room at-' + place + (P.tall ? ' tall' : ''); box.className = 'room-in'; im.alt = ''; im.src = load('room/' + place).src;
     im.onerror = () => { if (place !== 'title') el.replaceWith(g.Rooms.paint(seed, place)); }; box.append(im, c); el.append(box); if (!calm) live(c, P); return el;
   }
 
