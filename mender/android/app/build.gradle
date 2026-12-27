@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// The game is plain web files one folder up. Only what Daybreak Thieves uses goes into the app.
+def game = file('../..')
+def art = [who: ['fib', 'whopper', 'hush', 'cold', 'bail', 'lamp', 'lamp2', 'nim', 'soot', 'pruett', 'stranger', 'chest', 'chestOpen', 'grave'],
+           room: ['market', 'alley', 'loft', 'gallery', 'gallery2', 'vault', 'hock', 'morning', 'citynight', 'cityday']]
+def assetsDir = layout.buildDirectory.dir('game-assets')
+def copyGame = tasks.register('copyGame', Sync) {
+    into assetsDir.get().dir('www')
+    from(game) { include 'css/**', 'fonts/**', 'js/**', 'art3d/nim3/**'; exclude 'js/story.js' }
+    art.each { folder, names -> from("$game/art3d/$folder") { into "art3d/$folder"; names.each { include "${it}.webp" } } }
+    from('src/main/shell') { include 'phone.js', 'phone-start.js'; into 'js' }
+    // The app's page is the game's page with the two phone files added, so the two can never drift apart.
+    from(game) { include 'index.html'; filter { line -> line.replace('<script src="js/data.js"></script>', '<script src="js/phone-start.js"></script>\n<script src="js/data.js"></script>').replace('</body>', '<script src="js/phone.js"></script>\n</body>') } }
+}
+
+android {
+    namespace 'com.daybreakthieves.game'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.daybreakthieves.game'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+    }
+    // The key lives outside the repository. Without it, the build still works but is signed with a throwaway key.
+    def keyFile = System.getenv('DAYBREAK_KEYSTORE')
+    signingConfigs { if (keyFile) test { storeFile file(keyFile); storePassword System.getenv('DAYBREAK_KEY_PASSWORD'); keyAlias 'daybreak-test'; keyPassword System.getenv('DAYBREAK_KEY_PASSWORD') } }
+    buildTypes {
+        // For testers: its own id, so it can sit next to the shop version later.
+        preview { initWith release; applicationIdSuffix '.test'; versionNameSuffix ' test'; signingConfig keyFile ? signingConfigs.test : signingConfigs.debug; matchingFallbacks = ['release'] }
+        release { minifyEnabled false }
+        configureEach { vcsInfo.include = false }
+    }
+    sourceSets.main.assets.srcDirs = [assetsDir]
+    androidResources { noCompress 'webp', 'woff2' }
+    testOptions { unitTests { includeAndroidResources = true } }
+    lint { abortOnError false }
+}
+afterEvaluate { tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') || it.name.startsWith('generate') && it.name.endsWith('UnitTestConfig') || it.name.toLowerCase().contains('lint') || it.name.startsWith('package') && it.name.endsWith('UnitTestForUnitTest') }.configureEach { dependsOn copyGame } }
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

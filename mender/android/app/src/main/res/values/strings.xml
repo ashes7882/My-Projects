@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Daybreak Thieves</string>
+    <string name="old_title">One small update first</string>
+    <string name="old_text">This phone\'s \"Android System WebView\" is too old to draw the game. Please update it (and Chrome) in the Play Store, then open Daybreak Thieves again.</string>
+    <string name="old_button">Open the Play Store</string>
+    <string name="send_with">Send your thoughts with</string>
+</resources>

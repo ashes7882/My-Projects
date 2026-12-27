@@ -47,7 +47,7 @@
       ['Three actions a turn', 'Playing a card costs one. So does moving a card.'],
       ['Merge', 'Two identical cards side by side merge into a stronger one, up to rank 3. Drag a card next to its twin.'],
       ['Types', T.map((t) => t.name + ' beats ' + D.TYPES[t.beats].name).join(', ') + '. The stronger side deals 30% more and the weaker side 20% less. Pick a card and arrows show who it is good against.'],
-      ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains a shield. The same hero three times: the third card is 50% stronger.'],
+      S.WEAVE ? ['Three in a row', 'Play three cards of the same hero in one turn, and the third is 50% stronger.' + (D.HEROES.length > 2 ? ' Play three different heroes, and everyone gains a shield.' : '')] : ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains a shield. The same hero three times: the third card is 50% stronger.'],
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
       ['Shield', 'Blocks damage until your next turn.' + (traps ? ' A shielded hero is safe from spikes. Enemies are not.' : '')],
