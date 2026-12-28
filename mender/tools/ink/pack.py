@@ -16,6 +16,14 @@ if 'mutt' in sys.argv: # chapter 2: only the new pieces, everything else stays a
     for n in('wa','wb'): x0,y0,x1,y1=P[n].getchannel('A').point(lambda v:255*(v>2)).getbbox(); x0,y0,x1,y1=max(0,x0-4),max(0,y0-4),min(P[n].width,x1+4),min(P[n].height,y1+4); P[n].crop((x0,y0,x1,y1)).save(d+'mut%s.webp'%n,quality=90,method=6); B[n]=[x0,y0,x1-x0,y1-y0]
     a=P['wb'].copy(); a.alpha_composite(P['body']); a.alpha_composite(P['wa']); from PIL import ImageDraw; D=ImageDraw.Draw(a); [D.ellipse((x-w*0.22+w*0.1,y-w*0.22,x+w*0.22+w*0.1,y+w*0.22),fill=(190,250,240,255)) for x,y,w,h in z(J['eyes'])]; a.save(m+'art3d/who/mutt.webp',quality=88,method=6)
     done(); book(); print({'w':a.width,'h':a.height,'boxes':B,**{q:z(J[q]) for q in('foot','mid','wa','wb','eyes')},'mouths':[[*z(v[:4]),round(v[4],2)] for v in J['mouths']]}); sys.exit()
+if 'fade' in sys.argv: # chapter 2, stage 3: the Old Stag as glass and as it used to be, and a Nightfox that has nearly faded away
+    import json; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1); out_={}; k0=0.62; p0=json.load(open(r+'rig/g-stand0.json'))['px']*k0
+    for src,dst,like in(('g-stand0','stag',0),('g-stand1','stagfull','stag'),('g-bow0','stagbow',0),('g-bow1','stagbowfull','stagbow'),('thinfox','thinfox',0)):
+        k=0.6 if dst=='thinfox' else p0/json.load(open(r+'rig/%s.json'%src))['px']; a=Image.open(r+'rig/%s.png'%src); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(d+dst+'.webp',quality=90,method=6)
+        if not like and dst!='thinfox': [Image.open(r+'rig/%s%s.png'%(src,q)).save(d+dst+q+'.webp',lossless=True) for q in('-map','-bone')]
+        if dst!='thinfox': J=json.load(open(r+'rig/%s.json'%src)); out_[dst]={'w':round(J['w']*k),'h':round(J['h']*k),**{q:rd(v,k) for q,v in J.items() if q not in('w','h','px')}}
+    a=Image.open(r+'rig/g-stand1.png'); a.resize((round(a.width*0.45),round(a.height*0.45)),Image.LANCZOS).save(m+'art3d/who/stag.webp',quality=88,method=6); Image.open(r+'rig/thinfox.png').save(m+'art3d/who/thin.webp',quality=88,method=6)
+    Image.open(r+'pond-ink.png').convert('RGB').save(m+'art3d/room/pond.webp',quality=86,method=6); done(); book(); print(json.dumps(out_)); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it

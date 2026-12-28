@@ -19,7 +19,8 @@
 
   class Battle {
     // team: [{ i, hp, max, atk, def, skill: [level, level, level] }]. waves: lists of enemy kinds, fought in order.
-    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, dark = false, sets = [], rng }) {
+    // ward: somebody the heroes look after, who has lights instead of health. The fight is lost when the last one goes out.
+    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, dark = false, sets = [], ward = null, rng }) {
       this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.dark = dark; this.waves = waves; this.wave = 0;
       this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.ban = null; this.fallen = 0; this.enemyPhase = false;
       this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
@@ -28,6 +29,7 @@
           : { side: 'hero', i, hp: 0, max: 1, atk: 0, def: 100, skill: [1, 1, 1], alive: false, out: true, shield: 0, charge: 0, taunt: false };
       });
       this.size = team.length; this.growth = team.reduce((n, t) => n + t.atk, 0) / team.length / 100;
+      this.ward = ward ? { side: 'ward', kind: ward, lights: D.WARDS[ward].lights, max: D.WARDS[ward].max, alive: true } : null;
       if (this.has('quilt')) for (const h of this.team()) h.shield = Math.round(14 * h.def / 100);
       this.enemies = waves[0].map((k) => this.spawn(k));
       this.trap = trap ? { every: 3, left: 3, dmg: Math.round(20 * scale.dmg) } : null;
@@ -61,6 +63,7 @@
       if (!first) for (const h of this.heroes) { h.shield = 0; h.taunt = false; }
       for (const e of this.foes()) this.plan(e);
       this.emit('turn', { n: this.turn });
+      if (!first && this.ward) { const h = this.weakest(); if (h && h.hp < h.max) { this.emit('share', {}); this.heal(h, Math.round(this.ward.lights * 0.6 * this.growth)); } } // it shares what light it has
       this.draw();
       this.checkOver(); // Double Knot can win the fight during the draw
     }
@@ -70,10 +73,11 @@
       let m = list[e.step % list.length]; e.step++;
       if (m.k === 'summon' && this.foes().length >= 3) { const a = D.ENEMIES[e.kind].moves.find((x) => x.k === 'atk'); m = { ...a, v: Math.round(a.v * 0.76) }; }
       e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) }; e.heard = 0; if (m.echo) e.intent.echo = m.echo; // an echo grows with the hardest blow it takes before its turn
-      if (m.k === 'atk') e.intent.target = this.rng.pick(this.team()).i;
+      if (m.dim) e.intent.dim = m.dim; if (m.k === 'atk') e.intent.target = this.ward && (m.hunt || this.rng.next() < 0.3) ? 'ward' : this.rng.pick(this.team()).i;
     }
     moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
     moveValue(e, m) { return ['atk', 'sweep', 'guard', 'rally'].includes(m.k) ? Math.max(1, Math.round(m.v * this.scale.dmg)) : m.v; }
+    dims(e) { return Math.max(0, (e.intent.dim || 1) - (e.dull ? 1 : 0)); } // how many lights its move would put out; a beast that is looking at fireflies forgets one
     incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + e.power) * this.edge(e, h) * (e.dull ? 0.75 : 1) * 200 / (100 + h.def))); }
 
     get handSize() { return Math.max(D.HAND_MIN || 0, 1 + 2 * this.size) + (this.has('pockets') ? 1 : 0); }
@@ -177,7 +181,7 @@
         bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
         selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
         heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
-        steal: !!s.steal, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
+        lights: this.ward && (s.heal || s.healAll) ? (c.skill === 2 ? 3 : c.rank) : 0, steal: !!s.steal, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
       };
     }
 
@@ -218,6 +222,16 @@
       if (st.stunAll) for (const e of this.foes()) { e.stun = true; this.emit('stun', { uid: e.uid }); }
       if (st.heal) this.heal(this.weakest(), st.heal);
       if (st.healAll) for (const a of this.team()) this.heal(a, st.healAll);
+      if (st.lights) this.relight(st.lights);
+    }
+    relight(n) {
+      const w = this.ward, d = D.WARDS[w.kind], more = Math.min(w.max - w.lights, n); if (!w.alive || more <= 0) return;
+      w.lights += more; this.emit('ward', { v: w.lights, n: more });
+      if (w.lights === w.max) { this.emit('blaze', {}); for (const e of this.foes()) this.hurt(e, Math.round(d.blaze * this.growth), { kind: 'blaze', pierce: true }); w.lights = d.after; this.emit('ward', { v: w.lights, n: 0 }); }
+    }
+    putOut(n) { // the first time, the last light will not go out
+      const w = this.ward; if (!n || !w.alive) return this.emit('ward', { v: w.lights, n: 0, look: true }); const hold = w.lights <= n && !w.held; if (hold) { w.held = true; n = w.lights - 1; }
+      w.lights = Math.max(0, w.lights - n); if (!w.lights) w.alive = false; this.emit('ward', { v: w.lights, n: -n, hold });
     }
 
     // ---------- effects ----------
@@ -254,15 +268,15 @@
     }
     checkOver() {
       if (this.over) return true;
-      if (!this.team().length) this.over = 'lose'; else if (!this.foes().length) { if (this.wave < this.waves.length - 1) this.nextWave(); else this.over = 'win'; }
+      if (!this.team().length || (this.ward && !this.ward.alive)) this.over = 'lose'; else if (!this.foes().length) { if (this.wave < this.waves.length - 1) this.nextWave(); else this.over = 'win'; }
       if (this.over) this.emit('over', { result: this.over });
       return !!this.over;
     }
 
     nextWave() {
       this.wave++; const fresh = this.waves[this.wave].map((k) => this.spawn(k)); this.enemies.push(...fresh);
-      if (!this.enemyPhase) for (const e of fresh) this.plan(e); // otherwise the next turn plans for them
-      this.emit('wave', { n: this.wave + 1, of: this.waves.length, uids: fresh.map((e) => e.uid) });
+      const again = !this.enemyPhase; if (again) { for (const e of fresh) this.plan(e); this.actions = D.ACTIONS; this.played = []; } // a new wave is met with a full set of actions; in the enemy phase, the next turn sees to both
+      this.emit('wave', { n: this.wave + 1, of: this.waves.length, uids: fresh.map((e) => e.uid), again });
     }
 
     // ---------- enemy phase ----------
@@ -293,9 +307,9 @@
     }
 
     act(e) {
-      const m = e.intent, wall = this.team().find((h) => h.taunt);
-      const aim = m.k === 'sweep' ? this.team() : m.k === 'atk' ? [wall || this.heroes[m.target]] : [];
-      this.emit('act', { uid: e.uid, k: m.k, name: m.name, hits: aim.map((h) => ({ hero: h.i, blocked: h.shield >= this.incoming(e, h) })) });
+      const m = e.intent, wall = this.team().find((h) => h.taunt), prey = !!this.ward && (m.k === 'sweep' || (m.k === 'atk' && m.target === 'ward'));
+      const aim = m.k === 'sweep' ? this.team() : m.k === 'atk' && !prey ? [wall || this.heroes[m.target]] : [];
+      this.emit('act', { uid: e.uid, k: m.k, name: m.name, ward: prey, hits: aim.map((h) => ({ hero: h.i, blocked: h.shield >= this.incoming(e, h) })) });
       if (m.k === 'atk' || m.k === 'sweep') {
         for (const h of aim) {
           if (!h || !h.alive || !e.alive) continue;
@@ -303,6 +317,7 @@
           this.hurt(h, this.incoming(e, h), { edge: this.edge(e, h) > 1 ? 1 : 0 });
           if (thorn) this.hurt(e, Math.round(7 * this.growth));
         }
+        if (prey) this.putOut(this.dims(e));
       } else if (m.k === 'guard') this.shield(e, m.v);
       else if (m.k === 'ban') { // forbids the kind of card the player holds most of, until the end of the next turn
         const n = {}; for (const c of this.hand) if (c.skill < 2) { const k = c.hero * 2 + c.skill; n[k] = (n[k] || 0) + c.rank; }

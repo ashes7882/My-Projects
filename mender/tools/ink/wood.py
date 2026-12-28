@@ -2,8 +2,8 @@
 # Also writes out.png.json: where the eyes, the mouths and the pale mushrooms are, as shares of the width and height, so that js/scene.js can move them.
 import sys, math, json, numpy as np, cv2
 from scipy.ndimage import gaussian_filter as G
-MODE,out=sys.argv[1:3]; seed=int(sys.argv[3]) if len(sys.argv)>3 else 4; K=2; W0,H0={'wood':(1200,1440),'woodmap':(1200,2280),'woodnear':(1500,1440),'den':(1200,1440),'scratch':(1200,1200)}[MODE]; W,H=W0*K,H0*K; rs=np.random.default_rng(seed); Y=np.linspace(0,1,H,dtype=np.float32)[:,None]; X=np.linspace(0,1,W,dtype=np.float32)[None]
-INK=(9,7,17); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); GY={'wood':0.445,'woodmap':0.66,'woodnear':0.80,'den':0.455,'scratch':0.5}[MODE]; R=H0/1440; U=W/1200 # U: one unit of the finished picture's width
+MODE,out=sys.argv[1:3]; seed=int(sys.argv[3]) if len(sys.argv)>3 else 4; K=2; W0,H0={'wood':(1200,1440),'woodmap':(1200,2280),'woodnear':(1500,1440),'den':(1200,1440),'pond':(1200,1440),'scratch':(1200,1200)}[MODE]; W,H=W0*K,H0*K; rs=np.random.default_rng(seed); Y=np.linspace(0,1,H,dtype=np.float32)[:,None]; X=np.linspace(0,1,W,dtype=np.float32)[None]
+INK=(9,7,17); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); GY={'wood':0.445,'woodmap':0.66,'woodnear':0.80,'den':0.455,'pond':0.36,'scratch':0.5}[MODE]; R=H0/1440; U=W/1200 # U: one unit of the finished picture's width
 info={'eyes':[],'mouths':[],'caps':[]}; A=None
 def mix(a,b,t): return np.asarray(a,np.float32)*(1-t[...,None])+np.asarray(b,np.float32)*t[...,None]
 if MODE=='woodnear': im=np.zeros((H,W,3),np.float32); A=np.zeros((H,W),np.uint8)

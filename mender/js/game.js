@@ -102,7 +102,7 @@
   }
   function battle(sv, id, hard, team = sv.team) {
     const st = stage(id), k = factor(st, hard);
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp, dmg: k * DIFFICULTY.dmg }, trap: !!st.trap, dark: st.dark, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp, dmg: k * DIFFICULTY.dmg }, trap: !!st.trap, dark: st.dark, ward: st.ward, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
     const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };

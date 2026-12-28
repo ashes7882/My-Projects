@@ -27,9 +27,9 @@
     const out = [];
     if (s.dmg) out.push(s.dmg + ' damage to ' + (s.all ? 'all enemies' : 'one enemy'));
     if (s.steal) out.push('steals its shield'); if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
-    if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll);
+    if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll); if (s.lights) out.push('puts ' + s.lights + ' lights back on the stag');
     if (s.might) out.push('everyone deals ' + s.might + '% more damage for 2 turns'); if (s.weaken) out.push('the enemy takes 30% more damage for ' + s.weaken + ' turns'); if (s.pierce) out.push('ignores shields');
-    if (s.lift) out.push('raises your ' + (s.lift === 1 ? 'weakest card' : s.lift + ' weakest cards') + ' by 1 rank'); if (s.erase) out.push('wipes away shields and power'); if (s.dull) out.push((s.all ? 'enemies deal' : 'the enemy deals') + ' 25% less damage for ' + s.dull + ' turns');
+    if (s.lift) out.push('raises your ' + (s.lift === 1 ? 'weakest card' : s.lift + ' weakest cards') + ' by 1 rank'); if (s.erase) out.push('wipes away shields and power'); if (s.dull) out.push((s.all ? 'enemies deal' : 'the enemy deals') + ' 25% less damage for ' + s.dull + (s.dull === 1 ? ' turn' : ' turns'));
     if (s.taunt) out.push('taunts'); if (s.stunAll) out.push('stuns all enemies');
     const t = out.join(', '); return t[0].toUpperCase() + t.slice(1) + '.';
   }

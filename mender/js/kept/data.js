@@ -42,7 +42,10 @@
     smudge: { name: 'King Smudge', type: 'sun', hp: 188, elite: true, crown: 28, yields: 1, minion: 'twig', call: 'GUARDS!',
       moves: [{ name: 'Royal Decree', k: 'ban' }, { name: 'Royal Pounce', k: 'atk', v: 42 }, { name: 'Crown On', k: 'guard', v: 28 }, { name: 'Royal Decree', k: 'ban' }, { name: 'Guards!', k: 'summon' }, { name: 'Crown On', k: 'guard', v: 28 }],
       lore: 'King of an empty den. The crown is home-made. It is best not to say so.' },
-    whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
+    thin: { name: 'Faded Fox', type: 'sun', hp: 62, moves: [{ name: 'After the Light', k: 'atk', v: 22, hunt: 1 }, { name: 'Cold Teeth', k: 'atk', v: 27 }, { name: 'Hungry', k: 'atk', v: 24, hunt: 1, dim: 2 }], lore: 'It used to be a Nightfox. There is almost nothing left of it but the eyes, and they are looking for a light.' },
+    whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38, dim: 2 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42, dim: 2 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
-  g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };
+  // Somebody to look after. Every enemy that reaches the stag puts out a light; Night Light puts some back; all twelve together hurt every enemy.
+  const WARDS = { stag: { name: 'The Old Stag', lights: 5, max: 12, after: 7, blaze: 30, lore: 'Older than the pond. It had a light on every antler once, and the whole wood could find its way home by them.' } };
+  g.DATA = { ...old, TYPES, HEROES, ENEMIES, WARDS, HAND_MIN: 5, START: [0] };
 })(typeof window !== 'undefined' ? window : globalThis);

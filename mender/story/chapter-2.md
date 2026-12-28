@@ -1,6 +1,6 @@
 # Chapter 2: The Whispering Wood
 
-Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 and 2, Talking Trees and The Empty Den, are in the game. Smudge is the Little King.
+Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 to 3, Talking Trees, The Empty Den and The Fading, are in the game. Smudge is the Little King, and the deer is the Old Stag.
 
 ## In one sentence
 
@@ -40,6 +40,8 @@ Then it starts to snow. Next: chapter 3, The Frozen Forge.
 | Mutterling | Moon | New. A knot of roots and leaves with too many mouths. Your hardest hit on it makes its next attack stronger |
 | Stick Fox | Star | New. Smudge got lonely and built a pack out of sticks and string. The first one is called Gerald. When the king gives up, they fall down |
 | King Smudge | Sun | New. The crown is a shield. While it is on, the king can forbid one of your cards. Steal it (Sleight) or break it, and there are no orders. Gives up instead of dying |
+| Faded Fox | Sun | New. A Nightfox with almost nothing left of it. Goes for the stag |
+| The Old Stag | | Not an enemy: somebody to look after. Twelve lights instead of health. Beasts put them out, Night Light puts them back, Firefly Jar distracts the beasts, and all twelve together hurt every enemy. The last light holds out once |
 | The Huntmaster | Star | New. The king's hunter, in white, with a lamp that burns shadows |
 | Mother Dusk | Moon, then Sun | New. In the second half the light inside her breaks out |
 

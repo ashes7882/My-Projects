@@ -39,6 +39,19 @@
         el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; }
       (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
     }
+    // Somebody to look after stands with the team. Lights instead of health, twelve of them.
+    function addWard() {
+      const w = b.ward, d = D.WARDS[w.kind], el = h('div', 'unit hero ward'), o = { el, u: w, hp: 0 }; o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.spr = A.sprite(w.kind, 3.9); o.body.append(o.spr); o.lamps = h('div', 'lamps', '<i></i>'.repeat(w.max)); o.count = h('b'); const row = h('div', 'lit'); row.append(o.count, o.lamps);
+      el.append(o.tags, o.body, h('div', 'name', d.name.replace(/^The /, '')), row); el.tabIndex = 0; el.setAttribute('role', 'button'); el.onclick = () => { snd('tap'); wardSheet(); }; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+      const first = team.children[1]; team.insertBefore(el, first || null); units.set('ward', o); lamps(w.lights);
+    }
+    function lamps(n) { const o = units.get('ward'); [...o.lamps.children].forEach((p, i) => p.classList.toggle('on', i < n)); o.count.textContent = n + '/' + o.u.max; o.el.classList.toggle('low', n < 3); if (o.spr.lights) o.spr.lights(n); o.el.setAttribute('aria-label', D.WARDS[o.u.kind].name + ': ' + n + ' of ' + o.u.max + ' lights'); }
+    function wardSheet() {
+      const w = b.ward, d = D.WARDS[w.kind], box = h('div', 'who'), top = h('div', 'top'), pic = h('div', 'pic'), side = h('div'), prey = b.foes().filter((e) => !e.stun && e.intent && (e.intent.k === 'sweep' || e.intent.target === 'ward')), n = prey.reduce((s, e) => s + b.dims(e), 0); box.style.setProperty('--c2', '#2f6a86'); pic.append(A.sprite(w.kind, 2.9));
+      side.append(h('p', 'ln', A.icon('light') + 'Look after it'), h('p', 'small', w.lights + ' of ' + w.max + ' lights')); top.append(pic, side);
+      const st = [['light', 'Its lights', 'Every beast that reaches it puts some out. If the last one goes out, the fight is lost.'], ['dawn', 'Night Light', 'Puts lights back. The higher the rank, the more.'], ['jar', 'Firefly Jar', 'While they look at the jar, every enemy puts out one light less.'], ['burst', 'All twelve', 'When every antler is lit it shines, and hurts every enemy.']]; if (!busy && prey.length) st.unshift(['sword', n ? n + (n === 1 ? ' light' : ' lights') + ' in danger' : 'Safe this turn', 'From ' + prey.map((e) => D.ENEMIES[e.kind].name).join(', ') + '.']);
+      box.append(top, h('p', 'lore', d.lore), h('div', 'st', st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join(''))); K.popup(d.name, box);
+    }
     function paint(o) {
       const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; o.bar.style.setProperty('--v', o.hp / o.u.max); t.textContent = o.hp + '/' + o.u.max; o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
       o.tags.innerHTML = (o.shield ? '<div class="tag sh">' + A.icon((D.ENEMIES[o.u.kind] || {}).crown ? 'crown' : 'wall') + o.shield + '</div>' : '') + (o.bleed ? '<div class="tag bl">' + A.icon('drop') + o.bleed + '</div>' : '') + (o.u.power ? '<div class="tag pw">' + A.icon('up') + o.u.power + '</div>' : '') + (o.u.weak && o.hp > 0 ? '<div class="tag wk">Weak</div>' : '') + (o.u.dull && o.hp > 0 ? '<div class="tag">Dull</div>' : '') + (o.might ? '<div class="tag pw">' + A.icon('up') + o.might + '%</div>' : '') + (o.stun ? '<div class="tag st">Stunned</div>' : '') + (o.taunt ? '<div class="tag">Taunt</div>' : '');
@@ -93,11 +106,12 @@
       if (o.stun) st.push(['stun', 'Stunned', 'Misses its next move.']);
       if (d.boss && !e.enraged) st.push(['crown', d.half || 'Coming undone', 'At half health it changes form and type, hits harder and uses new moves.']);
       const list = h('div', 'st', st.length ? st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join('') : '<p class="small">No shield or other effects right now.</p>');
-      const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(iconOf(m)) + '<p><b>' + m.name + '</b> ' + moveText(m.k, v, d.minion && 'a ' + D.ENEMIES[d.minion].name) + (m.echo ? ' Your hardest hit on it this turn makes it stronger.' : '') + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
+      const eats = (m) => (b.ward && !m.hunt && m.dim > 1 ? ' If it goes for the stag, it puts out ' + m.dim + ' lights.' : ''), does = (m, v) => (b.ward && m.hunt ? 'Goes for the stag, and puts out ' + (m.dim > 1 ? m.dim + ' lights.' : 'a light.') : moveText(m.k, v, d.minion && 'a ' + D.ENEMIES[d.minion].name) + (b.ward && m.k === 'sweep' ? ' Puts out a light on the stag too.' : ''));
+      const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(iconOf(m)) + '<p><b>' + m.name + '</b> ' + does(m, v) + (m.echo ? ' Your hardest hit on it this turn makes it stronger.' : '') + eats(m) + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
       const mv = h('div', 'mv'), all = b.moveList(e), m = e.intent; let s = '';
       if (!busy && m && !e.stun) {
-        const wall = b.team().find((x) => x.taunt), who = m.k === 'atk' ? D.HEROES[wall ? wall.i : m.target].name : '';
-        s += '<h3>Next move</h3>' + row(m, m.k === 'atk' ? b.incoming(e, wall || b.heroes[m.target]) : m.k === 'sweep' ? span(e) : m.v, 'next', who && 'Aimed at ' + who + (wall ? ', who is taunting.' : '.'));
+        const wall = b.team().find((x) => x.taunt), who = m.k !== 'atk' ? '' : m.target === 'ward' ? D.WARDS[b.ward.kind].name.replace('The', 'the') : D.HEROES[wall ? wall.i : m.target].name;
+        s += '<h3>Next move</h3>' + (m.target === 'ward' ? '<div class="next">' + A.icon('light') + '<p><b>' + m.name + '</b> ' + (b.dims(e) ? 'Puts out ' + b.dims(e) + (b.dims(e) === 1 ? ' light' : ' lights') + ' on the stag.' : 'It is looking at the fireflies, and will not put out any lights.') + '</p></div>' : '') + (m.target === 'ward' ? '' : row(m, m.k === 'atk' ? b.incoming(e, wall || b.heroes[m.target]) : m.k === 'sweep' ? span(e) : m.v, 'next', who && 'Aimed at ' + who + (wall ? ', who is taunting.' : '.')));
       }
       s += '<h3>Moves, in order</h3><p class="small">Before your defence and types are counted.</p>' + all.map((x) => row(x, b.moveValue(e, x) + (dmg(x) ? e.power : 0), '')).join('');
       mv.innerHTML = s; box.append(top, ...(d.lore ? [h('p', 'lore', d.lore)] : []), list, mv); K.popup(d.name, box);
@@ -108,9 +122,9 @@
         const e = o.u, m = e.intent; if (!m || !e.alive) { o.intent.style.visibility = 'hidden'; continue; }
         o.intent.style.visibility = ''; o.stun = e.stun; if (!o.lit) { o.intent.className = 'intent calm'; o.intent.innerHTML = '<span>?</span>'; paint(o); continue; }
         const calmMove = !['atk', 'sweep'].includes(m.k); o.intent.className = 'intent' + (calmMove ? ' calm' : '');
-        const ic = iconOf(m);
-        o.intent.innerHTML = A.icon(ic) + '<span>' + (m.k === 'atk' ? b.incoming(e, b.team().find((x) => x.taunt) || b.heroes[m.target]) : m.k === 'sweep' ? span(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: (g.STORY && g.STORY.FRAY && 'Dims a card') || 'Fray', summon: 'Call', snuff: 'Snuff', ban: 'Forbids', fetch: 'My crown!' }[m.k]) + '</span>';
-        if (m.k === 'atk') { const wall = b.team().find((x) => x.taunt); o.intent.append(A.sprite(D.HEROES[wall ? wall.i : m.target].id, 1.25)); }
+        const ic = m.target === 'ward' ? 'light' : iconOf(m); o.intent.classList.toggle('hunt', m.target === 'ward');
+        o.intent.innerHTML = A.icon(ic) + '<span>' + (m.target === 'ward' ? (b.dims(e) ? '\u2212' + b.dims(e) : '0') : m.k === 'atk' ? b.incoming(e, b.team().find((x) => x.taunt) || b.heroes[m.target]) : m.k === 'sweep' ? span(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: (g.STORY && g.STORY.FRAY && 'Dims a card') || 'Fray', summon: 'Call', snuff: 'Snuff', ban: 'Forbids', fetch: 'My crown!' }[m.k]) + '</span>';
+        if (m.k === 'atk') { const wall = b.team().find((x) => x.taunt); o.intent.append(A.sprite(m.target === 'ward' ? b.ward.kind : D.HEROES[wall ? wall.i : m.target].id, 1.25)); }
         paint(o);
       }
     }
@@ -241,6 +255,9 @@
         else if (e.t === 'snuff') { snd('down'); twitch(field, 'gust'); for (const u of units.values()) if (u.u.side === 'enemy') { u.lit = false; paint(u); } intents(); await wait(420); }
         else if (e.t === 'lift') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'bump'); snd('merge'); await wait(230); }
         else if (e.t === 'erase') { o.shield = 0; paint(o); }
+        else if (e.t === 'share') { const w = units.get('ward'); if (w.spr.act) w.spr.act('cast'); snd('heal'); await wait(220); }
+        else if (e.t === 'ward') { const w = units.get('ward'); lamps(e.v); if (e.n > 0) { w.spr.act('cast'); snd('heal'); burst(w.body, 'heal'); pop(w, '+' + e.n + '<small>' + (e.n === 1 ? 'light' : 'lights') + '</small>', 'heal'); await wait(330); } else if (e.n < 0) { w.spr.act('hurt'); snd('down'); twitch(w.body, 'shake'); pop(w, '\u2212' + -e.n + '<small>' + (e.n === -1 ? 'light' : 'lights') + '</small>', 'out'); await wait(300); } else if (e.look) { pop(w, 'Looking at the jar', 'say'); await wait(320); } if (e.hold) { snd('weave'); await banner('<small>The last light</small>will not go out', 1000, 'gold'); } }
+        else if (e.t === 'blaze') { const w = units.get('ward'); await wait(200); w.spr.act('blaze'); snd('ult'); twitch(field, 'bright'); await banner('<small>Every antler is lit</small>The stag shines', 950, 'gold'); }
         else if (e.t === 'bare') { // there goes the crown, and with it the royal voice
           const got = e.thief !== undefined && units.get('h' + e.thief), L = o.spr.perform && field.living; o.spr.act(got ? 'taken' : 'bare'); snd(got ? 'whoosh' : 'down'); intents(); twitch(o.intent, 'louder');
           if (got && L && !calm) { const [x0, y0, , h0] = L.at(o.body), [x1, y1, w1, h1] = L.at(got.body), ms = 620 * K.speed(); L.add({ k: 'crown', x: x0, y: y0 - h0 * 0.3, X: x1 - w1 * 0.05, Y: y1 - h1 * 0.42, arc: 70, r: 44, life: ms / 1000 }); await wait(620); } if (got) got.spr.act('crowned');
@@ -248,7 +265,7 @@
         else if (e.t === 'ban') { const nm = nameOf(e); setHand(order); snd('trap'); await banner('<small>By order of the king</small>No ' + nm + '!', 950, 'royal'); }
         else if (e.t === 'unban') setHand(order);
         else if (e.t === 'might') { for (const u of units.values()) if (u.u.side === 'hero' && u.hp > 0) { u.might = e.v; paint(u); if (e.v) { burst(u.body, 'power'); pop(u, '+' + e.v + '%', 'heal'); } } if (e.v) { snd('weave'); await wait(220); } }
-        else if (e.t === 'wave') { await wait(250); for (const [id, u] of units) if (id[0] === 'e' && u.hp <= 0) { u.el.remove(); units.delete(id); } for (const id of e.uids) { addUnit(b.enemies.find((x) => x.uid === id)); if (b.dark) { const u = units.get('e' + id); u.lit = b.has('wick'); paint(u); } } waves(); intents(); snd('whoosh'); await banner(e.n === e.of ? 'Final wave' : 'Wave ' + e.n, 650); }
+        else if (e.t === 'wave') { await wait(250); for (const [id, u] of units) if (id[0] === 'e' && u.hp <= 0) { u.el.remove(); units.delete(id); } for (const id of e.uids) { addUnit(b.enemies.find((x) => x.uid === id)); if (b.dark) { const u = units.get('e' + id); u.lit = b.has('wick'); paint(u); } } waves(); intents(); snd('whoosh'); if (e.again) weave.replaceChildren(h('i'), h('i'), h('i')); await banner((e.again ? '<small>' + D.ACTIONS + ' actions again</small>' : '') + (e.n === e.of ? 'Final wave' : 'Wave ' + e.n), e.again ? 850 : 650); }
         else if (e.t === 'taunt') { units.get('h' + e.hero).taunt = true; paint(units.get('h' + e.hero)); }
         else if (e.t === 'stun') { o.stun = true; paint(o); }
         else if (e.t === 'skip') { o.stun = false; pop(o, 'Stunned'); await wait(400); }
@@ -261,11 +278,11 @@
           if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
             await window.Cutin.play(field, { villain: true, angry, art: o.art, weapon: angry ? def.angryWeapon : def.weapon, minion: K.artOf(def.minion), ink: !!def.ink, move: e.k, name: e.name, big: e.k === 'atk' || e.k === 'sweep', hits: e.hits.map((x) => ({ hero: D.HEROES[x.hero].id, blocked: x.blocked })), speed: K.speed(), calm, sound: snd }); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } if (e.k === 'summon' && def.call) pop(o, def.call); if (e.k === 'fray' && g.STORY) pop(o, g.STORY.FRAY || 'Fray'); continue;
-          } if (e.k === 'fray') pop(o, (g.STORY && g.STORY.FRAY) || 'Fray'); if (e.k === 'summon') pop(o, D.ENEMIES[o.u.kind].call || 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', e.hits.map((x) => units.get('h' + x.hero).body), field, K.speed()); } else await wait(170); }
+          } if (e.k === 'fray') pop(o, (g.STORY && g.STORY.FRAY) || 'Fray'); if (e.k === 'summon') pop(o, D.ENEMIES[o.u.kind].call || 'To me!'); if (e.k === 'snuff') pop(o, 'Lights out'); if (live) { snd('whoosh'); await o.spr.perform('strike', [...e.hits.map((x) => units.get('h' + x.hero).body), ...(e.ward ? [units.get('ward').body] : [])], field, K.speed()); } else await wait(170); }
         else if (e.t === 'rally') { for (const u of units.values()) if (u.u.side === 'enemy' && u.u.alive) { paint(u); burst(u.body, 'power'); pop(u, 'Power +' + e.v); } await wait(350); }
         else if (e.t === 'spawn') { addUnit(b.enemies.find((x) => x.uid === e.uid)); await wait(250); }
         else if (e.t === 'enrage') { snd('trap'); const def = D.ENEMIES[o.u.kind], turns = g.Living && g.Living.foeShots[def.angryArt]; o.art = def.angryArt; if (turns && turns.enrage && window.Cutin.on) await window.Cutin.play(field, { villain: true, angry: true, art: def.angryArt, move: 'enrage', name: def.angryText, big: true, hits: [], speed: K.speed(), calm, sound: snd }); o.spr = A.sprite(o.art, def.size || 4.3); o.body.replaceChildren(o.spr, o.mark); paint(o); twitch(field, 'shake'); await banner(def.angryText, 900); }
-        else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); for (const u of units.values()) if (u.hp > 0 && (u.u.side === 'hero') === (e.result === 'win')) u.spr.act('happy'); await banner(e.result === 'win' ? 'Victory' : 'Your heroes fall', 1000, e.result === 'win' ? 'gold' : ''); }
+        else if (e.t === 'over') { snd(e.result === 'win' ? 'win' : 'lose'); for (const u of units.values()) if (u.hp > 0 && (u.u.side === 'hero') === (e.result === 'win')) u.spr.act('happy'); if (b.ward && e.result === 'win') units.get('ward').spr.act('happy'); await banner(e.result === 'win' ? 'Victory' : b.ward && !b.ward.alive ? 'The last light goes out' : 'Your heroes fall', 1000, e.result === 'win' ? 'gold' : ''); }
       }
     }
     async function act(fn) {
@@ -278,7 +295,7 @@
         if (b.over) { app.classList.remove('busy'); return o_.onEnd(b); }
         if (b.actions < 1 && !b.freeMove) { await wait(250); ev = b.endTurn(); } // nothing left to do
       }
-      for (const o of units.values()) { if (o.u.side === 'enemy') o.lit = b.seen(o.u); o.shield = o.u.shield; o.hp = o.u.hp; o.bleed = o.u.bleed || 0; o.charge = o.u.charge || 0; o.stun = !!o.u.stun; o.taunt = !!o.u.taunt; o.might = o.u.side === 'hero' && b.might ? b.might.v : 0; o.ready = o.u.side === 'hero' && b.hand.some((c) => c.hero === o.u.i && c.skill === 2); paint(o); }
+      for (const o of units.values()) { if (o.u.side === 'ward') { lamps(o.u.lights); continue; } if (o.u.side === 'enemy') o.lit = b.seen(o.u); o.shield = o.u.shield; o.hp = o.u.hp; o.bleed = o.u.bleed || 0; o.charge = o.u.charge || 0; o.stun = !!o.u.stun; o.taunt = !!o.u.taunt; o.might = o.u.side === 'hero' && b.might ? b.might.v : 0; o.ready = o.u.side === 'hero' && b.hand.some((c) => c.hero === o.u.i && c.skill === 2); paint(o); }
       busy = false; app.classList.remove('busy'); refresh(); robot();
     }
     function robot() { // the Auto button plays the next action, pausing while a panel is open
@@ -288,7 +305,7 @@
     b.heroes.filter((x) => !x.out).forEach((x) => window.Cut3D.warm(D.HEROES[x.i].id));
     b.waves.flat().forEach((k) => { const d = D.ENEMIES[k]; if (d && d.boss) { if (g.Living && g.Living.foeShots[K.artOf(k)]) setTimeout(() => g.Living.warm('lbust'), 900); window.Cut3D.warm(K.artOf(k)); window.Cut3D.warm(d.angryArt); if (g.Scene.has(d.angryArt)) g.Scene.load('who/' + d.angryArt); } });
     window.HD.warm(b.heroes.filter((x) => !x.out).map((x) => D.HEROES[x.i]));
-    b.heroes.filter((x) => !x.out).forEach(addUnit); b.enemies.forEach(addUnit);
+    b.heroes.filter((x) => !x.out).forEach(addUnit); if (b.ward) addWard(); b.enemies.forEach(addUnit);
     say(o_.title, 'Shuffling your cards.');
     if (window.__resize) removeEventListener('resize', window.__resize); window.__resize = () => { if (hand.isConnected) lay(); }; addEventListener('resize', window.__resize);
     window.__battle = b; busy = false; act(() => b.start());

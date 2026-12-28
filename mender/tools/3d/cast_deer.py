@@ -1,15 +1,16 @@
 # The shadow deer of chapter 2, stage 3, in three versions: deera an old stag as clear as glass, deerb a fawn with holes for spots, deerc a doe coming apart in the wind.
+# The Old Stag was chosen: deera stands, deerd bows.
 # FAR=1 adds the two far legs as a shape of their own (zfar), so that they can be drawn through the body.
 import json
 SKB, EYE, NOSE = flat('skb', (0.006, 0.005, 0.009), 0.7), emit((0.4, 0.8, 1.0), 2.0), flat('nose', (0.012, 0.008, 0.01), 0.2); HRN = flat('horn', (0.3, 0.3, 0.35), 0.6); BRK = flat('bark', (0.05, 0.035, 0.03), 0.9)
-V = who[-1]; rt = np.random.default_rng({'a': 4, 'b': 5, 'c': 12}[V]); META = {'v': V, 'tips': []}
+V = who[-1]; BOW = V == 'd'; V = 'a' if BOW else V; rt = np.random.default_rng({'a': 4, 'b': 5, 'c': 12}[V]); META = {'v': V, 'tips': []}
 def curve(P, n=8):
     P = [Vector(v) for v in P]; Q, o = [P[0]] + P + [P[-1]], []
     for i in range(1, len(Q) - 2):
         for k in range(n): t = k / n; o.append(0.5 * ((2 * Q[i]) + (Q[i + 1] - Q[i - 1]) * t + (2 * Q[i - 1] - 5 * Q[i] + 4 * Q[i + 1] - Q[i + 2]) * t * t + (3 * Q[i] - Q[i - 1] - 3 * Q[i + 1] + Q[i + 2]) * t ** 3))
     return o + [P[-1]]
 # ---- the head: long soft nose, very large eyes, ears like leaves
-HP, (yaw, pitch, roll), hs = {'a': ((37.5, 0, 103.0), (-15, -4, -5), 1.36), 'b': ((20.5, 0, 53.0), (-13, 5, 10), 1.0), 'c': ((49.0, 0, 77.0), (-30, 11, 7), 1.18)}[V]; nz = 0.72 if V == 'b' else 1.0
+HP, (yaw, pitch, roll), hs = {'a': ((37.5, 0, 103.0), (-15, -4, -5), 1.36), 'b': ((20.5, 0, 53.0), (-13, 5, 10), 1.0), 'c': ((49.0, 0, 77.0), (-30, 11, 7), 1.18)}[V] if not BOW else ((58.0, 0, 50.0), (-20, 25, 4), 1.36); nz = 0.72 if V == 'b' else 1.0
 Rm = Matrix.Rotation(math.radians(yaw), 3, 'Z') @ Matrix.Rotation(math.radians(pitch), 3, 'Y') @ Matrix.Rotation(math.radians(roll), 3, 'X'); Rn = np.array(Rm); wo = lambda v: Rm @ (Vector(v) * hs) + Vector(HP); lo_ = lambda p: (p - np.array(HP)) @ Rn / hs; H = lambda P: [list(wo(v)) for v in P]
 def head(p):
     p = lo_(p); q = sy(p); d = ellip(p, (0, 0, 0.4), (7.6, 6.7, 6.7)); d = su(d, caps(p, (4, 0, -1.0), (4 + 14.6 * nz, 0, -4.9), 4.5, 2.5), 2.4); d = su(d, ellip(q, (2.0, 3.6, -2.4), (4.6, 2.8, 3.2)), 2.0); d = su(d, ellip(p, (4 + 14.8 * nz, 0, -4.8), (2.7, 2.7, 2.4)), 1.0); d = su(d, ellip(q, (5.4, 3.7, 4.6), (2.6, 2.7, 1.1)), 1.8); return ss(d, ellip(q, (6.6, 4.5, 0.9), (3.4, 2.9, 3.5)), 0.7) * hs
@@ -27,7 +28,9 @@ def limb(d, p, J, r, k0=2.4):
     a, b = Vector(J[-2]), Vector(J[-1]); return su(d, caps(p, tuple(b), tuple(b + Vector((1.5, 0, -1.2))), r[-1] * 1.0, r[-1] * 1.2), 0.5) # and a small neat hoof
 if V == 'a':
     LN, LF = [((17, -6, 60), (15.5, -7, 45), (18.0, -6.8, 25), (15.8, -6.8, 7.5), (18.2, -6.8, 2.6)), ((-22, -6, 62), (-16, -7.6, 46), (-28.0, -7.2, 29), (-23.5, -7.2, 7.5), (-21.2, -7.2, 2.6))], [((18, 6, 60), (24, 6.8, 48), (36.5, 6.8, 41), (33.4, 6.8, 24), (35.2, 6.8, 19.5)), ((-21, 6, 62), (-20, 7.4, 46), (-34.0, 7.0, 30), (-32.0, 7.0, 8.0), (-29.8, 7.0, 2.8))]
-    TR = lambda p: su(su(su(ellip(p, (-20, 0, 66), (13.5, 9.6, 12.0)), ellip(p, (17, 0, 65), (13.0, 9.8, 14.0)), 9), caps(p, (-14, 0, 67), (14, 0, 68), 9.6, 10.6), 5), su(caps(p, (22, 0, 71), (31, 0, 86), 9.0, 6.8), caps(p, (31, 0, 86), (36.5, 0, 100), 6.8, 5.8), 3), 5); bb = ((-46, -18, -2), (50, 18, 112)); TP = [(-31, 0, 72), (-38, -0.6, 70), (-41.5, -1, 63)]; RF, RB = (5.2, 3.2, 2.1, 1.45, 1.8), (7.8, 4.4, 2.15, 1.5, 1.8)
+    TR = lambda p: su(su(su(ellip(p, (-20, 0, 66), (13.5, 9.6, 12.0)), ellip(p, (17, 0, 65), (13.0, 9.8, 14.0)), 9), caps(p, (-14, 0, 67), (14, 0, 68), 9.6, 10.6), 5), su(caps(p, (22, 0, 71), (31, 0, 86), 9.0, 6.8), caps(p, (31, 0, 86), (36.5, 0, 100), 6.8, 5.8), 3), 5); bb = ((-46, -18, -2), (50, 18, 112)); TP = [(-31, 0, 72), (-38, -0.6, 70), (-41.5, -1, 63)]
+    if BOW: LN[0], LF[0] = ((17, -6, 58), (17.5, -7, 43), (22.0, -6.8, 24), (20.0, -6.8, 7.5), (22.4, -6.8, 2.6)), ((18, 6, 58), (25, 6.8, 44), (32.0, 6.8, 25), (31.0, 6.8, 7.5), (33.4, 6.8, 2.6)); bb = ((-46, -18, -2), (66, 18, 92)); TR = lambda p: su(su(su(ellip(p, (-20, 0, 65.5), (13.5, 9.6, 12.0)), ellip(p, (17, 0, 62.5), (13.0, 9.8, 13.4)), 9), caps(p, (-14, 0, 66.5), (14, 0, 65), 9.6, 10.6), 5), su(caps(p, (20, 0, 67), (39, 0, 68.5), 9.0, 6.6), caps(p, (39, 0, 68.5), (55.5, 0, 52.5), 6.6, 5.6), 4), 5)
+    RF, RB = (5.2, 3.2, 2.1, 1.45, 1.8), (7.8, 4.4, 2.15, 1.5, 1.8)
 elif V == 'b':
     LN, LF = [((9, -4.4, 31), (11.0, -6.0, 21.5), (15.0, -9.0, 11.0), (16.6, -11.6, 3.6), (18.6, -12.0, 1.5)), ((-10.5, -4.4, 32), (-7.0, -6.2, 22.5), (-15.5, -8.6, 13.5), (-14.6, -11.0, 3.6), (-12.8, -11.2, 1.5))], [((9, 4.4, 31), (8.8, 6.2, 21.5), (8.0, 8.6, 11.5), (10.8, 11.0, 3.6), (12.8, 11.2, 1.5)), ((-11, 4.4, 32), (-11, 6.2, 22.5), (-20.0, 8.0, 14.5), (-21.6, 10.6, 3.6), (-19.8, 10.8, 1.5))]
     TR = lambda p: su(su(su(ellip(p, (-9.5, 0, 34.5), (8.4, 6.4, 7.6)), ellip(p, (8.0, 0, 34), (8.0, 6.4, 8.4)), 5), caps(p, (-6, 0, 35), (6, 0, 35), 6.3, 6.6), 3), caps(p, (11, 0, 37), (18.5, 0, 49.5), 5.0, 4.4), 3.4); bb = ((-30, -16, -1), (26, 16, 60)); TP = [(-16.5, 0, 38), (-21, -0.6, 39.5), (-24.5, -1, 36.5)]; RF, RB = (3.0, 1.9, 1.35, 0.92, 1.2), (4.5, 2.4, 1.35, 0.95, 1.2)
@@ -43,6 +46,7 @@ sc('bod', body, *bb, 0.46 if V != 'b' else 0.34, SKB)
 if os.environ.get('FAR'): sc('zfar', lambda p: knob(np.minimum(limb(caps(p, LF[0][0], LF[0][1], RF[0], RF[1]), p, LF[0], RF), limb(caps(p, LF[1][0], LF[1][1], RB[0], RB[1]), p, LF[1], RB)), p, LF), *bb, 0.46 if V != 'b' else 0.34, SKB)
 L = curve(TP); k = {'a': 1.0, 'b': 0.62, 'c': 0.95}[V]; f = lambda p: np.minimum.reduce([caps(p, L[i], L[i + 1], *(k * (1.5 + 3.4 * math.sin(min(1, u * 0.95) * math.pi) ** 0.8) for u in (i / len(L), (i + 1) / len(L)))) for i in range(len(L) - 1)]); a = np.array([list(v) for v in L]); sc('tl', f, tuple(a.min(0) - 6), tuple(a.max(0) + 6), 0.36, SKB)
 META.update(feet=[list(J[-1]) for J in LN + LF], legs=[[list(q) for q in J] for J in LN + LF], tail=[list(v) for v in L], neck=[[22, 0, 71], [36.5, 0, 100]] if V == 'a' else [[11, 0, 37], [18.5, 0, 49.5]] if V == 'b' else [[22, 0, 64], [44, 0, 77]])
+if BOW: META['neck'] = [[20, 0, 70], [53, 0, 54]]
 # ---- what it carries on its head
 def beam(P, r0, r1, mat, wob=0.0, tip=True): L = curve([wo(v) for v in P], 7); n = len(L) - 1; L = [v + Vector(rt.normal(size=3)) * wob * math.sin(i / n * math.pi) for i, v in enumerate(L)]; tube('hrn', [v * C for v in L], [(r0 + (r1 - r0) * (i / n) ** 0.8) * (1 + 0.05 * math.sin(i * 1.3 + r0 * 9)) * hs * C for i in range(n + 1)], mat, 14); (META['tips'].append([list(L[-1]), list((L[-1] - L[-3]).normalized())]) if tip else None); return P
 if V == 'a': # a great crown of antlers, twelve points

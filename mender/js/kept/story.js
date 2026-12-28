@@ -3,7 +3,7 @@
   const CHAPTERS = [{
     id: 1, name: 'The Lantern Market', stages: [
       {
-        name: 'Real Sunlight', place: 'alley', waves: [['fib'], ['fib', 'fib'], ['whopper']], k: 2.7, turns: 6, power: 230, sets: ['quilt', 'eye'], elite: true,
+        name: 'Real Sunlight', place: 'alley', waves: [['fib'], ['fib', 'fib'], ['whopper']], k: 2.95, turns: 6, power: 230, sets: ['quilt', 'eye'], elite: true,
         blurb: 'A firefly, an angry customer, and the last piece of daylight in the city.',
         before: [
           [null, 'Twenty years ago, somebody stole the sun.', { place: 'market' }],
@@ -43,7 +43,7 @@
         ],
       },
       {
-        name: 'Afraid of the Dark', place: 'loft', waves: [['fib'], ['hush', 'fib'], ['hush', 'fib', 'hush']], k: 2.8, turns: 8, power: 470, sets: ['eye', 'quilt'], joins: 1, early: true,
+        name: 'Afraid of the Dark', place: 'loft', waves: [['fib'], ['hush', 'fib'], ['hush', 'fib', 'hush']], k: 3.05, turns: 8, power: 470, sets: ['eye', 'quilt'], joins: 1, early: true,
         blurb: 'Nim gets home, and finds that somebody small got there first.',
         before: [
           [null, "Nim lives behind the big clock. The rent is free, because nobody knows she's there.", { place: 'loft' }],
@@ -86,7 +86,7 @@
         ],
       },
       {
-        name: 'Light for Sale', place: 'gallery', waves: [['cold', 'cold'], ['cold', 'hush', 'cold']], k: 2.7, turns: 8, power: 510, sets: ['quilt', 'eye'],
+        name: 'Light for Sale', place: 'gallery', waves: [['cold', 'cold'], ['cold', 'hush', 'cold']], k: 3.0, turns: 8, power: 510, sets: ['quilt', 'eye'],
         blurb: 'A house with four hundred lamps, a lock, and a hairpin.',
         before: [
           [null, "The Lamplighter's house has four hundred lamps, and every one of them is lit.", { place: 'gallery' }],
@@ -128,7 +128,7 @@
         ],
       },
       {
-        name: 'The Cellar', place: 'vault', waves: [['cold', 'hush'], ['cold', 'bail']], k: 3.0, turns: 9, power: 560, sets: ['eye', 'quilt'], elite: true,
+        name: 'The Cellar', place: 'vault', waves: [['cold', 'hush'], ['cold', 'bail']], k: 3.2, turns: 9, power: 560, sets: ['eye', 'quilt'], elite: true,
         blurb: 'Somebody is knocking. The label on the door says: could not pay.',
         before: [
           [null, 'The knocking comes from behind a small door, at the bottom of a very long stair.', { place: 'vault' }],
@@ -235,7 +235,7 @@
   }, {
     id: 2, name: 'The Whispering Wood', stages: [
       {
-        name: 'Talking Trees', place: 'wood', waves: [['mutt'], ['fib', 'mutt'], ['mutt', 'hush', 'mutt']], k: 3.1, turns: 9, power: 640, sets: ['eye', 'quilt'],
+        name: 'Talking Trees', place: 'wood', waves: [['mutt'], ['fib', 'mutt'], ['mutt', 'hush', 'mutt']], k: 3.45, turns: 9, power: 640, sets: ['eye', 'quilt'],
         blurb: 'Past the last green roof it is night again, and the trees are very good listeners.',
         before: [
           [null, 'One hill past the city, the morning stops. It is like stepping off a kerb.', { place: 'wood' }],
@@ -292,7 +292,7 @@
         ],
       },
       {
-        name: 'The Empty Den', place: 'den', waves: [['twig', 'twig'], ['twig', 'mutt', 'twig'], ['twig', 'smudge', 'twig']], k: 3.15, turns: 10, power: 680, sets: ['quilt', 'eye'], elite: true,
+        name: 'The Empty Den', place: 'den', waves: [['twig', 'twig'], ['twig', 'mutt', 'twig'], ['twig', 'smudge', 'twig']], k: 3.55, turns: 10, power: 680, sets: ['quilt', 'eye'], elite: true,
         blurb: 'Soot is home. There are seven little beds in the den, and nobody in any of them.',
         before: [
           [null, 'Soot stops so suddenly that Nim nearly falls over the tail.', { place: 'wood' }],
@@ -363,6 +363,67 @@
           [null, 'Behind them, in the dark, somebody small is putting Gerald back together.', { clear: 1 }],
         ],
       },
+      {
+        name: 'The Fading', place: 'pond', waves: [['thin', 'thin'], ['thin', 'hush', 'thin'], ['thin', 'whopper', 'thin']], ward: 'stag', k: 3.8, turns: 11, power: 720, sets: ['eye', 'quilt'], elite: true,
+        blurb: 'Past the pond the wood goes quiet. This is where the thin ones are, if you can see them.',
+        before: [
+          [null, 'By the pond, even the trees have stopped whispering.', { place: 'pond' }],
+          ['nim', 'So where are these thin ones?'],
+          ['soot', "I can't see anybody."],
+          ['nim', 'Me neither. Just trees.'],
+          [null, 'One of the trees turns its head, and looks at them.', { clear: 1 }],
+          ['stag', '...', { side: 1, stay: 'stag' }],
+          ['nim', 'I can see right through it.'],
+          ['soot', "It wasn't always like that."],
+          [null, 'There are twelve points on its antlers. Only three of them are lit.'],
+          [null, 'But in the pond, you can still see what it used to be.', { scene: 'pond-stag', clear: 1 }],
+          ['soot', 'It had a light on every one. When you were lost, you just looked for the stag.', { keep: 1 }],
+          ['nim', 'What happened to it?', { keep: 1 }],
+          ['soot', "They get thinner. All of us do. And then one night somebody isn't there.", { keep: 1 }],
+          [null, 'Soot walks up to the stag, very slowly, and holds up the jar.', { clear: 1 }],
+          ['stag', '...', { side: 1, stay: 'stag' }],
+          ['soot', "You can look at mine. It's only a little one."],
+          [null, 'The fireflies blink. And the stag gets a tiny bit darker.', { act: ['stag', 'four'] }],
+          ['nim', 'Do that again.'],
+          ['soot', "I'm not DOING anything! It's just looking!", { act: ['stag', 'five'] }],
+          [null, 'A fourth light comes on. Then a fifth.'],
+          ['nim', "It's made of shadow. And it needs... light?"],
+          ['soot', "You can't have a shadow without a light. Everybody knows that."],
+          ['nim', 'I have been fighting you lot for years, and nobody said a word.'],
+          [null, 'Something else has noticed the lights. In fact, quite a lot of somethings have.', { clear: 1 }],
+          ['thin', 'Hhhhh...', { side: 1, shake: 1 }],
+          ['nim', 'Oh, good. More of them. And they look hungry.'],
+          ['soot', "Nim! They'll put its lights out!"],
+          ['nim', 'Not tonight. Stand behind us, antlers.'],
+        ],
+        after: [
+          [null, 'The last of the foxes sits down by the water. There is hardly an outline left of it.', { place: 'pond' }],
+          ['thin', '...', { side: 1, stay: 'thin', mood: 'tired' }],
+          ['nim', "It isn't even trying to get up."],
+          ['soot', "It only wanted the light, Nim. They all do. It keeps them here a bit longer."],
+          [null, 'Nim thinks about the alley. And the loft. And every beast she ever chased off with a stick.'],
+          ['nim', 'I thought they were hunting us.'],
+          ['soot', 'They were just cold.'],
+          [null, 'Nim takes a jar out of her coat, and looks at it for a while.'],
+          ['nim', "That's two coins, that is."],
+          [null, 'She pulls out the cork. The fireflies go up, and come down on the fox like warm snow.', { act: ['thin', 'fill'] }],
+          ['thin', 'Hrr?', { mood: 'awake' }],
+          [null, 'The fox looks at its own feet. It can see them.'],
+          [null, 'Then it runs round the pond three times, very fast, and is gone.', { leave: 'thin' }],
+          ['soot', 'That was one of your GOOD jars.'],
+          ['nim', "Don't tell Pruett."],
+          ['stag', '...', { side: 1, stay: 'stag', mood: 'ten' }],
+          [null, 'The stag bows, until its antlers nearly touch the grass.', { act: ['stag', 'bow'] }],
+          ['nim', "Oh, stop that. You'll set me off."],
+          ['nim', "Soot. That piece of the sun inside Mother Dusk. She isn't just keeping it, is she?"],
+          ['soot', "I don't know. I was only little."],
+          [null, 'A long way off, somebody blows a horn.', { shake: 1, act: ['stag', 'rise'] }],
+          [null, 'And there are lights between the trees. White ones. Cold ones.'],
+          ['soot', "That's good, isn't it? Light is good."],
+          [null, 'The stag turns round, and runs.', { leave: 'stag' }],
+          ['nim', 'Not that kind.'],
+        ],
+      },
     ],
   }];
   const TIPS = { '1-1': [['Tap a card to read it', 'Tap it again to play it. You get 3 actions a turn.'], ['Matching cards merge', 'Drag a card next to its twin to make a stronger one. Moving costs 1 action.'], ['Steal their shield', "Sleight takes an enemy's shield and gives it to Nim. Wait for them to use Dark Coat."], ['Three in a row', "Nim's third card each turn is 50% stronger. Save your best for last."]],
@@ -371,13 +432,14 @@
     '1-4': [['Watch for his shield', 'When the Bailiff uses Lock Up, hit him with Sleight. Nim keeps the shield.'], ['Hit him where it hurts', 'The Bailiff is Star. Sun beats Star, so send in Nim.'], ['Final Notice', 'His biggest hit. Use Firefly Jar first, and heal after.']],
     '1-5': [['Two halves', 'At half health he drinks the sunlight, and turns from Star to Sun.'], ['Nim first', 'Sun beats Star, so let Nim lead in the first half.'], ['Then Soot', 'Moon beats Sun. Save Little Sunrise for the second half.'], ['Mind the boys', 'He calls Coldwicks to help. Jar and Little Sunrise hit everyone at once.']],
     '2-1': [['It says it back', 'Your hardest hit on a Mutterling makes its next attack stronger. Watch the number grow.'], ['Hit it last', 'Finish it in one turn, or hit something else first and leave the Mutterling for later.'], ['Mind the Moon', 'The Mutterling is Moon, and Moon beats Sun. Let Soot do the biting, and keep Nim healthy.'], ['Small hits are safe', 'Firefly Jar is gentle, and it makes every answer softer.']],
-    '2-2': [['Sticks are stars', 'Stick Foxes are Star, and Sun beats Star. Let Nim do the breaking.'], ['Soot, step back', 'Star beats Moon, so Stick Foxes hit Soot hardest. Keep a Night Light ready.'], ['They hold still for it', 'When a Stick Fox stands guard, take its shield with Sleight.'], ['Steal the crown', 'The crown is a shield. Take it with Sleight, or break it, and the king cannot give orders.', 'smudge'], ['By order of the king', 'A forbidden card cannot be played for one turn. You can still move it and merge it.', 'smudge'], ['Go for the king', 'When the king gives up, the guards are only sticks. You do not have to beat them all.', 'smudge'], ['Moon beats Sun', 'The king is Sun, like every Nightfox. Soot knows where to bite.', 'smudge']] };
+    '2-2': [['Sticks are stars', 'Stick Foxes are Star, and Sun beats Star. Let Nim do the breaking.'], ['Soot, step back', 'Star beats Moon, so Stick Foxes hit Soot hardest. Keep a Night Light ready.'], ['They hold still for it', 'When a Stick Fox stands guard, take its shield with Sleight.'], ['Steal the crown', 'The crown is a shield. Take it with Sleight, or break it, and the king cannot give orders.', 'smudge'], ['By order of the king', 'A forbidden card cannot be played for one turn. You can still move it and merge it.', 'smudge'], ['Go for the king', 'When the king gives up, the guards are only sticks. You do not have to beat them all.', 'smudge'], ['Moon beats Sun', 'The king is Sun, like every Nightfox. Soot knows where to bite.', 'smudge']],
+    '2-3': [['Look after the stag', 'Every beast that reaches it puts out a light. If the last one goes out, the fight is lost.'], ['Night Light', 'It puts lights back on the stag as well as healing. A higher rank puts back more.'], ['Give them something to look at', 'Firefly Jar makes every enemy forget one light for a turn.'], ['All twelve', 'When every antler is lit, the stag shines, and it hurts every enemy at once.'], ['It shares', 'At the start of your turn, the stag heals whoever is hurt most: a little for every light.'], ['Go for the horns', 'The Gloomhorn puts out two lights at once. It is Star, so send in Nim.', 'whopper']] };
   g.STORY = {
-    CHAPTERS, TIPS, SAVE: 'daybreak.save', WHO: { lamp: ['The Lamplighter', 'lamp', '#9a5a14'], pruett: ['Mr Pruett', 'pruett', '#7a2436'], stranger: ['A stranger', 'stranger', '#46506a'], fib: ['Nightfox', 'fib', '#3b3f7a'], mutt: ['Mutterling', 'mutt', '#5b3a52'], smudge: ['King Smudge', 'smudge', '#8a3f1f'], twig: ['Gerald', 'twig', '#6b4a3a'] },
+    CHAPTERS, TIPS, SAVE: 'daybreak.save', WHO: { lamp: ['The Lamplighter', 'lamp', '#9a5a14'], pruett: ['Mr Pruett', 'pruett', '#7a2436'], stranger: ['A stranger', 'stranger', '#46506a'], fib: ['Nightfox', 'fib', '#3b3f7a'], mutt: ['Mutterling', 'mutt', '#5b3a52'], smudge: ['King Smudge', 'smudge', '#8a3f1f'], twig: ['Gerald', 'twig', '#6b4a3a'], stag: ['The Old Stag', 'stag', '#2f6a86'], thin: ['Faded Fox', 'thin', '#4a6a8a'] },
     TITLE: { small: 'Daybreak', big: 'Thieves', place: 'hock', cast: [['nim', 8.6]], text: 'A king stole the sun. She is going to steal it back.', thread: '#ffc24a' },
-    WEAVE: ['On a roll', 'All together'], HARD: false, MAP: { 1: 'hock', 2: 'woodmap' }, PER: 5, HOME: { nim: 'market', soot: 'loft' }, SOON: 'The Fading',
+    WEAVE: ['On a roll', 'All together'], HARD: false, MAP: { 1: 'hock', 2: 'woodmap' }, PER: 5, HOME: { nim: 'market', soot: 'loft' }, SOON: 'The White Hunt',
     FRAY: 'Dimmed', SKILLS: { pounce: 'Bites one enemy. It takes 30% more damage for 2 turns.', light: 'Heals whoever is hurt most.', dawn: 'Hurts every enemy and heals everybody.' },
-    NEXT: { name: 'The Fading', text: 'The next part of chapter 2 is being written into the game: a deer so thin that you can see the trees through it, and what the shadow beasts really want with the light.' },
+    NEXT: { name: 'The White Hunt', text: 'The next part of chapter 2 is being written into the game: the king\'s hunters, their cold white lamps, and somebody small that they have caught.' },
     DAWN: { id: '1-5', place: 'morning', text: 'She stole back the first morning. Eight pieces to go.' },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,10 @@
 import os; W_=os.environ.get('WORK','work').rstrip('/')+'/'
 # The shadow deer in ink, three versions, each fading in its own way: deer.py a (clear as glass) | b (holes for spots) | c (coming apart in the wind). Writes the picture, its glow and a json with its size.
+# For the game: deer.py a|d thin|full <name>: d bows; thin is the glass one, full the same animal as it used to be. Joints are baked beside them, and the lights are drawn live.
 import sys, json, math, numpy as np, cv2, OpenEXR
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, maximum_filter, label, distance_transform_edt
-V=sys.argv[1]; n='deer'+V; rs=np.random.default_rng({'a':5,'b':8,'c':3}[V]); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); L_=W_+'b3d/lines/%s.exr'%n
+V=sys.argv[1]; n='deer'+V; HOW,OUT=(sys.argv[2:]+['',''])[:2]; V='a' if V=='d' else V; rs=np.random.default_rng({'a':5,'b':8,'c':3}[V]); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); L_=W_+'b3d/lines/%s.exr'%n
 def load(f):
     q={}
     for p in OpenEXR.File(f).parts:
@@ -18,7 +19,9 @@ for i in pick: q=X[yy[i],xx[i]]; u,v=xx[i],yy[i]; A_+=[[*q,1,0,0,0,0,*(-u*q)],[0
 c_=np.linalg.lstsq(np.array(A_),np.array(b_),rcond=None)[0]
 def pr(p): p=np.asarray(p,float); w=p@c_[8:11]+1; return np.stack([(p@c_[0:3]+c_[3])/w,(p@c_[4:7]+c_[7])/w],-1)
 hc,ns=np.array(MT['head']),np.array(MT['nose']); hs=MT['hs']; px=np.linalg.norm(pr(hc+R*5)-pr(hc))/5; key=-0.55*R+0.72*U_+0.45*d; key/=np.linalg.norm(key); w_=np.maximum(G(skb.astype(np.float32),2.4),1e-3); Ns=np.stack([G(N[...,i]*skb,2.4)/w_ for i in range(3)],-1); Ns/=np.maximum(np.linalg.norm(Ns,axis=-1,keepdims=True),1e-3); kl=Ns@key; edge=1-np.clip(Ns@d,0,1); left=-(Ns@R); sh=N@key
-INK=(9,8,18); GOLD,GOLD2,BLUE=(255,196,110),(190,120,70),(150,205,255); BODY,PALE={'a':(((9,20,40),(26,62,96),(96,164,190)),((84,142,168),(152,208,220),(236,252,252))),'b':(((18,16,50),(50,52,122),(124,136,212)),((112,120,192),(176,188,238),(242,246,255))),'c':(((16,22,34),(44,64,80),(122,154,156)),((104,126,126),(170,190,178),(240,242,224)))}[V]; HOOF=((8,8,18),(26,26,46),(92,100,136)); GHOST=np.array({'a':(0.62,0.92,1.0),'b':(0.76,0.84,1.0),'c':(0.72,0.92,0.92)}[V])
+INK=(9,8,18); GOLD,GOLD2,BLUE=(255,196,110),(190,120,70),(150,205,255); BODY,PALE={'a':(((9,20,40),(26,62,96),(96,164,190)),((84,142,168),(152,208,220),(236,252,252))),'b':(((18,16,50),(50,52,122),(124,136,212)),((112,120,192),(176,188,238),(242,246,255))),'c':(((16,22,34),(44,64,80),(122,154,156)),((104,126,126),(170,190,178),(240,242,224)))}[V]; HOOF=((8,8,18),(26,26,46),(92,100,136))
+if HOW=='full': BODY,PALE=((10,16,36),(28,52,86),(84,134,172)),((118,150,172),(190,212,216),(252,250,238))
+GHOST=np.array({'a':(0.62,0.92,1.0),'b':(0.76,0.84,1.0),'c':(0.72,0.92,0.92)}[V])
 tl=np.array(MT['tail']); td=np.gradient(tl,axis=0); td/=np.linalg.norm(td,axis=1,keepdims=True); fw,HU=np.array(MT['face']),np.array(MT['up']); SD=np.cross(HU,fw); feet=np.array(MT['feet']); NK=np.array(MT['neck']); big=0.62 if V=='b' else 1.0; kn=min(q[2][2] for q in MT['legs'])
 def region(p,o,nn): # which colours, which way the coat lies, how long it is, which goes on top
     k=oname.get(o,'bod')
@@ -34,6 +37,7 @@ def region(p,o,nn): # which colours, which way the coat lies, how long it is, wh
     if onneck and not leg: mane=under>0.25 and V=='a'; return (PALE if under>0.62 else BODY),(np.array((0.25,0.1*np.sign(p[1]),-1.0)) if mane else -a+np.array((0,0,-0.25))),(6.4 if mane else 2.2)*big,220+p[2]*(-1 if not mane else 1)
     if leg: return BODY,np.array((-0.10,0,-1.0)),1.35*big,100-p[2]
     rump=np.linalg.norm(p-tl[0])<8.5*big and nn[0]<-0.1; belly=nn[2]<-0.42 and abs(p[1])<4.6*big and abs(p[0])<13*big; return (PALE if rump or belly else BODY),np.array((-1.0,0.08*np.sign(p[1]),-0.55)),(3.5 if rump else 2.3)*big,200-p[0]*0.5
+kl=kl-np.maximum(kl-0.70,0)*np.isin(O,objs['hed'])*np.clip((-(X-hc)@HU/hs-1.9)/1.6,0,1)*np.clip(((X-hc)@fw/hs-6.0)/3.5,0,1) # the chin stays in shadow
 near=np.where(solid,Z,1e6); T=[]; step=max(7,int(px*0.52*(0.8 if V=='b' else 1)))
 for gy in range(0,H,step):
     for gx in range(0,W,step):
@@ -43,7 +47,8 @@ for gy in range(0,H,step):
         if l<4: continue
         if any(0<=b<H and 0<=a<W and (near[b,a]<near[y,x]-0.02 or eye[b,a] or nose[b,a]) for a,b in((int(x+v[0]*s),int(y+v[1]*s)) for s in(0.35,0.7,1.0))): v*=0.3; l*=0.3
         hd_=300<=order<400; k=kl[y,x]+rs.normal()*(0.025 if hd_ else 0.07); e,lf=edge[y,x]+rs.normal()*0.04,left[y,x]; col=pal[2] if k>0.88 else pal[1] if k>0.42 else pal[0]
-        if pal is BODY and not hd_: col=BLUE if e>0.70 and abs(lf)>0.40 else col
+        if HOW=='full' and pal is BODY and not hd_ and e>0.70 and lf>0.40: col=GOLD if e>0.80 else GOLD2
+        elif pal is BODY and not hd_: col=BLUE if e>0.70 and abs(lf)>0.40 else col
         j_=1+rs.normal()*0.05; T.append((order,-near[y,x],x,y,v,l,tuple(min(255,max(0,q_*j_)) for q_ in col),pal))
 zq=np.array([t[1] for t in T]); zb=np.round((zq-zq.min())/0.06); T=[T[i] for i in np.lexsort((-np.array([t[0] for t in T]),zb))]; print(n,(W,H),'px',round(px,1),len(T),'tufts')
 base=np.zeros((H,W,4),np.uint8); base[...,:3]=np.where((kl>0.88)[...,None],BODY[2],np.where((kl>0.42)[...,None],BODY[1],BODY[0])); base[...,3]=skb*255; base[~skb]=0; base=np.ascontiguousarray(base); Q=np.linspace(0,1,9)[:,None]; qd=lambda a,b,c:(1-Q)**2*a+2*Q*(1-Q)*b+Q*Q*c; fx=lambda p:np.round(np.asarray(p)*16).astype(np.int32)
@@ -66,7 +71,7 @@ RUST=((206,98,44),(170,66,42),(232,146,62),(120,52,66),(92,70,132))
 def leaf(q,v,c): m=np.array((-v[1],v[0])); f=lambda s:np.r_[qd(q,q+v*0.42+m*0.40*s,q+v),qd(q+v,q+v*0.42-m*0.40*s,q)]; o1=f(1.0); l=np.hypot(*v); o1=(o1-o1.mean(0))*(1+px*0.62/l)+o1.mean(0); over(ink,poly(o1)); c=np.array(c)/255; over(c,poly(f(1))); s=1 if m[1]<0 else -1; over(np.minimum(c*1.28+0.04,1),poly(np.r_[qd(q,q+v*0.42+m*0.40*s,q+v),qd(q+v,q+v*0.5,q)])); stroke([q,q+v*0.45+m*0.03,q+v*0.88],px*0.17,INK)
 nh=key*0.6+d*0.6; put(nose,tone(np.where(nose,N@(nh/np.linalg.norm(nh)),0),(14,10,24),0.80,(44,38,66),0.955,(210,218,255)))
 for m in MT['mouth']: stroke(pr(m),px*0.55*hs,INK)
-if horn.any(): put(horn,tone(np.where(horn,sh,0),*({'a':((62,108,134),0.12,(134,188,204),0.60,(232,250,250))}.get(V,((70,66,110),0.12,(140,140,190),0.60,(220,224,250))))),5); bl=(jump>0.014)&horn; over(ink,G(maximum_filter(bl.astype(np.float32),3),0.7)*0.8)
+if horn.any(): put(horn,tone(np.where(horn,sh,0),*({'a':((62,108,134),0.12,(134,188,204),0.60,(232,250,250)) if HOW!='full' else ((92,80,90),0.12,(178,160,150),0.60,(250,238,214))}.get(V,((70,66,110),0.12,(140,140,190),0.60,(220,224,250))))),5); bl=(jump>0.014)&horn; over(ink,G(maximum_filter(bl.astype(np.float32),3),0.7)*0.8)
 if bark.any(): gr=G(rs.normal(size=(H,W)).astype(np.float32),(px*0.35,1.0)); gr/=gr.std(); put(bark,tone(np.where(bark,sh+0.13*gr,0),(44,34,50),0.10,(112,94,104),0.58,(202,186,178)),5); bl=(jump>0.012)&bark; over(ink,G(maximum_filter(bl.astype(np.float32),3),0.7)*0.8)
 # ---- the eyes
 lab,k=label(eye); E=[]; gl=np.zeros((H,W),np.float32)
@@ -86,14 +91,14 @@ if V=='c': # the last leaves
     for p_,g_ in [MT['tips'][i] for i in rs.permutation(len(MT['tips']))[:13]]: g=np.array(g_)+rs.normal(size=3)*0.6; v=np.array((g@R,-(g@U_))); v=v/max(np.hypot(*v),1e-3)*px*rs.uniform(4.2,6.4); leaf(pr(np.array(p_)),v,RUST[rs.integers(4)])
 # ---- fading
 a=np.clip(a,0,1); o_=np.clip(G(maximum_filter(a,7),0.8)*1.15,0,1); af=np.maximum(a,o_); outl=o_.copy(); C=C*np.clip(a,0,1)[...,None]+ink*(1-np.clip(a,0,1)[...,None]); ii=distance_transform_edt(~solid,return_distances=False,return_indices=True); xw,zw=X[...,0][ii[0],ii[1]],X[...,2][ii[0],ii[1]]; on=O[ii[0],ii[1]]; hd=np.isin(on,sum((objs.get(k,[]) for k in('hed','ear','hrn','Sphere')),[])); nz=G(rs.normal(size=(H,W)).astype(np.float32),px*2.0); nz/=nz.std(); hd=np.clip(G(hd.astype(np.float32),px*2.0),0,1)
-if V=='a': f=0.05+0.75*sm(74,101,zw+nz*1.2+0.12*(xw-20)); f=np.maximum(f,hd*0.86); f=np.where(np.isin(on,objs['hrn']),0.55,f)
+if V=='a': f=0.05+0.75*sm(74,101,zw+nz*1.2+0.12*(xw-20)) if n!='deerd' else 0.05+0.75*sm(30,56,xw+nz*1.2); f=np.maximum(f,hd*0.86); f=np.where(np.isin(on,objs['hrn']),0.55,f); f=np.ones_like(f) if HOW=='full' else f
 elif V=='b': low=np.minimum.reduce([sm(1.0,17.0,zw+nz*0.8)]); f=0.06+0.94*low
 else: f=np.maximum(sm(-32,13,xw+nz*2.4+0.10*(zw-50)),hd)
 f=G(f.astype(np.float32),px*0.3); ghost=1-f; lum=C.max(-1); C=C*f[...,None]+(C*0.60+GHOST*0.40)*ghost[...,None]; af=af*(f+(0.09+0.36*np.clip(lum-0.08,0,1))*ghost); ed=np.clip((maximum_filter(outl,3)-G(outl,px*0.42))*2.6,0,1)*np.clip(ghost*2.4-0.15,0,1)*(outl>0.2); C=C*(1-ed[...,None])+np.minimum(GHOST*1.12,1)*ed[...,None]; af=np.maximum(af,ed*0.72)
 fe=farm&solid&(Z<FAR['Depth.Z']-0.004); fr=G((maximum_filter(farm.astype(np.float32),5)-farm.astype(np.float32)),0.9)*G(maximum_filter(fe.astype(np.float32),7),2)*ghost*(outl>0.4); fi=G(fe.astype(np.float32),1.2)*ghost; af=np.maximum(af,af+fi*0.09); C=C*(1-0.75*fr[...,None])+GHOST*0.75*fr[...,None]; af=np.maximum(af,fr*0.5) # the legs on the far side show through
 def light(cx,cy,r,k,col=(1.0,0.86,0.55)): global C,af; q=np.hypot(XX-cx,Y-cy)/r; halo[:]+=(np.exp(-(q/2.6)**2)*0.55*k)[...,None]*np.array(col); m=np.clip((1-q)*r/1.5,0,1)[...,None]*k; C=C*(1-m)+np.array((1.0,0.98,0.90))*m; af=np.maximum(af,m[...,0])
 def flake(q,v,w,col,al): global C,af; m=np.array((-v[1],v[0]))/max(np.hypot(*v),1e-3)*w; b=poly(np.r_[qd(q-v,q+m*1.7,q+v),qd(q+v,q-m*1.7,q-v)])*al; C=C*(1-b[...,None])+np.asarray(col)*b[...,None]; af=np.maximum(af,b)
-if V=='a': # three lights left, out of twelve; the others have only a wisp of smoke
+if V=='a' and not HOW: # three lights left, out of twelve; the others have only a wisp of smoke
     tips=[pr(p) for p,_ in MT['tips']]; lit={1,4,9}
     for i,q in enumerate(tips):
         if i in lit: light(q[0],q[1]-px*0.6,px*1.5,1.0); [light(q[0]+rs.normal()*px*3,q[1]-px*rs.uniform(3,9),px*0.35,0.8) for _ in range(3)]
@@ -119,4 +124,8 @@ if V=='c': # a loose thread, and the wind has found it
     for i in range(9): y,x=cand[rs.integers(len(cand))]; q=np.array((x-px*rs.uniform(6,40),y-px*rs.uniform(-4,16))); an=rs.uniform(2.4,4.2); leaf(q,np.array((math.cos(an),math.sin(an)))*px*rs.uniform(3.2,5.2),RUST[rs.integers(4)])
     af=np.maximum(af,a); a=np.maximum(a,keepA)
 ey=np.array(IR[1])*np.array({'a':(0.6,0.9,1.0),'b':(0.6,0.8,1.0),'c':(1.0,0.75,0.4)}[V]); halo+=(G(gl,px*0.8)*0.30+G(gl,px*2.2)*0.40)[...,None]*ey; rimh=np.clip(G((outl>0.4).astype(np.float32),px*1.4)-G((outl>0.4).astype(np.float32),px*0.25)*0.92,0,1)*ghost; halo+=rimh[...,None]*np.array((0.24,0.44,0.95))*0.55; keep=1-np.clip(gl,0,1)[...,None]*0.9; C=1-(1-C)*(1-np.clip(halo*0.22*keep,0,0.8))
+if HOW:
+    os.makedirs(W_+'nim/anime/rig',exist_ok=True); OP=W_+'nim/anime/rig/'+OUT; Image.fromarray((np.dstack([C,af]).clip(0,1)*255).astype(np.uint8)).save(OP+'.png'); nr=lambda q:q[ii[0],ii[1]]; fc=pr(hc+fw*8); a0,b0=NK; ax=(b0-a0)/np.linalg.norm(b0-a0); s_=((X-a0)@ax)/np.linalg.norm(b0-a0); nk=np.clip((s_-0.42)/0.62,0,1)*(np.linalg.norm((X-a0)-((X-a0)@ax)[...,None]*ax,axis=-1)<13)*(np.isin(O,objs['bod'])); top=np.isin(O,sum((objs.get(k,[]) for k in('hed','ear','hrn','Sphere')),[])); hd2=np.maximum(top,nk*nk*(3-2*nk)); er=np.isin(O,objs.get('ear',[])); hh=er*np.clip((np.linalg.norm(X-hc,axis=-1)/hs-9)/12,0,1)*0.13+np.isin(O,objs['tl'])*0.30; face_=np.clip(1-((XX-fc[0])/(px*17*hs))**2-((Y-fc[1])/(px*14*hs))**2,0,1)*np.isin(O,objs['hed']+objs['ear'])
+    q8=lambda q,b:Image.fromarray((np.clip(G(nr(q.astype(np.float32)).astype(np.float32),b),0,1)*255).astype(np.uint8)).resize((W//4,H//4),Image.BILINEAR); z=np.zeros((H,W),np.float32); Image.merge('RGB',[q8(hh,5),q8(z,1),q8(face_,4)]).save(OP+'-map.png'); Image.merge('RGB',[q8(hd2,px*0.6),q8(z,1),q8(z,1)]).save(OP+'-bone.png')
+    info={'w':W,'h':H,'px':float(px),'head':[float(v) for v in pr(NK[0]+(NK[1]-NK[0])*0.72)],'nose':[float(v) for v in pr(ns)],'foot':[float(pr((-2,0,0))[0]),float(max(pr(f_)[1] for f_ in feet)+1.5*px)],'torso':[float(v) for v in pr((-2,0,30))],'tips':[[float(v) for v in pr(p)] for p,_ in MT['tips']],'eyes':[[float(z_) for z_ in(*e,(-0.14 if j==0 else 0.14))] for j,e in enumerate(E)],'withers':[float(v) for v in pr((0,0,76))]}; json.dump(info,open(OP+'.json','w')); print(OUT,(W,H),{k:np.round(v,1).tolist() for k,v in info.items()}); sys.exit()
 Image.fromarray((np.dstack([C,af]).clip(0,1)*255).astype(np.uint8)).save(W_+'nim/anime/%s.png'%n); hm=np.clip(halo.max(-1),0,1); Image.fromarray((np.dstack([halo/np.maximum(hm,1e-3)[...,None],hm*0.8]).clip(0,1)*255).astype(np.uint8)).save(W_+'nim/anime/%s-glow.png'%n); json.dump({'px':float(px),'w':W,'h':H,'foot':float(max(pr(f_)[1] for f_ in feet)+1.5*px)},open(W_+'nim/anime/%s.json'%n,'w'))
