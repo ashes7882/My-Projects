@@ -38,6 +38,10 @@
       enraged: [{ name: 'Wildfire', k: 'sweep', v: 37 }, { name: 'Paid in Full', k: 'atk', v: 62 }, { name: 'Lights Out', k: 'fray', v: 2 }, { name: 'Boys!', k: 'summon' }],
       lore: 'He sold light to a city that had none, and wrote down everyone who could not pay. He has never once been in the dark.' },
     mutt: { name: 'Mutterling', type: 'moon', hp: 78, opens: 1, moves: [{ name: 'Say It Back', k: 'atk', v: 15, echo: 0.4 }, { name: 'Bark', k: 'guard', v: 20 }, { name: 'Say It Back', k: 'atk', v: 18, echo: 0.4 }, { name: 'Gossip', k: 'sweep', v: 14 }], lore: 'An old root that has listened for too long. It repeats everything, and it is never quite polite.' },
+    twig: { name: 'Stick Fox', type: 'star', hp: 58, moves: [{ name: 'Poke', k: 'atk', v: 21 }, { name: 'Stand Guard', k: 'guard', v: 16 }, { name: 'Splinter', k: 'atk', v: 26 }], lore: 'Sticks, leaves and a lot of string. Smudge gave every one of them a name.' },
+    smudge: { name: 'King Smudge', type: 'sun', hp: 188, elite: true, crown: 28, yields: 1, minion: 'twig', call: 'GUARDS!',
+      moves: [{ name: 'Royal Decree', k: 'ban' }, { name: 'Royal Pounce', k: 'atk', v: 42 }, { name: 'Crown On', k: 'guard', v: 28 }, { name: 'Royal Decree', k: 'ban' }, { name: 'Guards!', k: 'summon' }, { name: 'Crown On', k: 'guard', v: 28 }],
+      lore: 'King of an empty den. The crown is home-made. It is best not to say so.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };

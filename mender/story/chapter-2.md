@@ -1,6 +1,6 @@
 # Chapter 2: The Whispering Wood
 
-Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stage 1, Talking Trees, is in the game.
+Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 and 2, Talking Trees and The Empty Den, are in the game. Smudge is the Little King.
 
 ## In one sentence
 
@@ -14,12 +14,12 @@ Soot goes home to the pack that left Soot behind, and finds out why.
 
 - **The wood whispers.** The trees repeat, out loud, what you are trying not to say. It is funny when it is about Nim's prices, and less funny when it is about her wrist.
 - **Mother Dusk**, the great shadow wolf, leader of the pack. She swallowed a piece of the sun, and it burns her. She keeps it anyway, because at night the whole pack sleeps against her side, and the glow keeps them from fading.
-- **Smudge**, a young nightfox from Soot's old den. Soot's brother or sister, neither of them is sure. Talks big.
+- **Smudge**, a young nightfox from Soot's old den. Soot's brother or sister, neither of them is sure. Talks big. Has a crown of twigs, a cape of leaves, and nobody to be king of. The text never says he or she.
 
 ## The five stages
 
 1. **Talking Trees.** Out of the sunlight and into the trees. The wood starts to repeat Nim's secrets. Nim laughs it off, until it whispers "it hurts, it hurts". Soot hears that. Nim says trees are stupid.
-2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay.
+2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay. The pack sleeps against Mother Dusk now; Smudge stayed behind, "in case". (In case Soot came home, say the trees.) Mother Dusk still comes back every night to do the wall, and always does seven. Nobody knows why yet: that is for stage 5.
 3. **The Fading.** They find a deer made of shadow, so thin that you can see the trees through it. Soot gives it a look at the jar, and it gets a little darker. So that is what they want the light for. Nim thinks about every beast she has fought.
 4. **Smudge.** Hunters with cold white lamps are in the wood: the king's men, burning the shadows out. They have Smudge. Nim could walk past. She has done it all her life. Boss: the Huntmaster's hound cage, or the Huntmaster himself.
 5. **Mother Dusk.** She will not give up the light, and she is right. If she does, the pack is gone by morning. Fight, then the truth: she left Soot behind because there was not enough light for everyone, and she had to choose. She has scratched Soot's mark on the wall every night since. Nim takes the piece, and gives the wood a whole morning in return. Every shadow in the wood lies down in the sun, and is dark, and warm, and there.
@@ -38,6 +38,8 @@ Then it starts to snow. Next: chapter 3, The Frozen Forge.
 | Nightfox | Sun | From chapter 1 |
 | Hushwing | Star | From chapter 1 |
 | Mutterling | Moon | New. A knot of roots and leaves with too many mouths. Your hardest hit on it makes its next attack stronger |
+| Stick Fox | Star | New. Smudge got lonely and built a pack out of sticks and string. The first one is called Gerald. When the king gives up, they fall down |
+| King Smudge | Sun | New. The crown is a shield. While it is on, the king can forbid one of your cards. Steal it (Sleight) or break it, and there are no orders. Gives up instead of dying |
 | The Huntmaster | Star | New. The king's hunter, in white, with a lamp that burns shadows |
 | Mother Dusk | Moon, then Sun | New. In the second half the light inside her breaks out |
 

@@ -13,8 +13,8 @@
       return [top, best];
     };
     const score = (c) => {
-      const s = b.stats(c); let v = 0, t = null;
-      if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e)), 0); else { const [e, d] = aim(c, s); t = e; v += d; } }
+      const s = b.stats(c); let v = 0, t = null; if (b.banned(c)) return [-1e9, null];
+      if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e)), 0); else { const [e, d] = aim(c, s), king = s.steal && foes.find((x) => x.shield && x.intent && x.intent.k === 'ban'); t = king || e; v += king ? d * 0.7 + 14 * b.growth : d; } }
       v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
       const hidden = foes.filter((e) => !b.seen(e)).length; if (hidden && b.actions > 1) v += (D.HEROES[c.hero].type === 'ember' ? 7 * hidden : s.dmg ? 5 : 0) * b.growth;
       if (s.dull) v += coming * 0.12; if (s.lift) v += Math.min(s.lift, b.hand.filter((k) => k.skill < 2 && k.rank < 3).length - 1) * 11 * b.growth;
@@ -34,7 +34,7 @@
         if (x.skill < 2 && x.rank < 3 && x.hero === y.hero && x.skill === y.skill && x.rank === y.rank) return { move: [j, i + 1] };
       }
     }
-    if (b.actions < 1 || !b.hand.length) return { end: true };
+    if (b.actions < 1 || !b.hand.length || bs <= -1e9) return { end: true };
     return { play: best, target: target.uid };
   }
   const act = (b, a) => (a.move ? b.move(...a.move) : a.end ? b.endTurn() : b.play(a.play, a.target));

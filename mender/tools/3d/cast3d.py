@@ -134,6 +134,7 @@ if who == 'hush': exec(open(os.path.join(HERE, 'cast_owl.py')).read())
 if who[:4] == 'wolf': exec(open(os.path.join(HERE, 'cast_wolf.py')).read())
 if who == 'mutt': exec(open(os.path.join(HERE, 'cast_mutt.py')).read())
 if who[:4] == 'smud': exec(open(os.path.join(HERE, 'cast_smudge.py')).read())
+if who == 'twig': exec(open(os.path.join(HERE, 'cast_twig.py')).read())
 
 # ---------- frame it and render, feet at the bottom ----------
 s = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); P = []
