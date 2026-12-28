@@ -24,6 +24,15 @@ if 'fade' in sys.argv: # chapter 2, stage 3: the Old Stag as glass and as it use
         if dst!='thinfox': J=json.load(open(r+'rig/%s.json'%src)); out_[dst]={'w':round(J['w']*k),'h':round(J['h']*k),**{q:rd(v,k) for q,v in J.items() if q not in('w','h','px')}}
     a=Image.open(r+'rig/g-stand1.png'); a.resize((round(a.width*0.45),round(a.height*0.45)),Image.LANCZOS).save(m+'art3d/who/stag.webp',quality=88,method=6); Image.open(r+'rig/thinfox.png').save(m+'art3d/who/thin.webp',quality=88,method=6)
     Image.open(r+'pond-ink.png').convert('RGB').save(m+'art3d/room/pond.webp',quality=86,method=6); done(); book(); print(json.dumps(out_)); sys.exit()
+if 'girls' in sys.argv: # chapter 2, stage 4: Tess (lightning) and Neve (ice): standing, from the hips up, and the face; each with a layer of what glows
+    import json
+    for c,n in(('t','tess'),('v','neve')):
+        for m_,suf,k,q in(('s','',1,90),('b','b',1,88),('f','f',1,86)):
+            a=Image.open(r+'rig/%s%s-body.png'%(c,m_)); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(d+n+suf+'.webp',quality=q,method=6); [Image.open(r+'rig/%s%s-body%s.png'%(c,m_,z)).save(d+n+suf+z+'.webp',lossless=True) for z in('-map','-bone')]
+            g=Image.open(r+'rig/%s%s-glow.png'%(c,m_)); f=0.5 if m_!='f' else 0.3; g.resize((round(g.width*f),round(g.height*f)),Image.LANCZOS).save(d+n+suf+'g.webp',quality=80,method=6)
+            if m_!='f': b=Image.open(r+'rig/%s%s-arm.png'%(c,m_)); b.save(d+n+suf+'a.webp',quality=q,method=6); g=Image.open(r+'rig/%s%s-armglow.png'%(c,m_)); g.resize((g.width//2,g.height//2),Image.LANCZOS).save(d+n+suf+'ag.webp',quality=80,method=6)
+        J=json.load(open(r+'rig/%ss.json'%c)); a=Image.open(r+'rig/%ss-body.png'%c); b=Image.open(r+'rig/%ss-arm.png'%c); w_=Image.new('RGBA',a.size); [w_.alpha_composite(*z) for z in([(a,),(b,tuple(J['armbox'][:2]))] if J['order']=='over' else [(b,tuple(J['armbox'][:2])),(a,)])]; w_.resize((683,1024),Image.LANCZOS).save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    a=Image.open(r+'rig/vb-flake.png'); a.resize((260,260),Image.LANCZOS).save(d+'flake.webp',quality=90,method=6); Image.open(r+'frostpond-ink.png').convert('RGB').save(m+'art3d/room/frostpond.webp',quality=86,method=6); done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it

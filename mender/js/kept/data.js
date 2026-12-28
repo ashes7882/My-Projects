@@ -26,6 +26,24 @@
       ],
       ult: { name: 'Little Sunrise', icon: 'dawn', target: 'enemies', dmg: 32, healAll: 20 },
     },
+    {
+      id: 'tess', name: 'Tess', role: 'Storm Catcher', type: 'star', max: 98, atk: 110, def: 94, color: '#f0c22e',
+      bio: 'Catches lightning in copper and glass, and has been hit by it four times. Says that is how you know it likes you.',
+      skills: [
+        { name: 'Live Wire', icon: 'bolt', target: 'enemy', dmg: [15, 24, 40], chain: 0.5 },
+        { name: 'Bottled Storm', icon: 'storm', target: 'enemies', dmg: [7, 12, 19], spark: 1, sparkFrom: 2 },
+      ],
+      ult: { name: 'Thunderhead', icon: 'thunder', target: 'enemies', dmg: 42, spark: 2 },
+    },
+    {
+      id: 'neve', name: 'Neve', role: 'Ice Skater', type: 'moon', max: 118, atk: 96, def: 116, color: '#7fc4ff',
+      bio: 'Skated down from the far north on one long frozen river. Somebody has been sawing pieces out of it, and she would like a word.',
+      skills: [
+        { name: 'Figure of Eight', icon: 'skate', target: 'enemy', dmg: [14, 23, 38], dull: 2, freezeFrom: 3 },
+        { name: 'Snow Fort', icon: 'fort', target: 'allies', shield: [9, 15, 24] },
+      ],
+      ult: { name: 'Whiteout', icon: 'whiteout', target: 'enemies', dmg: 26, stunAll: true, cold: true },
+    },
   ];
   const ENEMIES = {
     fib: { name: 'Nightfox', type: 'sun', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Dark Coat', k: 'guard', v: 16 }, { name: 'Pounce', k: 'atk', v: 27 }], lore: 'A fox made of shadow. It hunts anything that shines.' },

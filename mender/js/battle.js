@@ -181,7 +181,7 @@
         bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
         selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
         heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
-        lights: this.ward && (s.heal || s.healAll) ? (c.skill === 2 ? 3 : c.rank) : 0, steal: !!s.steal, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
+        chain: s.chain ? v(s.dmg, atk * s.chain) : 0, spark: s.spark && c.rank >= (c.skill < 2 && s.sparkFrom || 1) ? s.spark : 0, freeze: c.skill < 2 && !!s.freezeFrom && c.rank >= s.freezeFrom, cold: !!s.cold || !!s.freezeFrom, lights: this.ward && (s.heal || s.healAll) ? (c.skill === 2 ? 3 : c.rank) : 0, steal: !!s.steal, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
       };
     }
 
@@ -208,6 +208,8 @@
           if (st.erase && e.alive) { e.shield = 0; e.power = 0; this.emit('erase', { uid: e.uid }); }
           if (st.dull && e.alive) { e.dull = Math.max(e.dull, st.dull); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
           if (st.weaken && e.alive) { e.weak = Math.max(e.weak, st.weaken); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
+          if (st.freeze && e.alive && !e.stun) { e.stun = true; this.emit('stun', { uid: e.uid, cold: true }); }
+          if (st.chain) { const next = this.foes().filter((x) => x !== e).sort((p, q) => p.hp + p.shield - q.hp - q.shield)[0]; if (next) { const k = this.edge(h, next); this.emit('chain', { hero: h.i, from: e.uid, uid: next.uid }); this.hurt(next, Math.round(st.chain * k * (next.weak ? 1.3 : 1)), { edge: k > 1 ? 1 : k < 1 ? -1 : 0 }); } } // the lightning jumps to whoever is nearest to falling
           if (st.bleed && e.alive) { e.bleed += st.bleed; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
         }
       }
@@ -219,7 +221,8 @@
       if (st.might) { this.might = { v: Math.max(st.might, this.might ? this.might.v : 0), turns: 2 }; this.emit('might', { v: this.might.v }); }
       if (st.taunt) { h.taunt = true; this.emit('taunt', { hero: h.i }); }
       if (st.shield) for (const a of this.team()) this.shield(a, st.shield);
-      if (st.stunAll) for (const e of this.foes()) { e.stun = true; this.emit('stun', { uid: e.uid }); }
+      if (st.stunAll) for (const e of this.foes()) { e.stun = true; this.emit('stun', { uid: e.uid, cold: st.cold }); }
+      if (st.spark) for (const a of this.team()) if (a !== h) this.charge(a.i, st.spark); // everybody else gets a jolt
       if (st.heal) this.heal(this.weakest(), st.heal);
       if (st.healAll) for (const a of this.team()) this.heal(a, st.healAll);
       if (st.lights) this.relight(st.lights);

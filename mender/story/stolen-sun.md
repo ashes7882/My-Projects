@@ -16,6 +16,7 @@ A king stole the sun and broke it into ten pieces. A thief has to steal them bac
 
 - **Nim, 24, a thief.** Sells fireflies as "real sunlight". Grew up alone in the market and trusts nobody. Wants enough money to never need anyone. All she has from before is a necklace of three coins.
 - **Soot, a shadow fox cub.** Afraid of the dark. The other beasts left it behind. Joins in stage 2.
+- **Tess, 26, a storm catcher, and Neve, 27, an ice skater from the north.** They argue about everything, and are after the same thief. Both join in chapter 2.
 - **Bram, a blacksmith.** Huge and gentle. Has kept his village's last fire burning for twenty years and has never left it. Joins in chapter 3.
 - **Vera, captain of the guard.** Sent to arrest Nim. Believes in the king until she learns what he did. Joins in chapter 4.
 - **Orlo, the last Sunkeeper.** The dying stranger in the alley.
@@ -26,7 +27,7 @@ A king stole the sun and broke it into ten pieces. A thief has to steal them bac
 Umber's little girl was dying, and sunlight was killing her. He took the sun out of the sky to save her, hid her among ordinary people, and told her to forget him. She was four. She is Nim. The three coins were his.
 Every piece she wins makes her stronger, and a little more ill. He is hunting a thief without knowing who she is.
 
-## The ten chapters (five stages each)
+## The ten chapters (five or six stages each)
 
 1. **The Lantern Market.** Orlo gives Nim the first piece. Boss: the Lamplighter, who grew rich selling light. The first sunrise in twenty years.
 2. **The Whispering Wood.** Soot's old pack. Boss: the great shadow wolf.

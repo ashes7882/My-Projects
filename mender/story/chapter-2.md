@@ -1,6 +1,6 @@
 # Chapter 2: The Whispering Wood
 
-Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 to 3, Talking Trees, The Empty Den and The Fading, are in the game. Smudge is the Little King, and the deer is the Old Stag.
+Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 to 4, Talking Trees, The Empty Den, The Fading and Lightning on Ice, are in the game. Smudge is the Little King, and the deer is the Old Stag.
 
 ## In one sentence
 
@@ -15,14 +15,17 @@ Soot goes home to the pack that left Soot behind, and finds out why.
 - **The wood whispers.** The trees repeat, out loud, what you are trying not to say. It is funny when it is about Nim's prices, and less funny when it is about her wrist.
 - **Mother Dusk**, the great shadow wolf, leader of the pack. She swallowed a piece of the sun, and it burns her. She keeps it anyway, because at night the whole pack sleeps against her side, and the glow keeps them from fading.
 - **Smudge**, a young nightfox from Soot's old den. Soot's brother or sister, neither of them is sure. Talks big. Has a crown of twigs, a cape of leaves, and nobody to be king of. The text never says he or she.
+- **Tess, 26, a storm catcher.** Catches lightning in copper and glass, talks to it kindly, and says everything loudly. Star. Her Live Wire jumps to a second enemy, Bottled Storm fills the others' ultimates, and Thunderhead hits everybody.
+- **Neve, 27, an ice skater from the far north.** Dry, calm, and in no hurry until she is. Moon. Her Figure of Eight can freeze an enemy, Snow Fort shields everybody, and Whiteout freezes them all. The Frozen Forge (chapter 3) is on her way home.
 
-## The five stages
+## The six stages
 
 1. **Talking Trees.** Out of the sunlight and into the trees. The wood starts to repeat Nim's secrets. Nim laughs it off, until it whispers "it hurts, it hurts". Soot hears that. Nim says trees are stupid.
-2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay. The pack sleeps against Mother Dusk now; Smudge stayed behind, "in case". (In case Soot came home, say the trees.) Mother Dusk still comes back every night to do the wall, and always does seven. Nobody knows why yet: that is for stage 5.
+2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay. The pack sleeps against Mother Dusk now; Smudge stayed behind, "in case". (In case Soot came home, say the trees.) Mother Dusk still comes back every night to do the wall, and always does seven. Nobody knows why yet: that is for stage 6.
 3. **The Fading.** They find a deer made of shadow, so thin that you can see the trees through it. Soot gives it a look at the jar, and it gets a little darker. So that is what they want the light for. Nim thinks about every beast she has fought.
-4. **Smudge.** Hunters with cold white lamps are in the wood: the king's men, burning the shadows out. They have Smudge. Nim could walk past. She has done it all her life. Boss: the Huntmaster's hound cage, or the Huntmaster himself.
-5. **Mother Dusk.** She will not give up the light, and she is right. If she does, the pack is gone by morning. Fight, then the truth: she left Soot behind because there was not enough light for everyone, and she had to choose. She has scratched Soot's mark on the wall every night since. Nim takes the piece, and gives the wood a whole morning in return. Every shadow in the wood lies down in the sun, and is dark, and warm, and there.
+4. **Lightning on Ice.** A storm over the pond. Tess is chasing a bolt of lightning, Neve freezes the pond so that it misses the stag, and the two of them land in the same argument. They are after the same thief: the king's Huntmaster stole Tess's lightning and sawed blocks out of Neve's river, and froze one inside the other to make lamps that never go out and have no warmth in them. Shadows cannot live near one. He has ninety-six. There are nearly a hundred in the pack. Both women join. Afterwards, a small crown is lying in the snow.
+5. **The White Hunt.** The king's men are burning the shadows out of the wood. They have Smudge. Nim could walk past. She has done it all her life. Boss: the Huntmaster's hound cage, or the Huntmaster himself.
+6. **Mother Dusk.** She will not give up the light, and she is right. If she does, the pack is gone by morning. Fight, then the truth: she left Soot behind because there was not enough light for everyone, and she had to choose. She has scratched Soot's mark on the wall every night since. Nim takes the piece, and gives the wood a whole morning in return. Every shadow in the wood lies down in the sun, and is dark, and warm, and there.
 
 ## How it ends
 

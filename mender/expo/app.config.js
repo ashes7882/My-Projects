@@ -7,7 +7,7 @@ const project = '6ed40c94-c0c6-4759-806c-538e1b3c9640';
 export default {
   name: 'Daybreak Thieves',
   slug: 'daybreak-thieves',
-  version: '0.5.0',
+  version: '0.6.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'dark',

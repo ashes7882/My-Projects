@@ -105,6 +105,8 @@
     '2-10': [['The Copyist', 'He snuffs your lights. Keep an Ember card ready to answer.']],
     '1-10': [['The Castellan', 'He changes type at half health. Save an ultimate.']],
   };
+  // Everybody you have met, to choose up to three from.
+  const crew = (pick, all, again) => pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); again(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.face(d.id, 52)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
   function prep(id, quick) {
     const st = G.stage(id); chap = st.ch; K.theme(chap); const isHard = hard, first = !G.cleared(sv, id, isHard), had = G.starsOf(sv, id, isHard), all = Object.keys(sv.heroes).map(Number);
     if (quick) return enter(st, isHard, first);
@@ -116,8 +118,8 @@
     pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? 'Spike traps. ' : '') + (st.dark ? 'Dark. ' : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {
-      pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), s = G.stats(sv, i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); draw(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.face(d.id, 52)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
-      const p = G.teamPower(sv), alone = st.early && !sv.heroes[st.joins], want = Math.round(G.recommended(st, isHard) * (alone ? 0.055 : 0.1)) * 10, sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
+      crew(pick, all, draw);
+      const p = G.teamPower(sv), coming = st.early ? G.newcomers(sv, st).length : 0, alone = coming > 0, want = Math.round(G.recommended(st, isHard) * (alone ? 0.11 * all.length / Math.min(3, all.length + coming) : 0.1)) * 10, sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
       pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (alone ? '<br><small>Help is closer than you think.</small>' : '') + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember')) pow.innerHTML += '<br><small>No Ember hero, so nobody carries a lamp.</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
@@ -132,13 +134,18 @@
       onLeave: () => prep(st.id),
       onEnd: (b) => { const r = G.finish(sv, st.id, isHard, b); save(); const res = () => result(st, isHard, b, r); if (r.win && r.first && !isHard) talk(st.after, st.place, res); else res(); },
     });
-    const key = 'b' + st.id, go = () => (st.early && !sv.heroes[st.joins] ? welcome(st, fight) : fight()); if (first && !isHard && !sv.seen[key]) { sv.seen[key] = 1; save(); talk(st.before, st.place, go); } else go();
+    const key = 'b' + st.id, go = () => (st.early && G.newcomers(sv, st).length ? welcome(st, fight) : fight()); if (first && !isHard && !sv.seen[key]) { sv.seen[key] = 1; save(); talk(st.before, st.place, go); } else go();
   }
 
   // Somebody joins in the middle of a stage, just before the fight.
   function welcome(st, then) {
-    G.join(sv, st); save(); const d = D.HEROES[st.joins], pg = h('div', 'page'), v = K.strip([D.HEROES[0].id, d.id], 4.4, st.place, st.n + 20); v.firstChild.after(h('div', 'glory')); v.querySelectorAll('.doll').forEach((c) => c.act('happy')); const card = h('div', 'joined'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[st.joins].lv + '</p>'));
-    const list = h('div', 'news'); [...d.skills, d.ult].forEach((s, i) => list.insertAdjacentHTML('beforeend', '<p>' + A.icon(s.icon) + '<span><b>' + s.name + '</b>' + (i === 2 ? ' <em>Ultimate</em>' : '') + '<br>' + S.SKILLS[s.icon] + '</span></p>')); pg.append(card, list, btn('btn push', 'To the fight', then)); show(K.bar(st.name), v, pg); snd('win');
+    const who = G.newcomers(sv, st); G.join(sv, st); save(); const all = Object.keys(sv.heroes).map(Number), pg = h('div', 'page'), v = K.strip(who.length > 1 ? who.map((i) => D.HEROES[i].id) : [D.HEROES[0].id, D.HEROES[who[0]].id], 4.4, st.place, st.n + 20); v.firstChild.after(h('div', 'glory')); v.querySelectorAll('.doll').forEach((c, i) => setTimeout(() => c.act('happy'), i * 260));
+    for (const i of who) {
+      const d = D.HEROES[i], card = h('div', 'joined'), list = h('div', 'news'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[i].lv + '</p>'));
+      [...d.skills, d.ult].forEach((s, n) => list.insertAdjacentHTML('beforeend', '<p>' + A.icon(s.icon) + '<span><b>' + s.name + '</b>' + (n === 2 ? ' <em>Ultimate</em>' : '') + '<br>' + S.SKILLS[s.icon] + '</span></p>')); pg.append(card, list);
+    }
+    const go = btn('btn push', 'To the fight', then); if (all.length < 4) { pg.append(go); return show(K.bar(st.name), v, pg), snd('win'); } // more than three: choose who comes along
+    const pick = h('div', 'roster'), foot = h('div', 'foot2'), draw = () => { crew(pick, all, draw); go.disabled = sv.team.length < 3; go.textContent = sv.team.length < 3 ? 'Pick 3 heroes' : 'To the fight'; }; draw(); pg.append(h('h2', '', 'Who comes along?'), h('p', 'small', 'Three can fight at once. You can change this before every stage.'), pick); foot.append(go); show(K.bar(st.name), v, pg, foot); snd('win');
   }
 
   // ---------- after a stage ----------
@@ -148,7 +155,7 @@
     if (r.win) {
       const after = G.LIST[G.LIST.findIndex((s) => s.id === st.id) + 1];
       pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + (st.boss && S.DAWN && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
-      if (r.joined !== null) { const d = D.HEROES[r.joined], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[r.joined].lv + '</p>')); pg.append(c); }
+      for (const j of r.joined || []) { const d = D.HEROES[j], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[j].lv + '</p>')); pg.append(c); }
       const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
       const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
       const next = after && G.open(sv, after.id, isHard) ? after : null, stuck = G.waiting(sv); if (stuck.length) pg.append(h('p', 'note', list(stuck) + (stuck.length > 1 ? ' are' : ' is') + ' at the level cap and can ascend. Until then, experience is wasted.'));

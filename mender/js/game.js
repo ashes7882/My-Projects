@@ -95,10 +95,11 @@
   }
 
   // ---------- playing a stage ----------
+  const newcomers = (sv, st) => (st.joins === undefined ? [] : [].concat(st.joins)).filter((i) => !sv.heroes[i]); // who would join in this stage
   function join(sv, st, team = sv.team) { // newcomers arrive close to the team's level
-    if (st.joins === undefined || sv.heroes[st.joins]) return false;
+    const fresh = newcomers(sv, st); if (!fresh.length) return false;
     const lv = Math.max(1, Math.max(...team.map((i) => sv.heroes[i].lv)) - 1);
-    sv.heroes[st.joins] = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv) }; if (sv.team.length < 3) sv.team.push(st.joins); return true;
+    for (const i of fresh) { sv.heroes[i] = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv) }; if (sv.team.length < 3) sv.team.push(i); } return true;
   }
   function battle(sv, id, hard, team = sv.team) {
     const st = stage(id), k = factor(st, hard);
@@ -117,7 +118,7 @@
     for (const c of ['coin', 'tome', 'silk', 'seal']) sv[c] += out[c];
     for (const i of team) { const before = sv.heroes[i].lv; const up = gainXp(sv.heroes[i], xp); out.xp.push({ i, xp, from: before, to: before + up }); }
     for (const i of Object.keys(sv.heroes).map(Number)) if (!team.includes(i)) gainXp(sv.heroes[i], Math.round(xp / 2)); // those at home learn too
-    if (join(sv, st, team)) out.joined = st.joins;
+    const met = newcomers(sv, st); if (join(sv, st, team)) out.joined = met;
     return out;
   }
 
@@ -131,5 +132,5 @@
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);

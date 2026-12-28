@@ -24,7 +24,8 @@
       v += Math.min(s.shield * team.length + s.selfShield, Math.max(0, coming - shields)) * 0.9;
       if (trapSoon && s.shield && !shields) v += 20 * b.growth;
       v += Math.min(missing, s.heal + s.healAll * team.length) * (low < 0.5 ? 1.5 : 0.8);
-      if (s.stunAll) v += coming * 0.8;
+      if (s.stunAll) v += coming * 0.8; if (s.freeze && t && !t.stun && t.intent) v += (t.intent.k === 'atk' && t.intent.target !== 'ward' ? b.incoming(t, b.heroes[t.intent.target]) : t.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(t, h), 0) : 0) * 0.8;
+      if (s.chain && foes.length > 1) v += s.chain * 0.9; if (s.spark) v += team.filter((h) => h.i !== c.hero && h.charge < D.ULT_COST).length * s.spark * 6 * b.growth;
       if (b.weaveWith(c.hero)) v *= 1.3;
       return [v - (c.skill < 2 && c.rank === 1 ? 3 : 0), t];
     };
