@@ -24,6 +24,19 @@ if 'fade' in sys.argv: # chapter 2, stage 3: the Old Stag as glass and as it use
         if dst!='thinfox': J=json.load(open(r+'rig/%s.json'%src)); out_[dst]={'w':round(J['w']*k),'h':round(J['h']*k),**{q:rd(v,k) for q,v in J.items() if q not in('w','h','px')}}
     a=Image.open(r+'rig/g-stand1.png'); a.resize((round(a.width*0.45),round(a.height*0.45)),Image.LANCZOS).save(m+'art3d/who/stag.webp',quality=88,method=6); Image.open(r+'rig/thinfox.png').save(m+'art3d/who/thin.webp',quality=88,method=6)
     Image.open(r+'pond-ink.png').convert('RGB').save(m+'art3d/room/pond.webp',quality=86,method=6); done(); book(); print(json.dumps(out_)); sys.exit()
+if 'dusk' in sys.argv: # chapter 2, stage 6: Mother Dusk in four states, her head twice as sharp, and her hollow by night and on its first morning
+    import json; k=0.72; F=0.55; rd=lambda v,q:[rd(z,q) for z in v] if isinstance(v,list) else round(v*q,1); X={}
+    for n,o,like in(('sun','dusk',0),('hot','dusk2',1),('calm','duskc',0),('out','dusko',1)):
+        a=Image.open(r+'rig/w-%s.png'%n); J=json.load(open(r+'rig/w-%s.json'%n)); a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS).save(d+o+'.webp',quality=88,method=6); a.resize((round(a.width*0.46),round(a.height*0.46)),Image.LANCZOS).save(m+'art3d/who/%s.webp'%o,quality=86,method=6)
+        if like: continue
+        [Image.open(r+'rig/w-%s%s.png'%(n,q)).save(d+o+q+'.webp',lossless=True) for q in('-map','-bone')]; A=np.asarray(a.getchannel('A')); sp=[[float(x),float(np.argmax(A[:,int(x)]>128))] for x in np.linspace(J['root'][0]+20,J['neck'][0]-30,9)]; X[o]={q:rd(v,k) for q,v in J.items() if q not in('eyes','px')}|{'spine':rd(sp,k),'eyes':[[*rd(e[:4],k),e[4]] for e in J['eyes']]}
+    for n,o in(('sun','duskf'),('hot','dusk2f')):
+        b=json.load(open(r+'rig/w-%s-h.json'%n)); J=json.load(open(r+'rig/w-%s.json'%n)); c=Image.open(r+'rig/w-%s-h4.png'%n).convert('RGB'); w,h=round(c.width*F),round(c.height*F); al=Image.open(r+'rig/w-%s-ha.png'%n).resize((w,h),Image.LANCZOS); c=c.resize((w,h),Image.LANCZOS); c.putalpha(al.point(lambda v:0 if v<90 else min(255,int((v-90)*1.7)))); c.save(d+o+'.webp',quality=86,method=6); q=4*F; at=lambda p:[round((p[0]-b[0])*q,1),round((p[1]-b[1])*q,1)]
+        if n=='sun':
+            for z in('-map','-bone'): e=Image.open(r+'rig/w-sun%s.png'%z); s_=e.width/J['w']; e.crop(tuple(round(v*s_) for v in b)).resize((w//5,h//5),Image.BILINEAR).save(d+'duskf%s.webp'%z,lossless=True)
+            X['duskf']={'w':w,'h':h,'neck':at(J['neck']),'mouth':at(J['mouth']),'nose':at(J['nose']),'eyes':[[*at(e[:2]),round(e[2]*q,1),round(e[3]*q,1),e[4]] for e in J['eyes']]}
+    for n in('hollow','hollowday'): Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6)
+    json.dump({'eyes2':json.load(open(r+'hollow-ink.png.json'))['eyes2'],**X},open(r+'dusk-pack.json','w')); done(); book(); print(json.dumps(X)); sys.exit()
 if 'hunt' in sys.argv: # chapter 2, stage 5: the Huntmaster (standing, belt and up, face), his hounds and his camp
     import json
     for m_,suf,q in(('s','',90),('b','b',88),('f','f',86)):

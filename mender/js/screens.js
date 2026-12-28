@@ -32,7 +32,7 @@
     sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
     for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
     if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
-    f.append(h('p', '', dawned(old) ? S.DAWN.text : TT.text));
+    f.append(h('p', '', dawned(old) ? ((Object.entries(S.ENDS || {}).reverse().find(([id, e]) => e.text && G.cleared(old, id)) || [])[1] || S.DAWN).text : TT.text));
     const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
     if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
     f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
@@ -154,7 +154,7 @@
     const pg = h('div', 'page'), team = [...sv.team].filter((i) => r.win ? r.xp.some((x) => x.i === i) : true);
     if (r.win) {
       const after = G.LIST[G.LIST.findIndex((s) => s.id === st.id) + 1];
-      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + (S.DAWN && st.id === S.DAWN.id && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + ((S.ENDS || {})[st.id] && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
       for (const j of r.joined || []) { const d = D.HEROES[j], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[j].lv + '</p>')); pg.append(c); }
       const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
       const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
@@ -168,7 +168,7 @@
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
-    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && S.DAWN && st.id === S.DAWN.id ? S.DAWN.place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
+    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && (S.ENDS || {})[st.id] ? S.ENDS[st.id].place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
   }
 
   // ---------- heroes ----------

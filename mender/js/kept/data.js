@@ -66,6 +66,12 @@
       enraged: [{ name: 'Take Aim', k: 'mark' }, { name: 'No Escape', k: 'atk', v: 84, aimed: 1, steady: 52 }, { name: 'White Light', k: 'sweep', v: 39 }, { name: 'The Horn', k: 'summon' }],
       lore: "The king's hunter. He has never raised his voice, never been late, and never once been sorry." },
     hunt2: { name: 'The Huntmaster', type: 'star', hp: 1, moves: [], lore: '' },
+    cub: { name: 'Pack Cub', art: 'fib', type: 'moon', hp: 54, moves: [{ name: 'Stand in Front', k: 'guard', v: 15 }, { name: 'Little Teeth', k: 'atk', v: 24 }, { name: 'Tumble', k: 'atk', v: 28 }], lore: 'Smaller than it thinks it is. When it has had enough, it goes and sits down.' },
+    dusk: { name: 'Mother Dusk', type: 'moon', hp: 470, boss: true, size: 3.7, yields: 1, packed: 1, piece: 6, minion: 'cub', call: 'Behind me.', half: 'The sun breaks out', angryArt: 'dusk2', angryType: 'sun', angryText: 'She cannot hold it in', bow: 'Enough.',
+      moves: [{ name: 'Long Shadow', k: 'sweep', v: 24 }, { name: 'Gather Round', k: 'summon' }, { name: 'Old Teeth', k: 'atk', v: 52 }, { name: 'Nightfall', k: 'fray', v: 2 }, { name: 'Curl Up', k: 'guard', v: 38 }],
+      enraged: [{ name: 'Too Bright', k: 'sweep', v: 32, self: 34 }, { name: 'Burning Teeth', k: 'atk', v: 70 }, { name: 'Too Bright', k: 'sweep', v: 32, self: 34 }, { name: 'Nightfall', k: 'fray', v: 2 }],
+      lore: 'Older than the city. She swallowed a piece of the sun, and it has been burning her for twenty years. She has never told the cubs.' },
+    dusk2: { name: 'Mother Dusk', type: 'sun', hp: 1, moves: [], lore: '' },
     thin: { name: 'Faded Fox', type: 'sun', hp: 62, moves: [{ name: 'After the Light', k: 'atk', v: 22, hunt: 1 }, { name: 'Cold Teeth', k: 'atk', v: 27 }, { name: 'Hungry', k: 'atk', v: 24, hunt: 1, dim: 2 }], lore: 'It used to be a Nightfox. There is almost nothing left of it but the eyes, and they are looking for a light.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38, dim: 2 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42, dim: 2 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };

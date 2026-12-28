@@ -1,12 +1,13 @@
 import os; W_=os.environ.get('WORK','work').rstrip('/')+'/'
 # Mother Dusk in ink: fur as layered brush tufts over the 3D shapes, then what only the pen can do: eyes, ribs full of light, a crown, a coat of stars. wolf.py a|b|c
+# For the game: wolf.py a sun|hot (guarding, and with the sun breaking out of her), wolf.py d sun|out (calm, and when the sun is gone). These are trimmed, and their joints are baked beside them.
 import sys, json, math, numpy as np, cv2, OpenEXR
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, maximum_filter, minimum_filter
-V=sys.argv[1]; n='wolf'+V; rs=np.random.default_rng(11); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); L_=W_+'b3d/lines/%s.exr'%n; P={}
+V=sys.argv[1]; n='wolf'+V; HOW=(sys.argv[2:]+[''])[0]; CALM=V=='d'; HOT=HOW=='hot'; OUT=HOW=='out'; rs=np.random.default_rng(11); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); L_=W_+'b3d/lines/%s.exr'%n; P={}
 for p in OpenEXR.File(L_).parts:
     for k,c in p.channels.items(): P[k.replace('ViewLayer.','')]=np.asarray(c.pixels,np.float32)
-J=json.load(open(L_+'.json')); MT=json.load(open(L_+'.cub.json')); al=P['Combined'][...,3]; ys,xs=np.nonzero(al>0.1); full=al.shape[0]; pad=int(full*0.16)
+V='a' if CALM else V; EV='b' if CALM else V; J=json.load(open(L_+'.json')); MT=json.load(open(L_+'.cub.json')); al=P['Combined'][...,3]; ys,xs=np.nonzero(al>0.1); full=al.shape[0]; pad=int(full*0.16)
 P={k:np.pad(v[ys.min():ys.max()+1,xs.min():xs.max()+1],((pad,pad),(pad,pad))+((0,0),)*(v.ndim-2)) for k,v in P.items() if k.split('.')[0] in('Normal','Position','Depth','Material Index','Object Index','Combined')}
 N=np.stack([P['Normal.'+c] for c in 'XYZ'],-1); X=np.stack([P['Position.'+c] for c in 'XYZ'],-1)*100; Z=P['Depth.Z']; M=np.round(P['Material Index.X']).astype(int); O=np.round(P['Object Index.X']).astype(int); al=P['Combined'][...,3]; H,W=Z.shape; solid=al>0.5
 mats={v[0]:int(k) for k,v in J['mats'].items() if v[1]}; objs={}; [objs.setdefault(v.split('.')[0],[]).append(int(k)) for k,v in J['objs'].items()]; is_=lambda m:(M==mats[m])&solid if m in mats else np.zeros((H,W),bool); skb,nose,maw,fang,bark=map(is_,('skb','nose','maw','fang2','bark'))
@@ -21,7 +22,9 @@ kl=Ns@key; edge=1-np.clip(Ns@d,0,1); left=-(Ns@R); sh=N@key
 INK=(9,6,16); GOLD,GOLD2,BLUE=(255,170,50),(204,100,30),(130,160,255); EMB=((150,40,22),(232,108,28),(255,204,92))
 BODY,PALE={'a':(((14,10,29),(36,27,69),(74,56,134)),((92,76,150),(146,128,200),(206,192,240))),'b':(((17,19,45),(42,50,102),(88,104,172)),((112,124,184),(176,188,230),(236,240,255))),'c':(((7,8,26),(16,20,58),(36,42,108)),((40,46,112),(78,88,170),(150,164,236)))}[V]
 RIM={'a':(GOLD,GOLD2,BLUE),'b':(GOLD,GOLD2,(170,200,255)),'c':((206,216,255),(128,146,226),(120,150,255))}[V]
-tl=np.array(MT['tails']['tl']); td=np.gradient(tl,axis=0); td/=np.linalg.norm(td,axis=1,keepdims=True); oname={i:k for k,v in objs.items() for i in v}; fw,HU=np.array(MT['face']),np.array(MT['up']); SD=np.cross(HU,fw); feet=np.array(MT['feet']); nk=np.array(MT['neck']); rb=MT['ribs']
+tl=np.array(MT['tails']['tl']); td=np.gradient(tl,axis=0); td/=np.linalg.norm(td,axis=1,keepdims=True); oname={i:k for k,v in objs.items() for i in v}; fw,HU=np.array(MT['face']),np.array(MT['up']); SD=np.cross(HU,fw); feet=np.array(MT['feet']); nk=np.array(MT['neck']); rb=MT['ribs']; REACH=2.35 if HOT else 1.42
+if HOT: rb={**rb,'rx':rb['rx']*1.22,'rz':rb['rz']*1.16}; RIM=(EMB[2],GOLD,GOLD2)
+if OUT: BODY=((13,9,27),(33,25,66),(78,60,140)); RIM=((255,214,130),(196,132,86),(150,150,230))
 def seg(p,A): # distance to a line through points, and how far along it
     best=(1e9,0)
     for i in range(len(A)-1): a,b=A[i],A[i+1]; t=np.clip((p-a)@(b-a)/((b-a)@(b-a)),0,1); q=np.linalg.norm(p-a-(b-a)*t); best=min(best,(q,(i+t)/(len(A)-1)))
@@ -31,7 +34,7 @@ def region(p,o,nn): # palette, direction, length, order (what lies on top)
     k=oname.get(o,'bod')
     if k=='tl':
         i=int(np.argmin(np.linalg.norm(tl-p,axis=1))); u=i/(len(tl)-1); pal=BODY
-        if u>0.80+rs.normal()*0.04: pal={'a':EMB,'b':PALE,'c':PALE}[V]
+        if u>(0.62 if HOT else 0.80)+rs.normal()*0.04 and not OUT: pal={'a':EMB,'b':PALE,'c':PALE}[V]
         return pal,td[i]+np.array((0,0,-0.12)),7.4,1000+u*100
     e=p-hc; b,h,y=float(e@fw),float(e@HU),float(e@SD)
     if k=='ear': inner=(nn@fw)>0.55; e=e/np.linalg.norm(e); return (PALE if inner and V!='c' else BODY),e+HU*0.4,(2.4 if inner else 2.0)+1.6*(h>11),500+(p@e)
@@ -55,9 +58,9 @@ for gy in range(0,H,step):
         if pal is BODY: 
             if e>0.71 and lf>0.42: col=RIM[0] if e>0.84 else RIM[1]
             elif e>0.74 and lf<-0.42: col=RIM[2]
-            if V=='a' and oname.get(o)=='bod' and p[1]<2: # the fur round the ribs catches the light from inside
+            if V=='a' and not OUT and oname.get(o)=='bod' and p[1]<2: # the fur round the ribs catches the light from inside
                 q=rib_e(p); kind=1 if q<1.45 else 0
-                if q<1.42 and rs.random()<(1.42-q)*1.5: col=EMB[1] if q<1.14 else EMB[0]
+                if q<REACH and rs.random()<(REACH-q)*(0.95 if HOT else 1.5): col=EMB[2] if HOT and q<1.25 and rs.random()<0.45 else EMB[1] if q<(1.6 if HOT else 1.14) else EMB[0]
         j_=1+rs.normal()*0.07; T.append((order,-near[y,x],x,y,v,l,tuple(min(255,max(0,q_*j_)) for q_ in col),pal,kind))
 zq=np.array([t[1] for t in T]); zb=np.round((zq-zq.min())/0.05); T=[T[i] for i in np.lexsort((-np.array([t[0] for t in T]),zb))]; print(len(T),'tufts')
 lv=np.where((kl>0.88)[...,None],BODY[2],np.where((kl>0.46)[...,None],BODY[1],BODY[0])); base=np.zeros((H,W,4),np.uint8); base[...,:3]=lv; base[...,3]=skb*255; base[~skb]=0; base=np.ascontiguousarray(base); Q=np.linspace(0,1,9)[:,None]; qd=lambda a,b,c:(1-Q)**2*a+2*Q*(1-Q)*b+Q*Q*c; fx=lambda p:np.round(np.asarray(p)*16).astype(np.int32)
@@ -89,7 +92,7 @@ if V=='c': # a coat of night sky: the dark of the fur becomes deep space, the li
         if any(math.hypot(x-p_[0],y-p_[1])<px*6.5 for p_ in big): continue
         big.append((x,y)); r=px*rs.uniform(0.7,1.5); st=np.clip(1-(np.abs(XX-x)**0.55+np.abs(Y-y)**0.55)/r**0.55,0,1); over((0.95,0.97,1.0),np.clip(st*3.2,0,1)*0.95); halo+=(spot((x,y),1.0)*0.5)[...,None]*np.array((0.5,0.65,1.0))
 C=C*(1-0.85*ln[...,None])+ink*0.85*ln[...,None]; a=np.maximum(a,ln*(a>0.3))
-if V=='a': # the ribs: a cage with the sun inside
+if V=='a' and not OUT: # the ribs: a cage with the sun inside
     p=X; e=np.hypot((p[...,0]-rb['c'][0])/rb['rx'],(p[...,2]-rb['c'][2])/rb['rz']); bod=np.isin(O,objs['bod'])&solid&(p[...,1]<1.5); nz=G(rs.normal(size=(H,W)).astype(np.float32),px*0.8); nz/=nz.std(); e=np.where(bod,e,9)+nz*0.05; ins=np.clip((1.0-e)*rb['rz']*px/2,0,1); hx,hz=p[...,0]-rb['c'][0],p[...,2]-rb['c'][2]
     hot=np.clip(1.08-np.hypot(hx/rb['rx']*0.95,(hz+1.5)/rb['rz']*0.9)+nz*0.05,0,1)[...,None]; ramp=lambda h:np.where(h>0.74,(1.0,0.97,0.78),np.where(h>0.50,(1.0,0.82,0.32),np.where(h>0.27,(0.98,0.52,0.10),(0.66,0.17,0.05)))); over(ramp(hot),ins)
     t=(hx+0.030*(hz-7.0)**2-2.0)/5.0; fr=np.abs((t%1)-0.5); thick=0.17+0.07*np.clip(np.abs(hz)/rb['rz'],0,1); aa=0.045; bone=np.clip((thick-fr)/aa,0,1)*ins; rim=np.clip((thick+0.055-fr)/aa,0,1)*ins; over(ink,rim); lit=np.clip((fr-thick*0.45)/0.06,0,1)*np.clip(((t%1)-0.5)*np.sign(-hx)*-20,0,1); over(np.where((np.abs(hz)<6)[...,None],(0.23,0.12,0.24),(0.14,0.10,0.27)),bone); over((0.86,0.36,0.10),bone*lit*0.9)
@@ -106,22 +109,22 @@ for q0,q1 in MT['claws']:
     if near[yq,xq]<1e5 and np.linalg.norm(X[yq,xq]-np.array(q0))>4.5: continue
     g=a1-a0; m=np.array((-g[1],g[0]))/np.linalg.norm(g); w=px*0.62; g2=g+np.array((0,px*0.5)); a1=a0+g2; m=m if m[1]<0 else -m; b=poly(np.r_[qd(a0+m*w,a0+g2*0.62+m*w*1.25,a1),qd(a1,a0+g2*0.45-m*w*0.35,a0-m*w*0.8)]); over(ink,np.clip(G(maximum_filter(b,max(3,int(px*0.36)|1)),0.8),0,1)); over(np.array(CLW)/255,b)
 for i,m in enumerate(MT['mouth']):
-    if V!='b' or (np.array(MT['eyes'][i]['n'])@d)<-0.1: continue
+    if (V!='b' and not CALM) or (np.array(MT['eyes'][i]['n'])@d)<-0.1: continue
     stroke(pr(m),px*0.55,INK)
 for m in MT['scar'][:{'a':2,'b':0,'c':0}[V]]: stroke(pr(m),px*1.0,INK); stroke(pr(m),px*0.55,(214,170,196) if V=='a' else (170,184,240))
-gl=np.zeros((H,W),np.float32); IR={'a':((0.92,0.34,0.03),(1.0,0.93,0.45)),'b':((0.78,0.44,0.06),(1.0,0.92,0.52)),'c':((1.0,0.62,0.10),(1.0,1.0,0.86))}[V]
+EYES9=[]; gl=np.zeros((H,W),np.float32); IR={'a':((0.92,0.34,0.03),(1.0,0.93,0.45)),'b':((0.78,0.44,0.06),(1.0,0.92,0.52)),'c':((1.0,0.62,0.10),(1.0,1.0,0.86))}[V]
 for E in MT['eyes']:
     if np.array(E['n'])@d<0.02: continue
-    i_,t_,o_,l_=(pr(E[k]) for k in('in','top','out','low')); c=(i_+o_)/2; ax=o_-i_; ln_=float(np.linalg.norm(ax)); ax/=ln_; upv=np.array((ax[1],-ax[0])); upv*=-np.sign(upv[1]) if upv[1]>0 else 1; hT={'a':0.20,'b':0.34,'c':0.40}[V]*ln_; hB={'a':0.36,'b':0.36,'c':0.38}[V]*ln_; shut=V=='c' and E['s']>0
+    i_,t_,o_,l_=(pr(E[k]) for k in('in','top','out','low')); c=(i_+o_)/2; ax=o_-i_; ln_=float(np.linalg.norm(ax)); ax/=ln_; upv=np.array((ax[1],-ax[0])); upv*=-np.sign(upv[1]) if upv[1]>0 else 1; hT={'a':0.20,'b':0.32,'c':0.40}[EV]*ln_; hB={'a':0.36,'b':0.34,'c':0.38}[EV]*ln_; EYES9.append([*map(float,c),float(ln_/2),float(hT+hB)*0.62,float(math.atan2(ax[1],ax[0]))]); shut=V=='c' and E['s']>0
     almond=lambda g:np.r_[qd(i_-ax*g*1.5,c+upv*(hT*1.9+g)+ax*ln_*0.10,o_+ax*g*1.3),qd(o_+ax*g*1.3,c-upv*(hB*1.75+g)+ax*ln_*0.02,i_-ax*g*1.5)]
     if shut and np.array(E['n'])@d<0.45: continue
     if shut: stroke([i_+upv*ln_*0.05,c-upv*hB*0.55,o_+upv*ln_*0.04],px*0.85,INK); stroke([i_+upv*ln_*0.16,c-upv*hB*0.34,o_+upv*ln_*0.15],px*0.4,(110,126,214)); continue
     over(ink,poly(almond(px*0.62))); b=poly(almond(0)); v_=((XX-c[0])*upv[0]+(Y-c[1])*upv[1])/(hT+hB); u_=((XX-c[0])*ax[0]+(Y-c[1])*ax[1])/ln_; t=np.clip(0.55-v_*1.5,0,1)[...,None]; over(np.array(IR[0])*(1-t)+np.array(IR[1])*t,b)
-    pu=-0.02; big=float(np.linalg.norm(pr(hc+HU*3)-pr(hc)))/3; hu=pr(hc+HU*3)-pr(hc); hu/=np.linalg.norm(hu); hs=np.array((-hu[1],hu[0])); thin=float(np.clip(ln_/(big*7.2),0.45,1.0)); pc=c+ax*ln_*0.01; qx,qy=(XX-pc[0])*hs[0]+(Y-pc[1])*hs[1],(XX-pc[0])*hu[0]+(Y-pc[1])*hu[1]; rr=np.hypot(qx/({'a':0.62,'b':1.25,'c':0.7}[V]*big*thin),qy/({'a':2.0,'b':1.55,'c':1.8}[V]*big)); aa=5.0/ln_*2
+    pu=-0.02; big=float(np.linalg.norm(pr(hc+HU*3)-pr(hc)))/3; hu=pr(hc+HU*3)-pr(hc); hu/=np.linalg.norm(hu); hs=np.array((-hu[1],hu[0])); thin=float(np.clip(ln_/(big*7.2),0.45,1.0)); pc=c+ax*ln_*0.01; qx,qy=(XX-pc[0])*hs[0]+(Y-pc[1])*hs[1],(XX-pc[0])*hu[0]+(Y-pc[1])*hu[1]; rr=np.hypot(qx/({'a':0.62,'b':1.25,'c':0.7}[EV]*big*thin),qy/({'a':2.0,'b':1.55,'c':1.8}[EV]*big)); aa=5.0/ln_*2
     if V!='c': over((0.07,0.03,0.09),np.clip((1-rr)/aa,0,1)*b); over((1,1,1),np.clip((1-np.hypot(qx+0.95*big*thin*np.sign(hs[0]),qy-0.85*big)/(0.55*big*thin**0.5))*big*0.4,0,1)*b)
     else: # the piece of the sun, looking out
         th=np.arctan2(v_*(hT+hB),(u_-pu)*ln_); rad=np.hypot((u_-pu)*ln_,(v_+0.05)*(hT+hB))/ln_; fl_=(np.abs(XX-c[0])/(ln_*0.44))**0.5+(np.abs(Y-c[1])/(ln_*0.34))**0.5; dg=((np.abs(XX-c[0]+Y-c[1]))/(ln_*0.30))**0.5+((np.abs(XX-c[0]-Y+c[1]))/(ln_*0.30))**0.5; over((1.0,1.0,0.96),np.clip((1-np.minimum(fl_,dg))*6,0,1)*b); over((1.0,1.0,0.96),np.clip((0.125-rad)*ln_/2,0,1)*b); halo+=spot(c,9)[...,None]*np.array((1.0,0.66,0.22))*1.1; halo+=(np.exp(-np.abs(Y-c[1])/(px*0.32))*np.exp(-np.abs(XX-c[0])/(px*5.2)))[...,None]*np.array((1.0,0.82,0.45))*1.4; lite+=spot(c,7.5)[...,None]*np.array((0.55,0.30,0.06))
-    over((0.02,0.01,0.05),b*np.clip((v_-0.20)/0.16,0,1)*0.55); gl+=b; br=[i_+upv*(hT*0.9+px*0.2)-ax*px*0.6,c+upv*(hT+px*(0.95 if V!='b' else 1.3)),o_+upv*(px*(0.9 if V!='b' else 0.6))+ax*px*1.4]; stroke(br,px*(1.15 if V!='b' else 0.7),INK)
+    over((0.02,0.01,0.05),b*np.clip((v_-0.20)/0.16,0,1)*0.55); gl+=b; br=[i_+upv*(hT*0.9+px*0.2)-ax*px*0.6,c+upv*(hT+px*(0.95 if EV!='b' else 1.3)),o_+upv*(px*(0.9 if EV!='b' else 0.6))+ax*px*1.4]; stroke(br,px*(1.15 if EV!='b' else 0.7),INK)
 if bark.any(): # the crown: old wood, lit from between
     sc=pr(MT['sun']); toS=np.array(MT['sun'])-X; toS/=np.maximum(np.linalg.norm(toS,axis=-1,keepdims=True),1e-3); wl=(N*toS).sum(-1); gr=G(rs.normal(size=(H,W)).astype(np.float32),(px*0.35,1.2)); gr/=gr.std(); k=wl+0.16*gr; dist=np.linalg.norm(X-np.array(MT['sun']),axis=-1); warm=np.clip(1.5-dist/16,0,1)
     put(bark,np.where(((k>0.50)&(warm>0.25))[...,None],(1.0,0.74,0.30),np.where((k>0.05)[...,None],(0.44,0.27,0.22),(0.17,0.11,0.17))),7); bl=((jump>0.03)&bark)|((edge*0+left)<-9); over(ink,G(maximum_filter(bl.astype(np.float32),3),0.8)*0.9)
@@ -132,9 +135,9 @@ if bark.any(): # the crown: old wood, lit from between
     for i in range(17): t0=i/17*2*math.pi+rs.normal()*0.10; ln2=rs.uniform(1.5,3.9)*(1.25 if math.sin(t0)<0 else 0.8); w0=rs.uniform(0.15,0.24); da=(th-t0+math.pi)%(2*math.pi)-math.pi-0.055*(r-4.0)*(1 if i%2 else -1); tongue=np.maximum(tongue,(1-np.abs(da)/w0)*ln2)
     edge_=4.15+np.maximum(tongue,0); over((0.95,0.45,0.08),np.clip((edge_-r)*px/1.3,0,1)); over((1.0,0.76,0.24),np.clip((4.1+np.maximum(tongue-0.9,0)*0.72-r)*px/1.3,0,1)); over((1.0,0.93,0.58),np.clip((3.55+np.maximum(tongue-2.0,0)*0.4-r)*px/1.3,0,1)); over((1.0,1.0,0.90),np.clip((2.7-r)*px/1.3,0,1)); SUNR=np.clip((8.5-r)/1.0,0,1)
     halo+=np.exp(-(r/9)**2)[...,None]*np.array((1.0,0.68,0.24))*1.1+np.exp(-(r/22)**2)[...,None]*np.array((1.0,0.50,0.14))*0.42; lite+=np.exp(-(r/17)**2)[...,None]*np.array((0.34,0.17,0.04)); lite+=(np.clip((Ns*toS).sum(-1),0,1)*skb*np.exp(-(r/36)**2))[...,None]*np.array((0.42,0.22,0.06))
-if V=='a':
-    lite+=sum(spot(pr(q),5)[...,None]*np.array((0.30,0.12,0.02)) for q in(tl[-6],)); halo+=spot(pr(tl[-5]),9,0.8)[...,None]*np.array((1.0,0.45,0.10))*0.55; mo=pr(ns-fw*8-HU*6); halo+=spot(mo,8)[...,None]*np.array((1.0,0.45,0.10))*0.5; bi=np.nonzero(skb&(Ns[...,2]>0.6))
-    for i in range(46): # sparks off her back
+if V=='a' and not OUT:
+    lite+=sum(spot(pr(q),5)[...,None]*np.array((0.30,0.12,0.02)) for q in(tl[-6],)); halo+=spot(pr(tl[-5]),9,0.8)[...,None]*np.array((1.0,0.45,0.10))*0.55; mo=pr(ns-fw*8-HU*6); halo+=spot(mo,8)[...,None]*np.array((1.0,0.45,0.10))*(0.0 if CALM else 0.5); bi=np.nonzero(skb&(Ns[...,2]>0.6))
+    for i in range(0 if HOW else 46): # sparks off her back; in the game they fly by themselves
         j=rs.integers(len(bi[0])); q=np.array((bi[1][j],bi[0][j]),float)+np.array((-abs(rs.normal())*5,-abs(rs.normal())*9-1.5))*px; s=px*rs.uniform(0.16,0.46); g=np.array((-0.5+rs.normal()*0.3,-1.0)); g*=s*rs.uniform(1.0,2.6); m=np.array((-g[1],g[0]))/np.linalg.norm(g)*s*0.62; over((1.0,rs.uniform(0.5,0.9),rs.uniform(0.15,0.45)),poly(np.r_[qd(q-g,q+m*1.6,q+g),qd(q+g,q-m*1.6,q-g)]))
 if V=='c': # her feet and her tail come apart into smoke and stars
     fl=max(pr(f)[1] for f in MT['feet']); fade=np.zeros((H,W),np.float32); lz=np.where(solid,X[...,2],0); lz=G(lz,px*0.3)
@@ -143,5 +146,12 @@ if V=='c': # her feet and her tail come apart into smoke and stars
     for f in MT['feet']:
         c=pr((f[0]+2,f[1],1.0)); halo+=(np.exp(-(((XX-c[0])/(px*10))**2+((Y-c[1])/(px*2.6))**2)))[...,None]*np.array((0.40,0.50,1.0))*0.55
         for i in range(34): q=c+np.array((-abs(rs.normal())*9+4,-abs(rs.normal())*2.6+1.2))*px; r_=px*(0.09+0.22*rs.random()**3); halo+=(np.clip((r_-np.hypot(XX-q[0],Y-q[1]))/1.1+0.3,0,1)*rs.uniform(0.7,1.2))[...,None]*np.array((0.80,0.88,1.0))
-halo+=(G(gl,px*0.8)*0.6+G(gl,px*2.4)*0.9)[...,None]*np.array((1.0,0.58,0.15)); keep=1-np.clip(gl,0,1)[...,None]*0.9; C=1-(1-C)*(1-np.clip((halo*0.34+lite)*keep,0,0.85)); a=np.clip(a,0,1); o_=np.clip(G(maximum_filter(a,7),0.8)*1.15,0,1); o_=o_*(1-SUNR)+a*SUNR if V=='b' else o_; af=np.maximum(a,o_); body=C*a[...,None]+ink*(1-a[...,None]); os.makedirs(W_+'nim/anime',exist_ok=True); Image.fromarray((np.dstack([body,af]).clip(0,1)*255).astype(np.uint8)).save(W_+'nim/anime/%s.png'%n)
+halo+=(G(gl,px*0.8)*0.6+G(gl,px*2.4)*0.9)[...,None]*np.array((1.0,0.58,0.15)); keep=1-np.clip(gl,0,1)[...,None]*0.9; C=1-(1-C)*(1-np.clip((halo*0.34+lite)*keep,0,0.85)); a=np.clip(a,0,1); o_=np.clip(G(maximum_filter(a,7),0.8)*1.15,0,1); o_=o_*(1-SUNR)+a*SUNR if V=='b' else o_; af=np.maximum(a,o_); body=C*a[...,None]+ink*(1-a[...,None]); os.makedirs(W_+'nim/anime',exist_ok=True)
+if HOW: # trimmed, with joints: r of -map: the tail and the mane, which swing; -bone: r the head, g the tail, b the lower jaw
+    yb,xb=np.nonzero(solid); q_=int(px*8.5); BX=tuple(int(v) for v in (max(0,xb.min()-q_),max(0,yb.min()-q_),min(W,xb.max()+q_),min(H,yb.max()+q_))); near_=lambda ks:G(maximum_filter(np.isin(O,sum((objs.get(k,[]) for k in ks),[])).astype(np.float32),int(px*1.6)|1),px*0.5); hd_=near_(('hed','jaw','ear')); tl_=near_(('tl',)); jw_=near_(('jaw',)) if 'jaw' in objs else hd_*0
+    nk_=pr(nk[1]); ax_=pr(nk[2])-nk_; ax_/=np.linalg.norm(ax_); al_=((XX-nk_[0])*ax_[0]+(Y-nk_[1])*ax_[1])/px; hd_=np.maximum(hd_*sm(-1,7,al_),sm(-3,9,al_)*(np.hypot(XX-nk_[0],Y-nk_[1])<px*17)*(1-np.clip(tl_,0,1))*(Y<pr((12,0,22))[1])); hd_=G(hd_.astype(np.float32),px*1.1); root=pr(tl[2]); tip=pr(tl[-1]); far_=np.clip(np.hypot(XX-root[0],Y-root[1])/np.hypot(*(tip-root)),0,1); tl_=np.clip(tl_,0,1)*sm(0.02,0.34,far_); mane_=np.exp(-((al_+4)/6)**2)*(np.hypot(XX-nk_[0],Y-nk_[1])<px*14)*0.22*(1-hd_)
+    gm=np.where(np.isin(O,objs['tl']),0,1); f8=lambda q:Image.fromarray((np.clip(G(q.astype(np.float32),2),0,1)*255).astype(np.uint8)).crop(BX).resize(((BX[2]-BX[0])//5,(BX[3]-BX[1])//5),Image.BILINEAR); fc=np.sqrt(np.clip(1-((XX-pr(hc+fw*7)[0])/(px*9))**2-((Y-pr(hc+fw*7)[1])/(px*9))**2,0,1)); R_=W_+'nim/anime/rig/w-%s'%{'sun':'calm' if CALM else 'sun','hot':'hot','out':'out'}[HOW]
+    Image.fromarray((np.dstack([body,af]).clip(0,1)*255).astype(np.uint8)).crop(BX).save(R_+'.png'); Image.merge('RGB',[f8(np.maximum(tl_*far_**1.3,mane_)),f8(XX*0),f8(fc)]).save(R_+'-map.png'); Image.merge('RGB',[f8(hd_),f8(tl_),f8(jw_*sm(-2,6,((XX-pr(hc)[0])*ax_[0]+(Y-pr(hc)[1])*ax_[1])/px))]).save(R_+'-bone.png')
+    o9=np.array(BX[:2],float); at=lambda p:[round(float(v),1) for v in np.asarray(p)-o9]; ribs_=pr((rb['c'][0],-9.5,rb['c'][2])); json.dump({'w':BX[2]-BX[0],'h':BX[3]-BX[1],'px':float(px),'foot':at((ribs_[0]+px*3,max(pr(f)[1] for f in feet)+px*1.5)),'neck':at(nk_),'root':at(root),'tip':at(tip),'ribs':at(ribs_),'mouth':at(pr(ns-fw*8-HU*6)),'nose':at(pr(ns)),'hip':at(pr((-18,0,24))),'eyes':[[*at(e[:2]),*[round(v,2) for v in e[2:]]] for e in EYES9]},open(R_+'.json','w')); print(HOW,open(R_+'.json').read()); sys.exit()
+Image.fromarray((np.dstack([body,af]).clip(0,1)*255).astype(np.uint8)).save(W_+'nim/anime/%s.png'%n)
 hm=np.clip(halo.max(-1),0,1); Image.fromarray((np.dstack([halo/np.maximum(hm,1e-3)[...,None],hm*0.8]).clip(0,1)*255).astype(np.uint8)).save(W_+'nim/anime/%s-glow.png'%n); json.dump({'px':float(px),'w':W,'h':H,'foot':float(max(pr(f)[1] for f in feet)+1.5*px)},open(W_+'nim/anime/%s.json'%n,'w'))

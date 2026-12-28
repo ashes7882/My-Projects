@@ -10,16 +10,17 @@
     const trapSoon = b.trap && b.trap.left === 1;
     const aim = (c, s) => { // the enemy this card does best against, leaning to ones it can finish
       let top = foes[0], best = -1;
-      for (const e of foes) { const d = s.dmg * b.edge(b.heroes[c.hero], e) * (e.weak ? 1.3 : 1) * (b.seen(e) ? 1 : 0.7), v = Math.min(d, e.hp + e.shield) + (d >= e.hp + e.shield ? 25 * b.growth + hunts(e) * worth : 0) - e.hp * 0.03; if (v > best) { best = v; top = e; } }
+      for (const e of foes) { const d = s.dmg * b.edge(b.heroes[c.hero], e) * (e.weak ? 1.3 : 1) * (b.seen(e) ? 1 : 0.7) * b.soft(e), v = Math.min(d, e.hp + e.shield) + (d >= e.hp + e.shield ? 25 * b.growth + hunts(e) * worth : 0) - e.hp * 0.03; if (v > best) { best = v; top = e; } }
       return [top, best];
     };
     const score = (c) => {
       const s = b.stats(c); let v = 0, t = null; if (b.banned(c)) return [-1e9, null];
-      if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e)), 0); else { const [e, d] = aim(c, s), king = s.steal && foes.find((x) => x.shield && x.intent && x.intent.k === 'ban'); t = king || e; v += king ? d * 0.7 + 14 * b.growth : d; } }
+      if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e) * b.soft(e)), 0); else { const [e, d] = aim(c, s), king = s.steal && foes.find((x) => x.shield && x.intent && x.intent.k === 'ban'); t = king || e; v += king ? d * 0.7 + 14 * b.growth : d; } }
       v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
       const hidden = foes.filter((e) => !b.seen(e)).length; if (hidden && b.actions > 1) v += (D.HEROES[c.hero].type === 'ember' ? 7 * hidden : s.dmg ? 5 : 0) * b.growth;
       if (s.dull) v += coming * 0.12 + (w ? foes.filter((e) => hunts(e) && !e.dull).length * worth : 0); if (s.lights) v += Math.min(w.max - w.lights, s.lights) * worth + (w.lights + s.lights >= w.max ? foes.length * 24 * b.growth : 0); if (s.lift) v += Math.min(s.lift, b.hand.filter((k) => k.skill < 2 && k.rank < 3).length - 1) * 11 * b.growth;
       { const sharp = foes.find((x) => x.intent && x.intent.steady > 0 && !x.stun); if (sharp && s.dmg) { const d = s.dmg * b.edge(b.heroes[c.hero], sharp) * (sharp.weak ? 1.3 : 1), stop = b.incoming(sharp, b.heroes[sharp.intent.target]) * 0.9, gain = Math.min(1, d / sharp.intent.steady) * stop; if (s.all) v += gain; else if (d * b.actions * 0.9 >= sharp.intent.steady || t === sharp) { t = sharp; v = Math.min(d, sharp.hp + sharp.shield) + gain; } } } // spoil his aim
+      if (s.pull) { const sunny = foes.find((x) => x.piece > 0); if (sunny) { t = sunny; v += Math.min(1, s.pull / sunny.piece) * Math.min(sunny.hp, 90 * b.growth); } }
       if (s.steal && t) v += t.shield * 1.4; if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
       if (s.might) v += b.might ? 0 : s.might * 0.8 * b.growth * (b.actions / 3 + 0.5);
       v += Math.min(s.shield * team.length + s.selfShield, Math.max(0, coming - shields)) * 0.9;
