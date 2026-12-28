@@ -1,6 +1,6 @@
 # Daybreak Thieves as an Expo project
 
-One app for Android and iPhone. The game itself stays in the folder above, in one copy: `npm run pack` puts all of it (scripts, styles, fonts, pictures) into a single page, `assets/game.html`, and the app shows that page full screen. Every command below packs first, so changes to the game are always included.
+One app for Android and iPhone. The game itself stays in the folder above, in one copy: `npm run pack` puts all of it (scripts, styles, fonts, pictures) into a single page, and the app carries that page as text (`assets/game-text.js`) and shows it full screen. `assets/game.html` is the same page for tests in a browser; the app does not include it, so that phones download the game only once. Every command below packs first, so changes to the game are always included.
 
     npm install
     npm start          # scan the code with Expo Go on a phone in the same Wi-Fi
@@ -16,7 +16,17 @@ One app for Android and iPhone. The game itself stays in the folder above, in on
 
 The free Expo Go in Apple's App Store stops at SDK 54. Newer versions need a paid Apple developer membership just to try the game on an iPhone. To move up later: `npx expo install expo@latest --fix`, then `npm test` and `npm run check`.
 
+## The app for testers
+
+The easiest way to test on Android is the app itself (`APP_KIND=test`, id `com.daybreakthieves.game.expotest`), not Expo Go. It looks on the channel `test` for a newer version each time it starts, gets it in the background and then offers to restart, so nobody has to install anything twice. The version for the shops listens to the channel `shop` instead.
+
+Only the game and `App.js` can be sent this way. After adding or updating a native package, build and install a new app.
+
+Testers also get "Jump to ..." on the title screen, which opens the newest stage. It is never in the version for the shops.
+
 ## Trying it with Expo Go, without a computer
+
+Expo Go on a phone updates itself, and a newer Expo Go does not open this project ("not compatible"). Then use the app above, or install Expo Go for SDK 54 from expo.dev/go.
 
 The game is on Expo's servers, on the channel `test`. To send a new version to it:
 
@@ -36,7 +46,7 @@ If the game does not open, the app tries a second way and then writes the reason
 
 - Android test versions install straight from a link.
 - iPhone builds, TestFlight and the App Store need the Apple Developer Program. Google Play needs a Play Console account.
-- `eas-build-post-install` packs the game on Expo's servers, because `assets/game.html` is not kept in git.
+- `eas-build-post-install` packs the game on Expo's servers, because the packed page is not kept in git.
 
 Never commit signing keys: this repository is public. `.gitignore` already leaves them out.
 

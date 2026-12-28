@@ -1,16 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Asset } from 'expo-asset';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import { File, Paths } from 'expo-file-system';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as NavigationBar from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
+import * as Updates from 'expo-updates';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, Pressable, Share, StyleSheet, Text, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Platform, Pressable, Share, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
-import game from './assets/game.html';
 import pieces from './assets/game-text';
 
 const SHELF = 'game:'; // where the second copy of the save lives
@@ -18,7 +18,7 @@ const droid = Platform.OS === 'android';
 const PATIENCE = 20000; // how long one way of opening the game may take before the next is tried
 const info = {
   about: `${Device.manufacturer ?? ''} ${Device.modelName ?? 'phone'}, ${Device.osName ?? Platform.OS} ${Device.osVersion ?? ''}`.trim(),
-  version: `${Constants.expoConfig?.version ?? '?'}${Constants.expoConfig?.extra?.test ? ' test' : ''}`,
+  version: `${Constants.expoConfig?.version ?? '?'}${Constants.expoConfig?.extra?.test || Constants.executionEnvironment === 'storeClient' ? ' test' : ''}`,
 };
 
 // Text for a script inside the page: also safe where a line may not contain these two characters.
@@ -29,20 +29,34 @@ async function savedGame() {
   return Object.fromEntries((await AsyncStorage.multiGet(keys)).filter(([, v]) => v !== null).map(([k, v]) => [k.slice(SHELF.length), v]));
 }
 
-// Two ways to open the packed page. As text it needs no permission at all, under an address that can never exist on the internet. The file is the spare: Expo Go does not let every phone open it.
+// Two ways to open the packed page. As text it needs no permission at all, under an address that can never exist on the internet. The spare writes the same text to a file of the app's own and opens that, so the game is only carried, and downloaded, once.
 const HOME = 'https://daybreak.invalid/';
 const WAYS = [
   async () => ({ source: { html: pieces.join(''), baseUrl: HOME }, mine: (url) => !/^https?:/.test(url) || url.startsWith(HOME) }),
   async () => {
-    const a = await Asset.fromModule(game).downloadAsync(), file = a.localUri || a.uri;
-    if (!file) throw new Error('the packed game was not found');
-    return { source: { uri: file }, mine: (url) => !/^https?:/.test(url) };
+    const file = new File(Paths.cache, 'daybreak.html');
+    if (file.exists) file.delete();
+    file.create();
+    file.write(pieces.join(''));
+    return { source: { uri: file.uri }, mine: (url) => !/^https?:/.test(url) };
   },
 ];
 
 // Settings of the page view that only one kind of phone knows. Kept apart on purpose: a setting of the wrong kind (a word where Android wants a list) stops the whole app before it shows anything.
 const forAndroid = { allowFileAccess: true, textZoom: 100, setSupportMultipleWindows: false, setBuiltInZoomControls: false, overScrollMode: 'never' };
 const forApple = { allowsInlineMediaPlayback: true, bounces: false, scrollEnabled: false, contentInsetAdjustmentBehavior: 'never', automaticallyAdjustContentInsets: false, textInteractionEnabled: false, allowsLinkPreview: false, allowsBackForwardNavigationGestures: false, dataDetectorTypes: ['none'] };
+
+// Installed apps fetch new versions by themselves. This only asks when to switch over. Expo Go does its own updating.
+const inExpoGo = Constants.executionEnvironment === 'storeClient';
+export function NewVersion() {
+  const { isUpdatePending } = Updates.useUpdates(), asked = useRef(false);
+  useEffect(() => {
+    if (!isUpdatePending || asked.current) return;
+    asked.current = true;
+    Alert.alert('A new version is ready', 'Restart the game to see what is new? Your progress is saved.', [{ text: 'Later', style: 'cancel' }, { text: 'Restart', onPress: () => { Updates.reloadAsync().catch(() => {}); } }]);
+  }, [isUpdatePending]);
+  return null;
+}
 
 export default function App() {
   const web = useRef(null);
@@ -113,6 +127,7 @@ export default function App() {
   return (
     <SafeAreaProvider style={s.night}>
       <StatusBar hidden />
+      {!inExpoGo && Updates.isEnabled ? <NewVersion /> : null}
       <SafeAreaView style={s.night} edges={['top', 'left', 'right', 'bottom']}>
         {page && !trouble ? (
           <WebView

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
-import { BackHandler, Share, ToastAndroid } from 'react-native';
+import { Alert, BackHandler, Share, ToastAndroid } from 'react-native';
 
 const mockInject = jest.fn();
 let mockView = null;
@@ -10,26 +10,28 @@ jest.mock('react-native-webview', () => {
   return { WebView: React.forwardRef((p, ref) => { mockView = p; React.useImperativeHandle(ref, () => ({ injectJavaScript: mockInject })); return React.createElement(View, { testID: p.testID }); }) };
 });
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
-const mockDownload = jest.fn();
-jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ downloadAsync: () => mockDownload() }) } }));
+const mockWrite = jest.fn();
+jest.mock('expo-file-system', () => ({ Paths: { cache: 'cache' }, File: class { constructor(d, n) { this.uri = `file:///${d}/${n}`; this.exists = false; } create() {} delete() {} write(t) { mockWrite(t); } } }));
+let mockPending = false;
+const mockReload = jest.fn(() => Promise.resolve());
+jest.mock('expo-updates', () => ({ isEnabled: true, useUpdates: () => ({ isUpdatePending: mockPending }), reloadAsync: () => mockReload() }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => {} }));
 jest.mock('expo-navigation-bar', () => ({ setVisibilityAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock('../assets/game-text', () => ['<p>the ', 'game</p>'], { virtual: true });
-jest.mock('../assets/game.html', () => 7, { virtual: true });
 
 const App = require('../App').default;
-const HOME = 'https://daybreak.invalid/', TEXT = { html: '<p>the game</p>', baseUrl: HOME }, FILE = 'file:///data/game.html', say = (m) => act(async () => { await mockView.onMessage({ nativeEvent: { data: JSON.stringify(m) } }); });
+const HOME = 'https://daybreak.invalid/', TEXT = { html: '<p>the game</p>', baseUrl: HOME }, FILE = 'file:///cache/daybreak.html', say = (m) => act(async () => { await mockView.onMessage({ nativeEvent: { data: JSON.stringify(m) } }); });
 let back = null;
 
 beforeEach(async () => {
-  jest.clearAllMocks(); mockView = null; await AsyncStorage.clear(); mockDownload.mockResolvedValue({ localUri: FILE });
+  jest.clearAllMocks(); mockView = null; await AsyncStorage.clear(); 
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, f) => { back = f; return { remove() {} }; });
   jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {});
 });
 const open = async () => { render(<App />); await waitFor(() => screen.getByTestId('game')); };
 
 test('shows the packed game, and nothing from the internet', async () => {
-  await open(); expect(mockView.source).toEqual(TEXT); expect(mockDownload).not.toHaveBeenCalled();
+  await open(); expect(mockView.source).toEqual(TEXT); expect(mockWrite).not.toHaveBeenCalled();
   const may = (url) => mockView.onShouldStartLoadWithRequest({ url }); expect(may(HOME)).toBe(true); expect(may('about:blank')).toBe(true); expect(may('https://example.com/')).toBe(false); expect(may('http://example.com/')).toBe(false);
 });
 
@@ -73,6 +75,7 @@ test('hands the save over once the page has loaded, even if its question got los
 test('opens the file instead when the text does not work', async () => {
   await open(); await act(async () => { mockView.onError({ nativeEvent: { description: 'ACCESS_DENIED', code: -1 } }); });
   await waitFor(() => expect(mockView.source).toEqual({ uri: FILE })); screen.getByText('Opening the game another way');
+  expect(mockWrite).toHaveBeenCalledWith('<p>the game</p>');
   const may = (url) => mockView.onShouldStartLoadWithRequest({ url }); expect(may(FILE)).toBe(true); expect(may('https://example.com/')).toBe(false);
   await say({ t: 'on' }); expect(screen.queryByTestId('cover')).toBeNull();
 });
@@ -97,7 +100,7 @@ test('a game that has started is left alone', async () => {
 });
 
 test('says so when neither way works, and can try again', async () => {
-  mockDownload.mockRejectedValueOnce(new Error('no room left')); await open(); await act(async () => { mockView.onError({ nativeEvent: { description: 'broken', code: -2 } }); }); await waitFor(() => screen.getByText('Try again'));
+  mockWrite.mockImplementationOnce(() => { throw new Error('no room left'); }); await open(); await act(async () => { mockView.onError({ nativeEvent: { description: 'broken', code: -2 } }); }); await waitFor(() => screen.getByText('Try again'));
   screen.getByText(/broken/); screen.getByText(/no room left/); fireEvent.press(screen.getByText('Try again')); await waitFor(() => screen.getByTestId('game')); expect(mockView.source).toEqual(TEXT);
 });
 
@@ -111,4 +114,10 @@ test('every setting of the page view has the kind the phone expects', async () =
   await open(); let seen = 0;
   for (const [k, v] of Object.entries(mockView)) { const want = kind(k); if (!want || v === undefined) continue; seen++; expect(`${k}: ${Array.isArray(v) ? 'list' : typeof v}`).toBe(`${k}: ${want}`); }
   expect(seen).toBeGreaterThan(8); expect('dataDetectorTypes' in mockView).toBe(require('react-native').Platform.OS === 'ios');
+});
+
+test('offers a new version once, and restarts only when told to', async () => {
+  const ask = jest.spyOn(Alert, 'alert').mockImplementation(() => {}); await open(); expect(ask).not.toHaveBeenCalled();
+  mockPending = true; await act(async () => { screen.rerender(<App />); }); await act(async () => { screen.rerender(<App />); }); expect(ask).toHaveBeenCalledTimes(1); expect(mockReload).not.toHaveBeenCalled();
+  const [later, restart] = ask.mock.calls[0][2]; expect(later.onPress).toBeUndefined(); restart.onPress(); expect(mockReload).toHaveBeenCalledTimes(1); mockPending = false;
 });

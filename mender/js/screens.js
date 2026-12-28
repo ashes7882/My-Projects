@@ -39,6 +39,8 @@
       if (!old) return begin();
       const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
     }), btn('btn alt', 'How to play', K.help));
+    const newest = G.LIST[G.LIST.length - 1], tester = !window.Phone || / test/.test(window.Phone.version()); // never in the version for the shops
+    if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); storyMap(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
     t.append(p, f); show(t);
   }
 

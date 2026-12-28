@@ -89,6 +89,11 @@
   }
   const stageSets = (st, hard) => (hard ? [HARD_SETS[st.n % 6], HARD_SETS[(st.n + 1) % 6]] : st.sets);
 
+  // ---------- for testers: fills in every stage before this one, as if it had been won ----------
+  function skipTo(sv, id) {
+    for (const st of LIST) { if (st.id === id) return; if (cleared(sv, st.id)) continue; if (st.early) join(sv, st); const b = battle(sv, st.id); b.over = 'win'; b.turn = st.turns; sv.seen['b' + st.id] = 1; finish(sv, st.id, false, b); }
+  }
+
   // ---------- playing a stage ----------
   function join(sv, st, team = sv.team) { // newcomers arrive close to the team's level
     if (st.joins === undefined || sv.heroes[st.joins]) return false;
@@ -126,5 +131,5 @@
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);
