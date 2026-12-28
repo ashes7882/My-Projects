@@ -73,6 +73,7 @@
       box.append(top, list); box.insertAdjacentHTML('beforeend', skill(0) + skill(1) + skill(2)); K.popup(d.name, box);
     }
     // Everything about one enemy: health, status, its next move and the full order it follows.
+    const iconOf = (m) => (m.echo ? 'echo' : MOVE_ICON[m.k]); let lastCard = '';
     const MOVE_ICON = { snuff: 'dark', atk: 'sword', sweep: 'sweep', guard: 'wall', rally: 'up', fray: 'fray', summon: 'summon' };
     function moveText(k, v, minion) {
       return { atk: v + ' damage to one hero.', sweep: v + ' damage to every hero.', guard: 'Gains ' + v + ' shield through your next turn.', rally: 'Every enemy deals ' + v + ' more damage for the rest of the fight.',
@@ -92,7 +93,7 @@
       if (o.stun) st.push(['stun', 'Stunned', 'Misses its next move.']);
       if (d.boss && !e.enraged) st.push(['crown', d.half || 'Coming undone', 'At half health it changes form and type, hits harder and uses new moves.']);
       const list = h('div', 'st', st.length ? st.map(([ic, t, s]) => '<div>' + A.icon(ic) + '<p><b>' + t + '</b> ' + s + '</p></div>').join('') : '<p class="small">No shield or other effects right now.</p>');
-      const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(MOVE_ICON[m.k]) + '<p><b>' + m.name + '</b> ' + moveText(m.k, v, d.minion && 'a ' + D.ENEMIES[d.minion].name) + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
+      const row = (m, v, cls, note) => '<div class="' + cls + '">' + A.icon(iconOf(m)) + '<p><b>' + m.name + '</b> ' + moveText(m.k, v, d.minion && 'a ' + D.ENEMIES[d.minion].name) + (m.echo ? ' Your hardest hit on it this turn makes it stronger.' : '') + (note ? ' <em>' + note + '</em>' : '') + '</p></div>';
       const mv = h('div', 'mv'), all = b.moveList(e), m = e.intent; let s = '';
       if (!busy && m && !e.stun) {
         const wall = b.team().find((x) => x.taunt), who = m.k === 'atk' ? D.HEROES[wall ? wall.i : m.target].name : '';
@@ -107,7 +108,7 @@
         const e = o.u, m = e.intent; if (!m || !e.alive) { o.intent.style.visibility = 'hidden'; continue; }
         o.intent.style.visibility = ''; o.stun = e.stun; if (!o.lit) { o.intent.className = 'intent calm'; o.intent.innerHTML = '<span>?</span>'; paint(o); continue; }
         const calmMove = !['atk', 'sweep'].includes(m.k); o.intent.className = 'intent' + (calmMove ? ' calm' : '');
-        const ic = MOVE_ICON[m.k];
+        const ic = iconOf(m);
         o.intent.innerHTML = A.icon(ic) + '<span>' + (m.k === 'atk' ? b.incoming(e, b.team().find((x) => x.taunt) || b.heroes[m.target]) : m.k === 'sweep' ? span(e) + ' all' : { guard: m.v, rally: '+' + m.v, fray: (g.STORY && g.STORY.FRAY && 'Dims a card') || 'Fray', summon: 'Call', snuff: 'Snuff' }[m.k]) + '</span>';
         if (m.k === 'atk') { const wall = b.team().find((x) => x.taunt); o.intent.append(A.sprite(D.HEROES[wall ? wall.i : m.target].id, 1.25)); }
         paint(o);
@@ -218,7 +219,8 @@
         else if (e.t === 'merge') { await wait(150); setHand(e.snap, { gone: e.eaten, into: e.card }); snd('merge'); const c = cards.get(e.card); if (c) twitch(c, 'bump'); await wait(230); }
         else if (e.t === 'moved' || e.t === 'hand') { setHand(e.snap); await wait(160); }
         else if (e.t === 'fray') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'shake'); snd('down'); await wait(300); }
-        else if (e.t === 'play') { setHand(e.snap); const u = units.get('h' + e.hero); if (!u.spr.perform) { twitch(u.body, 'lunge-u'); u.spr.act(e.skill === 0 ? 'strike' : 'cast', 520 * K.speed()); } const em = info.querySelector('em'); if (em) em.remove();
+        else if (e.t === 'echo') { await wait(180); snd('whisper'); if (lastCard) pop(o, '\u201c' + lastCard + '!\u201d', 'say'); if (o.spr.perform) o.spr.act('shout'); intents(); twitch(o.intent, 'louder'); await wait(420); }
+        else if (e.t === 'play') { setHand(e.snap); lastCard = (e.skill === 2 ? D.HEROES[e.hero].ult : D.HEROES[e.hero].skills[e.skill]).name; const u = units.get('h' + e.hero); if (!u.spr.perform) { twitch(u.body, 'lunge-u'); u.spr.act(e.skill === 0 ? 'strike' : 'cast', 520 * K.speed()); } const em = info.querySelector('em'); if (em) em.remove();
           const d = D.HEROES[e.hero], s = e.skill === 2 ? d.ult : d.skills[e.skill];
           if (window.Cutin.on) await window.Cutin.play(field, { hero: d.id, heroName: d.name, move: s.icon, name: s.name, rank: e.rank, ult: e.skill === 2, foes: e.foes.map((x) => units.get('e' + x).art), allies: e.allies.map((x) => D.HEROES[x].id), speed: K.speed(), calm, sound: snd });
           else if (e.skill === 2) await banner(s.name, 700); else await wait(140);

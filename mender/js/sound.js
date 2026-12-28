@@ -9,7 +9,13 @@
     a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.connect(a).connect(ctx.destination); o.start(t); o.stop(t + len);
   }
+  // Breath, for things that whisper: noise through a narrow, moving gap.
+  function breath(len, vol, f, to, at) {
+    const t = ctx.currentTime + (at || 0), n = Math.ceil(ctx.sampleRate * len), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.Q.value = 5; q.frequency.setValueAtTime(f, t); q.frequency.linearRampToValueAtTime(to, t + len); a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(vol, t + len * 0.3); a.gain.linearRampToValueAtTime(0.0001, t + len); s.connect(q).connect(a).connect(ctx.destination); s.start(t);
+  }
   const S = {
+    whisper: () => [[0.16, 2600, 1700, 0], [0.10, 3400, 2500, 0.15], [0.20, 2100, 3000, 0.24], [0.13, 2800, 1900, 0.43], [0.24, 1900, 1300, 0.55]].forEach(([l, a, b, at]) => breath(l, 0.22, a, b, at)),
     tap: () => tone(520, 0.05, 'square', 0.03),
     draw: () => tone(300, 0.05, 'triangle', 0.06, 420),
     merge: () => { tone(440, 0.09, 'triangle', 0.12); tone(660, 0.14, 'triangle', 0.12, 0, 0.07); },

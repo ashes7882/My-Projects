@@ -1,6 +1,6 @@
 # Chapter 2: The Whispering Wood
 
-Status: plan, waiting for the look of Mother Dusk.
+Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stage 1, Talking Trees, is in the game.
 
 ## In one sentence
 
@@ -18,7 +18,7 @@ Soot goes home to the pack that left Soot behind, and finds out why.
 
 ## The five stages
 
-1. **The Wood That Talks.** Out of the sunlight and into the trees. The wood starts to repeat Nim's secrets. Nim laughs it off, until it whispers "it hurts, it hurts". Soot hears that. Nim says trees are stupid.
+1. **Talking Trees.** Out of the sunlight and into the trees. The wood starts to repeat Nim's secrets. Nim laughs it off, until it whispers "it hurts, it hurts". Soot hears that. Nim says trees are stupid.
 2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay.
 3. **The Fading.** They find a deer made of shadow, so thin that you can see the trees through it. Soot gives it a look at the jar, and it gets a little darker. So that is what they want the light for. Nim thinks about every beast she has fought.
 4. **Smudge.** Hunters with cold white lamps are in the wood: the king's men, burning the shadows out. They have Smudge. Nim could walk past. She has done it all her life. Boss: the Huntmaster's hound cage, or the Huntmaster himself.
@@ -37,7 +37,7 @@ Then it starts to snow. Next: chapter 3, The Frozen Forge.
 | --- | --- | --- |
 | Nightfox | Sun | From chapter 1 |
 | Hushwing | Star | From chapter 1 |
-| Mutterling | Moon | New. A knot of roots and leaves with too many mouths. It repeats your last card back at you |
+| Mutterling | Moon | New. A knot of roots and leaves with too many mouths. Your hardest hit on it makes its next attack stronger |
 | The Huntmaster | Star | New. The king's hunter, in white, with a lamp that burns shadows |
 | Mother Dusk | Moon, then Sun | New. In the second half the light inside her breaks out |
 

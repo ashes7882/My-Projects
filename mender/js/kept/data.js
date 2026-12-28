@@ -37,6 +37,7 @@
       moves: [{ name: 'Lamp-Pole', k: 'atk', v: 48 }, { name: 'Boys!', k: 'summon' }, { name: 'Gaslight', k: 'sweep', v: 30 }, { name: 'Tip of the Hat', k: 'guard', v: 40 }, { name: 'Lights Out', k: 'fray', v: 2 }],
       enraged: [{ name: 'Wildfire', k: 'sweep', v: 37 }, { name: 'Paid in Full', k: 'atk', v: 62 }, { name: 'Lights Out', k: 'fray', v: 2 }, { name: 'Boys!', k: 'summon' }],
       lore: 'He sold light to a city that had none, and wrote down everyone who could not pay. He has never once been in the dark.' },
+    mutt: { name: 'Mutterling', type: 'moon', hp: 78, opens: 1, moves: [{ name: 'Say It Back', k: 'atk', v: 15, echo: 0.4 }, { name: 'Bark', k: 'guard', v: 20 }, { name: 'Say It Back', k: 'atk', v: 18, echo: 0.4 }, { name: 'Gossip', k: 'sweep', v: 14 }], lore: 'An old root that has listened for too long. It repeats everything, and it is never quite polite.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, HAND_MIN: 5, START: [0] };

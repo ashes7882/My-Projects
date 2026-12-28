@@ -1,4 +1,4 @@
-// DAYBREAK THIEVES, chapter 1. Lines are [speaker, text]; a null speaker is the narrator. A third entry can change the place or show a scene.
+// DAYBREAK THIEVES, chapter 1, and chapter 2 as far as it is written. Lines are [speaker, text]; a null speaker is the narrator. A third entry can change the place or show a scene.
 (function (g) {
   const CHAPTERS = [{
     id: 1, name: 'The Lantern Market', stages: [
@@ -232,18 +232,79 @@
         ],
       },
     ],
+  }, {
+    id: 2, name: 'The Whispering Wood', stages: [
+      {
+        name: 'Talking Trees', place: 'wood', waves: [['mutt'], ['fib', 'mutt'], ['mutt', 'hush', 'mutt']], k: 3.1, turns: 9, power: 640, sets: ['eye', 'quilt'],
+        blurb: 'Past the last green roof it is night again, and the trees are very good listeners.',
+        before: [
+          [null, 'One hill past the city, the morning stops. It is like stepping off a kerb.', { place: 'wood' }],
+          ['nim', "Well, that's just rude. I'd only just got used to it."],
+          ['soot', "Stay on the path. And don't say anything you don't want repeated."],
+          ['nim', 'Repeated by who?'],
+          [null, 'Repeated by who... by who... by who...', { whisper: 1 }],
+          ['nim', '...Soot. Tell me that was you.'],
+          ['soot', "It's the trees. They listen to everybody. Then they tell everybody."],
+          ['nim', "Trees can't talk."],
+          [null, 'Fireflies... She sells them fireflies... Two coins a jar...', { whisper: 1 }],
+          ['nim', 'Oi!', { shake: 1 }],
+          [null, 'It died on Thursday...', { whisper: 1 }],
+          ['nim', 'That was ONE firefly!'],
+          ['soot', "They only say what you're trying not to say."],
+          ['soot', 'When I was little, they told the whole pack I was scared of the dark.'],
+          ['nim', "That's horrible."],
+          ['soot', "They're only trees."],
+          [null, 'It hurts... Her wrist hurts... She has not told the fox...', { whisper: 1 }],
+          ['soot', 'Nim?'],
+          ['nim', 'Stupid trees. Keep walking.'],
+          [null, 'One of the tree stumps is a lot closer than it was before.', { clear: 1 }],
+          ['mutt', 'Stupid trees? STUPID TREES!', { side: 1, shake: 1 }],
+          ['nim', 'That one has legs.'],
+          ['mutt', 'That one has legs!'],
+          ['nim', 'Stop that.'],
+          ['mutt', 'Stop that! Stop that! Stop that!'],
+          ['soot', "It's a Mutterling. It says everything back to you. Even when you hit it."],
+          ['nim', "Then I'd better make it quick."],
+        ],
+        after: [
+          [null, 'The last Mutterling falls over, and is only a heap of old wood again.', { place: 'wood' }],
+          [null, '...make it quick... says the heap, very quietly.'],
+          ['nim', "It's got to have the last word, hasn't it."],
+          [null, 'Hush, Soot... Not so loud... You are not supposed to say it...', { whisper: 1 }],
+          ['nim', 'I never said that.'],
+          ['soot', "No. That's my pack. That was years ago. Trees remember."],
+          ['nim', "What weren't you supposed to say?"],
+          ['soot', 'That I was cold. And scared.'],
+          ['nim', "Everybody's cold and scared, Soot. That's just called night."],
+          ['soot', 'They said nobody was. They said it was only me.'],
+          [null, 'Nim waits for the trees to say something clever. They do not say anything at all.'],
+          ['nim', "Funny. They've gone quiet."],
+          ['soot', "They only do that when she's near."],
+          ['nim', 'When who is near?'],
+          [null, 'Something enormous is walking between the trees. There is a light inside it.', { scene: 'dusk-far', clear: 1 }],
+          [null, 'It stops, and listens. Then it walks on, and the dark closes behind it like a door.', { keep: 1 }],
+          ['soot', "That's Mother Dusk. She leads the pack."],
+          ['soot', "She's the one who left me behind."],
+          [null, 'The mark on her wrist pulls so hard that Nim takes a step without meaning to.'],
+          ['nim', "Soot. That light. She's swallowed our sun."],
+          [null, 'It hurts... It hurts...', { whisper: 1 }],
+          ['nim', 'I heard you the first time.'],
+        ],
+      },
+    ],
   }];
   const TIPS = { '1-1': [['Tap a card to read it', 'Tap it again to play it. You get 3 actions a turn.'], ['Matching cards merge', 'Drag a card next to its twin to make a stronger one. Moving costs 1 action.'], ['Steal their shield', "Sleight takes an enemy's shield and gives it to Nim. Wait for them to use Dark Coat."], ['Three in a row', "Nim's third card each turn is 50% stronger. Save your best for last."]],
     '1-2': [['Use the types', 'Sun beats Star, Star beats Moon, Moon beats Sun. Look for the gold arrow.'], ['Soot can heal', 'Night Light heals whoever is hurt most.'], ['Pounce first', 'A bitten enemy takes 30% more damage for 2 turns.']],
     '1-3': [['Lamps burn cold', 'A Coldwick is Moon, and Moon beats Sun. Keep an eye on Nim.'], ['Everyone gets hit', 'Cold Flame hurts the whole team. Save Night Light for the turn after.'], ['Make them weaker', 'Firefly Jar makes every enemy hit 25% softer for a turn.']],
     '1-4': [['Watch for his shield', 'When the Bailiff uses Lock Up, hit him with Sleight. Nim keeps the shield.'], ['Hit him where it hurts', 'The Bailiff is Star. Sun beats Star, so send in Nim.'], ['Final Notice', 'His biggest hit. Use Firefly Jar first, and heal after.']],
-    '1-5': [['Two halves', 'At half health he drinks the sunlight, and turns from Star to Sun.'], ['Nim first', 'Sun beats Star, so let Nim lead in the first half.'], ['Then Soot', 'Moon beats Sun. Save Little Sunrise for the second half.'], ['Mind the boys', 'He calls Coldwicks to help. Jar and Little Sunrise hit everyone at once.']] };
+    '1-5': [['Two halves', 'At half health he drinks the sunlight, and turns from Star to Sun.'], ['Nim first', 'Sun beats Star, so let Nim lead in the first half.'], ['Then Soot', 'Moon beats Sun. Save Little Sunrise for the second half.'], ['Mind the boys', 'He calls Coldwicks to help. Jar and Little Sunrise hit everyone at once.']],
+    '2-1': [['It says it back', 'Your hardest hit on a Mutterling makes its next attack stronger. Watch the number grow.'], ['Hit it last', 'Finish it in one turn, or hit something else first and leave the Mutterling for later.'], ['Mind the Moon', 'The Mutterling is Moon, and Moon beats Sun. Let Soot do the biting, and keep Nim healthy.'], ['Small hits are safe', 'Firefly Jar is gentle, and it makes every answer softer.']] };
   g.STORY = {
-    CHAPTERS, TIPS, SAVE: 'daybreak.save', WHO: { lamp: ['The Lamplighter', 'lamp', '#9a5a14'], pruett: ['Mr Pruett', 'pruett', '#7a2436'], stranger: ['A stranger', 'stranger', '#46506a'], fib: ['Nightfox', 'fib', '#3b3f7a'] },
+    CHAPTERS, TIPS, SAVE: 'daybreak.save', WHO: { lamp: ['The Lamplighter', 'lamp', '#9a5a14'], pruett: ['Mr Pruett', 'pruett', '#7a2436'], stranger: ['A stranger', 'stranger', '#46506a'], fib: ['Nightfox', 'fib', '#3b3f7a'], mutt: ['Mutterling', 'mutt', '#5b3a52'] },
     TITLE: { small: 'Daybreak', big: 'Thieves', place: 'hock', cast: [['nim', 8.6]], text: 'A king stole the sun. She is going to steal it back.', thread: '#ffc24a' },
-    WEAVE: ['On a roll', 'All together'], HARD: false, MAP: { 1: 'hock' }, HOME: { nim: 'market', soot: 'loft' }, SOON: 'Chapter 2',
+    WEAVE: ['On a roll', 'All together'], HARD: false, MAP: { 1: 'hock', 2: 'woodmap' }, PER: 5, HOME: { nim: 'market', soot: 'loft' }, SOON: 'The Empty Den',
     FRAY: 'Dimmed', SKILLS: { pounce: 'Bites one enemy. It takes 30% more damage for 2 turns.', light: 'Heals whoever is hurt most.', dawn: 'Hurts every enemy and heals everybody.' },
-    NEXT: { name: 'The Whispering Wood', text: 'Chapter 2 is being written into the game: the wood where Soot was born, and the pack that left Soot behind.' },
+    NEXT: { name: 'The Empty Den', text: 'The next part of chapter 2 is being written into the game: the den where Soot was born, and a scratch on the wall for every cub.' },
     DAWN: { id: '1-5', place: 'morning', text: 'She stole back the first morning. Eight pieces to go.' },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

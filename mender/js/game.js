@@ -11,7 +11,7 @@
   const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: Object.fromEntries((D.START || [0, 1]).map((i) => [i, newHero()])), team: [...(D.START || [0, 1])], gear: [], next: 1, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
 
   // ---------- stages ----------
-  const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.id - 1) * 10 + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));
+  const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.id - 1) * (S.PER || 10) + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));
   const LIST = stages();
   const stage = (id) => LIST.find((s) => s.id === id);
   const key = (id, hard) => (hard ? 'h' : '') + id;

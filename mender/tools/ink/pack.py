@@ -1,5 +1,5 @@
 import os; W=os.environ.get('WORK','work').rstrip('/')+'/'; REPO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'
-import os, base64, numpy as np
+import os, sys, base64, numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 pool=ThreadPoolExecutor(4); jobs=[]; plain=Image.Image.save
@@ -9,6 +9,13 @@ def save(self,to,*a,**k): # slow pictures are squeezed four at a time
 Image.Image.save=save
 def done(): [j.result() for j in jobs]; jobs.clear()
 r=W+'nim/anime/'; old=W+'nim/rig/'; m=REPO; d=m+'art3d/nim3/'
+def book(): open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)) if f!='whole.webp')+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
+if 'mutt' in sys.argv: # chapter 2: only the new pieces, everything else stays as it is
+    import json; k=0.62; J=json.load(open(r+'rig/m-body.json')); z=lambda v:[z(q) for q in v] if isinstance(v,list) else round(v*k,1)
+    P={n:Image.open(r+'rig/m-%s.png'%n).convert('RGBA') for n in('wb','body','wa')}; P={n:a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS) for n,a in P.items()}; P['body'].save(d+'mutt.webp',quality=90,method=6); [Image.open(r+'rig/m-body%s.png'%q).save(d+'mutt%s.webp'%q,lossless=True) for q in('-map','-bone')]; B={}
+    for n in('wa','wb'): x0,y0,x1,y1=P[n].getchannel('A').point(lambda v:255*(v>2)).getbbox(); x0,y0,x1,y1=max(0,x0-4),max(0,y0-4),min(P[n].width,x1+4),min(P[n].height,y1+4); P[n].crop((x0,y0,x1,y1)).save(d+'mut%s.webp'%n,quality=90,method=6); B[n]=[x0,y0,x1-x0,y1-y0]
+    a=P['wb'].copy(); a.alpha_composite(P['body']); a.alpha_composite(P['wa']); from PIL import ImageDraw; D=ImageDraw.Draw(a); [D.ellipse((x-w*0.22+w*0.1,y-w*0.22,x+w*0.22+w*0.1,y+w*0.22),fill=(190,250,240,255)) for x,y,w,h in z(J['eyes'])]; a.save(m+'art3d/who/mutt.webp',quality=88,method=6)
+    done(); book(); print({'w':a.width,'h':a.height,'boxes':B,**{q:z(J[q]) for q in('foot','mid','wa','wb','eyes')},'mouths':[[*z(v[:4]),round(v[4],2)] for v in J['mouths']]}); sys.exit()
 c=np.asarray(Image.open(r+'coin-4.png').convert('RGB'),np.float32)/255; al=np.asarray(Image.open(r+'rig/coin.png').resize((c.shape[1],c.shape[0]),Image.LANCZOS),np.float32)[...,3]/255; C=Image.fromarray((np.dstack([c,np.clip((al-0.3)/0.4,0,1)])*255).astype(np.uint8)); b=C.getbbox(); C=C.crop(b); C.resize((120,int(120*C.height/C.width))).save(r+'rig/gold0.png'); C.rotate(70,expand=True,resample=Image.BICUBIC).resize((120,120)).save(r+'rig/gold1.png')
 new=['body','arm','coin','sleeve','jar']+['jar%d'%i for i in range(6)]+['face','steal','bag','throw','tjar','wrist','leap','cast','gold0','gold1','whole','fib','whopper','pruett','phat','stranger','shand','soot','sootail','sjar','spounce','sglow','sface','hush','hwa','hwb','lbody','lhead','cold','bail','baila','bailk','lbust','lbusth']; keep=[]
 def fit(src,dst,k): # the brush pictures are drawn bigger than the game needs
@@ -23,7 +30,7 @@ for n,src in [(n,r+'rig/') for n in new]+[(n,old) for n in keep]:
     Image.open(src+n+'.png').save(d+n+'.webp',quality=90,method=6)
     if os.path.exists(src+n+'-map.png'): [Image.open(src+n+k+'.png').save(d+n+k+'.webp',lossless=True) for k in('-map','-bone')]
 Image.open(r+'rig/whole.png').resize((683,1024),Image.LANCZOS).save(m+'art3d/who/nim.webp',quality=88,method=6)
-done(); open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)) if f!='whole.webp')+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
+done(); book()
 
 for n in('fib','whopper','pruett','stranger'):
     a=Image.open(r+'rig/%s.png'%n)

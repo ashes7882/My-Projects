@@ -41,7 +41,7 @@
     spawn(kind) {
       const d = D.ENEMIES[kind], hp = Math.round(d.hp * this.scale.hp);
       return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: 0, bleed: 0, weak: 0, dull: 0, lit: this.dark && this.has('wick') ? 2 : 0, stun: false, power: 0,
-        step: d.boss || d.elite ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false };
+        step: d.boss || d.elite || d.opens ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false, heard: 0 };
     }
     // In the dark, an enemy hides its plans and takes less damage until something lights it up.
     seen(e) { return !this.dark || e.lit > 0; }
@@ -69,7 +69,7 @@
       const list = this.moveList(e);
       let m = list[e.step % list.length]; e.step++;
       if (m.k === 'summon' && this.foes().length >= 3) { const a = D.ENEMIES[e.kind].moves.find((x) => x.k === 'atk'); m = { ...a, v: Math.round(a.v * 0.76) }; }
-      e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) };
+      e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) }; e.heard = 0; if (m.echo) e.intent.echo = m.echo; // an echo grows with the hardest blow it takes before its turn
       if (m.k === 'atk') e.intent.target = this.rng.pick(this.team()).i;
     }
     moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
@@ -228,6 +228,7 @@
       const soak = o.pierce ? 0 : Math.min(u.shield, n);
       u.shield -= soak; u.hp = Math.max(0, u.hp - (n - soak));
       this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, edge: o.edge || 0, kind: o.kind || 'hit' });
+      if (u.hp > 0 && u.intent && u.intent.echo && !this.enemyPhase && !o.kind) { const say = Math.round(n * u.intent.echo); if (say > u.heard) { u.intent.v += say - u.heard; u.heard = say; this.emit('echo', { uid: u.uid, v: u.intent.v }); } }
       if (u.hp <= 0) this.down(u);
       else if (u.side === 'enemy' && D.ENEMIES[u.kind].boss && !u.enraged && u.hp <= u.max / 2) {
         u.enraged = true; u.step = 0; u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
