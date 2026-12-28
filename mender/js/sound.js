@@ -9,7 +9,10 @@
   function desk(c) {
     const squeeze = c.createDynamicsCompressor(), loud = c.createGain(), hall = c.createConvolver(), wet = c.createGain(), n = Math.ceil(c.sampleRate * 1.9), tail = c.createBuffer(2, n, c.sampleRate);
     for (let k = 0; k < 2; k++) { const d = tail.getChannelData(k); let low = 0; for (let i = 0; i < n; i++) { const u = i / n; low += ((Math.random() * 2 - 1) - low) * (0.75 - 0.55 * u); d[i] = low * (1 - u) ** 3.2 * (i < c.sampleRate * 0.012 ? i / (c.sampleRate * 0.012) : 1); } } // a stone street at night
-    squeeze.threshold.value = -16; squeeze.knee.value = 12; squeeze.ratio.value = 7; squeeze.attack.value = 0.002; squeeze.release.value = 0.16; loud.gain.value = 0.95; hall.buffer = tail; wet.gain.value = 0.34; hall.connect(wet).connect(squeeze); squeeze.connect(loud).connect(c.destination); return { dry: squeeze, hall };
+    squeeze.threshold.value = -16; squeeze.knee.value = 12; squeeze.ratio.value = 7; squeeze.attack.value = 0.002; squeeze.release.value = 0.16; loud.gain.value = 0.95; hall.buffer = tail; wet.gain.value = 0.34;
+    const fx = c.createGain(), talk = c.createGain(), near = c.createGain(); fx.connect(squeeze); hall.connect(wet).connect(fx); talk.gain.value = 1.15; talk.connect(loud); near.gain.value = 0.10; talk.connect(near).connect(hall); // voices go past the squeeze, and the noises make room for them
+    const cap = c.createDynamicsCompressor(); cap.threshold.value = -5; cap.knee.value = 4; cap.ratio.value = 20; cap.attack.value = 0.001; cap.release.value = 0.09; loud.gain.value = 0.82; // and nothing ever goes over the top
+    squeeze.connect(loud).connect(cap).connect(c.destination); return { dry: fx, hall, talk, fx };
   }
   function noise(kind) { // two seconds of each, made once
     const key = kind + C.sampleRate; if (wave[key]) return wave[key]; const n = C.sampleRate * 2, b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); let a = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (kind === 'low') { a = (a + 0.02 * w) / 1.02; d[i] = a * 3.4; } else d[i] = w; } return (wave[key] = b);
@@ -118,7 +121,8 @@
     const mine = c.createGain(), back = c.createGain(); mine.connect(d.dry); back.connect(d.hall); C = c; C.now9 = c.currentTime + 0.012; out = mine; room = back; f();
     return { stop(s = 0.09) { for (const n of [mine, back]) { n.gain.cancelScheduledValues(c.currentTime); n.gain.setValueAtTime(n.gain.value, c.currentTime); n.gain.linearRampToValueAtTime(0.0001, c.currentTime + s); } setTimeout(() => { mine.disconnect(); back.disconnect(); }, s * 1000 + 60); } };
   }
-  function live(f) { if (!on) return null; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); main = desk(ctx); } if (ctx.state === 'suspended') ctx.resume(); return into(ctx, main, f); } catch (e) { return null; } }
+  function wake() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); main = desk(ctx); } if (ctx.state === 'suspended') ctx.resume(); }
+  function live(f) { if (!on) return null; try { wake(); return into(ctx, main, f); } catch (e) { return null; } }
   const cutOf = (icon, ms) => () => { const s = ms / 1000; MOVES[icon].cut((p) => (0.05 + 0.89 * p) * s, Math.min(1, ms / (MOVES[icon].ms || 2400))); };
   MOVES.burst.ms = MOVES.dawn.ms = MOVES.thunder.ms = MOVES.whiteout.ms = 4800;
   g.Sound = {
@@ -127,6 +131,7 @@
     // A hero's close-up, ms long, and the same move landing in the fight h milliseconds from now. Nothing at all in a flash of a fight (tests run at fifty times the speed).
     cut(icon, ms) { return MOVES[icon] && ms > 300 ? live(cutOf(icon, ms)) : null; },
     land(icon, h) { return MOVES[icon] && h > 60 ? live(() => MOVES[icon].hit(h / 1000)) : null; },
+    open() { if (!on) return null; try { wake(); return { ctx, ...main }; } catch (e) { return null; } }, // for the voices
     get on() { return on; },
     toggle() { on = !on; try { localStorage.setItem('mender.sound', on ? 'on' : 'off'); } catch (e) {} return on; },
   };

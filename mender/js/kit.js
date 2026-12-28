@@ -60,7 +60,7 @@
   }
   function menu(...extra) {
     const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; const flip = (name, on, fn) => btn('btn alt', name + ': ' + (on ? 'on' : 'off'), (x) => { x.textContent = name + ': ' + (fn() ? 'on' : 'off'); });
-    d.append(btn('btn', 'How to play', help), flip('Sound', g.Sound.on, () => g.Sound.toggle()), flip('Attack cut-ins', g.Cutin.on, () => g.Cutin.toggle()), ...extra);
+    d.append(btn('btn', 'How to play', help), flip('Sound', g.Sound.on, () => g.Sound.toggle()), ...(g.VOICES ? [flip('Voices', g.Voice.on, () => g.Voice.toggle())] : []), flip('Attack cut-ins', g.Cutin.on, () => g.Cutin.toggle()), ...extra);
     popup('Menu', d);
   }
 
