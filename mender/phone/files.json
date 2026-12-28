@@ -1,4 +1,4 @@
 {
-  "who": ["fib", "whopper", "hush", "cold", "bail", "lamp", "lamp2", "nim", "soot", "pruett", "stranger", "chest", "chestOpen", "grave", "mutt", "duskfar", "duskglow", "smudge", "twig", "stag", "thin", "tess", "neve"],
-  "room": ["market", "alley", "loft", "gallery", "gallery2", "vault", "hock", "morning", "citynight", "cityday", "wood", "woodmap", "woodnear", "den", "scratch", "pond", "frostpond"]
+  "who": ["fib", "whopper", "hush", "cold", "bail", "lamp", "lamp2", "nim", "soot", "pruett", "stranger", "chest", "chestOpen", "grave", "mutt", "duskfar", "duskglow", "smudge", "twig", "stag", "thin", "tess", "neve", "hunt", "hunt2", "hound"],
+  "room": ["market", "alley", "loft", "gallery", "gallery2", "vault", "hock", "morning", "citynight", "cityday", "wood", "woodmap", "woodnear", "den", "scratch", "pond", "frostpond", "camp", "campout"]
 }

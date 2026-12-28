@@ -60,6 +60,12 @@
     smudge: { name: 'King Smudge', type: 'sun', hp: 188, elite: true, crown: 28, yields: 1, minion: 'twig', call: 'GUARDS!',
       moves: [{ name: 'Royal Decree', k: 'ban' }, { name: 'Royal Pounce', k: 'atk', v: 42 }, { name: 'Crown On', k: 'guard', v: 28 }, { name: 'Royal Decree', k: 'ban' }, { name: 'Guards!', k: 'summon' }, { name: 'Crown On', k: 'guard', v: 28 }],
       lore: 'King of an empty den. The crown is home-made. It is best not to say so.' },
+    hound: { name: 'Lamp Hound', type: 'star', hp: 66, bursts: 15, moves: [{ name: 'Run Down', k: 'atk', v: 27 }, { name: 'Ice Coat', k: 'guard', v: 17 }, { name: 'Cold Jaws', k: 'atk', v: 33 }], lore: 'Cut out of a frozen river, with a stolen spark shut inside. Break the ice, and the spark goes for whoever is nearest.' },
+    hunt: { name: 'The Huntmaster', type: 'moon', hp: 385, boss: true, size: 3.8, minion: 'hound', call: 'Fetch.', half: 'The lamp cracks', angryArt: 'hunt2', angryType: 'star', angryText: 'The lightning wakes up',
+      moves: [{ name: 'Take Aim', k: 'mark' }, { name: 'No Escape', k: 'atk', v: 72, aimed: 1, steady: 44 }, { name: 'The Horn', k: 'summon' }, { name: 'White Light', k: 'sweep', v: 32 }, { name: 'Silver Buttons', k: 'guard', v: 34 }],
+      enraged: [{ name: 'Take Aim', k: 'mark' }, { name: 'No Escape', k: 'atk', v: 84, aimed: 1, steady: 52 }, { name: 'White Light', k: 'sweep', v: 39 }, { name: 'The Horn', k: 'summon' }],
+      lore: "The king's hunter. He has never raised his voice, never been late, and never once been sorry." },
+    hunt2: { name: 'The Huntmaster', type: 'star', hp: 1, moves: [], lore: '' },
     thin: { name: 'Faded Fox', type: 'sun', hp: 62, moves: [{ name: 'After the Light', k: 'atk', v: 22, hunt: 1 }, { name: 'Cold Teeth', k: 'atk', v: 27 }, { name: 'Hungry', k: 'atk', v: 24, hunt: 1, dim: 2 }], lore: 'It used to be a Nightfox. There is almost nothing left of it but the eyes, and they are looking for a light.' },
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38, dim: 2 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42, dim: 2 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };

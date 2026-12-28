@@ -21,6 +21,9 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `pond.py` | The pond past the den, with the moon in it. `pack.py fade` adds the stag, the faded fox and the pond to the game |
 | `girls.py` | Tess and Neve, from the two approved drawings (`$WORK/girls/tess.png`, `neve.png`, and `-4x.png` made with `enlarge.py in out 60 0 900 800`): cuts them out, takes off the painted magic so that the game can draw it live, puts the raised arm on its own layer and bakes the joints. `girls.py tess stand`, `bust`, `face` |
 | `frostpond.py` | The same pond, frozen over in a storm. `pack.py girls` adds both women and this place to the game |
+| `hunter.py` | The Huntmaster, from the approved drawing (`$WORK/hunt/hunt.png`, and `-4x.png` made with `enlarge.py in out 100 0 860 780`), cut out and jointed the same way: `stand`, `bust`, `face` |
+| `hound.py` | The Lamp Hound, drawn facet by facet |
+| `camp.py` | The hunters' camp, before and `after` the lamps burst. `pack.py hunt` adds all three to the game |
 | `woodsketch.py` | A quick sketch of the Whispering Wood, to stand new characters in |
 | `wood.py` | The Whispering Wood itself: `wood` for stories and fights, `woodmap` for the chapter map, `woodnear` for the trunks in front. Writes where the eyes, mouths and mushrooms are, which `js/scene.js` moves (`PLACES.wood`) |
 | `root.py` | The Mutterling in three parts (`body`, `wa`, `wb`). Shapes: `tools/3d/cast_mutt.py`, rendered as `mutt`, `mutt-b` (`ONLY=-wa,wb`), `mutt-wa`, `mutt-wb` at 1400. Its mouths and eyes are drawn live in `js/living.js`. `pack.py mutt` adds it to the game without touching anything else |

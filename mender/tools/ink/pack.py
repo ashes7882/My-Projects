@@ -24,6 +24,17 @@ if 'fade' in sys.argv: # chapter 2, stage 3: the Old Stag as glass and as it use
         if dst!='thinfox': J=json.load(open(r+'rig/%s.json'%src)); out_[dst]={'w':round(J['w']*k),'h':round(J['h']*k),**{q:rd(v,k) for q,v in J.items() if q not in('w','h','px')}}
     a=Image.open(r+'rig/g-stand1.png'); a.resize((round(a.width*0.45),round(a.height*0.45)),Image.LANCZOS).save(m+'art3d/who/stag.webp',quality=88,method=6); Image.open(r+'rig/thinfox.png').save(m+'art3d/who/thin.webp',quality=88,method=6)
     Image.open(r+'pond-ink.png').convert('RGB').save(m+'art3d/room/pond.webp',quality=86,method=6); done(); book(); print(json.dumps(out_)); sys.exit()
+if 'hunt' in sys.argv: # chapter 2, stage 5: the Huntmaster (standing, belt and up, face), his hounds and his camp
+    import json
+    for m_,suf,q in(('s','',90),('b','b',88),('f','f',86)):
+        Image.open(r+'rig/x%s-body.png'%m_).save(d+'hunt'+suf+'.webp',quality=q,method=6); [Image.open(r+'rig/x%s-body%s.png'%(m_,z)).save(d+'hunt'+suf+z+'.webp',lossless=True) for z in('-map','-bone')]
+        if m_!='f': Image.open(r+'rig/x%s-arm.png'%m_).save(d+'hunt'+suf+'a.webp',quality=q,method=6); g=Image.open(r+'rig/x%s-armglow.png'%m_); g.resize((g.width//2,g.height//2),Image.LANCZOS).save(d+'hunt'+suf+'ag.webp',quality=80,method=6)
+    w_=Image.open(r+'rig/xs-body.png'); w_.alpha_composite(Image.open(r+'rig/xs-arm.png'),(100,0)); w_.resize((683,1024),Image.LANCZOS).save(m+'art3d/who/hunt.webp',quality=88,method=6); w_.resize((683,1024),Image.LANCZOS).save(m+'art3d/who/hunt2.webp',quality=88,method=6)
+    k=0.72; B={}
+    for n in('body','head','tail','glow'): a=Image.open(r+'rig/i-%s.png'%n); a=a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS); b=a.getchannel('A').point(lambda v:255*(v>2)).getbbox() if n in('head','tail') else (0,0,a.width,a.height); a.crop(b).save(d+{'body':'hound','head':'houndh','tail':'houndt','glow':'houndg'}[n]+'.webp',quality=90,method=6); B[n]=[b[0],b[1],b[2]-b[0],b[3]-b[1]]
+    [Image.open(r+'rig/i-body%s.png'%z).save(d+'hound%s.webp'%z,lossless=True) for z in('-map','-bone')]; Image.open(r+'rig/i-whole.png').resize((706,461),Image.LANCZOS).save(m+'art3d/who/hound.webp',quality=88,method=6); J=json.load(open(r+'rig/i.json')); print(B,{q:[round(z*k,1) for z in v] if isinstance(v,list) else round(v*k) for q,v in J.items()})
+    for n in('camp','campout'): Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6)
+    done(); book(); sys.exit()
 if 'girls' in sys.argv: # chapter 2, stage 4: Tess (lightning) and Neve (ice): standing, from the hips up, and the face; each with a layer of what glows
     import json
     for c,n in(('t','tess'),('v','neve')):

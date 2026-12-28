@@ -283,3 +283,7 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 @keyframes icein{from{transform:scaleY(.1);opacity:0}}
 .doll.frozen{filter:brightness(1.12) saturate(.55) hue-rotate(-12deg)}
 .tag.st.cold{background:#d9f0ff;color:#12305c}
+.prey{position:absolute;left:50%;top:46%;width:104px;height:104px;margin:-52px 0 0 -52px;z-index:3;pointer-events:none;animation:prey .5s cubic-bezier(.2,1.2,.4,1)}.prey svg{width:100%;height:100%;overflow:visible;animation:preyturn 9s linear infinite;filter:drop-shadow(0 0 5px #9fc4ff)}.prey g{stroke:#fff;stroke-width:3.4;opacity:.92}
+@keyframes prey{from{transform:scale(3);opacity:0}}@keyframes preyturn{to{transform:rotate(360deg)}}
+.aimbar{position:absolute;left:50%;top:calc(100% + 4px);width:136px;height:18px;margin-left:-68px;border-radius:9px;background:#0b1024e6;box-shadow:0 0 0 1px #a9c8ff99;overflow:hidden}.aimbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#8db7ff,#3c62c4);transition:width .3s}.aimbar b{position:relative;display:block;text-align:center;font:700 12px/18px Body,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+@media(prefers-reduced-motion:reduce){.prey,.prey svg{animation:none}}

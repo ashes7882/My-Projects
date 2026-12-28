@@ -22,7 +22,7 @@
     // ward: somebody the heroes look after, who has lights instead of health. The fight is lost when the last one goes out.
     constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, dark = false, sets = [], ward = null, rng }) {
       this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.dark = dark; this.waves = waves; this.wave = 0;
-      this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.ban = null; this.fallen = 0; this.enemyPhase = false;
+      this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.ban = null; this.mark = null; this.fallen = 0; this.enemyPhase = false;
       this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
         const p = team.find((t) => t.i === i);
         return p ? { side: 'hero', i, hp: p.max, max: p.max, atk: p.atk, def: p.def, skill: p.skill || [1, 1, 1], alive: true, shield: 0, charge: this.has('bobbin') ? 2 : 0, taunt: false }
@@ -73,7 +73,8 @@
       let m = list[e.step % list.length]; e.step++;
       if (m.k === 'summon' && this.foes().length >= 3) { const a = D.ENEMIES[e.kind].moves.find((x) => x.k === 'atk'); m = { ...a, v: Math.round(a.v * 0.76) }; }
       e.intent = { name: m.name, k: m.k, v: this.moveValue(e, m) }; e.heard = 0; if (m.echo) e.intent.echo = m.echo; // an echo grows with the hardest blow it takes before its turn
-      if (m.dim) e.intent.dim = m.dim; if (m.k === 'atk') e.intent.target = this.ward && (m.hunt || this.rng.next() < 0.3) ? 'ward' : this.rng.pick(this.team()).i;
+      const at = this.mark && this.heroes[this.mark.hero]; if (m.aimed && at && at.alive) { e.intent.target = at.i; e.intent.steady = e.intent.need = Math.max(1, Math.round(m.steady * this.growth)); return; } // hit him hard enough before he fires, and he misses
+      if (m.dim) e.intent.dim = m.dim; if (m.k === 'atk') e.intent.target = this.ward && (m.hunt || this.rng.next() < 0.3) ? 'ward' : this.mark && this.heroes[this.mark.hero].alive && D.ENEMIES[e.kind].bursts ? this.mark.hero : this.rng.pick(this.team()).i; // the hounds go where he is looking
     }
     moveList(e) { const d = D.ENEMIES[e.kind]; return e.enraged ? d.enraged : d.moves; }
     moveValue(e, m) { return ['atk', 'sweep', 'guard', 'rally'].includes(m.k) ? Math.max(1, Math.round(m.v * this.scale.dmg)) : m.v; }
@@ -247,10 +248,11 @@
       u.shield -= soak; u.hp = Math.max(0, u.hp - (n - soak));
       this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, edge: o.edge || 0, kind: o.kind || 'hit' });
       if (soak && !u.shield && u.hp > 0) this.uncrown(u);
+      if (u.hp > 0 && u.intent && u.intent.steady > 0 && !this.enemyPhase) { u.intent.steady = Math.max(0, u.intent.steady - n); this.emit('steady', { uid: u.uid, v: u.intent.steady, of: u.intent.need }); if (!u.intent.steady) { u.intent = { name: 'Missed', k: 'miss', v: 0 }; this.unmark(); this.emit('spoiled', { uid: u.uid }); } }
       if (u.hp > 0 && u.intent && u.intent.echo && !this.enemyPhase && !o.kind) { const say = Math.round(n * u.intent.echo); if (say > u.heard) { u.intent.v += say - u.heard; u.heard = say; this.emit('echo', { uid: u.uid, v: u.intent.v }); } }
       if (u.hp <= 0) this.down(u);
       else if (u.side === 'enemy' && D.ENEMIES[u.kind].boss && !u.enraged && u.hp <= u.max / 2) {
-        u.enraged = true; u.step = 0; u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
+        u.enraged = true; u.step = 0; if (u.intent && u.intent.need) { u.intent = { name: 'Missed', k: 'miss', v: 0 }; this.unmark(); } u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
       }
     }
     // A king without a crown cannot give orders. thief: the hero who has it now, if somebody stole it.
@@ -258,8 +260,11 @@
       if (e.side !== 'enemy' || this.enemyPhase || !e.intent || e.intent.k !== 'ban') return;
       e.intent = { name: 'My Crown!', k: 'fetch', v: 0 }; this.emit('bare', { uid: e.uid, thief: thief ? thief.i : undefined });
     }
+    unmark() { if (this.mark) { const hero = this.mark.hero; this.mark = null; this.emit('unmark', { hero }); } }
     down(u) {
       const d = u.side === 'enemy' ? D.ENEMIES[u.kind] : {}; u.alive = false; this.emit('down', { ...this.ref(u), yields: !!d.yields });
+      if (d.bursts) { const next = this.foes().sort((p, q) => p.hp + p.shield - q.hp - q.shield)[0]; if (next) { this.emit('burst', { from: u.uid, uid: next.uid }); this.hurt(next, Math.round(d.bursts * this.growth), { kind: 'spark' }); } } // the spark in it gets out
+      if (this.mark && (u.side === 'hero' ? u.i === this.mark.hero : u.uid === this.mark.by)) this.unmark();
       if (d.yields) for (const x of this.foes()) if (x.kind === d.minion) { x.hp = 0; x.alive = false; this.emit('down', this.ref(x)); } // without their king, the guards are only sticks
       if (u.side === 'hero') {
         this.fallen++; this.hand = this.hand.filter((c) => c.hero !== u.i); u.charge = 0;
@@ -320,11 +325,13 @@
           this.hurt(h, this.incoming(e, h), { edge: this.edge(e, h) > 1 ? 1 : 0 });
           if (thorn) this.hurt(e, Math.round(7 * this.growth));
         }
-        if (prey) this.putOut(this.dims(e));
+        if (m.need) this.unmark(); if (prey) this.putOut(this.dims(e));
       } else if (m.k === 'guard') this.shield(e, m.v);
       else if (m.k === 'ban') { // forbids the kind of card the player holds most of, until the end of the next turn
         const n = {}; for (const c of this.hand) if (c.skill < 2) { const k = c.hero * 2 + c.skill; n[k] = (n[k] || 0) + c.rank; }
         const top = Object.keys(n).sort((a, b) => n[b] - n[a] || a - b)[0], k = top === undefined ? this.team()[0].i * 2 : +top; this.ban = { hero: k >> 1, skill: k & 1 }; this.emit('ban', { uid: e.uid, who: this.ban.hero, skill: this.ban.skill });
+      } else if (m.k === 'mark') { // the weakest is the easiest shot, but he likes a challenge
+        const h = this.rng.pick(this.team()); this.mark = { hero: h.i, by: e.uid }; this.emit('mark', { uid: e.uid, who: h.i });
       } else if (m.k === 'rally') { for (const x of this.foes()) x.power += m.v; this.emit('rally', { v: m.v }); }
       else if (m.k === 'fray') {
         for (let n = 0; n < m.v; n++) {

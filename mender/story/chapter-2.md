@@ -1,6 +1,6 @@
 # Chapter 2: The Whispering Wood
 
-Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 to 4, Talking Trees, The Empty Den, The Fading and Lightning on Ice, are in the game. Smudge is the Little King, and the deer is the Old Stag.
+Status: Mother Dusk is the Hearth (the sun burns inside her ribs). Stages 1 to 5, Talking Trees, The Empty Den, The Fading, Lightning on Ice and The White Hunt, are in the game. The Huntmaster is the White Coat. Smudge is the Little King, and the deer is the Old Stag.
 
 ## In one sentence
 
@@ -24,7 +24,7 @@ Soot goes home to the pack that left Soot behind, and finds out why.
 2. **The Empty Den.** Soot's old home. Small, cold, and nobody there. Scratches on the wall, one for each cub, counted every night. There is one scratch too many. Smudge turns up and tells Soot to go away, in a voice that wants Soot to stay. The pack sleeps against Mother Dusk now; Smudge stayed behind, "in case". (In case Soot came home, say the trees.) Mother Dusk still comes back every night to do the wall, and always does seven. Nobody knows why yet: that is for stage 6.
 3. **The Fading.** They find a deer made of shadow, so thin that you can see the trees through it. Soot gives it a look at the jar, and it gets a little darker. So that is what they want the light for. Nim thinks about every beast she has fought.
 4. **Lightning on Ice.** A storm over the pond. Tess is chasing a bolt of lightning, Neve freezes the pond so that it misses the stag, and the two of them land in the same argument. They are after the same thief: the king's Huntmaster stole Tess's lightning and sawed blocks out of Neve's river, and froze one inside the other to make lamps that never go out and have no warmth in them. Shadows cannot live near one. He has ninety-six. There are nearly a hundred in the pack. Both women join. Afterwards, a small crown is lying in the snow.
-5. **The White Hunt.** The king's men are burning the shadows out of the wood. They have Smudge. Nim could walk past. She has done it all her life. Boss: the Huntmaster's hound cage, or the Huntmaster himself.
+5. **The White Hunt.** The king's men are burning the shadows out of the wood. They have Smudge. Nim could walk away. She has done it all her life, and is better at it than anybody. She says "that one's with me", and then that all of them are. Boss: the Huntmaster. When his lamp cracks, Tess calls the lightning out of the other ninety-six, and for one second the wood has a warm day. Soot puts the crown back on Smudge. The Huntmaster gets away, and warns them: they have woken Mother Dusk.
 6. **Mother Dusk.** She will not give up the light, and she is right. If she does, the pack is gone by morning. Fight, then the truth: she left Soot behind because there was not enough light for everyone, and she had to choose. She has scratched Soot's mark on the wall every night since. Nim takes the piece, and gives the wood a whole morning in return. Every shadow in the wood lies down in the sun, and is dark, and warm, and there.
 
 ## How it ends
@@ -45,7 +45,9 @@ Then it starts to snow. Next: chapter 3, The Frozen Forge.
 | King Smudge | Sun | New. The crown is a shield. While it is on, the king can forbid one of your cards. Steal it (Sleight) or break it, and there are no orders. Gives up instead of dying |
 | Faded Fox | Sun | New. A Nightfox with almost nothing left of it. Goes for the stag |
 | The Old Stag | | Not an enemy: somebody to look after. Twelve lights instead of health. Beasts put them out, Night Light puts them back, Firefly Jar distracts the beasts, and all twelve together hurt every enemy. The last light holds out once |
-| The Huntmaster | Star | New. The king's hunter, in white, with a lamp that burns shadows |
+| Coldwick | Moon | From chapter 1. The Lamplighter's servants, working for the hunters now |
+| Lamp Hound | Star | New. Cut out of river ice, with a stolen spark shut inside. When it breaks, the spark jumps to another enemy |
+| The Huntmaster | Moon, then Star | New. Marks a hero, and his next shot goes there (and so do the hounds). Hit him hard enough first, or freeze him, and he misses. At half health the lamp cracks |
 | Mother Dusk | Moon, then Sun | New. In the second half the light inside her breaks out |
 
 ## What it is about

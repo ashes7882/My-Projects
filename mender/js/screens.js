@@ -154,7 +154,7 @@
     const pg = h('div', 'page'), team = [...sv.team].filter((i) => r.win ? r.xp.some((x) => x.i === i) : true);
     if (r.win) {
       const after = G.LIST[G.LIST.findIndex((s) => s.id === st.id) + 1];
-      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + (st.boss && S.DAWN && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + (S.DAWN && st.id === S.DAWN.id && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
       for (const j of r.joined || []) { const d = D.HEROES[j], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[j].lv + '</p>')); pg.append(c); }
       const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
       const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
@@ -168,7 +168,7 @@
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
-    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && st.boss && S.DAWN ? S.DAWN.place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
+    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && S.DAWN && st.id === S.DAWN.id ? S.DAWN.place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
   }
 
   // ---------- heroes ----------
@@ -228,6 +228,6 @@
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 
-  window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; }, storyMap, prep, heroes, hero, gear };
+  window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; }, storyMap, talk, prep, heroes, hero, gear };
   A.ready.then(title);
 })();
