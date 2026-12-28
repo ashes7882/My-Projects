@@ -253,7 +253,9 @@
           const d = D.HEROES[e.hero], s = e.skill === 2 ? d.ult : d.skills[e.skill];
           if (window.Cutin.on) await window.Cutin.play(field, { hero: d.id, heroName: d.name, move: s.icon, name: s.name, rank: e.rank, ult: e.skill === 2, foes: e.foes.map((x) => units.get('e' + x).art), allies: e.allies.map((x) => D.HEROES[x].id), speed: K.speed(), calm, sound: snd });
           else if (e.skill === 2) await banner(s.name, 700); else await wait(140);
-          if (u.spr.perform) { snd('whoosh'); await u.spr.perform(s.icon, e.foes.map((x) => units.get('e' + x).body), field, K.speed()); } }
+          if (u.spr.perform) { const a = g.Living && (g.Living.ACTS[d.id] || {})[s.icon], h9 = a && a.hit ? a.ms * a.hit * K.speed() : 0; if (!(g.Sound.land && !calm && g.Sound.land(s.icon, h9))) snd('whoosh');
+            if (e.skill === 2 && !calm) { field.style.setProperty('--ult', ({ thunder: '#ffe27a', whiteout: '#cfeaff' })[s.icon] || '#ffd98a'); field.classList.add('ulting'); } await u.spr.perform(s.icon, e.foes.map((x) => units.get('e' + x).body), field, K.speed());
+            if (e.skill === 2 && !calm) { field.classList.remove('ulting'); const boom = h('div', 'boom'); field.append(boom); twitch(field, 'quake2'); setTimeout(() => boom.remove(), 900); } } }
         else if (e.t === 'weave') { snd('weave'); await banner(e.kind === 'solid' ? (g.STORY.WEAVE || ['Solid weave'])[0] : (g.STORY.WEAVE || ['', 'Patchwork weave'])[1], 520); }
         else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; if (!e.v) u.ready = false; paint(u); }
         else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); burst(o.body, e.n ? 'hit' : 'block', e.crit || e.edge > 0); if (e.crit || (e.n && e.n > o.u.max * 0.3)) twitch(field, 'quake'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }

@@ -228,6 +228,7 @@
 
   function play(host, o) {
     if (o.villain && g.Living && g.Living.foeShots[o.art] && !g.Living.foeShots[o.art][o.move]) return Promise.resolve(); // this move is acted out in the room
+    if (o.ult && !o.villain && g.Ultimate && g.Ultimate.can(o.move, o.hero)) return g.Ultimate.play(host, o);
     if (g.Cut3D && g.Cut3D.ready(o)) return g.Cut3D.play(host, o);
     if (!g.DOLLS.WHO[o.villain ? o.art : o.hero]) return Promise.resolve(); // no painted version to fall back on // this hero has 3D renders
     return new Promise((done) => {

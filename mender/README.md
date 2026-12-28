@@ -22,7 +22,9 @@ A story-driven, turn-based card RPG for phones. Merge matching cards, use type a
 | `js/doll.js`, `js/foes.js` | The characters, described as shapes and poses: heroes, then enemies, story characters and props |
 | `js/hd.js` | Paints the characters smoothly at screen resolution, and the cards they appear on |
 | `js/rooms.js` | Paints the seven backgrounds |
-| `js/kit.js`, `js/art.js`, `js/sound.js` | Shared helpers, portraits and icons, sound effects made in code |
+| `js/kit.js`, `js/art.js` | Shared helpers, portraits and icons |
+| `js/sound.js` | Every sound, made in code. Each hero move has two: `cut` for its close-up and `hit` for landing in the fight, written to the same moments as the pictures |
+| `js/ultimates.js` | The four ultimates, each a five-second film over the whole phone. `Ultimate.frame` draws any moment of one |
 | `tools/sim.js` | `node tools/sim.js 150 hard` plays the campaign with simulated players and prints a difficulty table |
 | `tools/check.js` | Plays the real page in a browser (needs Playwright). The parts are listed at the top of the file. |
 

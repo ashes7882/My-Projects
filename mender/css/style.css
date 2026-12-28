@@ -170,6 +170,12 @@ canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .cutin{position:absolute;left:0;right:0;top:50%;height:150px;margin-top:-75px;z-index:14;cursor:pointer}
 .cutin canvas{position:absolute;left:0;top:0;clip-path:polygon(0 14px,100% 0,100% calc(100% - 14px),0 100%)}
 .cutin.big{height:210px;margin-top:-105px}
+#app>.cutin.ultimate{animation:none;inset:0;height:auto;margin:0;z-index:70;background:#05040a}.cutin.ultimate canvas{inset:0;width:100%;height:100%;clip-path:none}
+.cutin.ultimate p{left:0;right:0;top:auto;bottom:calc(9% + env(safe-area-inset-bottom));padding:16px 14px 18px;border:0;text-align:center;white-space:normal;background:linear-gradient(180deg,#0a061000,#0a0610c9 22%,#0a0610c9 78%,#0a061000);visibility:hidden}
+.cutin.ultimate small{display:block;font:700 13px/1 Cinzel,serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--c);margin-bottom:9px}.cutin.ultimate b{display:block;font:900 clamp(31px,9.6vw,46px)/1.02 Cinzel,serif;letter-spacing:.02em;color:#fffaf0;text-shadow:0 0 18px var(--c),0 0 44px var(--c),0 3px 0 #1a0c06}
+.cutin.ultimate p.in{visibility:visible}.cutin.ultimate p.in b{animation:slamin .34s cubic-bezier(.2,1.5,.4,1) both}.cutin.ultimate p.in small{animation:fade .3s .16s both}@keyframes slamin{from{opacity:0;transform:scale(2.3)}60%{opacity:1}}
+.field.ulting::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#04030a55,#04030ad9);pointer-events:none;z-index:1;animation:fade .25s both}
+.boom{position:absolute;inset:0;z-index:13;pointer-events:none;background:radial-gradient(circle at 50% 38%,#fffdf2,var(--ult) 34%,transparent 74%);animation:boom .8s ease-out both}@keyframes boom{from{opacity:.95}to{opacity:0;transform:scale(1.5)}}.field.quake2{animation:quake2 .75s}@keyframes quake2{8%{translate:-13px 9px}20%{translate:12px -9px}34%{translate:-9px 7px}50%{translate:7px -4px}68%{translate:-4px 3px}84%{translate:2px -1px}}
 .cutin p{position:absolute;left:12px;top:calc(100% - 14px);padding:5px 18px;font:900 18px/1.1 Cinzel,serif;letter-spacing:.06em;color:#fff0d2;background:linear-gradient(90deg,#1a0f0df2,#3a1016e6 70%,#3a101600);white-space:nowrap;text-shadow:0 1px 3px #000;border-left:3px solid var(--gold)}
 .cutin.big p{font-size:23px}
 .cutin.vs p,.cutin.vs.big p{left:auto;right:12px;border-left:0;border-right:3px solid var(--hot);background:linear-gradient(270deg,#2a060af2,#5a0f1be6 70%,#5a0f1b00)}
