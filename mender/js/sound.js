@@ -60,7 +60,7 @@
     needle: { cut(t, k) { hush(0, 0.18 * k, 0.05); coin(t(0.10), 0.06); swish(t(0.24), 0.22, 0.42 * k, 500, 4200); swish(t(0.38), 0.18, 0.2, 900, 5200); claw(t(0.45), 0.34); thump(t(0.46), 0.42, 150, 0.26); for (let i = 0; i < 9; i++) coin(t(0.48) + i * 0.055 * k + R(0, 0.02), 0.085 * (1 - i * 0.07)); coin(t(0.74), 0.10, 3951); }, hit(h) { swish(0.02, 0.18, Math.max(0.12, h * 0.8), 500, 3800); claw(h, 0.28); thump(h, 0.36, 160, 0.22); for (let i = 0; i < 6; i++) coin(h + 0.04 + i * 0.06, 0.07); swish(h + 0.24, 0.10, 0.34, 2600, 700); } },
     jar: { cut(t, k) { clink(t(0.03), 0.10, 2900); flutter(t(0.02), 0.6 * k, 0.03, 18); swish(t(0.22), 0.12, 0.34 * k, 400, 1500); swish(t(0.41), 0.30, 0.18, 700, 5600); smash(t(0.46), 0.34, 14); thump(t(0.46), 0.32, 130, 0.28); flutter(t(0.47), 1.0 * k, 0.05, 44); chord(t(0.48), [523, 784, 1175], 0.9 * k, 0.035); }, hit(h) { swish(Math.max(0, h - 0.32), 0.16, 0.3, 600, 2600); smash(h, 0.30, 12); thump(h, 0.26, 140, 0.24); flutter(h, 0.7, 0.045, 30); } },
     burst: { cut(t, k) {
-      note(t(0.02), 65, 49, 1.0 * k, 0.20, { rise: 0.2 }); coin(t(0.10), 0.14, 3951); for (let i = 0; i < 12; i++) coin(t(0.12) + i * 0.085 * k, 0.05 * (0.5 + i / 16), 3951 * (1 + (i % 2) * 0.12)); coin(t(0.265), 0.16, 4699); thump(t(0.265), 0.30, 200, 0.12); // up it goes, round and round, and she catches it
+      note(t(0.02), 65, 49, 1.0 * k, 0.20, { rise: 0.2 }); coin(t(0.10), 0.14, 3951); for (let i = 0; i < 30 && t(0.12) + i * 0.085 * k < t(0.25); i++) coin(t(0.12) + i * 0.085 * k, 0.05 * Math.min(1.2, 0.5 + i / 16), 3951 * (1 + (i % 2) * 0.12)); coin(t(0.265), 0.16, 4699); thump(t(0.265), 0.30, 200, 0.12); // up it goes, round and round, and she catches it
       swish(t(0.28), 0.20, 0.5 * k, 300, 2400); for (let i = 0; i < 9; i++) { clink(t(0.29 + i * 0.013), 0.09, 1568 * 1.122 ** i); flutter(t(0.29 + i * 0.013), 0.4 * k, 0.035, 4); } swell(t(0.28), t(0.43) - t(0.28), [131, 196, 262, 330, 392], 0.045); air(t(0.30), 300, 5200, t(0.43) - t(0.30), 0.22, { q: 0.8, rise: (t(0.43) - t(0.30)) * 0.9 });
       smash(t(0.455), 0.55, 18); boom(t(0.455), 0.95, 1.9); smash(t(0.50), 0.36, 10); chord(t(0.50), [262, 392, 523, 659, 784], 1.2 * k, 0.045, { wide: 1, hold: 0.4 * k }); flutter(t(0.48), 1.1 * k, 0.07, 34); for (let i = 0; i < 10; i++) coin(t(0.50) + R(0, 0.7 * k), 0.05 * R(0.4, 1)); buzz(t(0.52), t(0.73) - t(0.52), 0.035, 65, 131); // every light in the city, in one hand
       swell(t(0.69), t(0.80) - t(0.69), [196, 294, 392, 587], 0.05); swish(t(0.735), 0.34, t(0.806) - t(0.735), 260, 5200); boom(t(0.806), 1.0, 2.2); smash(t(0.806), 0.30, 14); chord(t(0.83), [523, 659, 784, 1047, 1319], 1.3 * k, 0.05, { wide: 1, roll: 0.03 * k }); clink(t(0.878), 0.13, 3136, 0.7); for (let i = 0; i < 12; i++) coin(t(0.83) + R(0, 0.7 * k), 0.06 * R(0.4, 1));
@@ -123,13 +123,13 @@
   }
   function wake() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); main = desk(ctx); } if (ctx.state === 'suspended') ctx.resume(); }
   function live(f) { if (!on) return null; try { wake(); return into(ctx, main, f); } catch (e) { return null; } }
-  const cutOf = (icon, ms) => () => { const s = ms / 1000; MOVES[icon].cut((p) => (0.05 + 0.89 * p) * s, Math.min(1, ms / (MOVES[icon].ms || 2400))); };
+  const cutOf = (icon, ms, when) => () => { const s = ms / 1000; MOVES[icon].cut(when || ((p) => (0.05 + 0.89 * p) * s), Math.min(1, ms / (MOVES[icon].ms || 2400))); };
   MOVES.burst.ms = MOVES.dawn.ms = MOVES.thunder.ms = MOVES.whiteout.ms = 4800;
   g.Sound = {
     MOVES, desk, into, cutOf, // for the tests
     play(n) { if (S[n]) live(S[n]); },
     // A hero's close-up, ms long, and the same move landing in the fight h milliseconds from now. Nothing at all in a flash of a fight (tests run at fifty times the speed).
-    cut(icon, ms) { return MOVES[icon] && ms > 300 ? live(cutOf(icon, ms)) : null; },
+    cut(icon, ms, when) { return MOVES[icon] && ms > 300 ? live(cutOf(icon, ms, when)) : null; }, // when: turns a moment in the picture into seconds, for a film that does not run evenly
     land(icon, h) { return MOVES[icon] && h > 60 ? live(() => MOVES[icon].hit(h / 1000)) : null; },
     open() { if (!on) return null; try { wake(); return { ctx, ...main }; } catch (e) { return null; } }, // for the voices
     get on() { return on; },

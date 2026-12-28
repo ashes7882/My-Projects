@@ -24,7 +24,7 @@ A story-driven, turn-based card RPG for phones. Merge matching cards, use type a
 | `js/rooms.js` | Paints the seven backgrounds |
 | `js/kit.js`, `js/art.js` | Shared helpers, portraits and icons |
 | `js/sound.js` | Every sound, made in code. Each hero move has two: `cut` for its close-up and `hit` for landing in the fight, written to the same moments as the pictures |
-| `js/voice.js`, `js/kept/voices.js` | What everybody says when they attack, and who says which line when. Lines and recordings are made by `tools/voice/make.py` from `tools/voice/lines.json` with Kokoro (model and voices: Apache 2.0, free for commercial use). To change a line, edit it, delete its take, `record` and `pack` |
+| `js/voice.js`, `js/kept/voices.js` | What everybody says when they attack, and who says which line when. Recordings go in `tools/voice/given/`, the script is `tools/voice/lines.json`, and `python tools/voice/make.py` puts them in the game with nothing changed but the volume. A line without a recording is shown, not heard. An ultimate takes its pace from the voice |
 | `js/ultimates.js` | The four ultimates, each a five-second film over the whole phone. `Ultimate.frame` draws any moment of one |
 | `tools/sim.js` | `node tools/sim.js 150 hard` plays the campaign with simulated players and prints a difficulty table |
 | `tools/check.js` | Plays the real page in a browser (needs Playwright). The parts are listed at the top of the file. |
@@ -39,5 +39,5 @@ Change `DIFFICULTY` at the top of `js/game.js`. It is set so a team faces about 
 The earlier roguelite version is in the git history, at commit `a61395e`.
 
 ## Credits and licences
-- All art, sound and animation is made for this game. No outside art packs are used. The voices are computer-made (Kokoro, Apache 2.0): say so wherever a store asks about AI.
+- All art, sound and animation is made for this game. No outside art packs are used. The voice recordings are supplied by the owner: note which tool made each one and what its licence says, and mention AI voices wherever a store asks.
 - Fonts: Nunito and Lilita One, SIL Open Font License. Licences in `fonts/`.
