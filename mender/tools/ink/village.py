@@ -1,6 +1,8 @@
 # The village that waited: heavy snow, dark windows, northern lights, three people stopped in the middle of a minute, and smoke from the last chimney. village.py pond out.png [seed]
+# With lit at the end, every window is warm and every chimney smokes (stage 5 of chapter 3).
 # Also writes out.png.json: where the smoke and the warm window are, so that js/scene.js can move them.
 import os, sys
+LIT='lit' in sys.argv; OUT_='dark' in sys.argv; sys.argv=[a for a in sys.argv if a not in('lit','dark')] # dark: even the last window
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'wood.py')).read().split('FAR,MID,NEAR,CLOSE=')[0])
 Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; G0=0.405; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t
 im=np.ascontiguousarray(mix((8,14,40),(66,104,156),np.clip(sm(0,G0,v)**1.4+0.25*np.exp(-((u-0.52)/0.3)**2-((v-G0)/0.12)**2),0,1)).astype(np.float32))
@@ -28,7 +30,10 @@ def snowcap(a,b,th,lip): # snow lying on an edge that runs from a to b, th thick
 def icicles(a,b,n,l):
     a,b=np.array(a,float),np.array(b,float)
     for i in range(n): t=(i+rs.uniform(0.2,0.8))/n; p=a+(b-a)*t; w=l*rs.uniform(0.10,0.17); q=l*rs.uniform(0.45,1.0); fp([p+(-w-2*U,-3*U),p+(0,q+5*U),p+(w+2*U,-3*U)],INK); fp([p+(-w,-3*U),p+(0,q),p+(w,-3*U)],(196,226,255)); fp([p+(-w,-3*U),p+(-w*0.2,q*0.8),p+(-w*0.1,-3*U)],(246,252,255))
+glow_=[]
 def house(x,y,s,side,wall,warm=0,door=1,chim=0,ink=3.0): # its gable towards us, its long side running back into the picture on the side given (1: to the right)
+    if OUT_: warm=0; chim=min(chim,1)
+    if LIT: warm=1; chim=2; wall=tuple(k*g for k,g in zip(wall,(1.12,1.0,0.92))); glow_.append((x,y,s))
     c=P_(x,y); w,h,g_,d=92*s*U,104*s*U,86*s*U,120*s*U; S=side; f=lambda a,b:c+(a*S,b); wl=[tuple(q*k for q in wall) for k in(1.0,0.72,1.28)]; back=0.80
     quad([f(w,0),f(w,-h),f(w+d,-h*back-10*s*U),f(w+d,-14*s*U)],wl[1],ink) # the long side
     for i in range(1,6): t=i/6; stroke([f(w,-h*t),f(w+d,-(14*s*U+(h*back-4*s*U)*t))],2.2*s*U,tuple(q*0.55 for q in wl[1]))
@@ -88,5 +93,6 @@ drift(0.02,0.80,0.44,0.050); drift(0.99,0.83,0.40,0.052); drift(0.10,0.985,0.60,
 for k in range(9): # their own footprints, coming up the street
     for sx in(-1,1): y=0.965-k*0.047; f_=(y-G0)/(1-G0); c=P_(0.505+sx*0.022*f_+0.012*math.sin(k*1.3),y+0.012*(sx>0)); a=np.linspace(0,6.28,14); r_=(2+13*f_)*U; fp(c+np.c_[np.cos(a)*r_*0.62,np.sin(a)*r_],(110,140,204)); fp(c+np.c_[np.cos(a)*r_*0.46,np.sin(a)*r_*0.74]+(0,r_*0.16),(86,114,184))
 # warm light from the last window, lying on the snow
-c=P_(0.545,G0+0.020); m=np.exp(-((Xp-c[0])/(150*U))**2-((Yp-c[1]-34*U)/(48*U))**2)[...,None]*0.50; im=im*(1-m)+np.array((255,186,96),np.float32)*m
+for x_,y_,s_ in glow_: c=P_(min(0.95,max(0.05,x_)),y_); m=np.exp(-((Xp-c[0])/(190*s_*U))**2-((Yp-c[1]-40*s_*U)/(70*s_*U))**2)[...,None]; im=im*(1-0.16*m)+np.array((150,84,20),np.float32)*m*0.85
+c=P_(0.545,G0+0.020); m=np.exp(-((Xp-c[0])/(150*U))**2-((Yp-c[1]-34*U)/(48*U))**2)[...,None]*0.50*(not OUT_); im=im*(1-m)+np.array((255,186,96),np.float32)*m
 vg=1-0.42*np.clip(np.hypot((u-0.5)/0.74,(v-0.52)/0.72)-0.46,0,1); im=im*vg[...,None]*np.array((0.86,0.92,1.0),np.float32); a=cv2.resize(im.clip(0,255).astype(np.uint8),(W0,H0),interpolation=cv2.INTER_AREA); from PIL import Image; Image.fromarray(a).save(out); info['smoke']=smoke; json.dump(info,open(out+'.json','w')); print(json.dumps({'caps':info['caps'],'smoke':smoke}))

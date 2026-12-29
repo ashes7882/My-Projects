@@ -32,6 +32,9 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `wood.py` | The Whispering Wood itself: `wood` for stories and fights, `woodmap` for the chapter map, `woodnear` for the trunks in front. Writes where the eyes, mouths and mushrooms are, which `js/scene.js` moves (`PLACES.wood`) |
 | `root.py` | The Mutterling in three parts (`body`, `wa`, `wb`). Shapes: `tools/3d/cast_mutt.py`, rendered as `mutt`, `mutt-b` (`ONLY=-wa,wb`), `mutt-wa`, `mutt-wb` at 1400. Its mouths and eyes are drawn live in `js/living.js`. `pack.py mutt` adds it to the game without touching anything else |
 | `ink.py` | The market, the alley, the city, Nim's loft, the Lamplighter's hall (`gallery`, and `gallery2` with every bottle empty), his cellar (`vault`) and the city on its first morning (`hockday`, rendered with `DAY=1 rooms3d.py hock`): true outlines from the 3D shapes, flat tones from the finished picture, a clean night sky |
+| `cutout.py`, `icehand.py`, `iva.py` | Iva out of her drawing (`src/iva.webp`): the figure, her fingers of ice, and then her layers and joints (`stand`, `bust`, `face`). Her ring is drawn live in `js/living.js` (`ringOf`) |
+| `cel.py`, `storm.py`, `road.py` | The brush for clean cel drawings; what is out in the blizzard; and who stands along the Queen's road (`guard`, `lund`, `lancer`) with the tops of the village (`roofs`) |
+| `blizzard.py`, `iceroad.py`, `rink.py` | The edge of the forest, the Queen's road and the black lake. `village.py` also draws the village with every fire lit (`lit`) and with none (`dark`) |
 | `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
 | `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
 

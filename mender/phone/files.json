@@ -1,4 +1,4 @@
 {
-  "who": ["fib", "whopper", "hush", "cold", "bail", "lamp", "lamp2", "nim", "soot", "pruett", "stranger", "chest", "chestOpen", "grave", "mutt", "duskfar", "duskglow", "smudge", "twig", "stag", "thin", "tess", "neve", "hunt", "hunt2", "hound", "dusk", "dusk2", "duskc", "dusko", "bram", "coat", "post", "draught", "drift", "drift2", "snowman", "snowman2", "sled"],
-  "room": ["market", "alley", "loft", "gallery", "gallery2", "vault", "hock", "morning", "citynight", "cityday", "wood", "woodmap", "woodnear", "den", "scratch", "pond", "frostpond", "camp", "campout", "hollow", "hollowday", "village", "forge", "blizzard"]
+  "who": ["fib", "whopper", "hush", "cold", "bail", "lamp", "lamp2", "nim", "soot", "pruett", "stranger", "chest", "chestOpen", "grave", "mutt", "duskfar", "duskglow", "smudge", "twig", "stag", "thin", "tess", "neve", "hunt", "hunt2", "hound", "dusk", "dusk2", "duskc", "dusko", "bram", "coat", "post", "draught", "drift", "drift2", "snowman", "snowman2", "sled", "iva", "guard", "lund", "lancer", "roofs"],
+  "room": ["market", "alley", "loft", "gallery", "gallery2", "vault", "hock", "morning", "citynight", "cityday", "wood", "woodmap", "woodnear", "den", "scratch", "pond", "frostpond", "camp", "campout", "hollow", "hollowday", "village", "forge", "blizzard", "iceroad", "rink", "villagelit", "villagedark"]
 }

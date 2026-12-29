@@ -73,6 +73,15 @@ if 'storm' in sys.argv: # chapter 3, stages 3 and 4: the draught, the Drift, the
         if n in P: [sv(f(n+'-'+z),n+z) for z in('wa','wb')]; [w_.alpha_composite(f(n+'-'+z),q) for z,q in zip(('wa','wb'),P[n])]
         w_.alpha_composite(a); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     Image.open(r+'blizzard-ink.png').convert('RGB').save(m+'art3d/room/blizzard.webp',quality=86,method=6); done(); book(); sys.exit()
+if 'road' in sys.argv: # chapter 3, stages 5 to 7: Iva (standing, from the hips up, and the face), the guards, the lancers, Mr Lund, the rooftops, and four places
+    f=lambda n:Image.open(r+'rig/%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6); half=lambda a:a.resize((a.width//2,a.height//2),Image.LANCZOS)
+    for m_,suf,q in(('isv','',90),('ibv','b',88),('ifv','f',86)):
+        sv(f(m_+'-body'),'iva'+suf,q); [Image.open(r+'rig/%s-body%s.png'%(m_,z)).save(d+'iva'+suf+z+'.webp',lossless=True) for z in('-map','-bone')]
+        if suf!='f': sv(f(m_+'-arm'),'iva'+suf+'a',q); sv(half(f(m_+'-armglow')),'iva'+suf+'ag',80)
+    w_=f('isv-body'); w_.alpha_composite(f('isv-arm'),(168,338)); w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/iva.webp',quality=88,method=6)
+    for n,wa,wb,over in(('guard',(30,0),(330,315),0),('lancer',(22,0),(334,315),1),('lund',0,0,0),('roofs',0,0,0)):
+        a=f('rd-'+n); sv(a,n); (n!='lund') and [Image.open(r+'rig/rd-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; w_=Image.new('RGBA',(a.width+(60 if wa else 0),a.height)); wa and [sv(f('rd-'+n+'-'+z),n+z) for z in('wa','wb')]; wa and not over and w_.alpha_composite(f('rd-'+n+'-wb'),wb); w_.alpha_composite(a); wa and over and w_.alpha_composite(f('rd-'+n+'-wb'),wb); wa and w_.alpha_composite(f('rd-'+n+'-wa'),wa); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('iceroad','rink','villagelit','villagedark')]; done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it
