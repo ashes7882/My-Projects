@@ -72,6 +72,12 @@
   const ENEMIES = {
     coat: { name: 'Winter Coat', type: 'moon', hp: 86, moves: [{ name: 'Swing a Sleeve', k: 'atk', v: 27 }, { name: 'Button Up', k: 'guard', v: 18 }, { name: 'Big Hug', k: 'atk', v: 24, chill: 1 }], lore: 'There is nobody in it. The snow got in, and did the buttons up. It would very much like somebody to wear it.' },
     post: { name: "Postman's Coat", type: 'star', hp: 104, elite: true, moves: [{ name: 'Special Delivery', k: 'sweep', v: 19 }, { name: 'Return to Sender', k: 'fray', v: 1 }, { name: 'Postage Due', k: 'atk', v: 34 }], lore: 'Still doing its round. Every letter in the bag is twenty years late.' },
+    draught: { name: 'Draught', type: 'star', hp: 72, moves: [{ name: 'Under the Door', k: 'atk', v: 21, hunt: 1 }, { name: 'Cold Shoulder', k: 'atk', v: 36 }, { name: 'Big Breath', k: 'atk', v: 22, hunt: 1, dim: 2 }], lore: 'It comes in under doors. Somebody once tried to stop it with a long knitted dog. It kept the dog.' },
+    drift: { name: 'The Drift', type: 'moon', hp: 300, boss: true, size: 4.1, yields: 1, crust: 3, half: 'Half of it falls off', angryArt: 'drift2', angryType: 'moon', angryText: 'Half of it falls off', bow: 'Where...',
+      moves: [{ name: 'Roll Over', k: 'atk', v: 40 }, { name: 'Avalanche', k: 'sweep', v: 26 }, { name: 'Roll in the Snow', k: 'crust', v: 2 }, { name: 'Big Cold Hug', k: 'atk', v: 38, chill: 1 }],
+      enraged: [{ name: 'Avalanche', k: 'sweep', v: 31 }, { name: 'Big Cold Hug', k: 'atk', v: 46, chill: 1 }, { name: 'Roll in the Snow', k: 'crust', v: 1 }, { name: 'Roll Over', k: 'atk', v: 49 }],
+      lore: 'Twenty years of snow, a front door, a signpost, and half a sledge. It has been looking for something for so long that it has forgotten what it looks like.' },
+    drift2: { name: 'The Drift', type: 'moon', hp: 1, moves: [], lore: '' },
     bram: { name: 'Bram', type: 'sun', hp: 262, boss: true, size: 4.0, yields: 1, half: 'He stops saying sorry', angryArt: 'bram', angryType: 'sun', angryText: 'He stops saying sorry', bow: 'All right. All right. Sorry.', acts: { atk: 'iron', sweep: 'iron', mend: 'warm' }, wind: 'Keep him off the fire',
       moves: [{ name: 'Hot Iron', k: 'atk', v: 38 }, { name: 'Mind the Floor', k: 'sweep', v: 27 }, { name: 'Warm Hands', k: 'mend', v: 34, steady: 44 }, { name: 'Hot Iron', k: 'atk', v: 42 }],
       enraged: [{ name: 'The Last Fire', k: 'mend', v: 62, steady: 60, film: 'hearth' }, { name: 'Hot Iron', k: 'atk', v: 46 }, { name: 'Mind the Floor', k: 'sweep', v: 32 }, { name: 'Hot Iron', k: 'atk', v: 46 }, { name: 'Warm Hands', k: 'mend', v: 36, steady: 52 }],
@@ -115,6 +121,8 @@
     whopper: { name: 'Gloomhorn', type: 'star', hp: 215, elite: true, moves: [{ name: 'Dark Coat', k: 'guard', v: 34 }, { name: 'Gore', k: 'atk', v: 38, dim: 2 }, { name: 'Stampede', k: 'sweep', v: 26 }, { name: 'Gore', k: 'atk', v: 42, dim: 2 }], lore: 'It has eaten every lamp in the street, and it is still hungry.' },
   };
   // Somebody to look after. Every enemy that reaches the stag puts out a light; Night Light puts some back; all twelve together hurt every enemy.
-  const WARDS = { stag: { name: 'The Old Stag', lights: 5, max: 12, after: 7, blaze: 30, lore: 'Older than the pond. It had a light on every antler once, and the whole wood could find its way home by them.' } };
+  // it, a, all, shines, last: how it is talked about. burns: what it loses every turn. fuel: what it gets for every enemy that falls
+  const WARDS = { sled: { name: 'The Last Fire', it: 'the fire', a: 'flame', all: 'It has never been this big', shines: 'The fire roars', last: 'The last ember', lights: 7, max: 12, after: 6, blaze: 22, burns: 1, fuel: 2, lore: 'All the warmth there is in the north, in a pot with a lid. The lid is off. It has not been outside for twenty years either.' },
+    stag: { name: 'The Old Stag', it: 'the stag', a: 'light', all: 'Every antler is lit', shines: 'The stag shines', last: 'The last light', lights: 5, max: 12, after: 7, blaze: 30, lore: 'Older than the pond. It had a light on every antler once, and the whole wood could find its way home by them.' } };
   g.DATA = { ...old, TYPES, HEROES, ENEMIES, WARDS, HAND_MIN: 5, START: [0] };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -48,7 +48,7 @@
     spawn(kind) {
       const d = D.ENEMIES[kind], hp = Math.round(d.hp * this.scale.hp);
       return { side: 'enemy', uid: this.uid++, kind, hp, max: hp, shield: d.crown ? Math.max(1, Math.round(d.crown * this.scale.dmg)) : 0, bleed: 0, weak: 0, dull: 0, lit: this.dark && this.has('wick') ? 2 : 0, stun: false, power: 0,
-        step: d.boss || d.elite || d.opens ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false, heard: 0 };
+        crust: d.crust || 0, step: d.boss || d.elite || d.opens ? 0 : this.rng.int(d.moves.length), alive: true, intent: null, enraged: false, heard: 0 };
     }
     // In the dark, an enemy hides its plans and takes less damage until something lights it up.
     seen(e) { return !this.dark || e.lit > 0; }
@@ -61,7 +61,7 @@
 
     // Mother Dusk's cubs stand in front of her: while one is there, she takes half damage. Once the sun breaks out of her, nobody can stand that close.
     brittle(e) { return e.stun && e.frozen && this.team().some((h) => this.kit(h, 'brittle')) ? 1.3 : 1; }
-    soft(e) { return D.ENEMIES[e.kind].packed && !e.enraged && this.foes().length > 1 ? 0.5 : 1; }
+    soft(e) { return e.crust ? 0.6 : D.ENEMIES[e.kind].packed && !e.enraged && this.foes().length > 1 ? 0.5 : 1; }
 
     // ---------- turn flow ----------
     start() { this.beginTurn(true); return this.flush(); }
@@ -72,6 +72,7 @@
       const keep = {}, winter = !first && this.team().some((h) => this.kit(h, 'winter')); if (!first) for (const h of this.heroes) { h.shield = winter && h.alive ? Math.floor(h.shield / 2) : 0; if (h.shield) keep[h.i] = h.shield; h.taunt = false; h.twiced = false; }
       for (const e of this.foes()) this.plan(e);
       this.emit('turn', { n: this.turn, keep });
+      if (!first && this.ward && this.ward.alive && D.WARDS[this.ward.kind].burns) { this.emit('burns', {}); this.putOut(D.WARDS[this.ward.kind].burns); } // a fire has to be fed
       if (!first && this.ward) { const h = this.weakest(); if (h && h.hp < h.max) { this.emit('share', {}); this.heal(h, Math.round(this.ward.lights * 0.6 * this.growth)); } } // it shares what light it has
       if (!first) { const p = this.passive('hearth'), h = this.weakest(); if (p && h && h.hp < h.max) { this.spent(p.h, 'hearth', { who: h.i }); this.heal(h, Math.max(1, Math.round(p.h.max * p.v / 100))); } } // Bram looks after whoever needs it most
       this.draw();
@@ -172,6 +173,7 @@
       const st = this.stats(c, weave);
       if (c.skill === 2) { h.charge = 0; this.emit('charge', { hero: c.hero, v: 0 }); }
       if (D.HEROES[c.hero].type === 'ember') this.light(this.foes()); // lamps and fire show everything
+      if (st.warm) for (const e of this.foes()) if (e.crust) { e.crust--; this.emit('crust', { uid: e.uid, v: e.crust }); } // packed snow does not like it
       this.cast(st, h, targetUid); if (st.warm) this.melt();
       if (c.skill === 0 && !h.twiced && this.kit(h, 'twice') && this.foes().length) { h.twiced = true; const on = this.foes().find((e) => e.uid === targetUid) || this.foes()[0]; this.emit('extra', { hero: h.i, uid: on.uid }); this.cast({ ...st, dmg: Math.round(st.dmg / 2), pull: 0 }, h, on.uid); }
       if (st.again) this.actions += st.again;
@@ -198,7 +200,7 @@
         bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
         selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), long: s.long || 0, proof: s.proof || 0, weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
         heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
-        chain: s.chain ? v(s.dmg, atk * s.chain) : 0, spark: s.spark && c.rank >= (c.skill < 2 && s.sparkFrom || 1) ? s.spark : 0, freeze: c.skill < 2 && !!s.freezeFrom && c.rank >= s.freezeFrom, cold: !!s.cold || !!s.freezeFrom, lights: this.ward && (s.heal || s.healAll) ? (c.skill === 2 ? 3 : c.rank) : 0, steal: !!s.steal, pull: s.steal ? c.rank : 0, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
+        chain: s.chain ? v(s.dmg, atk * s.chain) : 0, spark: s.spark && c.rank >= (c.skill < 2 && s.sparkFrom || 1) ? s.spark : 0, freeze: c.skill < 2 && !!s.freezeFrom && c.rank >= s.freezeFrom, cold: !!s.cold || !!s.freezeFrom, lights: this.ward && (s.heal || s.healAll) ? (c.skill === 2 ? 3 : c.rank) : 0, ward: this.ward ? this.ward.kind : '', steal: !!s.steal, pull: s.steal ? c.rank : 0, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
         leech: s.leech || 0, jumps: s.jumps || 1, wrap: s.wrap || 0, thaw: s.thaw && s.shield ? v(s.shield, dfn * s.thaw) : 0, again: s.again || 0, stunTop: !!s.stunTop, warm: !!s.warm,
       };
     }
@@ -273,7 +275,7 @@
       if (u.hp > 0 && u.intent && u.intent.echo && !this.enemyPhase && !o.kind) { const say = Math.round(n * u.intent.echo); if (say > u.heard) { u.intent.v += say - u.heard; u.heard = say; this.emit('echo', { uid: u.uid, v: u.intent.v }); } }
       if (u.hp <= 0) this.down(u);
       else if (u.side === 'enemy' && D.ENEMIES[u.kind].boss && !u.enraged && u.hp <= u.max / 2) {
-        u.enraged = true; u.step = 0; if (D.ENEMIES[u.kind].piece) u.piece = D.ENEMIES[u.kind].piece; if (u.intent && u.intent.need) { u.intent = { name: 'Missed', k: 'miss', v: 0 }; this.unmark(); } u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
+        u.enraged = true; u.step = 0; if (u.crust) { u.crust = 0; this.emit('crust', { uid: u.uid, v: 0 }); } if (D.ENEMIES[u.kind].piece) u.piece = D.ENEMIES[u.kind].piece; if (u.intent && u.intent.need) { u.intent = { name: 'Missed', k: 'miss', v: 0 }; this.unmark(); } u.power += Math.round(4 * this.scale.dmg); this.emit('enrage', { uid: u.uid });
       }
     }
     // A king without a crown cannot give orders. thief: the hero who has it now, if somebody stole it.
@@ -283,7 +285,7 @@
     }
     unmark() { if (this.mark) { const hero = this.mark.hero; this.mark = null; this.emit('unmark', { hero }); } }
     down(u) {
-      const d = u.side === 'enemy' ? D.ENEMIES[u.kind] : {}; u.alive = false; this.emit('down', { ...this.ref(u), yields: !!d.yields });
+      const d = u.side === 'enemy' ? D.ENEMIES[u.kind] : {}; u.alive = false; this.emit('down', { ...this.ref(u), yields: !!d.yields }); if (u.side === 'enemy' && this.ward && this.ward.alive && D.WARDS[this.ward.kind].fuel) { this.emit('fuel', { uid: u.uid }); this.relight(D.WARDS[this.ward.kind].fuel); } // there is always a branch or two in them
       if (d.bursts) { const next = this.foes().sort((p, q) => p.hp + p.shield - q.hp - q.shield)[0]; if (next) { this.emit('burst', { from: u.uid, uid: next.uid }); this.hurt(next, Math.round(d.bursts * this.growth), { kind: 'spark' }); } } // the spark in it gets out
       if (this.mark && (u.side === 'hero' ? u.i === this.mark.hero : u.uid === this.mark.by)) this.unmark();
       if (d.yields) for (const x of this.foes()) if (x.kind === d.minion) { x.hp = 0; x.alive = false; this.emit('down', this.ref(x)); } // without their king, the guards are only sticks
@@ -349,7 +351,7 @@
         }
         if (m.self && e.alive && e.hp > 1) this.hurt(e, Math.min(m.self, e.hp - 1), { kind: 'burn', pierce: true }); // it burns her too
         if (m.need && m.target !== undefined) this.unmark(); if (prey) this.putOut(this.dims(e));
-      } else if (m.k === 'guard') this.shield(e, m.v); else if (m.k === 'mend') this.heal(e, m.v);
+      } else if (m.k === 'guard') this.shield(e, m.v); else if (m.k === 'mend') this.heal(e, m.v); else if (m.k === 'crust') { e.crust = Math.min(D.ENEMIES[e.kind].crust, e.crust + m.v); this.emit('crust', { uid: e.uid, v: e.crust, more: true }); }
       else if (m.k === 'ban') { // forbids the kind of card the player holds most of, until the end of the next turn
         const n = {}; for (const c of this.hand) if (c.skill < 2) { const k = c.hero * 2 + c.skill; n[k] = (n[k] || 0) + c.rank; }
         const top = Object.keys(n).sort((a, b) => n[b] - n[a] || a - b)[0], k = top === undefined ? this.team()[0].i * 2 : +top; this.ban = { hero: k >> 1, skill: k & 1 }; this.emit('ban', { uid: e.uid, who: this.ban.hero, skill: this.ban.skill });

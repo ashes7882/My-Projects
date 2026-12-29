@@ -66,6 +66,13 @@ if 'north' in sys.argv: # chapter 3, stages 1 and 2: Bram (standing, from the hi
     for s_,n in(('coat','coat'),('poat','post')):
         k=0.75; z_=lambda a:a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS); sv(z_(f(s_+'-body')),n); [sv(z_(f(s_+'-'+z)),n+z) for z in('wa','wb')]; w_=Image.new('RGBA',(760,900)); w_.alpha_composite(f(s_+'-wb'),(450,384)); w_.alpha_composite(f(s_+'-body')); w_.alpha_composite(f(s_+'-wa'),(60,384)); z_(w_).save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     [Image.open(r+'rig/coat-body%s.png'%z).save(d+'coat%s.webp'%z,lossless=True) for z in('-map','-bone')]; [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('village','forge')]; done(); book(); sys.exit()
+if 'storm' in sys.argv: # chapter 3, stages 3 and 4: the draught, the Drift, the snowman it used to be, the sledge with the fire on it, and the blizzard
+    f=lambda n:Image.open(r+'rig/st-%s.png'%n).convert('RGBA'); sv=lambda a,n:a.save(d+n+'.webp',quality=88,method=6); P={'drift':((27,107),(501,107)),'drift2':((87,163),(425,163))}
+    for n in('draught','drift','drift2','snowman','snowman2','sled'):
+        a=f(n); sv(a,n); (n!='snowman2') and [Image.open(r+'rig/st-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; w_=Image.new('RGBA',a.size)
+        if n in P: [sv(f(n+'-'+z),n+z) for z in('wa','wb')]; [w_.alpha_composite(f(n+'-'+z),q) for z,q in zip(('wa','wb'),P[n])]
+        w_.alpha_composite(a); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    Image.open(r+'blizzard-ink.png').convert('RGB').save(m+'art3d/room/blizzard.webp',quality=86,method=6); done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it

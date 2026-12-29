@@ -1,6 +1,6 @@
 # Chapter 3: The Frozen Forge
 
-Status: stages 1 and 2 are written into the game (`js/kept/story.js`). Bram's look is approved and in the game. The Cold Queen's look is waiting for approval.
+Status: stages 1 to 4 of ten are written into the game (`js/kept/story.js`). Bram's look is approved and in the game. The Cold Queen's look is waiting for approval.
 
 ## In one sentence
 
@@ -23,14 +23,20 @@ The last fire in the north is going out, and the man who has kept it alive since
 - **Cold.** In the north, heroes who end a turn without a shield get a layer of frost. Three layers, and they freeze. Anything warm clears it.
 - **Vera**, captain of the guard, is two days behind them, and is starting to ask herself why she has not caught up.
 
-## The six stages
+## The ten stages
+
+From this chapter on, chapters have ten stages (chapter 1 has five, chapter 2 has seven).
 
 1. **Nobody Home.** (in the game) A village where everybody has stopped in the middle of a minute: a man at the well, a woman at her door, a boy waving. The coats on the washing line get down. Soot keeps a button. One chimney is smoking.
-2. **The Last Fire.** (in the game) Bram thinks they have come for the fire, because everybody always has. Nim's coat does not help. Boss: **Bram**. He heals himself unless he is hit hard enough first. Then Soot sits down politely by the fire, and says thank you for having us. He was nine when his father said mind the fire, I will only be a minute. The man at the well is his father. Three logs are left.
-3. **Out of Wood.** The fire is nearly out. They fetch fuel in a snowstorm, and something in the storm keeps up with them. Look after the fire: it burns down a little every turn.
-4. **The Queen's Road.** Her guards are people who asked her to make it stop hurting. Neve knows one of them.
-5. **The Fire Goes Out.** Bram has to leave the forge for the first time in twenty years, and while he is gone it dies. He carries the last ember in his bare hands. Nim says the first kind thing she has said on purpose.
-6. **The Cold Queen.** She offers Nim the thing Nim wants most, which is for her hand to stop hurting. Boss: **the Cold Queen**, in two halves. The piece of the sun is frozen in her crown. They do not beat her by breaking the ice. They beat her by lighting every hearth in the village from one ember.
+2. **The Last Fire.** (in the game) Bram thinks they have come for the fire, because everybody always has. Boss: **Bram**. Then Soot sits down politely by the fire, and says thank you for having us. He was nine when his father said mind the fire, I will only be a minute. The man at the well is his father.
+3. **Out of Wood.** (in the game) Two logs left. Bram cannot leave the fire and cannot feed it, so Soot asks if the fire could come too. It goes out into a blizzard in a pot, on a sledge. The rule: the fire burns down by one flame every turn, everything they beat has a branch in it, and draughts (who come in under doors) try to blow it out. Bram laughs for the first time in years. Something very large is following them.
+4. **Something Big.** (in the game) Boss: **the Drift**, a hill of snow with a front door in it, which only ever says WHERE. Packed snow protects it until something warm melts it. Inside there is a small snowman with one eye. Bram knows the scarf: his friend Pip made it, on the day the sun went, and banged on the window for Bram to come out and see. It has been looking for Pip for twenty years. Pip is the boy who is waving. Soot gives it the button for an eye. "There."
+5. **Thirty Chimneys.** Bram wants to light every hearth in the village. Each fire that is lit melts somebody a little: a finger, a nose, half a word. Lights have to be kept going in several places at once. Then the smoke is seen from the hill.
+6. **The Queen's Road.** Soldiers of ice come down to put the fires out. They are people who asked her to make it stop hurting. They are very polite.
+7. **Somebody Neve Knows.** Boss: **Iva**, who used to skate with Neve, and who let the Queen take the hurt away. She does not remember Neve. She remembers the figure of eight.
+8. **The Fire Goes Out.** While Bram is away from the forge for one whole night, all thirty fires die. He carries the last ember in his bare hands. Nim says the first kind thing she has said on purpose. Her arm is getting worse, and Neve has noticed.
+9. **The Glass Stairs.** Up to the palace, past everything the north has stopped feeling. The Queen's voice is very kind.
+10. **The Cold Queen.** She offers Nim the thing Nim wants most, which is for her hand to stop hurting. Boss: **the Cold Queen**, in two halves. The piece of the sun is frozen in her crown. They do not beat her by breaking the ice. They beat her by lighting every hearth in the village from one ember.
 
 ## How it ends
 
