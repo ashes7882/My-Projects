@@ -29,7 +29,7 @@
   }
 
   // ---------- stages ----------
-  const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.id - 1) * (S.PER || 10) + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));
+  const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.from === undefined ? (c.id - 1) * (S.PER || 10) : c.from) + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));
   const LIST = stages();
   const stage = (id) => LIST.find((s) => s.id === id);
   const key = (id, hard) => (hard ? 'h' : '') + id;

@@ -57,6 +57,15 @@ if 'girls' in sys.argv: # chapter 2, stage 4: Tess (lightning) and Neve (ice): s
             if m_!='f': b=Image.open(r+'rig/%s%s-arm.png'%(c,m_)); b.save(d+n+suf+'a.webp',quality=q,method=6); g=Image.open(r+'rig/%s%s-armglow.png'%(c,m_)); g.resize((g.width//2,g.height//2),Image.LANCZOS).save(d+n+suf+'ag.webp',quality=80,method=6)
         J=json.load(open(r+'rig/%ss.json'%c)); a=Image.open(r+'rig/%ss-body.png'%c); b=Image.open(r+'rig/%ss-arm.png'%c); w_=Image.new('RGBA',a.size); [w_.alpha_composite(*z) for z in([(a,),(b,tuple(J['armbox'][:2]))] if J['order']=='over' else [(b,tuple(J['armbox'][:2])),(a,)])]; w_.resize((683,1024),Image.LANCZOS).save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     a=Image.open(r+'rig/vb-flake.png'); a.resize((260,260),Image.LANCZOS).save(d+'flake.webp',quality=90,method=6); Image.open(r+'frostpond-ink.png').convert('RGB').save(m+'art3d/room/frostpond.webp',quality=86,method=6); done(); book(); sys.exit()
+if 'north' in sys.argv: # chapter 3, stages 1 and 2: Bram (standing, from the hips up, and the face), the walking coats, the village and the forge
+    f=lambda n:Image.open(r+'rig/%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6)
+    for m_,suf,q in(('ms','',90),('mb','b',88),('mf','f',86)):
+        sv(f(m_+'-body'),'bram'+suf,q); [Image.open(r+'rig/%s-body%s.png'%(m_,z)).save(d+'bram'+suf+z+'.webp',lossless=True) for z in('-map','-bone')]
+        if suf!='f': sv(f(m_+'-arm'),'bram'+suf+'a',q); sv(f(m_+'-ham'),'bram'+suf+'h',q)
+    g=f('ms-hamglow'); sv(g.resize((g.width//2,g.height//2),Image.LANCZOS),'bramhg',80); w_=f('ms-body'); w_.alpha_composite(f('ms-ham'),(740,566)); w_.alpha_composite(f('ms-arm'),(118,290)); w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/bram.webp',quality=88,method=6)
+    for s_,n in(('coat','coat'),('poat','post')):
+        k=0.75; z_=lambda a:a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS); sv(z_(f(s_+'-body')),n); [sv(z_(f(s_+'-'+z)),n+z) for z in('wa','wb')]; w_=Image.new('RGBA',(760,900)); w_.alpha_composite(f(s_+'-wb'),(450,384)); w_.alpha_composite(f(s_+'-body')); w_.alpha_composite(f(s_+'-wa'),(60,384)); z_(w_).save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    [Image.open(r+'rig/coat-body%s.png'%z).save(d+'coat%s.webp'%z,lossless=True) for z in('-map','-bone')]; [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('village','forge')]; done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it

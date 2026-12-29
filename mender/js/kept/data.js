@@ -56,8 +56,26 @@
       passive: { name: 'Thick Ice', key: 'thick', icon: 'fort', at: [5, 6, 7, 8, 9, 10], text: (v) => 'While Neve is standing, the whole team takes ' + v + '% less damage.' },
       bonds: [{ name: 'Sharp Edges', text: 'Figure of Eight freezes from rank 2, instead of rank 3.', on: 0, add: { freezeFrom: 2 } }, { name: 'Warm Inside', text: 'Snow Fort also heals everybody for a third as much.', on: 1, add: { thaw: 0.34 } }, { name: 'Long Winter', text: 'Half of every shield stays up for your next turn.', flag: 'winter' }, { name: 'Brittle', text: 'Frozen enemies take 30% more damage.', flag: 'brittle' }, { name: 'Deep Winter', text: 'Whiteout does 30% more damage, and shields everybody.', on: 2, up: 1.3, add: { shield: 16 } }],
     },
+    {
+      id: 'bram', name: 'Bram', role: 'Blacksmith', type: 'sun', max: 128, atk: 90, def: 112, color: '#d9622b',
+      nope: "I can't leave the fire. Sorry. Come back?",
+      bio: 'Was told to mind the fire for a minute when he was nine. That was twenty years ago. It has never gone out, and he has never gone anywhere.',
+      skills: [
+        { name: 'Hot Iron', icon: 'iron', target: 'enemy', dmg: [11, 18, 30], might: [15, 22, 32] },
+        { name: 'Warm Hands', icon: 'warm', target: 'ally', heal: [18, 29, 46], warm: 1 },
+      ],
+      ult: { name: 'The Last Fire', icon: 'hearth', target: 'allies', healAll: 30, might: 40, warm: 1, proof: 2 },
+      passive: { name: 'Hearth', key: 'hearth', icon: 'heart', at: [5, 6, 7, 8, 9, 10], text: (v) => "At the start of your turn, whoever is hurt most heals for " + v + "% of Bram's health." },
+      bonds: [{ name: 'Second Helping', text: 'At rank 3, Warm Hands heals everybody.', on: 1, add: { healAllFrom: 3 } }, { name: 'A Good Edge', text: 'Hot Iron strengthens everybody for a turn longer.', on: 0, add: { long: 1 } }, { name: 'Stoked', text: 'Bram starts every fight with 2 of the 5 charges for his ultimate.', start: 2 }, { name: 'Tempered', text: 'While Bram has strengthened the team, everybody takes 12% less damage.', flag: 'temper' }, { name: 'Every Hearth', text: "The Last Fire is 30% stronger, and fills everybody else's ultimate by 1.", on: 2, up: 1.3, add: { spark: 1 } }],
+    },
   ];
   const ENEMIES = {
+    coat: { name: 'Winter Coat', type: 'moon', hp: 86, moves: [{ name: 'Swing a Sleeve', k: 'atk', v: 27 }, { name: 'Button Up', k: 'guard', v: 18 }, { name: 'Big Hug', k: 'atk', v: 24, chill: 1 }], lore: 'There is nobody in it. The snow got in, and did the buttons up. It would very much like somebody to wear it.' },
+    post: { name: "Postman's Coat", type: 'star', hp: 104, elite: true, moves: [{ name: 'Special Delivery', k: 'sweep', v: 19 }, { name: 'Return to Sender', k: 'fray', v: 1 }, { name: 'Postage Due', k: 'atk', v: 34 }], lore: 'Still doing its round. Every letter in the bag is twenty years late.' },
+    bram: { name: 'Bram', type: 'sun', hp: 262, boss: true, size: 4.0, yields: 1, half: 'He stops saying sorry', angryArt: 'bram', angryType: 'sun', angryText: 'He stops saying sorry', bow: 'All right. All right. Sorry.', acts: { atk: 'iron', sweep: 'iron', mend: 'warm' }, wind: 'Keep him off the fire',
+      moves: [{ name: 'Hot Iron', k: 'atk', v: 38 }, { name: 'Mind the Floor', k: 'sweep', v: 27 }, { name: 'Warm Hands', k: 'mend', v: 34, steady: 44 }, { name: 'Hot Iron', k: 'atk', v: 42 }],
+      enraged: [{ name: 'The Last Fire', k: 'mend', v: 62, steady: 60, film: 'hearth' }, { name: 'Hot Iron', k: 'atk', v: 46 }, { name: 'Mind the Floor', k: 'sweep', v: 32 }, { name: 'Hot Iron', k: 'atk', v: 46 }, { name: 'Warm Hands', k: 'mend', v: 36, steady: 52 }],
+      lore: 'He has kept one fire going for twenty years, all by himself. He thinks you have come to take it. Everybody else did.' },
     fib: { name: 'Nightfox', type: 'sun', hp: 60, moves: [{ name: 'Nip', k: 'atk', v: 22 }, { name: 'Dark Coat', k: 'guard', v: 16 }, { name: 'Pounce', k: 'atk', v: 27 }], lore: 'A fox made of shadow. It hunts anything that shines.' },
     hush: { name: 'Hushwing', type: 'star', hp: 74, moves: [{ name: 'Swoop', k: 'atk', v: 24 }, { name: 'Blow Out', k: 'fray', v: 1 }, { name: 'Talons', k: 'atk', v: 29 }], lore: 'It makes no sound at all. You only notice when the lights go out.' },
     lamp2: { name: 'The Lamplighter', type: 'sun', hp: 1, moves: [], lore: '' },
