@@ -16,8 +16,8 @@ A king stole the sun and broke it into ten pieces. A thief has to steal them bac
 
 - **Nim, 24, a thief.** Sells fireflies as "real sunlight". Grew up alone in the market and trusts nobody. Wants enough money to never need anyone. All she has from before is a necklace of three coins.
 - **Soot, a shadow fox cub.** Afraid of the dark. The other beasts left it behind. Joins in stage 2.
-- **Tess, 26, a storm catcher, and Neve, 27, an ice skater from the north.** They argue about everything, and are after the same thief. Both join in chapter 2.
-- **Bram, a blacksmith.** Huge and gentle. Has kept his village's last fire burning for twenty years and has never left it. Joins in chapter 3.
+- **Tess, 26, a storm catcher, and Neve, 27, an ice skater from the north.** They argue about everything, and are after the same thief. Both are fought, and then won over, in chapter 2.
+- **Bram, 29, a blacksmith.** Strong, lean and gentle. Has kept his village's last fire burning since he was nine, and has never left it. Heals and strengthens the others. Fought, and then won over, in chapter 3.
 - **Vera, captain of the guard.** Sent to arrest Nim. Believes in the king until she learns what he did. Joins in chapter 4.
 - **Orlo, the last Sunkeeper.** The dying stranger in the alley.
 - **King Umber.** Took the sun, and never says why.

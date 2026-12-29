@@ -19,7 +19,7 @@
       v += s.bleed * 1.8 + (s.weaken && b.actions > 1 ? 8 * b.growth : 0);
       const hidden = foes.filter((e) => !b.seen(e)).length; if (hidden && b.actions > 1) v += (D.HEROES[c.hero].type === 'ember' ? 7 * hidden : s.dmg ? 5 : 0) * b.growth;
       if (s.dull) v += coming * 0.12 + (w ? foes.filter((e) => hunts(e) && !e.dull).length * worth : 0); if (s.lights) v += Math.min(w.max - w.lights, s.lights) * worth + (w.lights + s.lights >= w.max ? foes.length * 24 * b.growth : 0); if (s.lift) v += Math.min(s.lift, b.hand.filter((k) => k.skill < 2 && k.rank < 3).length - 1) * 11 * b.growth;
-      { const sharp = foes.find((x) => x.intent && x.intent.steady > 0 && !x.stun); if (sharp && s.dmg) { const d = s.dmg * b.edge(b.heroes[c.hero], sharp) * (sharp.weak ? 1.3 : 1), stop = b.incoming(sharp, b.heroes[sharp.intent.target]) * 0.9, gain = Math.min(1, d / sharp.intent.steady) * stop; if (s.all) v += gain; else if (d * b.actions * 0.9 >= sharp.intent.steady || t === sharp) { t = sharp; v = Math.min(d, sharp.hp + sharp.shield) + gain; } } } // spoil his aim
+      { const sharp = foes.find((x) => x.intent && x.intent.steady > 0 && !x.stun); if (sharp && s.dmg) { const d = s.dmg * b.edge(b.heroes[c.hero], sharp) * (sharp.weak ? 1.3 : 1), stop = (sharp.intent.target === undefined ? team.reduce((n, h) => n + b.incoming(sharp, h), 0) : b.incoming(sharp, b.heroes[sharp.intent.target])) * 0.9, gain = Math.min(1, d / sharp.intent.steady) * stop; if (s.all) v += gain; else if (d * b.actions * 0.9 >= sharp.intent.steady || t === sharp) { t = sharp; v = Math.min(d, sharp.hp + sharp.shield) + gain; } } } // spoil his aim
       if (s.pull) { const sunny = foes.find((x) => x.piece > 0); if (sunny) { t = sunny; v += Math.min(1, s.pull / sunny.piece) * Math.min(sunny.hp, 90 * b.growth); } }
       if (s.steal && t) v += t.shield * 1.4; if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
       if (s.might) v += b.might ? 0 : s.might * 0.8 * b.growth * (b.actions / 3 + 0.5);
@@ -28,6 +28,7 @@
       v += Math.min(missing, s.heal + s.healAll * team.length) * (low < 0.5 ? 1.5 : 0.8);
       if (s.stunAll) v += coming * 0.8; if (s.freeze && t && !t.stun && t.intent) v += (t.intent.k === 'atk' && t.intent.target !== 'ward' ? b.incoming(t, b.heroes[t.intent.target]) : t.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(t, h), 0) : 0) * 0.8;
       if (s.chain && foes.length > 1) v += s.chain * 0.9; if (s.spark) v += team.filter((h) => h.i !== c.hero && h.charge < D.ULT_COST).length * s.spark * 6 * b.growth;
+      if (s.warm) v += b.heroes.filter((h) => h.iced).reduce((n, h) => n + b.hand.filter((k) => k.hero === h.i).length, 0) * (b.actions > 1 ? 9 : 0) * b.growth; if (s.thaw) v += Math.min(missing, s.thaw * team.length) * 0.8; if (s.wrap) v += Math.min(Math.max(0, coming - shields), (s.heal + s.healAll * team.length) * s.wrap) * 0.8; if (s.again) v += 20 * b.growth; if (s.stunTop) v += coming * 0.5;
       if (b.weaveWith(c.hero)) v *= 1.3;
       return [v - (c.skill < 2 && c.rank === 1 ? 3 : 0), t];
     };

@@ -6,7 +6,7 @@
   // ---------- saving ----------
   const KEY = S.SAVE || 'mender.save', TT = S.TITLE || { small: 'The', big: 'Mender', place: 'title', cast: [['wren', 7], ['odo', 7.4], ['moth', 7]], text: 'The sky tore. The Keep shut its gate. She has a needle, and she is going in.', thread: '#ff4231' };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {} };
-  const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 2 ? s : null; } catch (e) { return null; } };
+  const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 2 ? G.update(s) : null; } catch (e) { return null; } };
 
   // ---------- shared pieces ----------
   const MONEY = { coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
@@ -105,6 +105,25 @@
     '2-10': [['The Copyist', 'He snuffs your lights. Keep an Ember card ready to answer.']],
     '1-10': [['The Castellan', 'He changes type at half health. Save an ultimate.']],
   };
+  // Somebody who might come along if you win: who, and how likely. The odds are always shown.
+  function prize(st) {
+    const i = st.drops, d = D.HEROES[i], he = sv.heroes[i], n = he ? he.bond || 0 : 0, top = he && n >= G.BOND.max, c = h('div', 'joined prize'); c.style.background = 'var(--' + d.id + ')'; c.append(A.face(d.id, 58));
+    c.append(h('div', '', '<b>' + (he ? (top ? d.name + "'s bond is complete" : d.name + "'s bond") : 'Win ' + d.name + ' over') + '</b><small>' + (top ? 'Another copy turns into ' + G.BOND.coin + ' coins and ' + G.BOND.silk + ' silk.' : he ? 'Next: ' + d.bonds[n].name : 'The chance grows every time you miss.') + '</small>'), h('strong', '', G.chance(sv, i) + '%')); return c;
+  }
+  // What a hero brings to the team, in a list.
+  const kit = (d, n) => { const list = h('div', 'news'); [...d.skills, d.ult].forEach((s, k) => list.insertAdjacentHTML('beforeend', '<p>' + A.icon(s.icon) + '<span><b>' + s.name + '</b>' + (k === 2 ? ' <em>Ultimate</em>' : '') + '<br>' + S.SKILLS[s.icon] + '</span></p>')); if (d.passive) list.insertAdjacentHTML('beforeend', '<p>' + A.icon(d.passive.icon) + '<span><b>' + d.passive.name + '</b> <em>Passive</em><br>' + d.passive.text(d.passive.at[n || 0]) + '</span></p>'); return list; };
+  // The moment of truth: a star runs along the odds, and stops.
+  function reveal(r) {
+    const x = r.drop, d = D.HEROES[x.i], box = h('div', 'drop'), bar = h('div', 'odds', '<u style="width:' + x.chance + '%"></u><i>' + A.icon('star') + '</i>'), stop = x.got ? x.chance * (0.25 + 0.6 * Math.random()) : x.chance + (100 - x.chance) * (0.2 + 0.7 * Math.random()), out = h('div', 'after'); box.style.setProperty('--stop', stop + '%'); box.style.setProperty('--c2', 'var(--' + d.id + ')');
+    box.append(h('p', 'small c', (x.fresh || !sv.heroes[x.i] ? 'Will ' + d.name + ' come along?' : 'Another ' + d.name + '?') + ' <b>' + x.chance + '%</b>'), bar, out);
+    const card = h('div', 'joined'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76));
+    if (x.fresh) { card.append(h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[x.i].lv + '</p>')); out.append(card, kit(d)); }
+    else if (x.bond) { const b = d.bonds[x.bond - 1]; card.append(h('div', '', '<h2>' + d.name + "'s bond grows</h2><p>" + pips(x.bond) + '</p>')); out.append(card, h('div', 'news', '<p>' + A.icon('star') + '<span><b>' + b.name + '</b> <em>New</em><br>' + b.text + '</span></p><p>' + A.icon(d.passive.icon) + '<span><b>' + d.passive.name + '</b> <em>Stronger</em><br>' + d.passive.text(d.passive.at[x.bond]) + '</span></p>')); }
+    else if (x.full) { card.append(h('div', '', '<h2>' + d.name + ', again</h2><p>The bond is complete, so you get ' + G.BOND.coin + ' coins and ' + G.BOND.silk + ' silk.</p>')); out.append(card); }
+    else { card.classList.add('no'); card.append(h('div', '', '<h2>Not this time</h2><p>\u201c' + d.nope + '\u201d</p>')); out.append(card, h('p', 'note', 'Next time the chance is <b>' + x.next + '%</b>.' + (x.next >= 100 ? ' That is a promise.' : ''))); }
+    const done = () => { if (box.classList.contains('done')) return; box.classList.add('done'); snd(x.got ? 'ult' : 'down'); }; if (K.calm) box.classList.add('done'); else { setTimeout(() => snd('whoosh'), 350); setTimeout(done, 1900); box.onclick = done; } return box;
+  }
+  const pips = (n) => '<span class="bond">' + Array.from({ length: G.BOND.max }, (_, k) => '<i class="' + (k < n ? 'on' : '') + '"></i>').join('') + '</span>';
   // Everybody you have met, to choose up to three from.
   const crew = (pick, all, again) => pick.replaceChildren(...all.map((i) => { const d = D.HEROES[i], on = sv.team.includes(i), b = btn('mem' + (on ? ' on' : ''), '', () => { if (on) sv.team = sv.team.filter((x) => x !== i); else if (sv.team.length < 3) sv.team.push(i); else { sv.team.shift(); sv.team.push(i); } save(); again(); }); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.face(d.id, 52)); b.insertAdjacentHTML('beforeend', '<span>' + K.type(d.type) + d.name + '</span><small>Level ' + sv.heroes[i].lv + '</small>'); b.setAttribute('aria-pressed', on); return b; }));
   function prep(id, quick) {
@@ -116,10 +135,11 @@
     pg.append(h('div', 'foesline', kinds.map((k) => { const e = D.ENEMIES[k]; return '<span>' + K.type(e.type) + (k === 'squire' && first ? 'The Squire' : e.name) + '</span>'; }).join('')));
     pg.append(h('ul', 'goals', [[1, 'Win the fight'], [2, 'Nobody falls'], [4, 'Win within ' + (st.turns + (isHard ? 2 : 0)) + ' turns']].map(([b, t]) => '<li class="' + (had & b ? 'on' : '') + '">' + A.icon('star') + t + '</li>').join('')));
     pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? 'Spike traps. ' : '') + (st.dark ? 'Dark. ' : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
+    if (st.drops !== undefined && G.chance) pg.append(prize(st));
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {
       crew(pick, all, draw);
-      const p = G.teamPower(sv), coming = st.early ? G.newcomers(sv, st).length : 0, alone = coming > 0, want = Math.round(G.recommended(st, isHard) * (alone ? 0.11 * all.length / Math.min(3, all.length + coming) : 0.1)) * 10, sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
+      const p = G.teamPower(sv), coming = st.early ? G.newcomers(sv, st).length : 0, alone = coming > 0, want = Math.round(G.recommended(st, isHard, sv.team.length) * (alone ? 0.11 * all.length / Math.min(3, all.length + coming) : 0.1)) * 10, sets = G.activeSets(sv); pow.className = 'pow' + (p < want * 0.92 ? ' low' : '');
       pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (alone ? '<br><small>Help is closer than you think.</small>' : '') + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember')) pow.innerHTML += '<br><small>No Ember hero, so nobody carries a lamp.</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
@@ -141,8 +161,8 @@
   function welcome(st, then) {
     const who = G.newcomers(sv, st); G.join(sv, st); save(); const all = Object.keys(sv.heroes).map(Number), pg = h('div', 'page'), v = K.strip(who.length > 1 ? who.map((i) => D.HEROES[i].id) : [D.HEROES[0].id, D.HEROES[who[0]].id], 4.4, st.place, st.n + 20); v.firstChild.after(h('div', 'glory')); v.querySelectorAll('.doll').forEach((c, i) => setTimeout(() => c.act('happy'), i * 260));
     for (const i of who) {
-      const d = D.HEROES[i], card = h('div', 'joined'), list = h('div', 'news'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[i].lv + '</p>'));
-      [...d.skills, d.ult].forEach((s, n) => list.insertAdjacentHTML('beforeend', '<p>' + A.icon(s.icon) + '<span><b>' + s.name + '</b>' + (n === 2 ? ' <em>Ultimate</em>' : '') + '<br>' + S.SKILLS[s.icon] + '</span></p>')); pg.append(card, list);
+      const d = D.HEROES[i], card = h('div', 'joined'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[i].lv + '</p>'));
+      pg.append(card, kit(d));
     }
     const go = btn('btn push', 'To the fight', then); if (all.length < 4) { pg.append(go); return show(K.bar(st.name), v, pg), snd('win'); } // more than three: choose who comes along
     const pick = h('div', 'roster'), foot = h('div', 'foot2'), draw = () => { crew(pick, all, draw); go.disabled = sv.team.length < 3; go.textContent = sv.team.length < 3 ? 'Pick 3 heroes' : 'To the fight'; }; draw(); pg.append(h('h2', '', 'Who comes along?'), h('p', 'small', 'Three can fight at once. You can change this before every stage.'), pick); foot.append(go); show(K.bar(st.name), v, pg, foot); snd('win');
@@ -154,17 +174,18 @@
     const pg = h('div', 'page'), team = [...sv.team].filter((i) => r.win ? r.xp.some((x) => x.i === i) : true);
     if (r.win) {
       const after = G.LIST[G.LIST.findIndex((s) => s.id === st.id) + 1];
-      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + ((S.ENDS || {})[st.id] && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + ' turns' + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>' + ((S.ENDS || {})[st.id] && r.first ? 'Chapter ' + st.ch + ' complete' : 'Stage clear') + '</h1>'), h('div', 'bigstars', stars(r.got)), h('p', 'small c', 'Won in ' + b.turn + (b.turn === 1 ? ' turn' : ' turns') + (b.fallen ? ', ' + b.fallen + (b.fallen === 1 ? ' hero fell' : ' heroes fell') : ', nobody fell') + '.'));
       for (const j of r.joined || []) { const d = D.HEROES[j], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[j].lv + '</p>')); pg.append(c); }
-      const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
+      if (r.drop) { pg.append(reveal(r)); if (!r.drop.full) { const d = D.HEROES[r.drop.i], more = btn('btn alt', (r.drop.got ? 'Play again' : 'Try again') + ' <small>' + G.chance(sv, r.drop.i) + '% chance of ' + (sv.heroes[r.drop.i] ? 'another ' : '') + d.name + '</small>', () => prep(st.id)); pg.append(more); } }
+      const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null || (r.drop && r.drop.fresh) ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
       const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
       const next = after && G.open(sv, after.id, isHard) ? after : null, stuck = G.waiting(sv); if (stuck.length) pg.append(h('p', 'note', list(stuck) + (stuck.length > 1 ? ' are' : ' is') + ' at the level cap and can ascend. Until then, experience is wasted.'));
       const up = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i)); if (up) pg.append(btn('btn alt push', 'Upgrade heroes', () => heroes()));
       pg.append(btn('btn' + (up ? '' : ' push'), next ? (next.ch !== st.ch ? 'Chapter ' + next.ch : 'Next stage') + ' <small>' + next.name + '</small>' : 'Story map', () => (next ? prep(next.id) : storyMap()))); if (next) pg.append(btn('btn alt', 'Story map', storyMap)); else if (S.SOON && r.first) pg.insertBefore(h('p', 'note', S.NEXT.text), rows);
       if (st.boss && r.first && !isHard && S.HARD !== false) pg.insertBefore(h('p', 'note', 'Hard mode is open for this chapter. Enemies hit much harder there, and drop better gear.'), rows);
     } else {
-      const low = G.teamPower(sv) < G.recommended(st, isHard);
-      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Defeated</h1>'), h('p', '', b.ward && !b.ward.alive ? 'The last light on the stag goes out, and you lose sight of it. You lose nothing else. Night Light puts lights back.' : 'Your heroes get away. You lose nothing.'), h('p', 'note', G.waiting(sv).length ? list(G.waiting(sv)) + ' can ascend. Visit the Heroes page: it raises the level cap and makes them stronger straight away.' : low ? 'Your team is below the suggested power of ' + G.recommended(st, isHard) + '. Study tomes, train skills, or replay an earlier stage for gear.' : 'Check the enemy types before you go in, and keep a shield card for its strongest move.'),
+      const low = G.teamPower(sv) < G.recommended(st, isHard, sv.team.length);
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Defeated</h1>'), h('p', '', b.ward && !b.ward.alive ? 'The last light on the stag goes out, and you lose sight of it. You lose nothing else. Night Light puts lights back.' : 'Your heroes get away. You lose nothing.'), h('p', 'note', G.waiting(sv).length ? list(G.waiting(sv)) + ' can ascend. Visit the Heroes page: it raises the level cap and makes them stronger straight away.' : low ? 'Your team is below the suggested power of ' + G.recommended(st, isHard, sv.team.length) + '. Study tomes, train skills, or replay an earlier stage for gear.' : 'Check the enemy types before you go in, and keep a shield card for its strongest move.'),
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
@@ -175,8 +196,8 @@
   function heroes() {
     const pg = h('div', 'page'), grid = h('div', 'grid');
     D.HEROES.forEach((d, i) => {
-      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup('Not met yet', h('p', '', 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 6.6));
-      b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>Not met yet</b>'); grid.append(b);
+      const own = sv.heroes[i], b = btn('hc' + (own ? '' : ' off'), '', () => (own ? hero(i) : K.popup(d.name === undefined || !(G.from(i) && G.cleared(sv, G.from(i).id)) ? 'Not met yet' : d.name, h('p', '', G.from(i) && G.cleared(sv, G.from(i).id) ? 'You have beaten ' + d.name + ', but that is not the same as winning. Go back to ' + G.from(i).name + ' for a ' + G.chance(sv, i) + '% chance.' : 'Keep following the story.')))); b.style.setProperty('--c2', 'var(--' + d.id + ')'); b.append(A.sprite(d.id, 6.6));
+      b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>' + (G.from(i) && G.cleared(sv, G.from(i).id) ? d.name + '</b><small>Not won over yet</small>' : 'Not met yet</b>')); grid.append(b);
     });
     pg.append(h('h1', '', 'Heroes'), grid); hub('heroes', pg);
   }
@@ -199,6 +220,13 @@
       row.innerHTML = '<div class="ico">' + A.icon(st.icon) + '</div><div><h3>' + st.name + '</h3><p>' + (k === 2 ? 'Ultimate. ' : '') + K.effects(st, i) + '</p><small>Level ' + lvl + (cost ? '. Next: 12% stronger' : ', fully trained') + '</small></div>';
       if (cost) { const t = btn('btn mini', price(cost), () => { G.train(sv, i, k); again('sk'); }); t.setAttribute('aria-label', 'Train ' + st.name); t.disabled = !G.canTrain(sv, i, k); row.append(t); } sk.append(row);
     }); pg.append(sk);
+    // the bond: a passive that is always on, and something new for every extra copy
+    if (d.passive) {
+      const n = he.bond || 0, bo = h('section', 'blk', '<h2>Bond ' + pips(n) + '</h2>'), at = G.from(i), line = (ic, on, name, tag, text) => '<div class="sk bo' + (on ? '' : ' off') + '" style="--c2:var(--' + d.id + ')"><div class="ico">' + A.icon(on ? ic : 'lock') + '</div><div><h3>' + name + (tag ? ' <small>' + tag + '</small>' : '') + '</h3><p>' + text + '</p></div></div>';
+      bo.insertAdjacentHTML('beforeend', line(d.passive.icon, true, d.passive.name, 'Passive, always on', d.passive.text(d.passive.at[n]) + (n < G.BOND.max ? ' <i>Next: ' + d.passive.at[n + 1] + '%.</i>' : '')) + d.bonds.map((x, k) => line(['star', 'star', 'star', 'star', d.ult.icon][k], k < n, x.name, '', x.text)).join(''));
+      bo.append(h('p', 'small', n >= G.BOND.max ? 'The bond is complete.' : 'Every extra copy of ' + d.name + ' opens the next line, strengthens ' + d.passive.name + ', and adds ' + Math.round(G.BOND.stat * 100) + '% health, attack and defence.'));
+      if (at && n < G.BOND.max && G.open(sv, at.id)) bo.append(btn('btn alt', at.name + ' <small>' + G.chance(sv, i) + '% chance of another ' + d.name + '</small>', () => prep(at.id))); pg.append(bo);
+    }
     // gear
     const ge = h('section', 'blk', '<h2>Gear</h2>'), row = h('div', 'slots'), set = G.setOf(sv, i);
     D.SLOTS.forEach((sl, n) => { const it = he.gear[n] && G.item(sv, he.gear[n]), t = btn('slot', it ? itemArt(it) + '<b>' + D.SETS[it.set].name + '</b><small>' + itemLine(it) + '</small>' : '<div class="it none">' + A.icon(sl.icon) + '</div><b>' + sl.name + '</b><small>Empty</small>', () => choose(i, n)); row.append(t); });

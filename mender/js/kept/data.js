@@ -10,39 +10,51 @@
   const HEROES = [
     {
       id: 'nim', name: 'Nim', role: 'Thief', type: 'sun', max: 112, atk: 108, def: 100, color: '#e0a13c',
+      nope: 'Everything has a price. Not today, though.',
       bio: 'Sells fireflies as real sunlight. Grew up alone in the market and trusts nobody. All she has from before is a necklace of three coins.',
       skills: [
         { name: 'Sleight', icon: 'needle', target: 'enemy', dmg: [17, 27, 45], steal: true },
-        { name: 'Firefly Jar', icon: 'jar', target: 'enemies', dmg: [8, 13, 22], dull: 1 },
+        { name: 'Firefly Jar', icon: 'jar', target: 'enemies', dmg: [8, 13, 22], dull: 1, warm: 1 },
       ],
-      ult: { name: 'Everything Must Go', icon: 'burst', target: 'enemies', dmg: 44, dull: 2 },
+      ult: { name: 'Everything Must Go', icon: 'burst', target: 'enemies', dmg: 44, dull: 2, warm: 1 },
+      passive: { name: 'Quick Hands', key: 'quick', icon: 'needle', at: [4, 5, 6, 7, 8, 9], text: (v) => 'Every card Nim plays makes her hit ' + v + '% harder until the fight ends, up to 5 times.' },
+      bonds: [{ name: 'Warm Pockets', text: 'Sleight heals Nim for a quarter of the damage it does.', on: 0, add: { leech: 0.25 } }, { name: 'Sticky Glass', text: 'Enemies hit by Firefly Jar take 30% more damage for the rest of the turn.', on: 1, add: { weaken: 1 } }, { name: 'Head Start', text: 'Nim starts every fight with 2 of the 5 charges for her ultimate.', start: 2 }, { name: 'Both Hands', text: 'The first Sleight of every turn hits twice. The second hit is half as strong.', flag: 'twice' }, { name: 'Clearance Sale', text: 'Everything Must Go does 30% more damage, and gives you an extra action.', on: 2, up: 1.3, add: { again: 1 } }],
     },
     {
       id: 'soot', name: 'Soot', role: 'Fox Cub', type: 'moon', max: 86, atk: 100, def: 104, color: '#8f78e0',
+      nope: 'Maybe next time?',
       bio: 'A shadow fox who is afraid of the dark. The pack left Soot behind. Nim lent Soot a jar, and has not asked for it back.',
       skills: [
         { name: 'Pounce', icon: 'pounce', target: 'enemy', dmg: [15, 24, 40], weaken: 2 },
-        { name: 'Night Light', icon: 'light', target: 'ally', heal: [14, 23, 22], healAllFrom: 3 },
+        { name: 'Night Light', icon: 'light', target: 'ally', heal: [14, 23, 22], healAllFrom: 3, warm: 1 },
       ],
-      ult: { name: 'Little Sunrise', icon: 'dawn', target: 'enemies', dmg: 32, healAll: 20 },
+      ult: { name: 'Little Sunrise', icon: 'dawn', target: 'enemies', dmg: 32, healAll: 20, warm: 1 },
+      passive: { name: 'Small but Brave', key: 'brave', icon: 'pounce', at: [15, 18, 21, 24, 27, 30], text: (v) => 'While anybody in the team is below half health, Soot bites and heals ' + v + '% harder.' },
+      bonds: [{ name: 'Nose First', text: 'Pounce also makes the enemy hit 25% softer for a turn.', on: 0, add: { dull: 1 } }, { name: 'Follow the Light', text: 'Night Light heals everybody from rank 2, instead of rank 3.', on: 1, add: { heal: [14, 16, 22], healAllFrom: 2 } }, { name: 'Extra Blanket', text: 'Night Light also shields whoever it heals, for half as much.', on: 1, add: { wrap: 0.5 } }, { name: 'Not Tonight', text: 'Once a fight, a hero who would fall stays up with 1 health.', flag: 'save' }, { name: 'A Bigger Sunrise', text: 'Little Sunrise is 30% stronger, and also shields everybody.', on: 2, up: 1.3, add: { shield: 14 } }],
     },
     {
       id: 'tess', name: 'Tess', role: 'Storm Catcher', type: 'star', max: 98, atk: 110, def: 94, color: '#f0c22e',
+      nope: 'That was a nine! Come back when it is a TEN!',
       bio: 'Catches lightning in copper and glass, and has been hit by it four times. Says that is how you know it likes you.',
       skills: [
         { name: 'Live Wire', icon: 'bolt', target: 'enemy', dmg: [15, 24, 40], chain: 0.5 },
         { name: 'Bottled Storm', icon: 'storm', target: 'enemies', dmg: [7, 12, 19], spark: 1, sparkFrom: 2 },
       ],
       ult: { name: 'Thunderhead', icon: 'thunder', target: 'enemies', dmg: 42, spark: 2 },
+      passive: { name: 'Static', key: 'static', icon: 'bolt', at: [7, 8, 9, 10, 11, 12], text: (v) => 'When your turn ends, a spark hits the weakest enemy for ' + v + "% of Tess's attack." },
+      bonds: [{ name: 'Long Jump', text: 'Live Wire jumps a second time.', on: 0, add: { jumps: 2 } }, { name: 'Shaken Up', text: "Bottled Storm fills everybody else's ultimate from rank 1, instead of rank 2.", on: 1, add: { sparkFrom: 1 } }, { name: 'Fully Charged', text: 'Tess starts every fight with 2 of the 5 charges for her ultimate.', start: 2 }, { name: 'Static Storm', text: 'The spark from Static hits every enemy.', flag: 'static' }, { name: 'Eye of the Storm', text: 'Thunderhead does 30% more damage, and stuns the strongest enemy for a turn.', on: 2, up: 1.3, add: { stunTop: 1 } }],
     },
     {
       id: 'neve', name: 'Neve', role: 'Ice Skater', type: 'moon', max: 118, atk: 96, def: 116, color: '#7fc4ff',
+      nope: 'Not yet. Ask me again.',
       bio: 'Skated down from the far north on one long frozen river. Somebody has been sawing pieces out of it, and she would like a word.',
       skills: [
         { name: 'Figure of Eight', icon: 'skate', target: 'enemy', dmg: [14, 23, 38], dull: 2, freezeFrom: 3 },
         { name: 'Snow Fort', icon: 'fort', target: 'allies', shield: [9, 15, 24] },
       ],
       ult: { name: 'Whiteout', icon: 'whiteout', target: 'enemies', dmg: 26, stunAll: true, cold: true },
+      passive: { name: 'Thick Ice', key: 'thick', icon: 'fort', at: [5, 6, 7, 8, 9, 10], text: (v) => 'While Neve is standing, the whole team takes ' + v + '% less damage.' },
+      bonds: [{ name: 'Sharp Edges', text: 'Figure of Eight freezes from rank 2, instead of rank 3.', on: 0, add: { freezeFrom: 2 } }, { name: 'Warm Inside', text: 'Snow Fort also heals everybody for a third as much.', on: 1, add: { thaw: 0.34 } }, { name: 'Long Winter', text: 'Half of every shield stays up for your next turn.', flag: 'winter' }, { name: 'Brittle', text: 'Frozen enemies take 30% more damage.', flag: 'brittle' }, { name: 'Deep Winter', text: 'Whiteout does 30% more damage, and shields everybody.', on: 2, up: 1.3, add: { shield: 16 } }],
     },
   ];
   const ENEMIES = {
@@ -66,6 +78,15 @@
       enraged: [{ name: 'Take Aim', k: 'mark' }, { name: 'No Escape', k: 'atk', v: 84, aimed: 1, steady: 52 }, { name: 'White Light', k: 'sweep', v: 39 }, { name: 'The Horn', k: 'summon' }],
       lore: "The king's hunter. He has never raised his voice, never been late, and never once been sorry." },
     hunt2: { name: 'The Huntmaster', type: 'star', hp: 1, moves: [], lore: '' },
+    // Two heroes you have to beat before you can hope to win them over. acts: which of their own moves they use. film: the ultimate, over the whole screen.
+    tess: { name: 'Tess', type: 'star', hp: 460, boss: true, size: 3.9, yields: 1, she: 1, half: 'She is having a wonderful time', angryArt: 'tess', angryType: 'star', angryText: 'Fully charged', bow: 'HA! Again! Do it AGAIN!', acts: { atk: 'bolt', sweep: 'storm' }, wind: 'Knock it out of her',
+      moves: [{ name: 'Live Wire', k: 'atk', v: 45 }, { name: 'Goggles Down', k: 'guard', v: 30 }, { name: 'Thunderhead', k: 'sweep', v: 47, steady: 60, film: 'thunder' }, { name: 'Bottled Storm', k: 'sweep', v: 26 }],
+      enraged: [{ name: 'Bottled Storm', k: 'sweep', v: 29 }, { name: 'Thunderhead', k: 'sweep', v: 52, steady: 68, film: 'thunder' }, { name: 'Live Wire', k: 'atk', v: 53 }],
+      lore: 'She has been hit by lightning four times. She is hoping for five, and she thinks it is on your wrist.' },
+    neve: { name: 'Neve', type: 'moon', hp: 500, boss: true, size: 3.9, yields: 1, she: 1, half: 'She takes off one glove', angryArt: 'neve', angryType: 'moon', angryText: 'She takes off one glove', bow: 'Good. I was getting warm.', acts: { atk: 'skate', guard: 'fort' },
+      moves: [{ name: 'Figure of Eight', k: 'atk', v: 43, chill: 1 }, { name: 'Snow Fort', k: 'guard', v: 38 }, { name: 'Black Ice', k: 'sweep', v: 27 }, { name: 'Figure of Eight', k: 'atk', v: 48, chill: 1 }],
+      enraged: [{ name: 'Whiteout', k: 'sweep', v: 37, chill: 1, film: 'whiteout' }, { name: 'Figure of Eight', k: 'atk', v: 53, chill: 1 }, { name: 'Snow Fort', k: 'guard', v: 42 }],
+      lore: 'Somebody is cutting up her river. She has followed the saw marks for a year, and she has stopped asking nicely.' },
     cub: { name: 'Pack Cub', art: 'fib', type: 'moon', hp: 54, moves: [{ name: 'Stand in Front', k: 'guard', v: 15 }, { name: 'Little Teeth', k: 'atk', v: 24 }, { name: 'Tumble', k: 'atk', v: 28 }], lore: 'Smaller than it thinks it is. When it has had enough, it goes and sits down.' },
     dusk: { name: 'Mother Dusk', type: 'moon', hp: 470, boss: true, size: 3.7, yields: 1, packed: 1, piece: 6, minion: 'cub', call: 'Behind me.', half: 'The sun breaks out', angryArt: 'dusk2', angryType: 'sun', angryText: 'She cannot hold it in', bow: 'Enough.',
       moves: [{ name: 'Long Shadow', k: 'sweep', v: 24 }, { name: 'Gather Round', k: 'summon' }, { name: 'Old Teeth', k: 'atk', v: 52 }, { name: 'Nightfall', k: 'fray', v: 2 }, { name: 'Curl Up', k: 'guard', v: 38 }],

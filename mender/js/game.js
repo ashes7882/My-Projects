@@ -8,7 +8,25 @@
   const HARD_SETS = ['knot', 'oil', 'pockets', 'gold', 'motley', 'mono'];
 
   const newHero = (lv = 1) => ({ lv, xp: 0, asc: 0, skill: [1, 1, 1], gear: [0, 0, 0] });
-  const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: Object.fromEntries((D.START || [0, 1]).map((i) => [i, newHero()])), team: [...(D.START || [0, 1])], gear: [], next: 1, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
+  const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: Object.fromEntries((D.START || [0, 1]).map((i) => [i, newHero()])), team: [...(D.START || [0, 1])], gear: [], next: 1, map: S.MAPV || 1, luck: {}, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
+
+  // ---------- winning heroes over ----------
+  // Some stages can bring a hero along (st.drops). The chance goes up with every win that does not, so nobody waits for ever. A hero you already have grows closer instead: up to 5 times.
+  const BOND = { max: 5, stat: 0.03, chance: 25, step: 15, coin: 400, silk: 3 };
+  const chance = (sv, i) => Math.min(100, BOND.chance + BOND.step * ((sv.luck || {})[i] || 0));
+  const from = (i) => LIST.find((s) => s.drops === i); // where a hero can be won over
+  function drop(sv, st, rng, team) {
+    if (st.drops === undefined) return null; const i = st.drops, was = chance(sv, i), got = rng.next() * 100 < was, out = { i, chance: was, got, fresh: false, bond: 0 }; sv.luck = sv.luck || {};
+    if (!got) { sv.luck[i] = (sv.luck[i] || 0) + 1; out.next = chance(sv, i); return out; } sv.luck[i] = 0;
+    if (!sv.heroes[i]) { bring(sv, i, team); out.fresh = true; } else if ((sv.heroes[i].bond || 0) < BOND.max) out.bond = sv.heroes[i].bond = (sv.heroes[i].bond || 0) + 1; else { out.full = true; sv.coin += BOND.coin; sv.silk += BOND.silk; }
+    return out;
+  }
+  function bring(sv, i, team = sv.team) { const lv = Math.max(1, Math.max(...team.map((k) => sv.heroes[k].lv)) - 1); sv.heroes[i] = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv) }; if (sv.team.length < 3) sv.team.push(i); } // newcomers arrive close to the team's level
+  // A chapter that has been given another stage in the middle: moves what an older save remembers to where it belongs now.
+  function update(sv) {
+    if (!sv || !S.MAPV || (sv.map || 1) >= S.MAPV) return sv; for (const [from, to] of S.MOVED) for (const box of [sv.stars, sv.seen]) for (const p of ['', 'h', 'b']) if (box[p + from] !== undefined) { box[p + to] = box[p + from]; delete box[p + from]; }
+    sv.map = S.MAPV; sv.luck = sv.luck || {}; return sv;
+  }
 
   // ---------- stages ----------
   const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.id - 1) * (S.PER || 10) + n, dark: !!c.dark, id: c.id + '-' + (n + 1) })));
@@ -28,7 +46,7 @@
   const chapterOpen = (sv, ch) => open(sv, LIST.find((s) => s.ch === ch).id);
   const chapterStars = (sv, ch, hard) => LIST.filter((s) => s.ch === ch).reduce((n, s) => n + count(starsOf(sv, s.id, hard)), 0);
   const factor = (st, hard) => st.k * (hard ? HARD : 1);
-  const recommended = (st, hard) => Math.round((hard ? (st.ch === 1 ? 800 + st.n * 65 : 1750 + st.n * 80) : st.power) * Math.sqrt(DIFFICULTY.hp * DIFFICULTY.dmg) / 10) * 10;
+  const recommended = (st, hard, size = 3) => Math.round((size < (st.crew || 0) ? size / st.crew : 1) * (hard ? (st.ch === 1 ? 800 + st.n * 65 : 1750 + st.n * 80) : st.power) * Math.sqrt(DIFFICULTY.hp * DIFFICULTY.dmg) / 10) * 10;
 
   // ---------- heroes ----------
   const xpNeed = (lv) => 50 + 30 * lv;
@@ -36,7 +54,7 @@
   const item = (sv, id) => sv.gear.find((x) => x.id === id);
   const itemStat = (it) => Math.round((D.RARITY[it.rar].base + D.RARITY[it.rar].step * it.plus) * 10) / 10;
   function stats(sv, i, h = sv.heroes[i]) {
-    const d = D.HEROES[i], grow = (1 + 0.06 * (h.lv - 1)) * (1 + 0.1 * h.asc), out = {};
+    const d = D.HEROES[i], grow = (1 + 0.06 * (h.lv - 1)) * (1 + 0.1 * h.asc) * (1 + BOND.stat * (h.bond || 0)), out = {};
     const bonus = { atk: 0, max: 0, def: 0 };
     h.gear.forEach((id, n) => { const it = id && item(sv, id); if (it) bonus[D.SLOTS[n].stat] += itemStat(it); });
     out.max = Math.round(d.max * grow * (1 + bonus.max / 100)); out.atk = Math.round(d.atk * grow * (1 + bonus.atk / 100));
@@ -91,19 +109,18 @@
 
   // ---------- for testers: fills in every stage before this one, as if it had been won ----------
   function skipTo(sv, id) {
-    for (const st of LIST) { if (st.id === id) return; if (cleared(sv, st.id)) continue; if (st.early) join(sv, st); const b = battle(sv, st.id); b.over = 'win'; b.turn = st.turns; sv.seen['b' + st.id] = 1; finish(sv, st.id, false, b); }
+    for (const st of LIST) { if (st.id === id) return; if (cleared(sv, st.id)) continue; if (st.early) join(sv, st); if (st.drops !== undefined && !sv.heroes[st.drops]) bring(sv, st.drops); const b = battle(sv, st.id); b.over = 'win'; b.turn = st.turns; sv.seen['b' + st.id] = 1; finish(sv, st.id, false, b); }
   }
 
   // ---------- playing a stage ----------
   const newcomers = (sv, st) => (st.joins === undefined ? [] : [].concat(st.joins)).filter((i) => !sv.heroes[i]); // who would join in this stage
   function join(sv, st, team = sv.team) { // newcomers arrive close to the team's level
     const fresh = newcomers(sv, st); if (!fresh.length) return false;
-    const lv = Math.max(1, Math.max(...team.map((i) => sv.heroes[i].lv)) - 1);
-    for (const i of fresh) { sv.heroes[i] = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv) }; if (sv.team.length < 3) sv.team.push(i); } return true;
+    for (const i of fresh) bring(sv, i, team); return true;
   }
   function battle(sv, id, hard, team = sv.team) {
-    const st = stage(id), k = factor(st, hard);
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp, dmg: k * DIFFICULTY.dmg }, trap: !!st.trap, dark: st.dark, ward: st.ward, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
+    const st = stage(id), k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, dark: st.dark, ward: st.ward, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
     const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };
@@ -118,7 +135,7 @@
     for (const c of ['coin', 'tome', 'silk', 'seal']) sv[c] += out[c];
     for (const i of team) { const before = sv.heroes[i].lv; const up = gainXp(sv.heroes[i], xp); out.xp.push({ i, xp, from: before, to: before + up }); }
     for (const i of Object.keys(sv.heroes).map(Number)) if (!team.includes(i)) gainXp(sv.heroes[i], Math.round(xp / 2)); // those at home learn too
-    const met = newcomers(sv, st); if (join(sv, st, team)) out.joined = met;
+    const met = newcomers(sv, st); if (join(sv, st, team)) out.joined = met; out.drop = drop(sv, st, rng, team);
     return out;
   }
 
@@ -132,5 +149,5 @@
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);
