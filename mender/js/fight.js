@@ -200,7 +200,7 @@
     function tap(uid) { if (sel === uid) return play(uid); sel = uid; snd('tap'); refresh(); }
     function play(uid) {
       if (b.actions < 1) { say('No actions left', 'End the turn to draw new cards.'); return lay(); }
-      const i = order.findIndex((c) => c.uid === uid); if (b.banned(order[i])) { snd('block'); twitch(cards.get(uid), 'shake'); if (b.heroes[order[i].hero].iced) say(D.HEROES[order[i].hero].name + ' is frozen', MELT(order[i].hero)); else say('By order of the king', 'No ' + nameOf(order[i]) + ' until your next turn. You can still move it and merge it.'); return lay(); }
+      const i = order.findIndex((c) => c.uid === uid), c9 = b.hand.find((c) => c.uid === uid) || order[i]; if (b.banned(c9)) { snd('block'); twitch(cards.get(uid), 'shake'); if (b.heroes[c9.hero].iced) say(D.HEROES[c9.hero].name + ' is frozen', MELT(c9.hero)); else say('By order of the king', 'No ' + nameOf(c9) + ' until your next turn. You can still move it and merge it.'); return lay(); }
       sel = null; act(() => b.play(i, target));
     }
 
