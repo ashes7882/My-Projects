@@ -9,7 +9,7 @@ def save(self,to,*a,**k): # slow pictures are squeezed four at a time
 Image.Image.save=save
 def done(): [j.result() for j in jobs]; jobs.clear()
 r=W+'nim/anime/'; old=W+'nim/rig/'; m=REPO; d=m+'art3d/nim3/'
-def book(): open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)) if f!='whole.webp')+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
+def book(): open(m+'js/kept/art.js','w').write('// Written by tools/paint: the moving art, carried inside the page.\nwindow.KEPT_ART = {\n'+''.join('  %r: "%s",\n'%(f[:-5],base64.b64encode(open(d+f,'rb').read()).decode()) for f in sorted(os.listdir(d)))+'};\n'); print(sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'KB',len(os.listdir(d)))
 if 'mutt' in sys.argv: # chapter 2: only the new pieces, everything else stays as it is
     import json; k=0.62; J=json.load(open(r+'rig/m-body.json')); z=lambda v:[z(q) for q in v] if isinstance(v,list) else round(v*k,1)
     P={n:Image.open(r+'rig/m-%s.png'%n).convert('RGBA') for n in('wb','body','wa')}; P={n:a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS) for n,a in P.items()}; P['body'].save(d+'mutt.webp',quality=90,method=6); [Image.open(r+'rig/m-body%s.png'%q).save(d+'mutt%s.webp'%q,lossless=True) for q in('-map','-bone')]; B={}

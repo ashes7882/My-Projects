@@ -8,6 +8,12 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {} };
   const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 2 ? G.update(s) : null; } catch (e) { return null; } };
 
+  // Outfits: open with the third extra copy of a hero, then worn everywhere until they are changed.
+  const outfit = (i) => (window.OUTFITS || {})[D.HEROES[i].id], hasLook = (i) => !!(outfit(i) && sv.heroes[i] && (sv.heroes[i].bond || 0) >= G.BOND.look), inLook = (i, v = sv) => !!(v && outfit(i) && v.heroes[i] && (v.heroes[i].bond || 0) >= G.BOND.look && v.heroes[i].look);
+  const dress = (v = sv) => { if (window.Living && window.Living.wear) window.Living.wear(Object.fromEntries(D.HEROES.map((d, i) => [d.id, inLook(i, v)]))); };
+  const wear = (i, on) => { if (!hasLook(i)) return; sv.heroes[i].look = on ? 1 : 0; dress(); save(); };
+  const seen = (i, on, f) => { const L = window.Living; return !L || !L.asIf ? f() : on ? L.asIf(D.HEROES[i].id, f) : L.bare(f); }; // the hero in the outfit, or in everyday clothes, whatever is worn
+
   // ---------- shared pieces ----------
   const MONEY = { coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
   const amount = (k, n) => '<span class="amt ' + k + '" title="' + MONEY[k][1] + '">' + A.icon(MONEY[k][0]) + n + '</span>';
@@ -29,18 +35,18 @@
 
   // ---------- title ----------
   function title() {
-    sv = null; K.theme(1); const old = load(), t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
+    sv = null; K.theme(1); const old = load(); dress(old); const t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
     for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
     if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', dawned(old) ? ((Object.entries(S.ENDS || {}).reverse().find(([id, e]) => e.text && G.cleared(old, id)) || [])[1] || S.DAWN).text : TT.text));
-    const begin = () => { K.close(); sv = G.newSave(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
+    const begin = () => { K.close(); sv = G.newSave(); dress(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
     if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
     f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
       if (!old) return begin();
       const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
     }), btn('btn alt', 'How to play', K.help));
     const newest = G.LIST[G.LIST.length - 1], tester = !window.Phone || / test/.test(window.Phone.version()); // never in the version for the shops
-    if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); storyMap(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
+    if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); dress(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); storyMap(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
     t.append(p, f); show(t);
   }
 
@@ -118,7 +124,7 @@
     box.append(h('p', 'small c', (x.fresh || !sv.heroes[x.i] ? 'Will ' + d.name + ' come along?' : 'Another ' + d.name + '?') + ' <b>' + x.chance + '%</b>'), bar, out);
     const card = h('div', 'joined'); card.style.background = 'var(--' + d.id + ')'; card.append(A.face(d.id, 76));
     if (x.fresh) { card.append(h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + ', level ' + sv.heroes[x.i].lv + '</p>')); out.append(card, kit(d)); }
-    else if (x.bond) { const b = d.bonds[x.bond - 1]; card.append(h('div', '', '<h2>' + d.name + "'s bond grows</h2><p>" + pips(x.bond) + '</p>')); out.append(card, h('div', 'news', '<p>' + A.icon('star') + '<span><b>' + b.name + '</b> <em>New</em><br>' + b.text + '</span></p><p>' + A.icon(d.passive.icon) + '<span><b>' + d.passive.name + '</b> <em>Stronger</em><br>' + d.passive.text(d.passive.at[x.bond]) + '</span></p>')); }
+    else if (x.bond) { const b = d.bonds[x.bond - 1]; card.append(h('div', '', '<h2>' + d.name + "'s bond grows</h2><p>" + pips(x.bond) + '</p>')); out.append(card, h('div', 'news', '<p>' + A.icon('star') + '<span><b>' + b.name + '</b> <em>New</em><br>' + b.text + '</span></p><p>' + A.icon(d.passive.icon) + '<span><b>' + d.passive.name + '</b> <em>Stronger</em><br>' + d.passive.text(d.passive.at[x.bond]) + '</span></p>')); if (x.bond === G.BOND.look && outfit(x.i)) { const o = h('div', 'joined look'), t = btn('btn mini', 'Put it on', () => { wear(x.i, true); snd('merge'); t.textContent = 'Wearing it'; t.disabled = true; }); o.style.background = 'var(--' + d.id + ')'; o.append(seen(x.i, true, () => A.face(d.id, 76)), h('div', '', '<h2>' + outfit(x.i).name + '</h2><p>A new outfit for ' + d.name + '</p>'), t); out.append(o); } }
     else if (x.full) { card.append(h('div', '', '<h2>' + d.name + ', again</h2><p>The bond is complete, so you get ' + G.BOND.coin + ' coins and ' + G.BOND.silk + ' silk.</p>')); out.append(card); }
     else { card.classList.add('no'); card.append(h('div', '', '<h2>Not this time</h2><p>\u201c' + d.nope + '\u201d</p>')); out.append(card, h('p', 'note', 'Next time the chance is <b>' + x.next + '%</b>.' + (x.next >= 100 ? ' That is a promise.' : ''))); }
     const done = () => { if (box.classList.contains('done')) return; box.classList.add('done'); snd(x.got ? 'ult' : 'down'); }; if (K.calm) box.classList.add('done'); else { setTimeout(() => snd('whoosh'), 350); setTimeout(done, 1900); box.onclick = done; } return box;
@@ -144,7 +150,7 @@
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember')) pow.innerHTML += '<br><small>No Ember hero, so nobody carries a lamp.</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
     draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
-    const view = K.strip(last.map(K.artOf), last.length > 1 ? 3.6 : 4.4, st.place, st.n + 20); view.classList.add('low');
+    const view = K.bare(() => K.strip(last.map(K.artOf), last.length > 1 ? 3.6 : 4.4, st.place, st.n + 20)); view.classList.add('low');
     show(K.bar(isHard ? 'Hard mode' : 'Story', btn('', 'Back', storyMap)), view, pg, foot);
   }
   function enter(st, isHard, first) {
@@ -208,6 +214,13 @@
     const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 8.4)); if (flash) pic.firstChild.act('happy', 900);
     top.append(K.room(5, (S.HOME || { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' })[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
     pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
+    // the outfit: anybody may try it on, and it can be kept on once it is won
+    if (outfit(i) && !(window.Dye && window.Dye.dead)) {
+      const o = outfit(i), mine = hasLook(i), left = G.BOND.look - (he.bond || 0), bx = h('section', 'blk', '<h2>Outfits</h2>'), row9 = h('div', 'looks'), tiles = [];
+      const mark = (k) => tiles.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', j === k); });
+      [[0, 'Everyday'], [1, o.name]].forEach(([k, name]) => { const t = btn('look' + (k && !mine ? ' shut' : ''), '', () => { if (mine) wear(i, k); snd('pick'); mark(k); const f = seen(i, k, () => A.sprite(d.id, 8.4)); pic.replaceChildren(f); f.act('happy', 900); pic.scrollIntoView({ block: 'center', behavior: 'smooth' }); note.textContent = say(k); }); t.style.setProperty('--c2', 'var(--' + d.id + ')'); t.append(seen(i, k, () => A.face(d.id, 74)), h('b', '', name)); tiles.push(t); row9.append(t); });
+      const more = left > 1 ? left + ' more copies of ' + d.name + '.' : 'one more copy of ' + d.name + '.', say = (k) => (mine ? (k ? d.name + ' wears it everywhere, on the cards too.' : 'Tap an outfit to change.') : k ? 'Only trying it on. It opens with ' + more : 'Opens with ' + more + ' Tap it to try it on.'), note = h('p', 'small', say(inLook(i) ? 1 : 0)); mark(inLook(i) ? 1 : 0); bx.append(row9, note); pg.append(bx);
+    }
     // level
     const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);
     if (!full) { const t = btn('btn', 'Study a tome ' + price({ tome: 1 }) + '<small>+' + G.TOME + ' XP. ' + (G.xpNeed(he.lv) - he.xp) + ' needed for the next level</small>', () => { const up = G.study(sv, i); again('lv', up > 0 ? 'win' : 'draw'); }); t.disabled = !G.canStudy(sv, i); lv.append(t); }
@@ -256,6 +269,6 @@
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 
-  window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; }, storyMap, talk, prep, heroes, hero, gear };
+  window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; dress(); }, storyMap, talk, prep, heroes, hero, gear };
   A.ready.then(title);
 })();

@@ -22,7 +22,7 @@
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = A.sprite(o.art, hero ? (b.size === 1 ? 5.1 : 3.9) : d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 ? 4 : 3.5); o.body.append(o.spr);
+      o.spr = hero ? A.sprite(o.art, b.size === 1 ? 5.1 : 3.9) : K.bare(() => A.sprite(o.art, d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 ? 4 : 3.5)); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -99,7 +99,7 @@
     function foeSheet(o) {
       if (!o.lit) return K.popup('Something in the dark', h('p', '', 'You cannot see what it is or what it is about to do, and it takes 30% less damage. Hit it to light it up, or play any Ember card to light them all.'));
       const e = o.u, d = D.ENEMIES[e.kind], box = h('div', 'who foe-sheet'), top = h('div', 'top'), pic = h('div', 'pic'), side = h('div'), dmg = (m) => m.k === 'atk' || m.k === 'sweep';
-      box.style.setProperty('--c2', '#5b2f2b'); pic.append(A.sprite(o.art, /^lamp/.test(o.art) ? 2.7 : 3.6)); pic.classList.add('fl2'); const ty = b.typeOf(e), T = D.TYPES;
+      box.style.setProperty('--c2', '#5b2f2b'); pic.append(K.bare(() => A.sprite(o.art, /^lamp/.test(o.art) ? 2.7 : 3.6))); pic.classList.add('fl2'); const ty = b.typeOf(e), T = D.TYPES;
       side.append(h('p', 'ln', K.type(ty) + (d.acts ? D.HEROES.find((x) => x.id === e.kind).role : d.boss ? 'Boss' : d.elite ? 'Elite' : 'Enemy')), h('p', 'small', T[ty].name + '. Weak to ' + Object.values(T).find((t) => t.beats === ty).name + '.'), h('div', 'hp', '<i style="transform:scaleX(' + o.hp / e.max + ')"></i><b>' + o.hp + '/' + e.max + '</b>')); side.querySelector('.hp').style.setProperty('--v', o.hp / e.max); top.append(pic, side);
       const st = [];
       if (o.shield) st.push(d.crown ? ['crown', o.shield + ' shield', 'The crown. Steal it or break it, and the king cannot give orders.'] : ['wall', o.shield + ' shield', 'Blocks that much damage. Fades when its turn starts.']); if (d.yields && d.crown) st.push(['summon', 'Nobody without a king', 'When the king gives up, the ' + D.ENEMIES[d.minion].name + 'es fall down too.']);

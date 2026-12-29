@@ -12,7 +12,7 @@ const css = text('css/style.css').replace(/url\(\.\.\/(fonts\/[^)]+\.woff2)\)/g,
 if (/url\((?!["']?data:|#)/.test(css)) throw Error('a file named in the styles is not packed');
 
 // Pictures the game asks for by name. Moving art is already inside js/kept/art.js.
-const files = JSON.parse(text('phone/files.json')), art = { 'art3d/nim3/whole.webp': b64('art3d/nim3/whole.webp') };
+const files = JSON.parse(text('phone/files.json')), art = {};
 for (const [folder, names] of Object.entries(files)) for (const n of names) art[`art3d/${folder}/${n}.webp`] = b64(`art3d/${folder}/${n}.webp`);
 
 const scripts = [...page.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);

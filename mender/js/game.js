@@ -12,7 +12,7 @@
 
   // ---------- winning heroes over ----------
   // Some stages can bring a hero along (st.drops). The chance goes up with every win that does not, so nobody waits for ever. A hero you already have grows closer instead: up to 5 times.
-  const BOND = { max: 5, stat: 0.03, chance: 25, step: 15, coin: 400, silk: 3 };
+  const BOND = { max: 5, stat: 0.03, chance: 25, step: 15, coin: 400, silk: 3, look: 3 }; // look: the copy that brings the outfit
   const chance = (sv, i) => Math.min(100, BOND.chance + BOND.step * ((sv.luck || {})[i] || 0));
   const from = (i) => LIST.find((s) => s.drops === i); // where a hero can be won over
   function drop(sv, st, rng, team) {

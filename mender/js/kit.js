@@ -64,6 +64,7 @@
     popup('Menu', d);
   }
 
-  g.Kit = { theme, app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, menu, pref,
+  const bare = (f) => (g.Living && g.Living.bare ? g.Living.bare(f) : f()); // whoever you fight wears their everyday clothes
+  g.Kit = { bare, theme, app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, menu, pref,
     get double() { return double; }, set double(v) { double = v; pref('double', v ? 'on' : 'off'); }, get auto() { return auto; }, set auto(v) { auto = v; pref('auto', v ? 'on' : 'off'); } };
 })(window);

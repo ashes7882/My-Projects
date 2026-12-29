@@ -47,11 +47,12 @@
     else for (let i = 0; i < rank; i++) { const cx = 15 + i * 11.5, cy = 15; x.beginPath(); for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.7 : 6; x.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); } x.closePath(); x.lineWidth = 2.4; x.strokeStyle = '#1a0a08'; x.stroke(); q = x.createLinearGradient(cx, cy - 6, cx, cy + 6); q.addColorStop(0, '#fffbe0'); q.addColorStop(0.5, '#ffcf45'); q.addColorStop(1, '#b5640a'); x.fillStyle = q; x.fill(); }
     return c;
   }
-  function card(hero, icon, rank, ult, src) { const key = [hero, icon, ult ? 'u' : rank, src ? 1 : 0].join('|'); return base[key] || (base[key] = paint(hero, icon, rank, ult, src)); }
+  function card(hero, icon, rank, ult, src) { const key = [hero, icon, ult ? 'u' : rank, src ? 1 : 0, src && src.tagName === 'CANVAS' ? 1 : 0].join('|'); return base[key] || (base[key] = paint(hero, icon, rank, ult, src)); }
+  const worn = (hero, path) => (g.Living && g.Living.wears(hero) ? g.Living.look(path) : null); // the same picture in the hero's outfit
   g.HD.cardEl = (hero, icon, rank, ult) => {
     const a = ART[hero + '|' + icon]; if (!a) return old(hero, icon, rank, ult); const im = S.load(a[0]), el = document.createElement('canvas'); el.className = 'art'; el.width = W * D; el.height = H * D;
-    const put = () => { const x = el.getContext('2d'); x.clearRect(0, 0, el.width, el.height); x.drawImage(card(hero, icon, rank, ult, im.complete && im.naturalWidth ? im : null), 0, 0); }; put(); if (!im.complete) im.addEventListener('load', put); return el;
+    let more = 20; const put = () => { const x = el.getContext('2d'), w = worn(hero, a[0]); x.clearRect(0, 0, el.width, el.height); x.drawImage(card(hero, icon, rank, ult, w || (im.complete && im.naturalWidth ? im : null)), 0, 0); if (!w && g.Living && g.Living.wears(hero) && !g.Dye.dead && more-- > 0) setTimeout(put, 200); }; put(); if (!im.complete) im.addEventListener('load', put); return el;
   };
-  const warm = g.HD.warm; g.HD.warm = (heroes) => { warm(heroes.filter((h) => h.skills.some((s) => !ART[h.id + '|' + s.icon]))); const jobs = []; for (const h of heroes) for (const s of [...h.skills, h.ult]) if (ART[h.id + '|' + s.icon]) for (const r of s === h.ult ? [1] : [1, 2, 3]) jobs.push([h.id, s.icon, r, s === h.ult]); const next = () => { const j = jobs.shift(); if (!j) return; const im = S.load(ART[j[0] + '|' + j[1]][0]); if (im.complete && im.naturalWidth) card(...j, im); setTimeout(next, 12); }; setTimeout(next, 400); };
+  const warm = g.HD.warm; g.HD.warm = (heroes) => { warm(heroes.filter((h) => h.skills.some((s) => !ART[h.id + '|' + s.icon]))); const jobs = []; for (const h of heroes) for (const s of [...h.skills, h.ult]) if (ART[h.id + '|' + s.icon]) for (const r of s === h.ult ? [1] : [1, 2, 3]) jobs.push([h.id, s.icon, r, s === h.ult]); const next = () => { const j = jobs.shift(); if (!j) return; const path = ART[j[0] + '|' + j[1]][0], im = S.load(path), w = worn(j[0], path); if (w) card(...j, w); else if (im.complete && im.naturalWidth) card(...j, im); setTimeout(next, 12); }; setTimeout(next, 400); };
   g.HD.ART = ART;
 })(window);

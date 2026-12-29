@@ -22,6 +22,9 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `girls.py` | Tess and Neve, from the two approved drawings (`$WORK/girls/tess.png`, `neve.png`, and `-4x.png` made with `enlarge.py in out 60 0 900 800`): cuts them out, takes off the painted magic so that the game can draw it live, puts the raised arm on its own layer and bakes the joints. `girls.py tess stand`, `bust`, `face` |
 | `frostpond.py` | The same pond, frozen over in a storm. `pack.py girls` adds both women and this place to the game |
 | `hunter.py` | The Huntmaster, from the approved drawing (`$WORK/hunt/hunt.png`, and `-4x.png` made with `enlarge.py in out 100 0 860 780`), cut out and jointed the same way: `stand`, `bust`, `face` |
+| `cutout.py` | Takes a drawn person out of a painted background (the anime cut-out model from the rembg project, then matting) |
+| `smith.py` | Bram, from the approved drawing (`$WORK/nim/bram/cut.png` from `cutout.py`, and `cut-4x.png` made with `enlarge.py`): the raised hand and the hammer on layers of their own, and the joints. `stand`, `bust`, `face` |
+| `outfit.py` | Outfits to choose from: the heroes' drawings in other colours, on one sheet. The chosen ones are worked out live in the game by `js/dye.js`, from `js/kept/outfits.js` |
 | `hound.py` | The Lamp Hound, drawn facet by facet |
 | `camp.py` | The hunters' camp, before and `after` the lamps burst. `pack.py hunt` adds all three to the game |
 | `hollow.py` | Where the pack sleeps, by night and (`day`) on the first morning the wood ever had |
