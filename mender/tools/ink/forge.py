@@ -1,6 +1,7 @@
 # Bram's forge: one fire, about as big as a cat, in a hearth built for a much bigger one. Tools in rows, snow at the window, and twenty years of marks on the wall. forge.py pond out.png [seed]
 # Also writes out.png.json: where the fire is. The fire itself is drawn live by js/scene.js and js/living.js, so here there is only its light.
 import os, sys
+COLD='cold' in sys.argv; sys.argv=[a for a in sys.argv if a!='cold'] # cold: the fire is out, and there is only the window
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'wood.py')).read().split('FAR,MID,NEAR,CLOSE=')[0])
 Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t; q0=np.linspace(0,2*math.pi,30)
 def quad(P,c,w=3.0): P=np.array(P,float); C=P.mean(0); d=P-C; fp(C+d*(1+2.0*w*U/np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1)),INK); fp(P,c)
@@ -66,5 +67,6 @@ for a in(-56,-14,28): fp(f(a,-29)+np.c_[np.cos(q0),np.sin(q0)]*21*s,INK); fp(f(a
 c=P_(0.330,0.505); s=1.0*U; f=lambda a,b:c+np.array((a,b))*s; [stroke([f(a*0.8,-34),f(a,0)],11*s,INK) or stroke([f(a*0.8,-34),f(a,-1)],6*s,(150,98,70)) for a in(-26,0,26)]; fp(f(0,-38)+np.c_[np.cos(q0)*37*s,np.sin(q0)*11*s],INK); fp(f(0,-39)+np.c_[np.cos(q0)*34*s,np.sin(q0)*8.6*s],(206,138,90))
 c=P_(0.610,0.412); s=0.95*U; f=lambda a,b:c+np.array((a,b))*s; stroke(bez(f(-14,-26),f(0,-58),f(14,-26)),8*s,INK); stroke(bez(f(-14,-26),f(0,-56),f(14,-26)),4*s,(150,150,166)); quad([f(-20,0),f(-22,-18),f(-10,-30),f(10,-30),f(22,-18),f(20,0)],(84,84,104),2.6); fp([f(-20,-2),f(-21,-18),f(-10,-29),f(-6,-29),f(-12,-14),f(-12,-2)],(236,160,104)); quad([f(20,-10),f(36,-26),f(38,-20),f(20,-2)],(84,84,104),2)
 # the light of the fire, over everything, and the dark round the edges
-g=np.exp(-((u-F[0])/0.36)**2-((v-0.420)/0.21)**2)[...,None]; im=im*(0.70+0.62*g)*(1+g*np.array((0.16,0.02,-0.16),np.float32)); m=np.exp(-((u-F[0])/0.20)**2-((v-0.500)/0.060)**2)[...,None]*0.34*(v>FL)[...,None]; im=im*(1-m)+np.array((255,150,66),np.float32)*m
+if COLD: L9=im@np.array((0.34,0.50,0.16),np.float32); im=L9[...,None]*np.array((0.40,0.52,0.86),np.float32)*1.05+im*0.10; w9=np.exp(-((u-wx+0.10)/0.26)**2-((v-0.46)/0.20)**2)[...,None]*0.40; im=im*(1+w9)+np.array((30,56,120),np.float32)*w9
+g=(0.0 if COLD else 1.0)*np.exp(-((u-F[0])/0.36)**2-((v-0.420)/0.21)**2)[...,None]; im=im*(0.70+0.62*g)*(1+g*np.array((0.16,0.02,-0.16),np.float32)); m=np.exp(-((u-F[0])/0.20)**2-((v-0.500)/0.060)**2)[...,None]*(0.0 if COLD else 0.34)*(v>FL)[...,None]; im=im*(1-m)+np.array((255,150,66),np.float32)*m
 b=np.exp(-((u-wx)/0.10)**2-((v-wy)/0.09)**2)[...,None]*0.20; im=im*(1-b)+np.array((120,166,240),np.float32)*b; vg=1-0.62*np.clip(np.hypot((u-0.5)/0.76,(v-0.44)/0.74)-0.36,0,1); im=im*vg[...,None]; a=cv2.resize(im.clip(0,255).astype(np.uint8),(W0,H0),interpolation=cv2.INTER_AREA); from PIL import Image; Image.fromarray(a).save(out); json.dump(info,open(out+'.json','w')); print(json.dumps(info['caps']))

@@ -1,7 +1,7 @@
 // The 3D look: rendered places with living light over them, rendered characters, and sparks in battle.
 (function (g) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a);
-  const imgs = {}, load = (src) => imgs[src] || (imgs[src] = Object.assign(new Image(), { src: 'art3d/' + src + '.webp' }));
+  const imgs = {}, load = (src) => { if (imgs[src]) return imgs[src]; const kept = src.startsWith('nim3/') && (g.KEPT_ART || {})[src.slice(5)]; return (imgs[src] = Object.assign(new Image(), { src: kept ? 'data:image/webp;base64,' + kept : 'art3d/' + src + '.webp' })); }; // the moving art is carried inside the page
   // Each place: its flames (across, down, size, all against the width or height), the colour of its haze, and what drifts in the air.
   const PLACES = /*PLACES*/{
     // chapter 2: the trees have eyes and mouths, and pale mushrooms glow at their feet
@@ -18,6 +18,11 @@
     village: { fire: [], shine: [0.545, 0.42, '255,196,120', 0.17], haze: '212,230,255', leaves: 0, mouths: [], snow: 64, smoke: [0.523, 0.336, 0.030], aurora: 1 },
     forge: { fire: [[0.5, 0.392, 0.030]], shine: [0.5, 0.40, '255,160,80', 0.42], haze: '255,206,150', leaves: 0, mouths: [], hearth: [0.482, 0.409, 0.034] },
     villagelit: { fire: [], shine: [0.5, 0.42, '255,196,120', 0.34], haze: '255,232,205', leaves: 0, mouths: [], snow: 40, smoke: [[0.523, 0.336, 0.030], [0.265, 0.303, 0.044], [0.752, 0.300, 0.046], [0.062, 0.310, 0.064], [0.982, 0.432, 0.060]], aurora: 1 },
+    forgecold: { fire: [], shine: [0.87, 0.22, '130,170,240', 0.16], haze: '150,175,230', leaves: 0, mouths: [], snow: 10 },
+    villageday: { fire: [], shine: [0.66, 0.32, '255,226,160', 0.42], haze: '255,232,205', leaves: 0, mouths: [], snow: 14, smoke: [[0.523, 0.336, 0.030], [0.265, 0.303, 0.044], [0.752, 0.300, 0.046], [0.062, 0.310, 0.064]] },
+    stairs: { fire: [], shine: [0.5, 0.30, '235,240,255', 0.40], haze: '205,214,255', leaves: 0, mouths: [], snow: 22 },
+    throne: { fire: [], shine: [0.5, 0.22, '190,200,255', 0.24], haze: '190,200,255', leaves: 0, mouths: [], snow: 26 },
+    thronelit: { fire: [], shine: [0.5, 0.26, '255,196,130', 0.34], haze: '255,220,190', leaves: 0, mouths: [], snow: 8 },
     villagedark: { fire: [], shine: [0.5, 0.30, '120,160,220', 0.10], haze: '170,190,230', leaves: 0, mouths: [], snow: 70, aurora: 1 },
     iceroad: { fire: [], shine: [0.5, 0.20, '190,200,255', 0.30], haze: '214,222,255', leaves: 0, mouths: [], snow: 46 },
     rink: { fire: [], shine: [0.30, 0.15, '214,222,255', 0.24], haze: '190,200,255', leaves: 0, mouths: [], snow: 34 },

@@ -35,6 +35,9 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `cutout.py`, `icehand.py`, `iva.py` | Iva out of her drawing (`src/iva.webp`): the figure, her fingers of ice, and then her layers and joints (`stand`, `bust`, `face`). Her ring is drawn live in `js/living.js` (`ringOf`) |
 | `cel.py`, `storm.py`, `road.py` | The brush for clean cel drawings; what is out in the blizzard; and who stands along the Queen's road (`guard`, `lund`, `lancer`) with the tops of the village (`roofs`) |
 | `blizzard.py`, `iceroad.py`, `rink.py` | The edge of the forest, the Queen's road and the black lake. `village.py` also draws the village with every fire lit (`lit`) and with none (`dark`) |
+| `queencut.py`, `queen.py` | The Cold Queen out of her drawing (`src/queen.webp`), and then her layers and joints (`stand`, `bust`, `face`). Her roses are drawn live in `js/living.js` (`rose9`, `vine9`) |
+| `folk.py` | The hearth cat, Bram's father and Pip |
+| `stairs.py`, `throne.py` | The glass stairs, and the throne hall by night and with the village alight (`lit`). `forge.py` also draws the forge with its fire out (`cold`), and `village.py` the first morning (`day`) |
 | `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
 | `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
 

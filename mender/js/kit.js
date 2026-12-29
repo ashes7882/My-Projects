@@ -7,7 +7,7 @@
   let double = pref('double') === 'on', auto = pref('auto') === 'on';
   const speed = () => (fast ? 0.02 : double ? 0.5 : 1);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * speed()));
-  const HUES = ['#8fb3d3', '#e39a86', '#c79bd6', '#ecc672', '#d9d9d2'];
+  const HUES = ['#8fb3d3', '#e39a86', '#c79bd6', '#ecc672', '#d9d9d2', '#b7b0f4'];
 
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
   const btn = (cls, html, fn) => { const b = h('button', cls, html); b.type = 'button'; b.onclick = () => { snd('tap'); fn(b); }; return b; };
@@ -26,7 +26,7 @@
   function effects(s, hero) {
     const out = [];
     if (s.dmg) out.push(s.dmg + ' damage to ' + (s.all ? 'all enemies' : 'one enemy'));
-    if (s.steal) out.push('steals its shield'); if (s.bleed) out.push(s.bleed + ' bleed'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
+    if (s.steal) out.push('steals its shield'); if (s.bleed) out.push(g.STORY.GLASS ? 'leaves ' + s.bleed + ' splinters' + (s.all ? ' in each' : '') : s.bleed + ' bleed'); if (s.shatter) out.push('breaks every splinter in them for twice the damage'); if (s.selfShield) out.push(s.selfShield + ' shield for ' + D.HEROES[hero].name);
     if (s.shield) out.push(s.shield + ' shield for everyone'); if (s.heal) out.push('heals the weakest hero for ' + s.heal); if (s.healAll) out.push('heals everyone for ' + s.healAll); if (s.lights) out.push(D.WARDS[s.ward].goal ? 'lights ' + s.lights + ' chimneys' : 'puts ' + s.lights + ' ' + D.WARDS[s.ward].a + 's back on ' + D.WARDS[s.ward].it);
     if (s.might) out.push('everyone deals ' + s.might + '% more damage for ' + (2 + (s.long || 0)) + ' turns'); if (s.proof) out.push('nobody can be frozen for ' + s.proof + ' turns'); if (s.weaken) out.push('the enemy takes 30% more damage for ' + s.weaken + ' turns'); if (s.pierce) out.push('ignores shields');
     if (s.lift) out.push('raises your ' + (s.lift === 1 ? 'weakest card' : s.lift + ' weakest cards') + ' by 1 rank'); if (s.erase) out.push('wipes away shields and power'); if (s.dull) out.push((s.all ? 'enemies deal' : 'the enemy deals') + ' 25% less damage for ' + s.dull + (s.dull === 1 ? ' turn' : ' turns'));
@@ -43,7 +43,7 @@
   }
   function help() {
     const dl = h('dl');
-    const S = g.STORY, T = Object.values(D.TYPES), dark = S.CHAPTERS.some((c) => c.dark), traps = S.CHAPTERS.some((c) => c.stages.some((s) => s.trap));
+    const S = g.STORY, T = Object.values(D.TYPES), dark = S.CHAPTERS.some((c) => c.dark || c.stages.some((s) => s.dark)), traps = S.CHAPTERS.some((c) => c.stages.some((s) => s.trap));
     dl.innerHTML = [
       ['Three actions a turn', 'Playing a card costs one. So does moving a card.'],
       ['Merge', 'Two identical cards side by side merge into a stronger one, up to rank 3. Drag a card next to its twin.'],
@@ -51,8 +51,8 @@
       S.WEAVE ? ['Three in a row', 'Play three cards of the same hero in one turn, and the third is 50% stronger.' + (D.HEROES.length > 2 ? ' Play three different heroes, and everyone gains a shield.' : '')] : ['Weave', 'Your third card each turn can finish a weave. Three different heroes: everyone gains a shield. The same hero three times: the third card is 50% stronger.'],
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
-      ['Shield', 'Blocks damage until your next turn.' + (traps ? ' A shielded hero is safe from spikes. Enemies are not.' : '')],
-      dark && ['The dark', 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
+      ['Shield', 'Blocks damage until your next turn.' + (traps ? (S.SNAP ? ' It also keeps a cold snap out.' : ' A shielded hero is safe from spikes. Enemies are not.') : '')],
+      dark && ['The dark', S.LAMP ? 'In the dark, enemies hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. ' + S.LAMP : 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Wear three pieces of one gear set for its bonus. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
     ].filter(Boolean).map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');

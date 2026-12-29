@@ -1,6 +1,6 @@
 # Chapter 3: The Frozen Forge
 
-Status: stages 1 to 7 of ten are written into the game (`js/kept/story.js`). Bram's and Iva's looks are approved and in the game. The Cold Queen's look is approved (The Winter Widow, `tools/ink/src/queen.webp`), and still has to be brought to life.
+Status: all ten stages are written into the game (`js/kept/story.js`). Bram (stage 2) and Iva (stage 7) can be won over there. Next: chapter 4, The Watchtower, with Vera.
 
 ## In one sentence
 
@@ -18,6 +18,10 @@ The last fire in the north is going out, and the man who has kept it alive since
   - *Warm Hands*: heals whoever is hurt most, and melts ice.
   - Ultimate, *The Last Fire*: heals everybody, strengthens everybody by 40%, and nobody can be frozen for two turns.
   - Bonds: Second Helping, A Good Edge, Stoked, Tempered, Every Hearth.
+- **Iva, 28, a glass dancer.** Skated with Neve when they were small. Star, but hits as a Star or a Moon, whichever is better (*Both Edges*). Leaves **splinters** in enemies, which hurt again after every turn.
+  - *Inside Edge*: hits one enemy, and leaves splinters. *Ring of Glass*: hits every enemy, and leaves a few in each.
+  - Ultimate, *Thin Ice*: hits every enemy, and breaks every splinter in them at once, for twice the damage.
+  - Bonds: Finer Glass, Dizzy, It Does Not Melt, Hand to Hand, The Whole Lake.
 - **Winter Coats.** Nobody is in them. The snow got in, and did the buttons up. They only want somebody to wear them. The Postman's Coat is still doing its round, twenty years late.
 - **The Cold Queen.** Half of the north is standing very still, under ice, exactly where it was on the day the sun went. She did it out of kindness.
 - **Cold.** In the north, heroes who end a turn without a shield get a layer of frost. Three layers, and they freeze. Anything warm clears it.
@@ -34,9 +38,9 @@ From this chapter on, chapters have ten stages (chapter 1 has five, chapter 2 ha
 5. **Thirty Chimneys.** (in the game) Bram has had a list in his pocket since he was twelve: who lives where, nearest first. Every fire that is lit melts somebody a little. The rule: light all thirty and the fight is won, while guards with candle snuffers put them out again, very politely. The man at the well gets one hand out of the ice, and Bram holds it. "It's cold, Dad."
 6. **The Queen's Road.** (in the game) A swept road of ice lined with soldiers who are not in a hurry. They are people who asked her to make it stop hurting. People who are frozen never shorten a word; when somebody thaws, they do. The rule: a road guard steps aside for the first hit every turn. Mr Lund, who had the bakery, remembers his little girl. "I'd FORGOTTEN her."
 7. **The Black Lake.** (in the game) Boss: **Iva** (look approved: The Glass Dancer), who learned to skate with Neve, and who gave the hurt away together with everything it was joined to. Neve took the early train. The rules: she crosses over between Moon and Star every turn, and every hit knocks a piece out of her ring of glass. They finish in the middle, where the two circles cross. She warns them: the Queen will be very kind. Then all the lights in the valley go out.
-8. **The Fire Goes Out.** While Bram is away from the forge for one whole night, all thirty fires die. He carries the last ember in his bare hands. Nim says the first kind thing she has said on purpose. Her arm is getting worse, and Neve has noticed.
-9. **The Glass Stairs.** Up to the palace, past everything the north has stopped feeling. The Queen's voice is very kind.
-10. **The Cold Queen.** She offers Nim the thing Nim wants most, which is for her hand to stop hurting. Boss: **the Cold Queen**, in two halves. The piece of the sun is frozen in her crown. They do not beat her by breaking the ice. They beat her by lighting every hearth in the village from one ember.
+8. **The Fire Goes Out.** (in the game) All thirty fires are out, and so is the forge. Bram is on his knees in the ashes: "I only went out for ONE NIGHT." It is Nim who says the kind thing: "You lit THIRTY, Bram." There is one ember left, as big as a pea. He picks it up in his bare hands. The rule: it is dark. Enemies hide their plans until something warm lights them, and the Hearth Cats (one for every cold hearth) put the light out again with their tails. Neve sees Nim's hand: "It is colder than I am."
+9. **The Glass Stairs.** (in the game) Four hundred and four stairs, a mat that says WELCOME, and people sitting down for ever. The glass walls show everybody without the hurting part: a Soot who is not scared, a Tess who would rather not. The rule: a cold snap every third turn hurts whoever has no shield. At the top is the glass Nim, with very clean hands, and nothing. "I'd rather be scared," says Soot.
+10. **The Cold Queen.** (in the game) Boss: **the Cold Queen**. She does not offer to heal Nim's hand. She offers to take away the thing Nim has carried since she was four: missing whoever left her in the market with three coins. "That's the only thing I've GOT of theirs. It's MINE." The rules: she heals whoever is hurt most, and freezes them; at half health the ice grows back, and the fight is won by lighting all thirty hearths, out of one ember. Then: "It'll HURT." "Yes. It does. Come out and see." The north has its morning. Bram's father finishes his sentence ("...minute. I said I'd only be a minute, didn't I?"), and Pip is still nine.
 
 ## How it ends
 

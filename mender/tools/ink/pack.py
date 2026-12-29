@@ -82,6 +82,14 @@ if 'road' in sys.argv: # chapter 3, stages 5 to 7: Iva (standing, from the hips 
     for n,wa,wb,over in(('guard',(30,0),(330,315),0),('lancer',(22,0),(334,315),1),('lund',0,0,0),('roofs',0,0,0)):
         a=f('rd-'+n); sv(a,n); (n!='lund') and [Image.open(r+'rig/rd-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; w_=Image.new('RGBA',(a.width+(60 if wa else 0),a.height)); wa and [sv(f('rd-'+n+'-'+z),n+z) for z in('wa','wb')]; wa and not over and w_.alpha_composite(f('rd-'+n+'-wb'),wb); w_.alpha_composite(a); wa and over and w_.alpha_composite(f('rd-'+n+'-wb'),wb); wa and w_.alpha_composite(f('rd-'+n+'-wa'),wa); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('iceroad','rink','villagelit','villagedark')]; done(); book(); sys.exit()
+if 'palace' in sys.argv: # chapter 3, stages 8 to 10: the Cold Queen (standing, from the hips up, and the face), the hearth cat, Bram's father, Pip, and five places
+    f=lambda n:Image.open(r+'rig/%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6); half=lambda a:a.resize((a.width//2,a.height//2),Image.LANCZOS)
+    for m_,suf,q in(('qsv','',90),('qbv','b',88),('qfv','f',86)):
+        sv(f(m_+'-body'),'queen'+suf,q); [Image.open(r+'rig/%s-body%s.png'%(m_,z)).save(d+'queen'+suf+z+'.webp',lossless=True) for z in('-map','-bone')]
+        if suf!='f': sv(f(m_+'-arm'),'queen'+suf+'a',q); sv(half(f(m_+'-armglow')),'queen'+suf+'ag',80)
+    w_=Image.new('RGBA',(1024,1500)); w_.alpha_composite(f('qsv-arm'),(82,70)); w_.alpha_composite(f('qsv-body')); w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/queen.webp',quality=88,method=6)
+    for n in('cat','dad','pip'): a=f('fk-'+n); sv(a,n); [Image.open(r+'rig/fk-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; a.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('forgecold','villageday','stairs','throne','thronelit')]; done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it
