@@ -44,7 +44,9 @@ If the game does not open, the app tries a second way and then writes the reason
     npx eas-cli@latest build --profile shop               # a version for the shops
     npx eas-cli@latest submit --profile shop
 
-- Android test versions install straight from a link.
+- Android test versions install straight from a link: open the project's Builds page on expo.dev on the phone, choose the newest build with the profile `test`, and press Install. After that, new versions of the game reach the app by themselves through `eas update`, so a new build is only needed after a native package, the icon or a setting in `app.config.js` has changed.
+- The Android signing key was made by Expo and is kept on the Expo account (`npx eas-cli@latest credentials`), so every later build installs over the last one. Before the shop version goes out, download a copy of its key and keep it somewhere safe.
+- The first build ran with `--no-wait`; its state can be read with `npx eas-cli@latest build:list`.
 - iPhone builds, TestFlight and the App Store need the Apple Developer Program. Google Play needs a Play Console account.
 - `eas-build-post-install` packs the game on Expo's servers, because the packed page is not kept in git.
 
