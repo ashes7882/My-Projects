@@ -24,14 +24,18 @@ void main(){ vec4 p = texture2D(pic, uv); vec3 q = hsv(p.rgb), c = p.rgb, k = te
     const poly = (P) => { x.beginPath(); P.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.closePath(); x.fill(); };
     list.forEach((d, i) => { if (!d) return; x.globalCompositeOperation = 'lighter'; x.fillStyle = ON[i]; if (d.only) d.only.forEach(poly); else x.fillRect(0, 0, w, h); if (d.not) { x.globalCompositeOperation = 'multiply'; x.fillStyle = OFF[i]; d.not.forEach(poly); } }); return c;
   }
-  // who: a hero with an outfit. n: which drawing. im: the drawing, loaded. Gives a canvas, or null if this phone cannot do it.
+  // who: a hero with an outfit. n: which drawing. im: the drawing, loaded. Gives a canvas, or null if this phone cannot do it. Three dyes go on at a time; an outfit with more of them goes round again.
   function make(who, n, im) {
-    const o = (g.OUTFITS || {})[who], w = im.naturalWidth, h = im.naturalHeight; if (!o || !o.pics[n] || !w) return null;
+    const o = (g.OUTFITS || {})[who]; if (!o || !o.pics[n]) return null; let c = im;
+    for (let i = 0; i < o.dyes.length && c; i += 3) c = o.pics[n].slice(i, i + 3).some(Boolean) || !i ? round(o.dyes.slice(i, i + 3), o.pics[n].slice(i, i + 3), c) : c; return c;
+  }
+  function round(D, P, im) {
+    const w = im.naturalWidth, h = im.naturalHeight; if (!w) return null;
     try {
       if (!begin()) return null; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, where(o.pics[n], w, h));
-      const D = o.dyes, all = (f, k) => { const v = []; for (let i = 0; i < 3; i++) v.push(...(D[i] ? f(D[i]) : Array(k).fill(0))); return v; }, low = (r) => [r[0] <= 0 ? -1 : r[0], r[1]];
-      gl.uniform2fv(U.H, all((d) => d.h, 2)); gl.uniform2fv(U.S, all((d) => low(d.s), 2)); gl.uniform2fv(U.V, all((d) => low(d.v), 2)); gl.uniform4fv(U.T, all((d) => { const own = o.pics[n][D.indexOf(d)] || {}; return [d.to.hue, d.to.sat === undefined ? 1 : d.to.sat, (d.to.val === undefined ? 1 : d.to.val) * (own.val || 1), own.lift === undefined ? d.to.lift || 0 : own.lift]; }, 4)); gl.uniform2fv(U.M, all((d) => [d.to.base === undefined ? -1 : d.to.base, 0], 2)); gl.uniform1i(U.n, D.length);
+      gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, where(P, w, h));
+      const all = (f, k) => { const v = []; for (let i = 0; i < 3; i++) v.push(...(D[i] ? f(D[i]) : Array(k).fill(0))); return v; }, low = (r) => [r[0] <= 0 ? -1 : r[0], r[1]];
+      gl.uniform2fv(U.H, all((d) => d.h, 2)); gl.uniform2fv(U.S, all((d) => low(d.s), 2)); gl.uniform2fv(U.V, all((d) => low(d.v), 2)); gl.uniform4fv(U.T, all((d) => { const own = P[D.indexOf(d)] || {}; return [d.to.hue, d.to.sat === undefined ? 1 : d.to.sat, (d.to.val === undefined ? 1 : d.to.val) * (own.val || 1), own.lift === undefined ? d.to.lift || 0 : own.lift]; }, 4)); gl.uniform2fv(U.M, all((d) => [d.to.base === undefined ? -1 : d.to.base, 0], 2)); gl.uniform1i(U.n, D.length);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0); c.naturalWidth = w; c.naturalHeight = h; c.complete = true; return c;
     } catch (e) { dead = true; gl = null; if (!/tainted|insecure|cross-origin/i.test(e.message)) console.error(e); return null; }
   }
