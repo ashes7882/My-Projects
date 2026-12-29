@@ -39,5 +39,5 @@ Change `DIFFICULTY` at the top of `js/game.js`. It is set so a team faces about 
 The earlier roguelite version is in the git history, at commit `a61395e`.
 
 ## Credits and licences
-- All art, sound and animation is made for this game. No outside art packs are used. The voice recordings are supplied by the owner: note which tool made each one and what its licence says, and mention AI voices wherever a store asks.
+- All art, sound and animation is made for this game. No outside art packs are used. The voice recordings are supplied by the owner and made with ElevenLabs (Nim so far): its plan has to allow commercial use before the game is sold. Mention AI voices wherever a store asks.
 - Fonts: Nunito and Lilita One, SIL Open Font License. Licences in `fonts/`.
