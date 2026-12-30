@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url)), game = join(here, '../..')
 const text = (p) => readFileSync(join(game, p), 'utf8'), b64 = (p) => readFileSync(join(game, p)).toString('base64');
 const page = text('index.html'), safe = (js) => js.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 
-const css = text('css/style.css').replace(/url\(\.\.\/(fonts\/[^)]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${b64(f)})`);
+const css = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => text(m[1])).join('\n').replace(/url\(\.\.\/(fonts\/[^)]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${b64(f)})`);
 if (/url\((?!["']?data:|#)/.test(css)) throw Error('a file named in the styles is not packed');
 
 // Pictures the game asks for by name. Moving art is already inside js/kept/art.js.
@@ -46,7 +46,7 @@ const start = `
 
 const body = ['phone/phone-start.js', ...scripts, 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
 const html = page
-  .replace(/<link rel="stylesheet"[^>]+>/, () => `<style>${css}</style>\n<script>${safe(start)}</script>`)
+  .replace(/(<link rel="stylesheet"[^>]+>\s*)+/, () => `<style>${css}</style>\n<script>${safe(start)}</script>`)
   .replace(/<meta name="claude:search"[^>]+>\n?/, '')
   .replace(/<script src="[^"]+"><\/script>\n?/g, '')
   .replace('</body>', () => `<script>window.startGame = function () {\n${safe(body)}\n};</script>\n</body>`);

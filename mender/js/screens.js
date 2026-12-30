@@ -17,11 +17,13 @@
   // ---------- shared pieces ----------
   const MONEY = { coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
   const amount = (k, n) => '<span class="amt ' + k + '" title="' + MONEY[k][1] + '">' + A.icon(MONEY[k][0]) + n + '</span>';
-  const purse = () => h('div', 'purse', Object.keys(MONEY).map((k) => amount(k, sv[k])).join(''));
+  const purse = () => h('div', 'purse', Object.keys(MONEY).map((k) => amount(k, S.SAVE && sv[k] > 9999 ? Math.floor(sv[k] / 100) / 10 + 'k' : sv[k])).join(''));
   const price = (c) => Object.keys(c).map((k) => '<span class="amt ' + k + (sv[k] < c[k] ? ' no' : '') + '">' + A.icon(MONEY[k][0]) + c[k] + '</span>').join('');
   const stars = (bits) => '<span class="stars">' + [1, 2, 4].map((b) => '<i class="' + (bits & b ? 'on' : '') + '">' + A.icon('star') + '</i>').join('') + '</span>';
-  const menuBtn = () => btn('', 'Menu', () => K.menu(btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); })));
+  const menuBtn = () => { const m = btn('menub', S.SAVE ? A.icon('bars') : 'Menu', () => K.menu(btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); }))); m.setAttribute('aria-label', 'Menu'); return m; };
+  const goHome = () => window.Home.home(), homeBtn = () => { const b = btn('homeb', A.icon('home'), goHome); b.setAttribute('aria-label', 'Home'); return b; };
   function hub(tab, ...body) {
+    if (S.SAVE) { K.theme(chap); const p = h('div', 'top2'), b = homeBtn(); p.append(b, purse(), menuBtn()); return show(p, ...body); } // everything opens from the tavern
     const nav = h('nav', 'nav'), dot = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i));
     for (const [id, name, ic, go] of [['story', 'Story', 'sword', storyMap], ['heroes', 'Heroes', 'crown', heroes], ['gear', 'Gear', 'bag', gear]]) {
       const b = btn(id === tab ? 'on' : '', A.icon(ic) + name + (id === 'heroes' && dot ? '<u></u>' : ''), () => go()); if (id === tab) b.setAttribute('aria-current', 'page'); nav.append(b);
@@ -37,16 +39,16 @@
   function title() {
     sv = null; K.theme(1); const old = load(); dress(old); const t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
     for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
-    if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
+    if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', (S.SAVE ? '<svg class="dawnlet" viewBox="0 0 200 100" aria-hidden="true"><path fill="#68429a" d="M0 100a100 100 0 0 1 200 0z"/><path fill="#e24e40" d="M22 100a78 78 0 0 1 156 0z"/><path fill="#f48e34" d="M44 100a56 56 0 0 1 112 0z"/><path fill="#fcca4e" d="M66 100a34 34 0 0 1 68 0z"/></svg>' : '') + '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', dawned(old) ? ((Object.entries(S.ENDS || {}).reverse().find(([id, e]) => e.text && G.cleared(old, id)) || [])[1] || S.DAWN).text : TT.text));
     const begin = () => { K.close(); sv = G.newSave(); dress(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
-    if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; storyMap(); })); }
+    if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; S.SAVE ? goHome() : storyMap(); })); }
     f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
       if (!old) return begin();
       const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
     }), btn('btn alt', 'How to play', K.help));
     const newest = G.LIST[G.LIST.length - 1], tester = !window.Phone || / test/.test(window.Phone.version()); // never in the version for the shops
-    if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); dress(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); storyMap(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
+    if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); dress(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); goHome(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
     t.append(p, f); show(t);
   }
 
@@ -151,7 +153,7 @@
     };
     draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
     const view = K.bare(() => K.strip(last.map(K.artOf), last.length > 1 ? 3.6 : 4.4, st.place, st.n + 20)); view.classList.add('low');
-    show(K.bar(isHard ? 'Hard mode' : 'Story', btn('', 'Back', storyMap)), view, pg, foot);
+    show(K.bar(isHard ? 'Hard mode' : 'Story', ...(S.SAVE ? [homeBtn()] : []), btn('', 'Back', storyMap)), view, pg, foot);
   }
   function enter(st, isHard, first) {
     window.Scene.warmMoments(st.after); window.Scene.warmMoments(st.before);
@@ -195,7 +197,7 @@
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }
-    show(K.bar(r.win ? 'Victory' : 'Defeat'), (() => { const v = K.strip(r.win || S.WHO ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && (S.ENDS || {})[st.id] ? S.ENDS[st.id].place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
+    show(K.bar(r.win ? 'Victory' : 'Defeat', ...(S.SAVE ? [homeBtn()] : [])), (() => { const v = K.strip(r.win || S.WHO ? team.map((i) => D.HEROES[i].id) : team.map(() => 'grave'), 4, r.win && (S.ENDS || {})[st.id] ? S.ENDS[st.id].place : st.place, st.n + 20); if (r.win) { v.querySelectorAll('.doll').forEach((c) => c.act('happy')); v.firstChild.after(h('div', 'glory')); } return v; })(), pg);
   }
 
   // ---------- heroes ----------
@@ -278,6 +280,7 @@
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 
+  window.Screens = { get sv() { return sv; }, get chap() { return chap; }, set chap(v) { chap = v; hard = false; }, save, purse, menuBtn, crew, itemArt, itemLine, storyMap, prep, heroes, hero, gear };
   window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; dress(); }, storyMap, talk, prep, heroes, hero, gear };
   A.ready.then(title);
 })();
