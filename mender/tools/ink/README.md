@@ -53,3 +53,11 @@ Shapes come from `LINES=1 python rooms3d.py market lines/market.exr 1500 3` and 
 
 Nim's drawings were made with Canva's AI image tool: check Canva's current AI terms before release.
 Inside the code the Nightfox is still `fib` and the Gloomhorn `whopper`.
+
+## Walking in the tavern
+There are two ways, and `Scene.walks(id)` in `js/living.js` knows who has which.
+
+- **From a film** (Vera; the better way). A short clip of the hero walking on the spot, side on, facing right, whole figure, on one plain light colour. Take it apart with `ffmpeg -i clip.mp4 -fps_mode passthrough f%03d.png`, find the frames where one stride (two steps) meets itself again, then `walkfilm.py f%03d.png first count $WORK/nim/film/<id> [x,y,r]` cuts them out, and `pack.py walk` packs them. The last argument is for a mark that lies over the picture in one place. Then a line in `FILM`: `px` pixels to a metre, `foot` the spot on the floor, `stride` how far the planted foot slides back in one round, `from` a frame with both feet flat (there must be another one half a round later). They move on only when the picture does, so the planted foot stays put.
+- **From one drawing** (Nim). `walk.py` cuts it into a body, a leg in three pieces and two forearms, and `WALK` says where the joints are.
+
+An outfit needs an entry in `js/kept/outfits.js`: `film<id>` for a film (one entry for all of its frames), `walk<id>...` for the pieces.
