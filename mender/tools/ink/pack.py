@@ -107,6 +107,9 @@ if 'latch' in sys.argv: # chapter 4, stage 7: Mr Latch (standing, from the hips 
     f=lambda n:Image.open(r+'rig/%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6)
     for m_,suf,q in(('lsl','',90),('lbl','b',86),('lfl','f',86)): sv(f(m_+'-body'),'latch'+suf,q); [Image.open(r+'rig/%s-body%s.png'%(m_,z)).save(d+'latch'+suf+z+'.webp',lossless=True) for z in('-map','-bone')]; suf!='f' and sv(f(m_+'-arm'),'latch'+suf+'a',q)
     w_=f('lsl-body'); w_.alpha_composite(f('lsl-arm'),(110,50)); w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/latch.webp',quality=88,method=6); done(); book(); sys.exit()
+if 'tavern' in sys.argv: # the Early Bird: the room, what is outside it, the table in front, and a stool nobody is on. Places in 1200ths of the width, as js/tavern.js puts them back
+    T=os.environ.get('WORK','work').rstrip('/')+'/tav/big/'; o=m+'art3d/room/tav-'; k=1.1; cut=lambda im,x,y,w,h: im.crop((round(x*k),round(y*k),round((x+w)*k),round((y+h)*k)))
+    Image.open(T+'room-ink.png').save(o+'room.webp',quality=82,method=6); cut(Image.open(T+'table-ink.png'),372,960,460,480).save(o+'table.webp',quality=86,method=6); cut(Image.open(T+'stool-ink.png'),507,1173,186,231).save(o+'stool.webp',quality=86,method=6); cut(Image.open(T+'city-ink.png'),400,300,280,470).save(o+'city.webp',quality=84,method=6); done(); sys.exit()
 if 'sit' in sys.argv: # everybody on a stool, for the tavern
     f=lambda n:Image.open(r+'rig/sit-%s.png'%n)
     for n in('nim','tess','neve','bram','iva','vera'): f(n).save(d+'sit'+n+'.webp',quality=88,method=6); [f(n+z).save(d+'sit'+n+z+'.webp',lossless=True) for z in('-map','-bone')]
