@@ -30,8 +30,9 @@
     }
     K.theme(chap); const p = h('div', 'top2'); p.append(purse(), menuBtn()); show(p, ...body, nav);
   }
-  const itemArt = (it) => '<div class="it r' + it.rar + '">' + A.icon(D.SLOTS[it.slot].icon) + (it.plus ? '<b>+' + it.plus + '</b>' : '') + '</div>';
-  const itemLine = (it) => '+' + G.itemStat(it) + '% ' + D.SLOTS[it.slot].label;
+  const STAT = { atk: 'attack', max: 'health', def: 'defence', luck: 'luck', spirit: 'spirit' };
+  const itemArt = (it) => '<div class="it r' + it.rar + '">' + A.icon(D.SLOTS[it.slot].icon) + '<em>' + A.icon(D.SETS[it.set].icon) + '</em>' + (it.plus ? '<b>+' + it.plus + '</b>' : '') + '</div>';
+  const itemLine = (it) => '+' + G.itemStat(it) + '% ' + STAT[G.mainOf(it)], extras = (it) => (it.extra || []).map(([k, v]) => '+' + v + '% ' + STAT[k]).join(', ');
 
   const dawned = (v) => !!(S.DAWN && v && G.cleared(v, S.DAWN.id)); // the city has its morning back
 
@@ -219,64 +220,66 @@
     tm = setTimeout(() => go(0), 1500); pic.tabIndex = 0; pic.setAttribute('role', 'button'); pic.setAttribute('aria-label', 'Say hello to ' + D.HEROES.find((x) => x.id === id).name); pic.onclick = () => { snd('tap'); go(true); }; const still = () => { const box = pic.closest('.htop'); if (box && (box.scrollLeft || box.scrollTop)) box.scrollLeft = box.scrollTop = 0; }; pic.addEventListener('focus', () => requestAnimationFrame(still)); setTimeout(() => { const box = pic.closest('.htop'); if (box) box.addEventListener('scroll', still); }, 0); // a picture wider than the phone must not push the page sideways
     pic.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } };
   }
-  function hero(i, flash) {
-    const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
-    const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
-    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')), said = h('div', 'chat'); pic.append(roomy(() => A.sprite(d.id, 8.4))); if (flash) pic.firstChild.act('happy', 900); atHome(pic, d.id, said);
-    top.append(K.room(5, (S.HOME || { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' })[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'), said);
-    pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
-    // the outfit: anybody may try it on, and it can be kept on once it is won
-    if (outfit(i) && !(window.Dye && window.Dye.dead)) {
-      const o = outfit(i), mine = hasLook(i), left = G.BOND.look - (he.bond || 0), bx = h('section', 'blk', '<h2>Outfits</h2>'), row9 = h('div', 'looks'), tiles = [];
-      const mark = (k) => tiles.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', j === k); });
-      [[0, 'Everyday'], [1, o.name]].forEach(([k, name]) => { const t = btn('look' + (k && !mine ? ' shut' : ''), '', () => { if (mine) wear(i, k); snd('pick'); mark(k); const f = seen(i, k, () => roomy(() => A.sprite(d.id, 8.4))); pic.replaceChildren(f); f.act('happy', 900); pic.scrollIntoView({ block: 'center', behavior: 'smooth' }); note.textContent = say(k); }); t.style.setProperty('--c2', 'var(--' + d.id + ')'); t.append(seen(i, k, () => A.face(d.id, 74)), h('b', '', name)); tiles.push(t); row9.append(t); });
-      const more = left > 1 ? left + ' more copies of ' + d.name + '.' : 'one more copy of ' + d.name + '.', say = (k) => (mine ? (k ? d.name + ' wears it everywhere, on the cards too.' : 'Tap an outfit to change.') : k ? 'Only trying it on. It opens with ' + more : 'Opens with ' + more + ' Tap it to try it on.'), note = h('p', 'small', say(inLook(i) ? 1 : 0)); mark(inLook(i) ? 1 : 0); bx.append(row9, note); pg.append(bx);
+  // One hero, on one screen: the picture stays, and the page underneath it changes
+  const TABS = [['stats', 'Stats', 'heart'], ['cards', 'Cards', 'sword'], ['gear', 'Gear', 'coat'], ['bond', 'Bond', 'star'], ['looks', 'Outfits', 'crown']], WHERE = { lv: 'stats', sk: 'cards', ge: 'gear', bo: 'bond' }; let tab = 'stats';
+  const diff = (n) => (n > 0 ? '<i class="up9">+' + n + '</i>' : n < 0 ? '<i class="dn9">\u2212' + -n + '</i>' : '');
+  function hero(i, flash, to) {
+    const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page plain tab9'), c2 = 'var(--' + d.id + ')'; tab = to || WHERE[flash] || tab; if (tab === 'looks' && (!outfit(i) || (window.Dye && window.Dye.dead))) tab = 'stats';
+    const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); }, line = (ic, on, name, tag, text) => '<div class="sk bo' + (on ? '' : ' off') + '" style="--c2:' + c2 + '"><div class="ico">' + A.icon(on ? ic : 'lock') + '</div><div><h3>' + name + (tag ? ' <small>' + tag + '</small>' : '') + '</h3><p>' + text + '</p></div></div>';
+    const top = h('div', 'htop' + (tab === 'gear' ? ' geared' : '')); top.style.setProperty('--c2', c2); const pic = h('div', 'pic' + (flash ? ' glow' : '')), said = h('div', 'chat'); pic.append(roomy(() => A.sprite(d.id, 8.4))); if (flash) pic.firstChild.act('happy', 900); atHome(pic, d.id, said);
+    top.append(K.room(5, (S.HOME || {})[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'), said);
+    const bar9 = h('div', 'tabs9'); TABS.forEach(([id, name, ic]) => { if (id === 'looks' && (!outfit(i) || (window.Dye && window.Dye.dead))) return; const dot = id === 'stats' ? G.canStudy(sv, i) || G.canAscend(sv, i) : id === 'cards' ? [0, 1, 2].some((k) => G.canTrain(sv, i, k)) : id === 'gear' ? he.gear.some((g9, n) => !g9 && sv.gear.some((x) => x.slot === n && G.wearer(sv, x.id) === null)) : false, t = btn(id === tab ? 'on' : '', A.icon(ic) + '<span>' + name + '</span>' + (dot ? '<u></u>' : ''), () => hero(i, null, id)); t.setAttribute('aria-pressed', id === tab); bar9.append(t); });
+    if (tab === 'stats') {
+      const bare = G.stats(sv, i, { ...he, gear: he.gear.map(() => 0) }), row = (k, v, base, pc) => '<div class="st9">' + A.icon(D.STATS[k].icon) + '<span>' + D.STATS[k].name + '</span><b>' + v + (pc ? '%' : '') + '</b>' + (v > base ? '<i>+' + Math.round((v - base) * 10) / 10 + '</i>' : '') + '</div>';
+      const box = h('div', 'stats9', row('max', s.max, bare.max) + row('atk', s.atk, bare.atk) + row('def', s.def, bare.def) + row('luck', s.luck, bare.luck, 1) + row('spirit', s.spirit, bare.spirit, 1)); [...box.children].forEach((e, n) => { const k = ['max', 'atk', 'def', 'luck', 'spirit'][n]; e.onclick = () => { snd('tap'); K.popup(D.STATS[k].name, h('p', '', D.STATS[k].text)); }; });
+      const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);
+      if (!full) { const t = btn('btn', 'Study a tome ' + price({ tome: 1 }) + '<small>+' + G.TOME + ' XP. ' + (G.xpNeed(he.lv) - he.xp) + ' needed for the next level</small>', () => { const up = G.study(sv, i); again('lv', up > 0 ? 'win' : 'draw'); }); t.disabled = !G.canStudy(sv, i); lv.append(t); }
+      else if (c) { lv.append(h('p', 'small', 'At the level cap. Ascending raises it to ' + (cap + 10) + ' and adds 10% health and attack.')); const t = btn('btn gold', 'Ascend ' + price(c), () => { G.ascend(sv, i); again('lv', 'ult'); }); t.disabled = !G.canAscend(sv, i); lv.append(t); if (sv.seal < c.seal) lv.append(h('p', 'small', 'Seals come from boss and elite stages, and from the Seal Trials.')); }
+      pg.append(box, lv, h('p', 'bio9', d.bio));
+    } else if (tab === 'cards') {
+      [0, 1, 2].forEach((k) => {
+        const lvl = he.skill[k], cost = G.skillCost(lvl), st = b.stats({ hero: i, skill: k, rank: 1 }), row = h('div', 'sk' + (k === 2 ? ' u' : '')); row.style.setProperty('--c2', c2);
+        row.innerHTML = '<div class="ico">' + A.icon(st.icon) + '</div><div><h3>' + st.name + '</h3><p>' + (k === 2 ? 'Ultimate. ' : '') + K.effects(st, i) + '</p><small>Level ' + lvl + (cost ? '. Next: 12% stronger' : ', fully trained') + '</small></div>';
+        if (cost) { const t = btn('btn mini', price(cost), () => { G.train(sv, i, k); again('sk'); }); t.setAttribute('aria-label', 'Train ' + st.name); t.disabled = !G.canTrain(sv, i, k); row.append(t); } pg.append(row);
+      }); if (d.passive) pg.insertAdjacentHTML('beforeend', line(d.passive.icon, true, d.passive.name, 'Passive, always on', d.passive.text(d.passive.at[he.bond || 0])));
+    } else if (tab === 'gear') {
+      const w = G.setsOf(sv, i); D.SLOTS.forEach((sl, n) => { const it = he.gear[n] && G.item(sv, he.gear[n]), t = btn('socket s' + n + (it ? '' : ' bare'), it ? itemArt(it) : '<div class="it none">' + A.icon(sl.icon) + '</div>', () => choose(i, n)); t.insertAdjacentHTML('beforeend', '<small>' + (it ? itemLine(it).replace(/ .*/, '') + ' ' + A.icon(D.STATS[G.mainOf(it)].icon) : sl.name) + '</small>'); t.setAttribute('aria-label', sl.name + (it ? ': ' + G.itemName(it) : ', empty')); top.append(t); });
+      const list = h('div', 'sets9'), ids = Object.keys(w.n).sort((x, y) => (w.sets[y] || 0) - (w.sets[x] || 0) || w.n[y] / D.SETS[y].n - w.n[x] / D.SETS[x].n); ids.forEach((k) => { const x = D.SETS[k], on = w.sets[k]; list.insertAdjacentHTML('beforeend', '<div class="set9' + (on ? ' on' : '') + '">' + A.icon(x.icon) + '<div><b>' + x.name + (on > 1 ? ' \u00d7' + on : '') + '</b><p>' + x.text + '</p></div><em>' + w.n[k] + '/' + x.n + '</em></div>'); });
+      const row = h('div', 'two9'); row.append(btn('btn', 'Wear the strongest', () => { G.equipBest(sv, i); again('ge', 'shield'); }), btn('btn alt', 'All gear', () => gear())); pg.append(row, ids.length ? list : h('p', 'note', 'Six sockets. Two or four pieces of the same set do something special. Tap a socket, or let ' + d.name + ' choose.'));
+    } else if (tab === 'bond') {
+      const n = he.bond || 0, at = G.from(i); pg.append(h('h2', 'bare', 'Bond ' + pips(n)), h('p', 'small', n >= G.BOND.max ? 'The bond is complete.' : 'Every extra copy of ' + d.name + ' opens the next line, strengthens ' + d.passive.name + ', and adds ' + Math.round(G.BOND.stat * 100) + '% health, attack and defence.'));
+      if (at && n < G.BOND.max && G.open(sv, at.id)) pg.append(btn('btn alt', at.name + ' <small>' + G.chance(sv, i) + '% chance of another ' + d.name + '</small>', () => prep(at.id)));
+      pg.insertAdjacentHTML('beforeend', line(d.passive.icon, true, d.passive.name, 'Passive, always on', d.passive.text(d.passive.at[n]) + (n < G.BOND.max ? ' <i>Next: ' + d.passive.at[n + 1] + '%.</i>' : '')) + d.bonds.map((x, k) => line(['star', 'star', 'star', 'star', d.ult.icon][k], k < n, x.name, '', x.text)).join(''));
+    } else { // the outfit: anybody may try it on, and it can be kept on once it is won
+      const o = outfit(i), mine = hasLook(i), left = G.BOND.look - (he.bond || 0), row9 = h('div', 'looks'), tiles = [], mark = (k) => tiles.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', j === k); });
+      [[0, 'Everyday'], [1, o.name]].forEach(([k, name]) => { const t = btn('look' + (k && !mine ? ' shut' : ''), '', () => { if (mine) wear(i, k); snd('pick'); mark(k); const f = seen(i, k, () => roomy(() => A.sprite(d.id, 8.4))); pic.replaceChildren(f); f.act('happy', 900); note.textContent = say(k); }); t.style.setProperty('--c2', c2); t.append(seen(i, k, () => A.face(d.id, 92)), h('b', '', name)); tiles.push(t); row9.append(t); });
+      const more = left > 1 ? left + ' more copies of ' + d.name + '.' : 'one more copy of ' + d.name + '.', say = (k) => (mine ? (k ? d.name + ' wears it everywhere, on the cards too.' : 'Tap an outfit to change.') : k ? 'Only trying it on. It opens with ' + more : 'Opens with ' + more + ' Tap it to try it on.'), note = h('p', 'small', say(inLook(i) ? 1 : 0)); mark(inLook(i) ? 1 : 0); pg.append(row9, note);
     }
-    // level
-    const lv = h('section', 'blk', '<h2>Level ' + he.lv + ' <small>of ' + cap + '</small></h2><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div>'), c = G.ascCost(he);
-    if (!full) { const t = btn('btn', 'Study a tome ' + price({ tome: 1 }) + '<small>+' + G.TOME + ' XP. ' + (G.xpNeed(he.lv) - he.xp) + ' needed for the next level</small>', () => { const up = G.study(sv, i); again('lv', up > 0 ? 'win' : 'draw'); }); t.disabled = !G.canStudy(sv, i); lv.append(t); }
-    else if (c) { lv.append(h('p', 'small', 'At the level cap. Ascending raises it to ' + (cap + 10) + ' and adds 10% health and attack.')); const t = btn('btn gold', 'Ascend ' + price(c), () => { G.ascend(sv, i); again('lv', 'ult'); }); t.disabled = !G.canAscend(sv, i); lv.append(t); if (sv.seal < c.seal) lv.append(h('p', 'small', 'Seals come from boss and elite stages.')); }
-    pg.append(lv);
-    // skills
-    const sk = h('section', 'blk', '<h2>Skills</h2>');
-    [0, 1, 2].forEach((k) => {
-      const lvl = he.skill[k], cost = G.skillCost(lvl), st = b.stats({ hero: i, skill: k, rank: 1 }), row = h('div', 'sk' + (k === 2 ? ' u' : '')); row.style.setProperty('--c2', 'var(--' + d.id + ')');
-      row.innerHTML = '<div class="ico">' + A.icon(st.icon) + '</div><div><h3>' + st.name + '</h3><p>' + (k === 2 ? 'Ultimate. ' : '') + K.effects(st, i) + '</p><small>Level ' + lvl + (cost ? '. Next: 12% stronger' : ', fully trained') + '</small></div>';
-      if (cost) { const t = btn('btn mini', price(cost), () => { G.train(sv, i, k); again('sk'); }); t.setAttribute('aria-label', 'Train ' + st.name); t.disabled = !G.canTrain(sv, i, k); row.append(t); } sk.append(row);
-    }); pg.append(sk);
-    // the bond: a passive that is always on, and something new for every extra copy
-    if (d.passive) {
-      const n = he.bond || 0, bo = h('section', 'blk', '<h2>Bond ' + pips(n) + '</h2>'), at = G.from(i), line = (ic, on, name, tag, text) => '<div class="sk bo' + (on ? '' : ' off') + '" style="--c2:var(--' + d.id + ')"><div class="ico">' + A.icon(on ? ic : 'lock') + '</div><div><h3>' + name + (tag ? ' <small>' + tag + '</small>' : '') + '</h3><p>' + text + '</p></div></div>';
-      bo.insertAdjacentHTML('beforeend', line(d.passive.icon, true, d.passive.name, 'Passive, always on', d.passive.text(d.passive.at[n]) + (n < G.BOND.max ? ' <i>Next: ' + d.passive.at[n + 1] + '%.</i>' : '')) + d.bonds.map((x, k) => line(['star', 'star', 'star', 'star', d.ult.icon][k], k < n, x.name, '', x.text)).join(''));
-      bo.append(h('p', 'small', n >= G.BOND.max ? 'The bond is complete.' : 'Every extra copy of ' + d.name + ' opens the next line, strengthens ' + d.passive.name + ', and adds ' + Math.round(G.BOND.stat * 100) + '% health, attack and defence.'));
-      if (at && n < G.BOND.max && G.open(sv, at.id)) bo.append(btn('btn alt', at.name + ' <small>' + G.chance(sv, i) + '% chance of another ' + d.name + '</small>', () => prep(at.id))); pg.append(bo);
-    }
-    // gear
-    const ge = h('section', 'blk', '<h2>Gear</h2>'), row = h('div', 'slots'), set = G.setOf(sv, i);
-    D.SLOTS.forEach((sl, n) => { const it = he.gear[n] && G.item(sv, he.gear[n]), t = btn('slot', it ? itemArt(it) + '<b>' + D.SETS[it.set].name + '</b><small>' + itemLine(it) + '</small>' : '<div class="it none">' + A.icon(sl.icon) + '</div><b>' + sl.name + '</b><small>Empty</small>', () => choose(i, n)); row.append(t); });
-    ge.append(row, h('p', 'small', set ? D.SETS[set].name + ' set: ' + D.SETS[set].text : 'Wear three pieces of one set for its bonus.'), btn('btn alt', 'Wear the strongest', () => { G.equipBest(sv, i); again('ge', 'shield'); })); pg.append(ge);
-    const ids = Object.keys(sv.heroes).map(Number), n = ids.indexOf(i), keep = flash && K.app.querySelector('.page') ? K.app.querySelector('.page').scrollTop : 0;
-    show(K.bar('Heroes', btn('', 'Previous', () => hero(ids[(n + ids.length - 1) % ids.length])), btn('', 'Next', () => hero(ids[(n + 1) % ids.length])), btn('', 'Back', heroes)), purse(), pg); pg.scrollTop = keep;
+    const ids = Object.keys(sv.heroes).map(Number), n = ids.indexOf(i), keep = flash && K.app.querySelector('.tab9') ? K.app.querySelector('.tab9').scrollTop : 0;
+    show(K.bar(d.name, btn('sq9', A.icon('up'), () => hero(ids[(n + ids.length - 1) % ids.length])), btn('sq9 nx', A.icon('up'), () => hero(ids[(n + 1) % ids.length])), btn('', 'Back', heroes)), top, bar9, purse(), pg); K.app.querySelectorAll('.sq9').forEach((x, k) => x.setAttribute('aria-label', k ? 'Next' : 'Previous')); pg.scrollTop = keep;
   }
-  function choose(i, n) { // pick a piece for one slot
-    const list = h('div', 'items'), he = sv.heroes[i], mine = sv.gear.filter((x) => x.slot === n).sort((a, b) => G.itemStat(b) - G.itemStat(a)), done = () => { save(); snd('shield'); K.close(); hero(i, 'ge'); };
+  // Pick a piece for one socket: what it is worth to this hero, against what is there now
+  function choose(i, n) {
+    const list = h('div', 'items'), he = sv.heroes[i], now = G.stats(sv, i).power, w = G.cares(i), rate = (it) => { const g9 = he.gear.slice(); g9[n] = it ? it.id : 0; return G.stats(sv, i, { ...he, gear: g9 }).power - now; }, mine = sv.gear.filter((x) => x.slot === n).map((it) => ({ it, by: rate(it) })).sort((a, b) => b.by - a.by || b.it.rar - a.it.rar), done = () => { save(); snd('shield'); K.close(); hero(i, 'ge'); };
     if (he.gear[n]) list.append(btn('btn alt', 'Take off', () => { G.unequip(sv, i, n); done(); }));
-    mine.forEach((it) => { const w = G.wearer(sv, it.id), b = btn('ir' + (w === i ? ' on' : ''), itemArt(it) + '<div><b>' + G.itemName(it) + '</b><small>' + D.RARITY[it.rar].name + ', ' + itemLine(it) + (w === null ? '' : w === i ? '. Wearing it' : '. Worn by ' + D.HEROES[w].name) + '</small></div>', () => { G.equip(sv, i, it.id); done(); }); list.append(b); });
-    if (!mine.length) list.append(h('p', '', 'Nothing for this slot yet. Every stage can drop gear.')); K.popup(D.SLOTS[n].name, list);
+    mine.forEach(({ it, by }) => { const w9 = G.wearer(sv, it.id), b = btn('ir' + (w9 === i ? ' on' : ''), itemArt(it) + '<div><b>' + itemLine(it) + '</b><small>' + (extras(it) ? extras(it) + '<br>' : '') + G.itemName(it) + (w9 === null || w9 === i ? '' : '. Worn by ' + D.HEROES[w9].name) + '</small></div><span>' + (w9 === i ? 'On' : diff(by) || '=') + '</span>', () => { G.equip(sv, i, it.id); done(); }); list.append(b); });
+    if (!mine.length) list.append(h('p', '', 'Nothing for this socket yet. Every stage can drop gear, and Lost Property is full of it.')); K.popup(D.SLOTS[n].name, list);
   }
 
   // ---------- gear ----------
+  let only = ''; // one set, or all of them
   function gear() {
-    const pg = h('div', 'page'), seg = h('div', 'seg'), list = h('div', 'items'), shown = sv.gear.filter((x) => slot < 0 || x.slot === slot).sort((a, b) => b.rar - a.rar || G.itemStat(b) - G.itemStat(a) || a.id - b.id);
-    [[-1, 'All'], ...D.SLOTS.map((s, n) => [n, s.name])].forEach(([n, t]) => seg.append(btn(n === slot ? 'on' : '', t, () => { slot = n; gear(); })));
-    shown.forEach((it) => { const w = G.wearer(sv, it.id); list.append(btn('ir', itemArt(it) + '<div><b>' + G.itemName(it) + '</b><small>' + D.RARITY[it.rar].name + ', ' + itemLine(it) + (w === null ? '' : '. Worn by ' + D.HEROES[w].name) + '</small></div>', () => piece(it))); });
-    if (!shown.length) list.append(h('p', '', 'Nothing here yet. Win stages to find gear.'));
-    pg.append(h('h1', '', 'Gear'), seg, list); hub('gear', pg);
+    const pg = h('div', 'page'), seg = h('div', 'seg g7'), grid = h('div', 'bag9'), sets = [...new Set(sv.gear.map((x) => x.set))].sort((a, b) => D.SETS[a].name.localeCompare(D.SETS[b].name)); if (only && !sets.includes(only)) only = '';
+    const shown = sv.gear.filter((x) => (slot < 0 || x.slot === slot) && (!only || x.set === only)).sort((a, b) => b.rar - a.rar || b.plus - a.plus || a.set.localeCompare(b.set) || a.id - b.id);
+    [[-1, 'All', 'bag'], ...D.SLOTS.map((s, n) => [n, s.name, s.icon])].forEach(([n, t, ic]) => { const b = btn(n === slot ? 'on' : '', n < 0 ? 'All' : A.icon(ic), () => { slot = n; gear(); }); b.setAttribute('aria-label', t); seg.append(b); });
+    const pick = btn('btn alt setpick', (only ? A.icon(D.SETS[only].icon) + D.SETS[only].name : 'Every set') + ' <small>' + (only ? D.SETS[only].text : sets.length + ' of ' + Object.keys(D.SETS).length + ' found. Tap to choose one') + '</small>', () => { const l = h('div', 'items'), go = (k) => { only = k; K.close(); gear(); }; l.append(btn('btn alt', 'Every set', () => go(''))); Object.keys(D.SETS).forEach((k) => { const x = D.SETS[k], n = sv.gear.filter((q) => q.set === k).length, b = btn('set9' + (n ? ' on' : ''), A.icon(x.icon) + '<div><b>' + x.name + '</b><p>' + x.text + '</p></div><em>' + n + '</em>', () => go(k)); b.disabled = !n; l.append(b); }); K.popup('Sets', l); });
+    shown.forEach((it) => { const w = G.wearer(sv, it.id), b = btn('cell9', itemArt(it) + '<small>' + itemLine(it).replace(/ .*/, '') + A.icon(D.STATS[G.mainOf(it)].icon) + '</small>', () => piece(it)); if (w !== null) b.append(A.face(D.HEROES[w].id, 22)); b.setAttribute('aria-label', G.itemName(it) + ', ' + itemLine(it)); grid.append(b); });
+    pg.append(h('h1', '', 'Gear'), seg, pick, shown.length ? grid : h('p', '', 'Nothing here yet. Win stages to find gear.')); hub('gear', pg);
   }
-  function piece(it) {
-    const d = h('div'), w = G.wearer(sv, it.id), c = G.plusCost(it), next = { ...it, plus: it.plus + 1 }; d.style.cssText = 'display:grid;gap:12px';
-    d.innerHTML = '<div class="ir flat">' + itemArt(it) + '<div><b>' + itemLine(it) + '</b><small>' + D.RARITY[it.rar].name + ' ' + D.SLOTS[it.slot].name.toLowerCase() + (w === null ? '' : ', worn by ' + D.HEROES[w].name) + '</small></div></div><p><strong>' + D.SETS[it.set].name + ' set (3 pieces):</strong> ' + D.SETS[it.set].text + '</p>';
-    if (c !== null) { const b = btn('btn', 'Enhance ' + price({ coin: c }) + '<small>Becomes ' + itemLine(next) + '</small>', () => { G.enhance(sv, it); save(); snd('merge'); gear(); piece(it); }); b.disabled = !G.canEnhance(sv, it); d.append(b); } else d.append(h('p', 'small', 'Fully enhanced.'));
+  function piece(it, grew) {
+    const d = h('div'), w = G.wearer(sv, it.id), c = G.plusCost(it), x = D.SETS[it.set]; d.style.cssText = 'display:grid;gap:13px';
+    d.innerHTML = '<div class="ir flat">' + itemArt(it) + '<div><b>' + itemLine(it) + '</b><small>' + D.RARITY[it.rar].name + ' ' + D.SLOTS[it.slot].name.toLowerCase() + (w === null ? '' : ', worn by ' + D.HEROES[w].name) + '</small></div></div>' + ((it.extra || []).length ? '<ul class="ex9">' + it.extra.map(([k, v]) => '<li' + (grew && grew.k === k ? ' class="new"' : '') + '>' + A.icon(D.STATS[k].icon) + '+' + v + '% ' + STAT[k] + (grew && grew.k === k ? '<em>' + (grew.fresh ? 'New' : '+' + grew.n) + '</em>' : '') + '</li>').join('') + '</ul>' : '') + '<div class="set9 on">' + A.icon(x.icon) + '<div><b>' + x.name + '</b><p>' + x.text + '</p></div><em>' + x.n + ' pieces</em></div>';
+    if (c !== null) { const t = 3 - it.plus % 3, b = btn('btn', 'Upgrade to +' + (it.plus + 1) + ' ' + price({ coin: c }) + '<small>' + '+' + G.itemStat(it, it.plus + 1) + '% ' + STAT[G.mainOf(it)] + '. ' + (it.plus < 9 ? (t === 1 ? 'And an extra grows' : 'An extra grows at +' + (it.plus + t)) : 'The last one') + '</small>', () => { const r = G.enhance(sv, it); save(); snd(r && r.grew ? 'win' : 'merge'); gear(); piece(it, r && r.grew); }); b.disabled = !G.canEnhance(sv, it); d.append(b); } else d.append(h('p', 'small', 'Fully upgraded.'));
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 

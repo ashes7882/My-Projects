@@ -25,16 +25,17 @@
       this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.proof = 0; this.ban = null; this.mark = null; this.beam = beam ? -1 : null; this.bird = bird ? { held: 0 } : null; this.folded = []; this.last = 0; this.fallen = 0; this.enemyPhase = false;
       this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
         const p = team.find((t) => t.i === i);
-        return p ? { side: 'hero', i, hp: p.max, max: p.max, atk: p.atk, def: p.def, skill: p.skill || [1, 1, 1], bond: p.bond || 0, alive: true, shield: 0, charge: Math.min(D.ULT_COST - 1, (this.has('bobbin') ? 2 : 0) + this.bonds(i, p.bond).reduce((n, x) => n + (x.start || 0), 0)), taunt: false, quick: 0, iced: false }
+        return p ? { side: 'hero', i, hp: p.max, max: p.max, atk: p.atk, def: p.def, skill: p.skill || [1, 1, 1], bond: p.bond || 0, alive: true, luck: p.luck || 0, spirit: p.spirit || 0, sets: p.sets || {}, shield: 0, charge: Math.min(D.ULT_COST - 1, (this.sets.has('bobbin') ? 2 : (p.sets || {}).bobbin || 0) + this.bonds(i, p.bond).reduce((n, x) => n + (x.start || 0), 0)), taunt: false, quick: 0, iced: false }
           : { side: 'hero', i, hp: 0, max: 1, atk: 0, def: 100, skill: [1, 1, 1], alive: false, out: true, shield: 0, charge: 0, taunt: false, bond: 0, quick: 0, iced: false };
       });
       this.size = team.length; this.growth = team.reduce((n, t) => n + t.atk, 0) / team.length / 100;
       this.ward = ward ? { side: 'ward', kind: ward, lights: D.WARDS[ward].lights, max: D.WARDS[ward].max, alive: true } : null;
-      if (this.has('quilt')) for (const h of this.team()) h.shield = Math.round(14 * h.def / 100);
+      for (const h of this.team()) if (this.wears(h, 'quilt')) h.shield = Math.round(14 * this.wears(h, 'quilt') * h.def / 100);
       this.enemies = waves[0].map((k) => this.spawn(k));
       this.trap = trap ? { every: 3, left: 3, dmg: Math.round(20 * scale.dmg) } : null;
     }
-    has(p) { return this.sets.has(p); }
+    has(p) { return this.sets.has(p) || (!!this.heroes && this.heroes.some((h) => h.alive && h.sets && h.sets[p])); } // somebody in the team is wearing it
+    wears(h, p) { return this.sets.has(p) ? 1 : (h.sets && h.sets[p]) || 0; } // how many times over this one is
     // ---------- what makes each hero different ----------
     bonds(i, n) { return (D.HEROES[i].bonds || []).slice(0, n || 0); } // every extra copy of a hero adds one
     kit(h, flag) { return h.alive && this.bonds(h.i, h.bond).some((x) => x.flag === flag); }
@@ -76,6 +77,7 @@
       this.emit('turn', { n: this.turn, keep });
       if (!first && this.ward && this.ward.alive && D.WARDS[this.ward.kind].burns) { this.emit('burns', {}); this.putOut(D.WARDS[this.ward.kind].burns); } // a fire has to be fed
       if (!first && this.ward) { const h = this.weakest(); if (h && h.hp < h.max) { this.emit('share', {}); this.heal(h, Math.round(this.ward.lights * (12 / this.ward.max) * 0.6 * this.growth)); } } // it shares what light it has
+      if (!first) for (const h of this.team()) if (this.wears(h, 'soup') && h.hp < h.max) this.heal(h, Math.round(h.max * 0.07));
       if (!first) { const p = this.passive('hearth'), h = this.weakest(); if (p && h && h.hp < h.max) { this.spent(p.h, 'hearth', { who: h.i }); this.heal(h, Math.max(1, Math.round(p.h.max * p.v / 100))); } } // Bram looks after whoever needs it most
       this.draw();
       this.checkOver(); // Double Knot can win the fight during the draw
@@ -173,10 +175,10 @@
       const c = this.hand[idx];
       if (!c || !this.canAct() || this.banned(c)) return null;
       const h = this.heroes[c.hero];
-      this.actions--; this.hand.splice(idx, 1);
+      this.actions--; this.hand.splice(idx, 1); const encore = c.skill < 2 && this.wears(h, 'encore') && this.rng.next() < 0.2;
       const weave = this.weaveWith(c.hero); this.played.push(c.hero);
       this.emit('play', { card: c.uid, hero: c.hero, skill: c.skill, rank: c.rank, snap: this.snap(), ...this.landsOn(c, targetUid) });
-      if (weave) this.emit('weave', { kind: weave });
+      if (encore) { this.actions++; this.emit('encore', { hero: c.hero }); } if (weave) this.emit('weave', { kind: weave });
       if (this.perched() && this.mark.hero === c.hero) { this.unmark(); this.emit('shaken', { hero: c.hero }); for (const e of this.foes()) if (e.intent && e.intent.plain) { e.intent.v = e.intent.plain; e.intent.plain = 0; } } // it does not like being moved about
       if (weave === 'patchwork') {
         for (const a of this.team()) this.shield(a, Math.round(8 * a.def / 100));
@@ -191,7 +193,7 @@
       if (st.again) this.actions += st.again;
       if ((def9(h).passive || {}).key === 'quick' && h.quick < 5) { h.quick++; this.spent(h, 'quick', { n: h.quick * def9(h).passive.at[h.bond] }); }
       if (c.skill < 2) this.charge(c.hero, 1);
-      if (weave === 'solid' && this.has('mono') && !this.refunded) { this.refunded = true; this.actions++; this.played = []; }
+      if (weave === 'solid' && this.wears(h, 'mono') && !this.refunded) { this.refunded = true; this.actions++; this.played = []; }
       this.settle(); this.grantUlts(); this.checkOver();
       return this.flush();
     }
@@ -202,18 +204,18 @@
       let m = (weave === 'solid' ? 1.5 : 1) * more.reduce((n, x) => n * (x.up || 1), 1); const P = def.passive || {}, own = P.at ? P.at[h.bond] / 100 : 0;
       const heat = P.key === 'quick' ? 1 + own * h.quick : P.key === 'brave' && this.team().some((x) => x.hp < x.max / 2) ? 1 + own : 1, atk = (h.atk / 100) * heat, dfn = h.def / 100;
       m *= 1 + 0.12 * (h.skill[c.skill] - 1);
-      if (c.skill < 2 && c.rank === 3 && this.has('gold')) m *= 1.35;
-      const v = (x, k = 1) => (x === undefined ? 0 : Math.round((Array.isArray(x) ? x[c.rank - 1] : x) * m * k));
+      if (c.skill < 2 && c.rank === 3 && this.wears(h, 'gold')) m *= 1.4;
+      const kind = 1 + (h.spirit || 0) / 100, v = (x, k = 1) => (x === undefined ? 0 : Math.round((Array.isArray(x) ? x[c.rank - 1] : x) * m * k));
       const all = s.target === 'enemies';
       const healsAll = !!s.heal && c.rank >= s.healAllFrom;
       return {
         name: s.name, icon: s.icon, all,
-        dmg: v(s.dmg, atk * (all && this.has('oil') ? 1.35 : 1) * (this.might ? 1 + this.might.v / 100 : 1) * (this.beam === c.hero ? 1.25 : 1)), tag: s.tag ? s.tag + (this.kit(h, 'blink') ? 1 : 0) : 0, tagv: v(s.tagv, atk),
-        bleed: v(s.bleed, atk * (this.has('dye') ? 1.6 : 1)),
-        selfShield: v(s.selfShield, dfn), shield: v(s.shield, dfn), might: v(s.might), long: s.long || 0, proof: s.proof || 0, weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce,
-        heal: healsAll ? 0 : v(s.heal, atk), healAll: healsAll ? v(s.heal, atk) : v(s.healAll, atk),
+        dmg: v(s.dmg, atk * (all && this.wears(h, 'oil') ? 1.35 : 1) * (this.might ? 1 + this.might.v / 100 : 1) * (this.beam === c.hero ? 1.25 : 1)), tag: s.tag ? s.tag + (this.kit(h, 'blink') ? 1 : 0) : 0, tagv: v(s.tagv, atk),
+        bleed: v(s.bleed, atk * (this.wears(h, 'dye') ? 1.6 : 1)),
+        selfShield: v(s.selfShield, dfn * kind), shield: v(s.shield, dfn * kind), might: v(s.might), long: s.long || 0, proof: s.proof || 0, weaken: s.weaken || 0, dull: s.dull || 0, erase: !!s.erase, lift: s.lift ? s.lift[c.rank - 1] : 0, pierce: !!s.pierce || !!this.wears(h, 'pick'),
+        heal: healsAll ? 0 : v(s.heal, atk * kind), healAll: healsAll ? v(s.heal, atk * kind) : v(s.healAll, atk * kind),
         chain: s.chain ? v(s.dmg, atk * s.chain) : 0, spark: s.spark && c.rank >= (c.skill < 2 && s.sparkFrom || 1) ? s.spark : 0, freeze: c.skill < 2 && !!s.freezeFrom && c.rank >= s.freezeFrom, cold: !!s.cold || !!s.freezeFrom, lights: !this.ward ? 0 : D.WARDS[this.ward.kind].kindle ? (s.warm ? D.WARDS[this.ward.kind].kindle[c.skill === 2 ? 3 : c.rank - 1] : 0) : s.heal || s.healAll ? (c.skill === 2 ? 3 : c.rank) : 0, ward: this.ward ? this.ward.kind : '', steal: !!s.steal, pull: s.steal ? c.rank : 0, taunt: !!s.tauntFrom && c.rank >= s.tauntFrom, stunAll: !!s.stunAll,
-        shatter: s.shatter || 0, leech: s.leech || 0, jumps: s.jumps || 1, wrap: s.wrap || 0, thaw: s.thaw && s.shield ? v(s.shield, dfn * s.thaw) : 0, again: s.again || 0, stunTop: !!s.stunTop, warm: !!s.warm,
+        shatter: s.shatter || 0, leech: (s.leech || 0) + (s.dmg && this.wears(h, 'leech') ? 0.25 : 0), jumps: s.jumps || 1, wrap: s.wrap || 0, thaw: s.thaw && s.shield ? v(s.shield, dfn * s.thaw) : 0, again: s.again || 0, stunTop: !!s.stunTop, warm: !!s.warm,
       };
     }
 
@@ -233,7 +235,7 @@
         for (const e of st.all ? foes : [foes.find((x) => x.uid === targetUid) || foes[0]]) {
           if (!e) continue;
           if (st.steal && e.shield > 0) { const n = e.shield; e.shield = 0; this.emit('erase', { uid: e.uid }); this.uncrown(e, h); this.shield(h, n); }
-          this.last = e.uid; const crit = this.has('eye') && this.rng.next() < 0.2;
+          this.last = e.uid; const lucky = (this.sets.has('eye') ? 20 : 0) + (h.luck || 0), crit = lucky > 0 && this.rng.next() * 100 < lucky;
           const edge = this.edge(h, e), d = st.dmg * edge * (e.weak ? 1.3 : 1) * (this.seen(e) ? 1 : 0.7) * (crit ? 1.6 : 1) * this.soft(e) * this.brittle(e);
           this.hurt(e, Math.round(d), { crit, edge: edge > 1 ? 1 : edge < 1 ? -1 : 0, pierce: st.pierce });
           if (e.alive && e.tag > 0) { const V = this.heroes.find((x) => D.HEROES[x.i].id === 'vera'), k = this.edge(V, e); this.emit('swoop', { uid: e.uid }); this.hurt(e, Math.max(1, Math.round(e.tagv * k * this.soft(e))), { kind: 'falcon', edge: k > 1 ? 1 : k < 1 ? -1 : 0 }); } // the falcon comes down as well
@@ -243,6 +245,7 @@
           if (st.erase && e.alive) { e.shield = 0; e.power = 0; this.emit('erase', { uid: e.uid }); }
           if (st.dull && e.alive) { e.dull = Math.max(e.dull, st.dull); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
           if (st.weaken && e.alive) { e.weak = Math.max(e.weak, st.weaken); this.emit('status', { uid: e.uid, bleed: e.bleed }); }
+          if (this.wears(h, 'knock') && e.alive && !e.stun && this.rng.next() < (D.ENEMIES[e.kind].boss ? 0.05 : 0.15)) { e.stun = true; this.emit('stun', { uid: e.uid }); }
           if (st.freeze && e.alive && !e.stun) { e.stun = true; e.frozen = true; this.emit('stun', { uid: e.uid, cold: true }); }
           for (let j = 0, from = e, been = [e]; st.chain && j < st.jumps; j++) { const next = this.foes().filter((x) => !been.includes(x)).sort((p, q) => p.hp + p.shield - q.hp - q.shield)[0]; if (next) { const k = this.edge(h, next); this.emit('chain', { hero: h.i, from: from.uid, uid: next.uid }); been.push(next); from = next; this.hurt(next, Math.round(st.chain * k * (next.weak ? 1.3 : 1) * this.soft(next)), { edge: k > 1 ? 1 : k < 1 ? -1 : 0 }); } } // the lightning jumps to whoever is nearest to falling
           if (st.bleed && e.alive) { e.bleed += st.bleed; this.emit('status', { uid: e.uid, bleed: e.bleed }); }
@@ -282,9 +285,10 @@
     heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); this.emit('heal', { ...this.ref(u), n: u.hp - b, hp: u.hp }); }
     hurt(u, n, o = {}) {
       if (!u.alive || n <= 0) return; if (u.polite && !u.stun && !this.enemyPhase && !o.kind) { u.polite = false; return this.emit('polite', { uid: u.uid }); } // it steps aside for the first one
+      let brolly = null, part = 0; if (u.side === 'hero' && this.enemyPhase && !o.kind) { brolly = this.team().find((x) => x !== u && this.wears(x, 'umbrella')); if (brolly) { part = Math.round(n * 0.2); n -= part; } }
       const soak = o.pierce ? 0 : Math.min(u.shield, n);
-      u.shield -= soak; u.hp = Math.max(0, u.hp - (n - soak)); const not = u.side === 'hero' && !u.hp && !this.saved && this.team().find((h) => this.kit(h, 'save')); if (not) { this.saved = true; u.hp = 1; }
-      this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, edge: o.edge || 0, kind: o.kind || 'hit' }); if (not) this.emit('held', { hero: u.i, by: not.i });
+      u.shield -= soak; u.hp = Math.max(0, u.hp - (n - soak)); if (u.side === 'hero' && !u.hp && !u.candle && this.wears(u, 'candle')) { u.candle = true; u.hp = Math.max(1, Math.round(u.max * 0.3)); u.relit = 1; } const not = u.side === 'hero' && !u.hp && !this.saved && this.team().find((h) => this.kit(h, 'save')); if (not) { this.saved = true; u.hp = 1; }
+      this.emit('hit', { ...this.ref(u), n: n - soak, soak, hp: u.hp, shield: u.shield, crit: !!o.crit, edge: o.edge || 0, kind: o.kind || 'hit' }); if (not) this.emit('held', { hero: u.i, by: not.i }); if (u.relit) { u.relit = 0; this.emit('candle', { hero: u.i }); } if (part) { this.emit('umbrella', { hero: brolly.i }); this.hurt(brolly, part, { kind: 'brolly' }); }
       if (soak && !u.shield && u.hp > 0) this.uncrown(u);
       if (u.hp > 0 && u.intent && u.intent.steady > 0 && !this.enemyPhase) { u.intent.steady = Math.max(0, u.intent.steady - n); this.emit('steady', { uid: u.uid, v: u.intent.steady, of: u.intent.need }); if (!u.intent.steady) { u.intent = { name: 'Missed', k: 'miss', v: 0 }; this.unmark(); this.emit('spoiled', { uid: u.uid }); } }
       if (u.side === 'enemy' && n > 0 && this.ward && D.ENEMIES[u.kind].hearths && u.enraged && !this.enemyPhase && !o.kind) this.relight(D.WARDS[this.ward.kind].chip);
@@ -367,9 +371,9 @@
       if (m.k === 'atk' || m.k === 'sweep') {
         for (const h of aim) {
           if (!h || !h.alive || !e.alive) continue;
-          const thorn = this.has('thorn') && h.shield > 0, hp = h.hp;
+          const thorn = this.sets.has('thorn') ? h.shield > 0 : this.wears(h, 'thorn'), hp = h.hp;
           this.hurt(h, this.incoming(e, h), { edge: this.edge(e, h) > 1 ? 1 : 0 }); if (m.chill && h.alive && h.hp < hp && (m.k === 'atk' || h === aim.reduce((x, y) => (y.alive && y.charge > x.charge ? y : x), aim[0]))) this.ice(h); // a shield keeps the cold out
-          if (thorn) this.hurt(e, Math.round(7 * this.growth));
+          if (thorn) this.hurt(e, Math.round(7 * thorn * this.growth), { kind: 'thorn' });
         }
         if (m.self && e.alive && e.hp > 1) this.hurt(e, Math.min(m.self, e.hp - 1), { kind: 'burn', pierce: true }); // it burns her too
         if ((m.need && m.target !== undefined) || m.plain !== undefined) this.unmark(); if (prey) this.putOut(this.dims(e));

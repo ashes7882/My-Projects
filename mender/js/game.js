@@ -7,7 +7,7 @@
   const HARD = 2.1, CAP = [10, 20, 30, 40, 50];
   const HARD_SETS = ['knot', 'oil', 'pockets', 'gold', 'motley', 'mono'];
 
-  const newHero = (lv = 1) => ({ lv, xp: 0, asc: 0, skill: [1, 1, 1], gear: [0, 0, 0] });
+  const newHero = (lv = 1) => ({ lv, xp: 0, asc: 0, skill: [1, 1, 1], gear: D.SLOTS.map(() => 0) });
   const newSave = () => ({ v: 2, coin: 200, tome: 2, silk: 1, seal: 0, heroes: Object.fromEntries((D.START || [0, 1]).map((i) => [i, newHero()])), team: [...(D.START || [0, 1])], gear: [], next: 1, map: S.MAPV || 1, luck: {}, stars: {}, chests: {}, seen: {}, seed: (Math.random() * 2 ** 32) >>> 0 });
 
   // ---------- winning heroes over ----------
@@ -24,7 +24,7 @@
   function bring(sv, i, team = sv.team) { const lv = Math.max(1, Math.max(...team.map((k) => sv.heroes[k].lv)) - 1); sv.heroes[i] = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv) }; if (sv.team.length < 3) sv.team.push(i); } // newcomers arrive close to the team's level
   // A chapter that has been given another stage in the middle: moves what an older save remembers to where it belongs now.
   function update(sv) {
-    if (!sv || !S.MAPV || (sv.map || 1) >= S.MAPV) return sv; for (const [from, to] of S.MOVED) for (const box of [sv.stars, sv.seen]) for (const p of ['', 'h', 'b']) if (box[p + from] !== undefined) { box[p + to] = box[p + from]; delete box[p + from]; }
+    if (sv) refit(sv); if (!sv || !S.MAPV || (sv.map || 1) >= S.MAPV) return sv; for (const [from, to] of S.MOVED) for (const box of [sv.stars, sv.seen]) for (const p of ['', 'h', 'b']) if (box[p + from] !== undefined) { box[p + to] = box[p + from]; delete box[p + from]; }
     sv.map = S.MAPV; sv.luck = sv.luck || {}; return sv;
   }
 
@@ -52,21 +52,21 @@
   const xpNeed = (lv) => 50 + 30 * lv;
   const cap = (h) => CAP[h.asc];
   const item = (sv, id) => sv.gear.find((x) => x.id === id);
-  const itemStat = (it) => Math.round((D.RARITY[it.rar].base + D.RARITY[it.rar].step * it.plus) * 10) / 10;
+  // A piece of gear is for one thing (main), and rarer ones bring extras. Luck comes in smaller helpings than the rest
+  const mainOf = (it) => it.main || D.SLOTS[it.slot].stats[0], itemStat = (it, plus = it.plus) => Math.round((D.RARITY[it.rar].base + D.RARITY[it.rar].step * plus) * (mainOf(it) === 'luck' ? 0.55 : 1) * 10) / 10;
+  const sums = (its) => { const t = { atk: 0, max: 0, def: 0, luck: 0, spirit: 0 }, n = {}; for (const it of its) { t[mainOf(it)] += itemStat(it); for (const [k, v] of it.extra || []) t[k] += v; n[it.set] = (n[it.set] || 0) + 1; } const sets = {}; for (const k in n) { const d = D.SETS[k], c = d ? Math.floor(n[k] / d.n) : 0; if (c) { sets[k] = d.n === 4 ? 1 : c; for (const q in d.stat || {}) t[q] += d.stat[q] * c; } } return { t, sets, n }; }; // everything somebody is wearing, added up
+  const worn = (sv, h) => h.gear.map((id) => id && item(sv, id)).filter(Boolean);
   function stats(sv, i, h = sv.heroes[i]) {
     const d = D.HEROES[i], grow = (1 + 0.06 * (h.lv - 1)) * (1 + 0.1 * h.asc) * (1 + BOND.stat * (h.bond || 0)), out = {};
-    const bonus = { atk: 0, max: 0, def: 0 };
-    h.gear.forEach((id, n) => { const it = id && item(sv, id); if (it) bonus[D.SLOTS[n].stat] += itemStat(it); });
+    const w = sums(worn(sv, h)), bonus = w.t; out.sets = w.sets; out.luck = Math.round((5 + bonus.luck) * 10) / 10; out.spirit = Math.round(bonus.spirit * 10) / 10;
     out.max = Math.round(d.max * grow * (1 + bonus.max / 100)); out.atk = Math.round(d.atk * grow * (1 + bonus.atk / 100));
     out.def = Math.round(d.def * (1 + 0.03 * (h.lv - 1)) * (1 + 0.05 * h.asc) * (1 + bonus.def / 100));
-    out.power = Math.round((out.max * 0.7 + out.atk * 1.6 + out.def * 0.8) * (1 + 0.05 * (h.skill[0] + h.skill[1] + h.skill[2] - 3)) * 0.4);
+    out.power = Math.round((out.max * 0.7 + out.atk * 1.6 + out.def * 0.8) * (1 + 0.05 * (h.skill[0] + h.skill[1] + h.skill[2] - 3)) * (1 + 0.006 * bonus.luck + 0.003 * bonus.spirit) * 0.4);
     return out;
   }
   const teamPower = (sv, team = sv.team) => team.reduce((n, i) => n + stats(sv, i).power, 0);
-  function setOf(sv, i) { // the set a hero has completed, if any
-    const its = sv.heroes[i].gear.map((id) => item(sv, id)); return its.every(Boolean) && its.every((x) => x.set === its[0].set) ? its[0].set : null;
-  }
-  const activeSets = (sv, team = sv.team) => [...new Set(team.map((i) => setOf(sv, i)).filter(Boolean))];
+const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: which are complete (and how often), n: how many pieces of each
+  const activeSets = (sv, team = sv.team) => [...new Set(team.flatMap((i) => Object.keys(setsOf(sv, i).sets)))];
 
   function gainXp(h, n) { // returns levels gained
     const from = h.lv; if (h.lv >= cap(h)) return 0;
@@ -91,19 +91,33 @@
   const wearer = (sv, id) => { const k = Object.keys(sv.heroes).find((i) => sv.heroes[i].gear.includes(id)); return k === undefined ? null : +k; };
   const plusCost = (it) => (it.plus >= PLUS_MAX ? null : 30 * (it.plus + 1) * (it.rar + 1));
   const canEnhance = (sv, it) => { const c = plusCost(it); return c !== null && sv.coin >= c; };
-  function enhance(sv, it) { if (!canEnhance(sv, it)) return false; sv.coin -= plusCost(it); it.plus++; return true; }
+  // Every third plus, one of the extras grows. A piece without any gets its first one
+  function grow(it, rng) { it.extra = it.extra || []; const roll = (k) => { const [a, b] = D.EXTRA[k]; return a + rng.int(b - a + 1); }; if (it.extra.length < 1) { const k = rng.pick(Object.keys(D.EXTRA).filter((x) => x !== mainOf(it))); it.extra.push([k, roll(k)]); return { k, fresh: true }; } const e = rng.pick(it.extra), n = roll(e[0]); e[1] += n; return { k: e[0], n }; }
+  function enhance(sv, it) { if (!canEnhance(sv, it)) return false; sv.coin -= plusCost(it); it.plus++; return it.plus % 3 === 0 ? { grew: grow(it, new g.RNG((it.id * 7919 + it.plus * 104729) >>> 0)) } : { grew: null }; } // the same piece always grows in the same way, whenever it is done
+  function finish9(it, rng) { const slot = D.SLOTS[it.slot]; if (!it.main && slot.stats.length > 1) it.main = rng.pick(slot.stats); it.extra = it.extra || []; const free = Object.keys(D.EXTRA).filter((k) => k !== mainOf(it)); while (it.extra.length < it.rar && free.length) { const k = free.splice(rng.int(free.length), 1)[0], [a, b] = D.EXTRA[k]; it.extra.push([k, a + rng.int(b - a + 1)]); } return it; } // what a piece is for, and one extra for every step in rarity
+  function refit(sv) { // a save from before there were six sockets: everything that was found keeps its place, and gets its extras
+    for (const h of Object.values(sv.heroes)) while (h.gear.length < D.SLOTS.length) h.gear.push(0); if (!sv.heroes || sv.fit >= 6) return; for (const it of sv.gear) if (!it.extra) { const rng = new g.RNG((it.id * 7919 + 13) >>> 0); finish9(it, rng); for (let p = 3; p <= it.plus; p += 3) grow(it, rng); } sv.fit = 6;
+  }
   const worth = (it) => 25 * (it.rar + 1) ** 2 + Math.round(0.5 * 30 * (it.rar + 1) * it.plus * (it.plus + 1) / 2);
   function sell(sv, id) { const it = item(sv, id); if (!it || wearer(sv, id) !== null) return 0; sv.gear = sv.gear.filter((x) => x !== it); sv.coin += worth(it); return worth(it); }
   function equip(sv, i, id) { // taking a worn piece moves it over from the other hero
     const it = item(sv, id); if (!it) return; const w = wearer(sv, id); if (w !== null) sv.heroes[w].gear[it.slot] = 0; sv.heroes[i].gear[it.slot] = id;
   }
   const unequip = (sv, i, slot) => { sv.heroes[i].gear[slot] = 0; };
-  function equipBest(sv, i) { // best spare piece per slot; never strips another hero
-    D.SLOTS.forEach((_, slot) => { const free = sv.gear.filter((x) => x.slot === slot && [null, i].includes(wearer(sv, x.id))).sort((a, b) => itemStat(b) - itemStat(a))[0]; if (free) equip(sv, i, free.id); });
+  // What a stat is worth to somebody. Healers care about spirit, everybody else about hitting things
+  const cares = (i) => { const d = D.HEROES[i], heals = [...d.skills, d.ult].filter((x) => x.heal || x.healAll || x.shield).length; return { atk: 1.25, max: 0.9, def: 0.75, luck: 1.35, spirit: heals > 1 ? 0.9 : heals ? 0.45 : 0.05 }; };
+  const EFFECT = { quilt: 4, bobbin: 9, thorn: 5, loose: 7, wick: 2, gold: 26, oil: 22, leech: 30, encore: 34, knock: 26, soup: 24, candle: 30, pick: 12, umbrella: 14, dye: 4, pockets: 28, knot: 20, mono: 24, motley: 18 };
+  const value = (its, w) => { const { t, sets } = sums(its); let v = 0; for (const k in t) v += t[k] * w[k]; for (const k in sets) v += (EFFECT[k] || 0) * sets[k]; return v; };
+  function equipBest(sv, i) { // the best that is free, sets included; it never strips another hero
+    const w = cares(i), mine = D.SLOTS.map((_, slot) => sv.gear.filter((x) => x.slot === slot && [null, i].includes(wearer(sv, x.id)))), solo = (it) => { let v = itemStat(it) * w[mainOf(it)]; for (const [k, n] of it.extra || []) v += n * w[k]; return v; }, top = (list) => list.reduce((a, b) => (!a || solo(b) > solo(a) ? b : a), null), best = mine.map(top); let win = best.filter(Boolean), score = value(win, w);
+    const force = (base, set, need, held) => { const c = base.map((x, slot) => (held.has(slot) ? null : { slot, it: top(mine[slot].filter((q) => q.set === set)) })).filter((x) => x && x.it).sort((a, b) => (solo(b.it) - (base[b.slot] ? solo(base[b.slot]) : 0)) - (solo(a.it) - (base[a.slot] ? solo(base[a.slot]) : 0))).slice(0, need); if (c.length < need) return null; const out = base.slice(); c.forEach((x) => { out[x.slot] = x.it; held.add(x.slot); }); return out; };
+    const have = Object.keys(D.SETS).filter((k) => mine.flat().filter((x) => x.set === k).length >= 2), look = (o) => { if (!o) return; const v = value(o.filter(Boolean), w); if (v > score + 0.01) { score = v; win = o.filter(Boolean); } };
+    for (const a of have) { const held = new Set(), one = force(best, a, D.SETS[a].n, held); look(one); if (one) for (const b of have) { const h2 = new Set(held), two = force(one, b, D.SETS[b].n, h2); look(two); if (two && D.SETS[a].n + D.SETS[b].n < 6) for (const c of have) look(force(two, c, D.SETS[c].n, new Set(h2))); } }
+    sv.heroes[i].gear = D.SLOTS.map((_, slot) => { const it = win.find((x) => x.slot === slot); return it ? it.id : 0; });
   }
   function makeItem(sv, rng, sets, luck) {
-    const odds = [[62, 32, 6, 0], [45, 38, 15, 2], [28, 42, 25, 5], [15, 40, 34, 11]][luck]; let r = rng.next() * 100, rar = 0; while (r >= odds[rar]) r -= odds[rar++];
-    const it = { id: sv.next++, slot: rng.int(3), set: rng.pick(sets), rar, plus: 0 }; sv.gear.push(it); return it;
+    const odds = [[62, 32, 6, 0], [45, 38, 15, 2], [28, 42, 25, 5], [15, 40, 34, 11], [0, 34, 44, 22]][luck]; let r = rng.next() * 100, rar = 0; while (r >= odds[rar]) r -= odds[rar++];
+    const it = finish9({ id: sv.next++, slot: rng.int(D.SLOTS.length), set: rng.pick(sets), rar, plus: 0 }, rng); sv.gear.push(it); return it;
   }
   const stageSets = (st, hard) => (hard ? [HARD_SETS[st.n % 6], HARD_SETS[(st.n + 1) % 6]] : st.sets);
 
@@ -131,13 +145,13 @@
   function claimDaily(sv, pick, now) {
     const d = daily(sv, now); if (!d.ready) return null; const r = DAILY[d.at], out = { day: d.at + 1, ...r }; if (r.copy) { if (!sv.heroes[pick]) return null; out.hero = copy(sv, pick); }
     sv.daily = { n: ((sv.daily || {}).n || 0) + 1, last: dayOf(now) }; for (const k of ['coin', 'tome', 'silk', 'seal']) sv[k] += r[k] || 0; if (r.energy) { energy(sv, now); sv.energy.v += r.energy; }
-    if (r.item !== undefined) { const rng = new g.RNG(sv.seed); sv.seed = (rng.next() * 2 ** 32) >>> 0; out.piece = makeItem(sv, rng, [...new Set(LIST.flatMap((s) => s.sets))], 2); out.piece.rar = Math.max(out.piece.rar, r.item); } return out;
+    if (r.item !== undefined) { const rng = new g.RNG(sv.seed); sv.seed = (rng.next() * 2 ** 32) >>> 0; out.piece = makeItem(sv, rng, [...new Set(LIST.flatMap((s) => s.sets))], 2); out.piece.rar = Math.max(out.piece.rar, r.item); finish9(out.piece, rng); } return out;
   }
 
   // ---------- training: four schools, ten levels each ----------
-  const DRILL = { k: [2.9, 3.4, 4.1, 5.0, 6.0, 7.2, 8.8, 10.8, 13.2, 16], power: [200, 300, 380, 440, 520, 640, 780, 920, 1200, 1600], turns: 12, gives: { tome: [3, 4, 5, 6, 8, 10, 12, 14, 17, 20], silk: [2, 3, 4, 5, 6, 8, 10, 12, 14, 17], coin: [350, 500, 700, 950, 1250, 1600, 2000, 2450, 2950, 3500], seal: [1, 1, 1, 2, 2, 2, 3, 3, 4, 5] } };
+  const DRILL = { luck: [0, 0, 1, 1, 2, 2, 2, 3, 3, 4], k: [2.9, 3.4, 4.1, 5.0, 6.0, 7.2, 8.8, 10.8, 13.2, 16], power: [200, 300, 380, 440, 520, 640, 780, 920, 1200, 1600], turns: 12, gives: { tome: [3, 4, 5, 6, 8, 10, 12, 14, 17, 20], silk: [2, 3, 4, 5, 6, 8, 10, 12, 14, 17], coin: [350, 500, 700, 950, 1250, 1600, 2000, 2450, 2950, 3500], seal: [1, 1, 1, 2, 2, 2, 3, 3, 4, 5] } };
   const SCHOOLS = S.SCHOOLS || [];
-  function drill(id) { const m = /^t:(\w+)-(\d+)$/.exec(id || ''); if (!m) return undefined; const s = SCHOOLS.find((x) => x.id === m[1]), n = +m[2] - 1; if (!s || !s.waves[n]) return undefined; return { id, drill: s.id, lv: n + 1, n, ch: 0, g: n * 3, name: s.name + ' ' + (n + 1), place: s.place, waves: s.waves[n], k: DRILL.k[n], power: DRILL.power[n] / Math.sqrt(DIFFICULTY.hp * DIFFICULTY.dmg), crew: 3, turns: DRILL.turns, sets: [], gives: { [s.gives]: DRILL.gives[s.gives][n] } }; }
+  function drill(id) { const m = /^t:(\w+)-(\d+)$/.exec(id || ''); if (!m) return undefined; const s = SCHOOLS.find((x) => x.id === m[1]), n = +m[2] - 1; if (!s || !s.waves[n]) return undefined; return { id, drill: s.id, lv: n + 1, n, ch: 0, g: n * 3, name: s.name + ' ' + (n + 1), place: s.place, waves: s.waves[n], k: DRILL.k[n], power: DRILL.power[n] / Math.sqrt(DIFFICULTY.hp * DIFFICULTY.dmg), crew: 3, turns: DRILL.turns, sets: s.sets ? s.sets[n] : [], luck: DRILL.luck[n], gives: { [s.gives]: s.gives === 'gear' ? 1 : DRILL.gives[s.gives][n] } }; }
   const reached = (sv, sid) => ((sv.drill || {})[sid] || {}).top || 0; // the highest level that has been won
   const schoolOpen = (sv, s) => cleared(sv, s.after);
   function drillOpen(sv, sid, lv) { const s = SCHOOLS.find((x) => x.id === sid); return schoolOpen(sv, s) && lv <= reached(sv, sid) + 1 && lv <= s.waves.length && (!s.needs || !s.needs[lv] || cleared(sv, s.needs[lv])); }
@@ -145,8 +159,9 @@
   function finishDrill(sv, id, b, team = sv.team) { // b: the fight, or nothing for one that is only being repeated
     const st = drill(id), out = { win: !b || b.over === 'win', xp: [], coin: 0, tome: 0, silk: 0, seal: 0 }; if (!out.win || !spend(sv, ENERGY.run)) { out.win = false; return out; }
     const d = sv.drill = sv.drill || {}, me = d[st.drill] = d[st.drill] || { top: 0, clean: {} }; out.first = st.lv > me.top; me.top = Math.max(me.top, st.lv); if (b && !b.fallen) me.clean[st.lv] = 1;
-    for (const k in st.gives) out[k] = st.gives[k] * (out.first ? 2 : 1); out.coin += out.coin ? 0 : 40 * st.lv; for (const k of ['coin', 'tome', 'silk', 'seal']) sv[k] += out[k]; const xp = 40 + 26 * st.lv;
-    if (b) { const rng = new g.RNG(sv.seed); rng.next(); rng.next(); sv.seed = (rng.next() * 2 ** 32) >>> 0; } for (const i of team) { const before = sv.heroes[i].lv, up = gainXp(sv.heroes[i], xp); out.xp.push({ i, xp, from: before, to: before + up }); } return out;
+    const rng9 = new g.RNG(sv.seed); rng9.next(); rng9.next(); sv.seed = (rng9.next() * 2 ** 32) >>> 0; out.items = []; if (st.gives.gear) for (let n = 0; n < (out.first ? 2 : 1); n++) out.items.push(makeItem(sv, rng9, st.sets, st.luck));
+    for (const k in st.gives) if (k !== 'gear') out[k] = st.gives[k] * (out.first ? 2 : 1); out.coin += out.coin ? 0 : 40 * st.lv; for (const k of ['coin', 'tome', 'silk', 'seal']) sv[k] += out[k]; const xp = 40 + 26 * st.lv;
+    for (const i of team) { const before = sv.heroes[i].lv, up = gainXp(sv.heroes[i], xp); out.xp.push({ i, xp, from: before, to: before + up }); } return out;
   }
 
   // ---------- playing a stage ----------
@@ -157,7 +172,7 @@
   }
   function battle(sv, id, hard, team = sv.team) {
     const st = stage(id), k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, dark: st.dark, ward: st.ward, sets: activeSets(sv, team), rng: new g.RNG(sv.seed) });
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
     const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };
@@ -186,5 +201,5 @@
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setOf, activeSets, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setsOf, activeSets, sums, worn, mainOf, value, cares, refit, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);
