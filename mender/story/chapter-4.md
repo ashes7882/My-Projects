@@ -4,7 +4,7 @@ Status: Vera's look is approved (The Night Falcon). Stages 1 to 6 are written in
 
 ## What it is about
 
-Somebody who has always done as she was told asks one question.
+Somebody who has always done as she was told asks one question, and the answer costs her everything she had.
 
 The Watchtower stands in the middle of the Flats. At the top there is a light so bright that nobody in the Flats has slept properly for twenty years. Everybody is told that it keeps the dark away. It turns, all night, and it looks at people.
 
@@ -27,15 +27,33 @@ It is a piece of the sun. The crown had one the whole time, and used it for look
 5. **The Falcon Comes Alone.** (in the game) Dot's roof, behind the washing. Vera is late, and she is never late. The falcon comes without her and will not land, with the Commander's clockwork rooks after it, and a man with a net. The rule: **the falcon** is on your side, and comes down every turn on whoever you hit last, unless the Bird Catcher gets it. Soot sits down in the middle of the roof and does not look at it, and in the end it lands on him. There is a bit of paper on its leg: *I asked him. Cell Nine. Mind the stairs.*
 6. **Laundry Day.** (in the game) The only things that go into the tower without being looked at are the sheets. The Commander likes a lot of starch. The rule: **the uniforms** have nobody in them, and get up again, once, if anything is still standing to help them. The Mangle makes more. Dot finds out about Nim's hand, and so does a sock.
 7. **Cell Nine.** (in the game) A corridor with forty doors. Boss: **Mr Latch**, who keeps the keys, counts his prisoners every hour, and cannot bear an open door. Around him, padlocks with teeth. The rule: at the start of every turn he **locks your best card** (two, from half way). Every hit on him opens one, and so does merging it, and his key hits harder for every card that is still locked. Behind number nine is Vera, who asked the Commander, and was told that the piece of the sun keeps people safe from each other. And Nim's left hand has stopped feeling things, a bit more with every piece she picks up. Vera asks whether anybody else has tried.
-8. **A Thousand Windows.** The stairs inside the wall, where the light is sent through mirrors to every corner of the Flats.
-9. **The Lamp Room.** What is in the lamp.
-10. **Commander Rook.** Boss: the man who taught her everything. He knows every move she has.
+8. **A Thousand Windows.** The stairs inside the wall, where the light is sent through mirrors to every corner of the Flats. Vera is very quiet. She found something in Cell Nine: a name, scratched under the bunk, and under it *for asking*. It is her mother's name. Rook did not find her in the grass when she was seven. He arrested the only person who would have come looking for her. **Hero moment, Soot:** the beam comes down the stairs and there is nowhere to stand. Soot is made of shadow, and light like that burns. Soot walks out into it, and sits down, and the others go past in a shadow the size of a very small fox. The rule: **the mirrors.** The beam rests on a mirror, and jumps when a mirror breaks. Whoever it lands on is hurt, whichever side they are on.
+9. **The Lamp Room.** What is in the lamp, and what it is for. There are twenty years of notebooks. The light was never looking for shadows. It has been looking for one person, every night, by order of the king: *a girl, with three coins*. Nim closes the notebook before anybody else can read it, and lies about what it says. And there is one more thing, which only Vera sees: in twenty years of notes, there is one part of the city the light has never once been pointed at. The Lantern Market. **Hero moment, Tess and Neve:** the lamp is coming loose, with the whole tower under it. One of them has to hold it and one of them has to climb, and for once neither of them argues. The rule: **the lamp is falling.** The fight is against time: hold it up, or hit.
+10. **Commander Rook.** Boss: the man who taught her everything. He knows every move she has, so she has to stop fighting the way he taught her. **Hero moment, Vera:** half way through she puts the spear down, and asks him what happened to her mother, and he answers. From then on the falcon fights beside whoever plays a card. He is winning until his hand is at Nim's throat and he sees the coins, and he lets go. He knows who she is. He carried her out of the palace himself, asleep, twenty years ago, and he has been pointing the light the wrong way ever since. He does not tell her. The rule: **he has seen that one before.** The same card twice in a turn does nothing to him.
 
 ## How it ends
 
-The light stops turning. People in the Flats stand in their doors with their hands over their eyes, and then take their hands away. It is only morning. Vera takes the king's badge off her cape, looks at it, and keeps the cape.
+Nim takes the piece. The light stops turning, and the tower, which was built round it, starts to come down. Rook takes hold of the wheel, because somebody has to keep it still while they get down the stairs, and it is not going to be any of them. He says one thing to Vera, quietly: *do not let her take another one.*
 
-She has one more question, and nobody at the tower can answer it: *if he had a piece all this time, what does he want the others for?*
+It is morning in the Flats. People stand in their doors with their hands over their eyes, and then take their hands away. Where the tower was, there is sky. Nobody cheers.
+
+And Nim, who has been holding up her end of every conversation all the way down the hill, sits on the grass, and says that she cannot feel her arm.
+
+Vera takes the king's badge off her cape, and keeps the cape. She knows two things now that the others do not: that a dying man was afraid for Nim, and that he knew her. She does not tell them. It is the first lie she has ever told, and chapter 5 starts with it.
+
+## The tone, from stage 8 on
+
+Asked for by the author on 30 December: less childlike, more tension, twists, hero moments.
+
+- **Something can be lost.** Every stage has a price, and it is still there in the next one. Nim's hand does not get better between chapters.
+- **People want things that cannot both happen.** The best scenes are two people who are both right.
+- **Everybody hides something,** and the player often knows it before the others do.
+- **One twist every two or three stages,** and it has to change what an earlier scene meant. It is planned before it is written.
+- **One hero moment a stage,** for one hero, and it costs them something. It is in the fight as well as in the talking.
+- **Enemies have reasons.** The frightening ones are the ones who are kind.
+- **The jokes stay, but they are how these people cope.** No sneezing baskets, no funny voices, nobody shouting in capitals. A joke can be cut off half way.
+- **Silence.** The important line is short, and nobody explains it afterwards.
+- Still for a wide audience: no blood, no cruelty for its own sake.
 
 ## What Vera can do (the hero)
 
