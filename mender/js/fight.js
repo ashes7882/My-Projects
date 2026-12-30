@@ -208,7 +208,7 @@
     function tap(uid) { if (sel === uid) return play(uid); sel = uid; snd('tap'); refresh(); }
     function play(uid) {
       if (b.actions < 1) { say('No actions left', 'End the turn to draw new cards.'); return lay(); }
-      const i = order.findIndex((c) => c.uid === uid), c9 = b.hand.find((c) => c.uid === uid) || order[i]; if (b.banned(c9)) { snd('block'); twitch(cards.get(uid), 'shake'); if (b.heroes[c9.hero].iced) say(D.HEROES[c9.hero].name + ' is frozen', MELT(c9.hero)); else if (c9.locked) say('Locked', 'Hit Mr Latch, and a lock falls off. Merging the card opens it too.'); else say('By order of the king', 'No ' + nameOf(c9) + ' until your next turn. You can still move it and merge it.'); return lay(); }
+      const i = order.findIndex((c) => c.uid === uid), c9 = b.hand.find((c) => c.uid === uid) || order[i]; if (b.banned(c9)) { snd('block'); twitch(cards.get(uid), 'shake'); if (b.heroes[c9.hero].iced) say(D.HEROES[c9.hero].name + ' is frozen', MELT(c9.hero)); else if (c9.locked) say('Locked', 'Hit Mr Latch to open it, or merge it.'); else say('By order of the king', 'No ' + nameOf(c9) + ' until your next turn. You can still move it and merge it.'); return lay(); }
       sel = null; act(() => b.play(i, target));
     }
 
@@ -216,7 +216,7 @@
     const say = (t, s, em) => { info.innerHTML = '<div><b>' + t + '</b>' + (em ? '<em>' + em + '</em>' : '') + '</div><div>' + s + '</div>'; };
     function describe(c) {
       const w = b.weaveWith(c.hero), s = b.stats(c, w), t = K.effects(s, c.hero);
-      if (b.heroes[c.hero].iced) return [s.name, MELT(c.hero), 'Frozen']; if (c.locked) return [s.name, 'Locked. Hit Mr Latch, and a lock falls off. Merging the card opens it too.', 'Locked']; if (b.banned(c)) return [s.name, 'By order of the king: not until your next turn. You can still move it and merge it.', 'Forbidden'];
+      if (b.heroes[c.hero].iced) return [s.name, MELT(c.hero), 'Frozen']; if (c.locked) return [s.name, 'Hit Mr Latch to open it, or merge it.', 'Locked']; if (b.banned(c)) return [s.name, 'By order of the king: not until your next turn. You can still move it and merge it.', 'Forbidden'];
       return [s.name, t, w === 'solid' ? (g.STORY.WEAVE || ['Solid weave'])[0] + '. Tap to play' : w === 'patchwork' ? (g.STORY.WEAVE || ['', 'Patchwork weave'])[1] + '. Tap to play' : 'Tap again to play'];
     }
     // A tip with a third word waits until that enemy turns up; the others come one a turn.
@@ -261,7 +261,7 @@
         else if (e.t === 'draw' && e.ult) await ultReady(e);
         else if (e.t === 'draw') { snd('draw'); setHand(e.snap); await wait(75); }
         else if (e.t === 'merge') { await wait(150); setHand(e.snap, { gone: e.eaten, into: e.card }); snd('merge'); const c = cards.get(e.card); if (c) twitch(c, 'bump'); await wait(230); }
-        else if (e.t === 'lock') { snd('block'); setHand(e.snap); const c = cards.get(e.card); if (c) { twitch(c, 'shake'); const q = c.querySelector('.nope.locked'); if (q) twitch(q, 'snap9'); } intents(); if (!told.lock) { told.lock = 1; say('He locks your best card', 'Hit him, and a lock falls off. Merging the card opens it too.'); } await wait(360); }
+        else if (e.t === 'lock') { snd('block'); setHand(e.snap); const c = cards.get(e.card); if (c) { twitch(c, 'shake'); const q = c.querySelector('.nope.locked'); if (q) twitch(q, 'snap9'); } intents(); if (!told.lock) { told.lock = 1; say('He locks your best card', 'Hit him to open it, or merge the card.'); } await wait(360); }
         else if (e.t === 'unlock') { snd('merge'); setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'bump'); intents(); await wait(170); }
         else if (e.t === 'moved' || e.t === 'hand') { setHand(e.snap); await wait(160); }
         else if (e.t === 'fray') { setHand(e.snap); const c = cards.get(e.card); if (c) twitch(c, 'shake'); snd('down'); await wait(300); }
