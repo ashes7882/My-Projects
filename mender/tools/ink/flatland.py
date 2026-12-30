@@ -1,11 +1,11 @@
-# The Flats by night. flatland.py pond out.png grass|tilling|bridge|under|roofs|laundry [seed]   (the first word only sets the size of the picture)
+# The Flats by night. flatland.py pond out.png grass|tilling|bridge|under|roofs|laundry|cells [seed]   (the first word only sets the size of the picture)
 # grass: a path through grass taller than a fox. tilling: eleven houses, every shutter closed, a poster on every wall. bridge: where the toll is, and nobody to pay it to.
-# under: Underlamp, at the foot of the tower. Every window is painted shut, and a nicer window has been painted on top. roofs: the same, from above, where the washing is. laundry: nine hundred and twelve sheets a week, and the hoist that takes them up.
+# under: Underlamp, at the foot of the tower. Every window is painted shut, and a nicer window has been painted on top. roofs: the same, from above, where the washing is. laundry: nine hundred and twelve sheets a week, and the hoist that takes them up. cells: forty doors, and every one of them with a very good lock.
 # The light at the top of the tower is not painted: js/scene.js turns it (beam). lamp() says where it is.
 import os, sys
-PLACE=[a for a in sys.argv if a in('grass','tilling','bridge','under','roofs','laundry')][0]; sys.argv=[a for a in sys.argv if a!=PLACE]
+PLACE=[a for a in sys.argv if a in('grass','tilling','bridge','under','roofs','laundry','cells')][0]; sys.argv=[a for a in sys.argv if a!=PLACE]
 here=os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(here,'wood.py')).read().split('FAR,MID,NEAR,CLOSE=')[0])
-Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; G0={'grass':0.440,'tilling':0.455,'bridge':0.430,'under':0.475,'roofs':0.365,'laundry':0.475}[PLACE]; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t; q0=np.linspace(0,6.28,40)
+Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; G0={'grass':0.440,'tilling':0.455,'bridge':0.430,'under':0.475,'roofs':0.365,'laundry':0.475,'cells':0.470}[PLACE]; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t; q0=np.linspace(0,6.28,40)
 def quad(P,c,w=3.0): P=np.array(P,float); C=P.mean(0); d=P-C; fp(C+d*(1+2.0*w*U/np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1)),INK); fp(P,c)
 def disc(c,r,col,ry=None): fp(c+np.c_[np.cos(q0)*r,np.sin(q0)*(ry or r)],col)
 im=np.ascontiguousarray(mix((14,18,56),(112,122,196),np.clip(sm(0,G0,v)**1.25*0.95+0.22*np.exp(-((u-0.5)/0.34)**2-((v-G0)/0.13)**2),0,1)).astype(np.float32))
@@ -14,7 +14,7 @@ def cloud(x,y,s,c,hi):
     for dx,dy,r in((-1.5,0.1,0.55),(-0.7,-0.15,0.8),(0.2,-0.28,1.0),(1.1,-0.05,0.75),(1.9,0.12,0.5)): disc(P_(x,y)+np.array((dx,dy))*s*U,r*s*U,c,r*s*U*0.55)
     for dx,dy,r in((-0.75,-0.28,0.62),(0.12,-0.46,0.78),(1.05,-0.18,0.55)): disc(P_(x,y)+np.array((dx,dy))*s*U,r*s*U,hi,r*s*U*0.42)
 cloud(0.14,0.13,64,(44,54,112),(64,78,146)); cloud(0.90,0.20,56,(46,56,116),(66,80,150)); cloud(0.55,0.065,42,(38,48,104),(56,70,138))
-TW={'grass':(0.715,0.225,1.0),'tilling':(0.505,0.175,1.05),'bridge':(0.235,0.150,1.45),'under':(0.500,0.170,2.45),'roofs':(0.790,0.135,1.75),'laundry':(0.5,0.2,1)}[PLACE]
+TW={'grass':(0.715,0.225,1.0),'tilling':(0.505,0.175,1.05),'bridge':(0.235,0.150,1.45),'under':(0.500,0.170,2.45),'roofs':(0.790,0.135,1.75),'laundry':(0.5,0.2,1),'cells':(0.5,0.2,1)}[PLACE]
 def tower(x,y,s): # y: where the lamp is
     c=P_(x,y); s*=U; f=lambda a,b:c+np.array((a,b))*s; b_=(H*(G0+0.01)-c[1])/s
     quad([f(-46,b_),f(-26,44),f(26,44),f(46,b_)],(58,66,122),3); fp([f(6,b_),f(6,44),f(26,44),f(46,b_)],(40,46,96)); fp([f(-42,b_),f(-23,46),f(-15,46),f(-28,b_)],(98,110,178)); n=int(b_/34)
@@ -197,5 +197,28 @@ if PLACE=='laundry':
             k+=m+1
     basket(0.075,0.700,1.35); basket(0.945,0.745,1.45); basket(0.905,0.640,1.0,False)
     warm=np.exp(-((u-0.245)/0.22)**2-((v-0.47)/0.16)**2)+np.exp(-((u-0.755)/0.22)**2-((v-0.47)/0.16)**2); im=im*(0.86+0.26*np.clip(warm,0,1))[...,None]+np.array((26,12,-6),np.float32)*np.clip(warm,0,1)[...,None]
+if PLACE=='cells':
+    VP=0.335; F0=0.452; hw=0.150; side=lambda s_,r,b:P_(0.5+s_*hw*r,VP+(b-VP)*r); YT=0.170; im=np.ascontiguousarray(np.broadcast_to(np.array((40,38,74),np.float32),(H,W,3)).copy()); far=9.0 # r: how near, 1 at the back
+    fp([side(-1,1,YT),side(1,1,YT),side(1,far,YT),side(-1,far,YT)],(52,48,90)); fp([side(-1,1,F0),side(1,1,F0),side(1,far,F0),side(-1,far,F0)],(118,112,150)); [fp([side(s_,1,YT),side(s_,far,YT),side(s_,far,F0),side(s_,1,F0)],(96,92,146) if s_<0 else (82,78,130)) for s_ in(-1,1)]; fp([side(-1,1,YT),side(1,1,YT),side(1,1,F0),side(-1,1,F0)],(70,66,116))
+    RR=[1/(1-i*0.0605) for i in range(16)]
+    for i in range(15): # flagstones, and the beams overhead
+        r0,r1=RR[i],RR[i+1]; k=5
+        for j in range(k): a,b=-1+2*(j+0.0)/k,-1+2*(j+1)/k; g_=0.02; X=lambda q,r_,y_:P_(0.5+q*hw*r_,VP+(y_-VP)*r_); z=rs.uniform(0.90,1.07); fp([X(a+g_,r0*1.008,F0),X(b-g_,r0*1.008,F0),X(b-g_,r1*0.992,F0),X(a+g_,r1*0.992,F0)],tuple(np.array((140,134,172) if (i+j)%2 else (128,122,162))*z))
+        stroke([side(-1,r0,F0),side(1,r0,F0)],(1.4+0.6*i/2)*U,(78,72,116))
+        if i%3==1: quad([side(-1,r0,YT),side(1,r0,YT),side(1,r0*1.10,YT),side(-1,r0*1.10,YT)],(94,66,86),2.6); fp([side(-1,r0*1.10,YT),side(1,r0*1.10,YT),side(1,r0*1.10,YT+0.012),side(-1,r0*1.10,YT+0.012)],(66,46,70))
+    for s_ in(-1,1): # stones in the wall, low down and high up
+        for y in np.linspace(YT,F0,10): stroke([side(s_,1,y),side(s_,far,y)],1.6*U,(70,66,116))
+    D9=[(1.12,1.36),(1.52,1.88),(2.14,2.72),(3.14,4.10)]
+    for q,(r0,r1) in enumerate(D9):
+        for s_ in(-1,1):
+            f=lambda a,b,r0=r0,r1=r1,s_=s_:side(s_,1/((1/r0)*(1-a)+(1/r1)*a),F0-(F0-0.232)*b); num=(q*2+(1 if s_<0 else 2)); nine=False
+            quad([f(-0.10,0),f(-0.10,1.07),f(1.10,1.07),f(1.10,0)],(150,142,184),3.0+q*0.6); quad([f(0,0),f(0,0.98),f(1,0.98),f(1,0)],(86,104,150) if (q+(s_>0))%2 else (104,88,140),2.6+q*0.6)
+            [quad([f(-0.0,b),f(0.0,b+0.055),f(1.0,b+0.055),f(1.0,b)],(58,56,92),1.8+q*0.4) for b in(0.12,0.50,0.86)]; [disc(f(a,b+0.027),(2.2+1.7*q)*U,(196,176,140)) for b in(0.12,0.50,0.86) for a in(0.07,0.36,0.64,0.93)]
+            quad([f(0.26,0.62),f(0.26,0.80),f(0.74,0.80),f(0.74,0.62)],(30,26,56),2.2+q*0.5); [stroke([f(a,0.62),f(a,0.80)],(2.6+1.6*q)*U,(150,146,176)) for a in(0.36,0.5,0.64)]; quad([f(0.76,0.30),f(0.76,0.46),f(0.95,0.46),f(0.95,0.30)],(226,176,92),2.0+q*0.5); c=f(0.855,0.40); disc(c,(2.6+2.2*q)*U,INK); fp([c+np.array(p_)*(1+0.85*q)*U for p_ in((-1.6,0),(1.6,0),(2.8,8),(-2.8,8))],INK)
+            p=f(0.5,0.92); quad([f(0.36,0.87),f(0.36,0.975),f(0.64,0.975),f(0.64,0.87)],(240,226,190),1.6+q*0.4); h_=np.linalg.norm(f(0.5,0.87)-f(0.5,0.975)); w9=abs(f(0.36,0.9)[0]-f(0.64,0.9)[0]); L=np.zeros((60,44),np.uint8); cv2.putText(L,str(num),(6,46),cv2.FONT_HERSHEY_DUPLEX,1.7,255,4,cv2.LINE_AA); dst=np.float32([f(0.40,0.965),f(0.60,0.965),f(0.60,0.88),f(0.40,0.88)]) if s_>0 else np.float32([f(0.60,0.965),f(0.40,0.965),f(0.40,0.88),f(0.60,0.88)]); M=cv2.getPerspectiveTransform(np.float32([(0,0),(44,0),(44,60),(0,60)]),dst); m=cv2.warpPerspective(L,M,(W,H)).astype(np.float32)[...,None]/255; im[:]=im*(1-m)+np.array(INK,np.float32)*m
+    c=P_(0.5,F0); f=lambda a,b:c+np.array((a,-b))*U; quad([f(-66,0),f(-66,190),f(66,190),f(66,0)],(150,142,184),3); quad([f(-54,0),f(-54,178),f(54,178),f(54,0)],(178,96,92),3); [quad([f(-54,b),f(-54,b+13),f(54,b+13),f(54,b)],(92,60,82),2) for b in(24,92,150)]; quad([f(-20,112),f(-20,142),f(20,142),f(20,112)],(255,222,140),2.4); [stroke([f(a,112),f(a,142)],3.4*U,INK) for a in(-7,7)]; quad([f(26,62),f(26,86),f(44,86),f(44,62)],(236,186,92),2); quad([f(-26,158),f(-26,176),f(26,176),f(26,158)],(240,226,190),2); L=np.zeros((60,44),np.uint8); cv2.putText(L,'9',(6,46),cv2.FONT_HERSHEY_DUPLEX,1.7,255,4,cv2.LINE_AA); M=cv2.getPerspectiveTransform(np.float32([(0,0),(44,0),(44,60),(0,60)]),np.float32([f(-8,177),f(8,177),f(8,157),f(-8,157)])); m=cv2.warpPerspective(L,M,(W,H)).astype(np.float32)[...,None]/255; im[:]=im*(1-m)+np.array(INK,np.float32)*m # number nine is at the end, and it is polished
+    for r_ in(1.44,2.02,2.92): # lamps along both walls
+        for s_ in(-1,1): p=side(s_,r_,0.250); z=r_*U*7.2; g_=np.exp(-(((u*W-p[0]))**2+((v*H-p[1]))**2)/(2*(z*4.4)**2))[...,None]; im=np.ascontiguousarray((im*(1-0.42*g_)+np.array((255,196,110),np.float32)*0.42*g_).astype(np.float32)); quad([p+np.array(q)*z for q in((-0.9,-1.5),(0.9,-1.5),(0.7,1.0),(-0.7,1.0))],(255,214,122),2.4); disc(p+(0,-0.1*z),0.42*z,(255,250,222)); quad([p+np.array(q)*z for q in((-1.2,-1.5),(0,-2.5),(1.2,-1.5))],(84,70,104),2.4); quad([p+np.array(q)*z for q in((-1.0,1.0),(1.0,1.0),(0.6,1.5),(-0.6,1.5))],(84,70,104),2.4)
+    dk=np.clip((v-0.46)/0.5,0,1)[...,None]; im=np.ascontiguousarray((im*(1-0.16*dk)).astype(np.float32))
 if PLACE!='bridge': im=np.ascontiguousarray(im)
 vg=1-0.34*np.clip(np.hypot((u-0.5)/0.74,(v-0.54)/0.72)-0.46,0,1); im=im*vg[...,None]*np.array((0.92,0.93,1.0),np.float32); a=cv2.resize(im.clip(0,255).astype(np.uint8),(W0,H0),interpolation=cv2.INTER_AREA); from PIL import Image; Image.fromarray(a).save(out); print(PLACE,'lamp',TW[:2])

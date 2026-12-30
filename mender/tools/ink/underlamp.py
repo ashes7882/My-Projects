@@ -1,5 +1,5 @@
 import os; W_=os.environ.get('WORK','work').rstrip('/')+'/'
-# Who lives at the foot of the tower. underlamp.py shutter | rook | catcher | starch | mangle | dot   Writes rig/ul-<name>*.png
+# Who lives at the foot of the tower. underlamp.py shutter | rook | catcher | starch | mangle | dot | padlock   Writes rig/ul-<name>*.png
 # shutter: a window that has had enough of being looked at. rook: the Commander made them himself. catcher: the net is for one particular bird. starch: a uniform, very well ironed, with nobody in it. mangle: it has flattened better people than you. dot: nine hundred and twelve sheets a week.
 import sys, math, numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cel import *
@@ -89,4 +89,12 @@ if WHO=='dot':
     s.shape(curve([(cx-20,332),(cx,314),(cx+20,332),(cx+25,356),(cx,366),(cx-25,356)],8),rgb((246,150,124),(204,104,100),(255,204,180)),4.2,rim=5,dark=9); s.line(curve([(cx-36,388),(cx-6,398),(cx+30,386),(cx+42,376)],8,False),7,INK,f); s.line(curve([(cx-20,410),(cx,414),(cx+16,410)],6,False),4,SKIN[1],f)
     s.shape(curve([(cx-104,262),(cx-96,226),(cx-40,196),(cx+30,194),(cx+94,224),(cx+104,262),(cx+50,236),(cx-10,232),(cx-60,240)],8),HAIR,5,rim=7,dark=12); s.shape(curve([(cx-112,238),(cx-104,140),(cx-40,92),(cx+40,92),(cx+104,140),(cx+112,238),(cx+40,204),(cx-40,204)],9),RED,5.6,rim=11,dark=34); [s.fill(oval(x,y,9,9),rgb((255,232,200))[0]) for x,y in((cx-70,170),(cx-20,130),(cx+34,164),(cx+76,190),(cx-36,184),(cx+50,120),(cx-84,206))]
     [s.shape(curve([(cx+10,96),(cx+q*10+20,50),(cx+q*52+20,26),(cx+q*60+24,60),(cx+30,100)],7),RED,4.8,rim=6,dark=9) for q in(-1,1)]; save(s,'dot'); joints('dot',W0,H0,cloth=lambda x,y:sm(700,860,y)*0.35,head=lambda x,y:sm(458,412,y),face=lambda x,y:np.sqrt(np.clip(1-((x-cx)/116)**2-((y-320)/130)**2,0,1)))
+if WHO=='padlock': # it has shut on a good many fingers, and it liked it
+    W0,H0=640,760; s=Cel(W0,H0); cx=320; legs(s,cx,600,716,rgb((150,116,92),(98,70,70),(204,168,136)),74,22)
+    a=np.linspace(math.pi,2*math.pi,26); arc=[(cx+math.cos(t)*112,236+math.sin(t)*146) for t in a]; s.shape(band([(cx-112,360),(cx-112,290)]+arc+[(cx+112,290),(cx+112,360)],46,46,12),IRON,5.8,rim=12,dark=16)
+    B=s.shape(rr(cx-190,316,cx+190,640,58),BRASS,6,rim=16,dark=54); s.shape(rr(cx-162,344,cx+162,612,40),rgb((240,190,102),(186,124,58),(255,238,176)),0,rim=0,dark=30); [s.shape(oval(cx+k*152,q,10,10),IRON,3.6,rim=3,dark=5) for k in(-1,1) for q in(360,596)]
+    for k in(-1,1): e=s.shape(curve([(cx+k*34,420),(cx+k*66,392),(cx+k*116,400),(cx+k*110,446),(cx+k*62,458)],8),LINEN,4.6,rim=0,dark=7,inside=B); s.fill(oval(cx+k*72,428,12,14),INK,1,e); s.shape(band([(cx+k*26,404),(cx+k*70,376),(cx+k*128,372)],19,15,7),IRON,4.4,rim=4,dark=6)
+    m_=s.shape(curve([(cx-126,496),(cx-60,480),(cx,478),(cx+60,480),(cx+126,496),(cx+104,570),(cx+40,596),(cx-40,596),(cx-104,570)],8),rgb((70,34,52),(44,20,38),(70,34,52)),5,rim=0,dark=18); [s.shape(np.array([(cx-104+i*42,484-(abs(i-2.5)<2)*3),(cx-82+i*42,520),(cx-62+i*42,484-(abs(i-2.5)<2)*3)],float),LINEN,3.8,rim=3,dark=5) for i in range(5)]; [s.shape(np.array([(cx-80+i*42,588-abs(i-1.5)*7),(cx-60+i*42,552),(cx-40+i*42,588-abs(i-1.5)*7)],float),LINEN,3.8,rim=3,dark=5) for i in range(4)]
+    save(s,'padlock'); joints('padlock',W0,H0)
+    for k,n in((-1,'wa'),(1,'wb')): z=Cel(260,300); f=lambda a,b:((200 if k<0 else 60)+k*a,b); z.shape(band([f(0,60),f(66,110),f(40,176)],34,28,8),IRON,5,rim=6,dark=11); z.shape(oval(*f(34,200),36,33),IRON,5,rim=8,dark=14); [z.shape(oval(*f(q,b),11,12),IRON,3.8,rim=3,dark=5) for q,b in((8,224),(28,234),(50,232))]; save(z,'padlock-'+n); box(n,((cx+k*176)-(200 if k<0 else 60),440-60,260,300),(cx+k*176,440))
 print(WHO,round(W0*K_),round(H0*K_))

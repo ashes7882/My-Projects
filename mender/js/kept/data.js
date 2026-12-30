@@ -96,6 +96,11 @@
   const ENEMIES = {
     // Chapter 4: the Flats
     // Underlamp, at the foot of the tower. lids: it is either open or shut. folds: it gets up again, once, if somebody helps
+    padlock: { name: 'Padlock', type: 'star', hp: 80, moves: [{ name: 'Snap', k: 'atk', v: 29 }, { name: 'Clunk', k: 'guard', v: 17 }, { name: 'Bite', k: 'atk', v: 33 }], lore: 'It has shut on a great many fingers, and it liked every one of them.' },
+    latch: { name: 'Mr Latch', role: 'Keeper of the Keys', type: 'moon', hp: 395, boss: true, size: 4.2, yields: 1, locks: 1, half: 'Somebody has moved his keys', angryArt: 'latch', angryType: 'moon', angryText: 'He starts again from one', bow: 'They are open. They are all OPEN.', acts: { atk: 'greatkey', sweep: 'rollcall' },
+      moves: [{ name: 'The Great Key', k: 'atk', v: 34, per: 9 }, { name: 'Behind Bars', k: 'guard', v: 32 }, { name: 'Roll Call', k: 'sweep', v: 17, per: 4 }],
+      enraged: [{ name: 'Roll Call', k: 'sweep', v: 20, per: 4 }, { name: 'The Great Key', k: 'atk', v: 40, per: 9 }, { name: 'Behind Bars', k: 'guard', v: 34 }],
+      lore: 'He counts them every hour. He has never lost one, and he has never slept well. An open door makes him feel ill.' },
     shutter: { name: 'Shutter', type: 'moon', hp: 96, folk: 1, lids: 1, moves: [{ name: 'BOO!', k: 'atk', v: 36 }, { name: 'Nobody Home', k: 'shut' }], lore: 'It has been painted shut for twenty years, with a picture of a nicer window on top. It has got funny about people.' },
     rook: { name: 'Rook', type: 'star', hp: 72, moves: [{ name: 'Peck', k: 'atk', v: 25 }, { name: 'Caw', k: 'sweep', v: 14 }, { name: 'Swoop', k: 'atk', v: 31 }, { name: 'Tick', k: 'guard', v: 15 }], lore: 'The Commander makes them himself, on Sundays. Real ones kept asking for things.' },
     catcher: { name: 'Bird Catcher', type: 'moon', hp: 92, folk: 1, opens: 1, wind: 'Spoil the throw', moves: [{ name: 'Cast the Net', k: 'net', steady: 30 }, { name: 'Butterfly Swat', k: 'atk', v: 28 }, { name: 'Behind the Hat', k: 'guard', v: 17 }], lore: 'He has caught eleven pigeons, a kite, and the vicar. He is very excited about this one.' },
