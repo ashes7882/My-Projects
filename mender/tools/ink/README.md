@@ -41,6 +41,7 @@ holding `nim/anime` (figures), `nim/rig` (the painted parts from `tools/paint`),
 | `cutout.py`, `vera.py` | Vera out of her drawing (`src/vera.webp`), taken apart: braids, raised arm, body, and the forearm with the spear (`stand`, `bust`, `face`), and her falcon with two wings of its own (`falcon`). Packed with `pack.py watch` |
 | `flats.py` | Who lives in the Flats: `peeper`, `watch`, `whistler`, `tibb`, each with two arms or wings on layers of their own |
 | `underlamp.py` | Who lives at the foot of the tower: `shutter` (two shutters and a boxing glove on layers of their own), `rook`, `catcher`, `starch`, `mangle` (its wheel turns) and `dot`. Packed with `pack.py underlamp` |
+| `tavern.py` | The Early Bird, the tavern on the home page, in six layers so that heroes can be put between them. `js/tavern.js` puts the sky in the window and knows where everybody sits |
 | `flatland.py` | The long grass, Lower Tilling, the toll bridge, Underlamp (`under`), its rooftops (`roofs`) and the laundry (`laundry`). The light from the tower is not painted: `js/scene.js` turns it (`beam`) |
 | `enlarge.py` | Enlarges line art four times (Real-ESRGAN anime model, BSD licence, run with ncnn) |
 | `pack.py` | Writes `art3d/nim3`, `art3d/who` and `js/kept/art.js` |
