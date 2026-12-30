@@ -1,6 +1,8 @@
 # Daybreak Thieves as an Expo project
 
-One app for Android and iPhone. The game itself stays in the folder above, in one copy: `npm run pack` puts all of it (scripts, styles, fonts, pictures) into a single page, and the app carries that page as text (`assets/game-text.js`) and shows it full screen. `assets/game.html` is the same page for tests in a browser; the app does not include it, so that phones download the game only once. Every command below packs first, so changes to the game are always included.
+One app for Android and iPhone. The game itself stays in the folder above, in one copy: `npm run pack` turns it into a small page (half a megabyte) and some 180 pieces of at most half a megabyte (`assets/game-text.js`). The app shows the page full screen, and the page asks for the pieces, a handful at a time, and again for whatever gets lost on the way. `assets/game.html` is the same page with all of its pieces already in it, for the checks.
+
+**Never hand the game over as one text.** Until 0.23.1 it was, and Android copies such a text several times on its way into the page view. At 28 MB that just worked. In 0.22.0 a comment contained a single "..." written as one character; it does not fit into one byte, so Android kept the whole text at two bytes a letter, 60 MB for every copy, and the app died as soon as it was opened. `pack.mjs` now lets only plain letters through, and the tests make sure that no single text is large. The checks in a browser cannot see this kind of fault: it has to be looked for on a phone.
 
     npm install
     npm start          # scan the code with Expo Go on a phone in the same Wi-Fi
