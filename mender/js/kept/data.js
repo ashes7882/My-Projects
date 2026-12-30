@@ -80,8 +80,28 @@
       passive: { name: 'Both Edges', key: 'edges', icon: 'edge', at: [5, 7, 9, 11, 13, 15], text: (v) => 'Iva hits as a Star or as a Moon, whichever is better. When it is the stronger side, she does ' + v + '% more.' },
       bonds: [{ name: 'Finer Glass', text: 'Inside Edge leaves half as many splinters again.', on: 0, add: { bleed: [11, 17, 25] } }, { name: 'Dizzy', text: 'Ring of Glass also makes every enemy hit 25% softer for a turn.', on: 1, add: { dull: 1 } }, { name: 'It Does Not Melt', text: 'Splinters wear off half as fast.', flag: 'keen' }, { name: 'Hand to Hand', text: 'When an enemy falls, the splinters in it jump to the next one.', flag: 'pass' }, { name: 'The Whole Lake', text: 'Thin Ice does 30% more damage, and raises your 2 weakest cards by a rank.', on: 2, up: 1.3, add: { lift: [2] } }],
     },
+    {
+      id: 'vera', name: 'Vera', role: 'Captain of the Watch', type: 'sun', max: 106, atk: 104, def: 106, color: '#4a68c8',
+      nope: 'My orders are quite clear. You are free to go.',
+      bio: 'Captain of the king\'s guard. Has never been late, and never asked why. The falcon chose her when she was seven. It has excellent taste.',
+      skills: [
+        { name: 'Spear Thrust', icon: 'spear', target: 'enemy', dmg: [15, 24, 39] },
+        { name: 'Falcon\'s Eye', icon: 'falcon', target: 'enemy', dmg: [5, 8, 13], tag: 2, tagv: [5, 8, 13] },
+      ],
+      ult: { name: 'First Light', icon: 'dawnbird', target: 'enemies', dmg: 28, tag: 2, tagv: 8 },
+      passive: { name: 'On Watch', key: 'watch', icon: 'wall', at: [6, 8, 10, 12, 14, 16], text: (v) => 'While Vera is standing, everybody else takes ' + v + '% less damage.' },
+      bonds: [{ name: 'Longer Reach', text: 'Spear Thrust does 30% more damage.', on: 0, up: 1.3 }, { name: 'A Second Look', text: 'Falcon\'s Eye also makes the enemy hit 25% softer for a turn.', on: 1, add: { dull: 1 } }, { name: 'It Never Blinks', text: 'The falcon stays on an enemy for a turn longer.', flag: 'blink' }, { name: 'On to the Next', text: 'When a marked enemy falls, the falcon flies on to another one.', flag: 'onward' }, { name: 'Stand Behind Me', text: 'First Light does 30% more damage, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 16 } }],
+    },
   ];
   const ENEMIES = {
+    // Chapter 4: the Flats
+    peeper: { name: 'Peeper', type: 'star', hp: 66, moves: [{ name: 'Stare', k: 'atk', v: 24 }, { name: 'Look Closer', k: 'atk', v: 29 }, { name: 'Blink', k: 'guard', v: 14 }], lore: 'A lamp with a lens in it. The wings are so that it can be nosy in more places.' },
+    watch: { name: 'Night Watch', type: 'sun', folk: 1, hp: 94, moves: [{ name: 'Move Along', k: 'atk', v: 28 }, { name: 'Under the Helmet', k: 'guard', v: 18 }, { name: 'Lantern in the Face', k: 'sweep', v: 17 }], lore: 'The helmet comes in one size. He has been told not to ask questions, and he has got quite good at it.' },
+    whistler: { name: 'Whistler', type: 'moon', folk: 1, hp: 76, opens: 1, minion: 'watch', call: 'PHWEEEET!', moves: [{ name: 'Whistle for Help', k: 'summon' }, { name: 'Truncheon', k: 'atk', v: 26 }], lore: 'Won the county whistling prize eleven years running. Nobody else is allowed to enter.' },
+    vera: { name: 'Vera', role: 'Captain of the Watch', type: 'sun', hp: 420, boss: true, size: 3.9, yields: 1, she: 1, perch: 1, half: 'She takes her cape off her arm', angryArt: 'vera', angryType: 'sun', angryText: 'She has stopped being careful', bow: 'That... has not happened before.', acts: { atk: 'spear', sweep: 'dawnbird', mark: 'falcon' },
+      moves: [{ name: 'Go On, Then', k: 'mark' }, { name: 'Spear Thrust', k: 'atk', v: 34, dives: 1.8 }, { name: 'By the Book', k: 'guard', v: 34 }, { name: 'Half Turn', k: 'sweep', v: 20 }],
+      enraged: [{ name: 'First Light', k: 'sweep', v: 30, film: 'dawnbird' }, { name: 'Go On, Then', k: 'mark' }, { name: 'Spear Thrust', k: 'atk', v: 40, dives: 1.8 }],
+      lore: 'She waited for you to finish your sandwiches. She has never lost, and she has never been late, and she would like to know why it is always morning when she arrives.' },
     coat: { name: 'Winter Coat', type: 'moon', hp: 86, moves: [{ name: 'Swing a Sleeve', k: 'atk', v: 27 }, { name: 'Button Up', k: 'guard', v: 18 }, { name: 'Big Hug', k: 'atk', v: 24, chill: 1 }], lore: 'There is nobody in it. The snow got in, and did the buttons up. It would very much like somebody to wear it.' },
     post: { name: "Postman's Coat", type: 'star', hp: 104, elite: true, moves: [{ name: 'Special Delivery', k: 'sweep', v: 19 }, { name: 'Return to Sender', k: 'fray', v: 1 }, { name: 'Postage Due', k: 'atk', v: 34 }], lore: 'Still doing its round. Every letter in the bag is twenty years late.' },
     draught: { name: 'Draught', type: 'star', hp: 72, moves: [{ name: 'Under the Door', k: 'atk', v: 21, hunt: 1 }, { name: 'Cold Shoulder', k: 'atk', v: 36 }, { name: 'Big Breath', k: 'atk', v: 22, hunt: 1, dim: 2 }], lore: 'It comes in under doors. Somebody once tried to stop it with a long knitted dog. It kept the dog.' },

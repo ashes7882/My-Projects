@@ -1,0 +1,46 @@
+# Chapter 4: The Watchtower
+
+Status: Vera's look is approved (The Night Falcon). Stages 1 to 3 are being built.
+
+## What it is about
+
+Somebody who has always done as she was told asks one question.
+
+The Watchtower stands in the middle of the Flats. At the top there is a light so bright that nobody in the Flats has slept properly for twenty years. Everybody is told that it keeps the dark away. It turns, all night, and it looks at people.
+
+It is a piece of the sun. The crown had one the whole time, and used it for looking.
+
+## The people
+
+- **Vera, 30, captain of the king's guard.** Fair, exact, and very tired. Her orders say: *Bring me the thief. Do not ask what she stole.* She has arrived two days late at every place they have been, and at every one of those places it was morning. Fights with a spear, and with a falcon made of light that has been with her since she was a girl. It likes nobody else. It likes Soot.
+- **Commander Rook,** who keeps the tower. He found Vera when she was seven, taught her everything, and has never told her a lie that she noticed.
+- **Constable Tibb,** who is in charge of Lower Tilling, a village of eleven houses, and of the posters. He draws them himself. They do not look like anybody.
+- **The people of the Flats.** They live behind shutters. They whisper. They do not remember what they are afraid the light will see.
+
+## The ten stages
+
+1. **The Long Grass.** Down out of the snow, into grass taller than Soot. The light comes over the hill, and stops on them. The rule: **the light** rests on one of you every turn, and then moves along. Every enemy goes for whoever it is on. Whoever it is on also hits a quarter harder, because there is nothing to hide any more. The Peepers: lamps with a lens in them, and wings so that they can be nosy in more places.
+2. **Wanted.** Lower Tilling. There is a poster of Nim on every wall, and she looks like a potato. Tess is furious that there is no poster of her. Everybody knows exactly who they are, and nobody says so, because an old woman has seen the morning come up in the north from her attic, and has been telling people. The rule: **the Whistlers** call for help, and help comes. Take the whistle first.
+3. **Two Days Behind.** The toll bridge. Boss: **Vera**, who has been sitting on the wall, waiting for them to finish their sandwiches. The rule: the falcon **marks** one of you, and that is where the spear goes, twice as hard. Any card played by whoever it is sitting on shakes it off. She loses, which has not happened before. She asks the question. Nim shows her. The falcon sits on Nim's wrist, on top of the light. "It has never done that." She goes home to ask the Commander, because he will know.
+4. **Shutters.** The town at the foot of the tower, where every window is painted shut. Behind them, people have small, forbidden, ordinary lives.
+5. **The Falcon Comes Alone.** It comes at night, without Vera, and it will not land.
+6. **Laundry Day.** The only things that go into the tower without being looked at are the sheets.
+7. **Cell Nine.** Boss: **Mr Latch**, who keeps the keys, and locks one of your cards every turn.
+8. **A Thousand Windows.** The stairs inside the wall, where the light is sent through mirrors to every corner of the Flats.
+9. **The Lamp Room.** What is in the lamp.
+10. **Commander Rook.** Boss: the man who taught her everything. He knows every move she has.
+
+## How it ends
+
+The light stops turning. People in the Flats stand in their doors with their hands over their eyes, and then take their hands away. It is only morning. Vera takes the king's badge off her cape, looks at it, and keeps the cape.
+
+She has one more question, and nobody at the tower can answer it: *if he had a piece all this time, what does he want the others for?*
+
+## What Vera can do (the hero)
+
+Sun. Spear and falcon.
+- *Spear Thrust*: hits one enemy hard.
+- *Falcon's Eye*: a small hit, and the falcon stays on that enemy for two turns. Every card that hits it brings the falcon down as well.
+- Ultimate, *First Light*: the falcon grows until it fills the sky. Hits every enemy, and marks every one of them.
+- Passive, *On Watch*: while she stands, everybody else takes less damage.
+- Bonds: Longer Reach, A Second Look, It Never Blinks, On to the Next, Stand Behind Me.

@@ -98,6 +98,9 @@ if 'watch' in sys.argv: # chapter 4: Vera (standing, from the hips up, and the f
     [sv(f('falcon'+z),'falcon'+z,86) for z in('','wa','wb')]; [Image.open(r+'rig/falcon%s.png'%z).save(d+'falcon'+z+'.webp',lossless=True) for z in('-map','-bone')]
     b_=Image.new('RGBA',(872,816)); [b_.alpha_composite(f('falcon'+z)) for z in('wb','','wa')]; b_.resize((654,612),Image.LANCZOS).save(m+'art3d/who/falcon.webp',quality=88,method=6)
     w_=f('vsv-hair'); w_.alpha_composite(f('vsv-arm'),(146,366)); [w_.alpha_composite(a,at) for a,at in((f('vsv-body'),(0,0)),(f('vsv-ham'),(772,70)),(b_.resize((436,408),Image.LANCZOS),(60,60)))]; w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/vera.webp',quality=88,method=6)
+    for n,wa,wb in(('peeper',(-15,60),(390,60)),('watch',(-58.5,337.5),(306,337.5)),('whistler',(-57,322.5),(244.5,322.5)),('tibb',(-58.5,337.5),(306,337.5))): # who lives there: a body, and two arms or two wings
+        a=f('fl-'+n); sv(a,n); [Image.open(r+'rig/fl-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; [sv(f('fl-'+n+'-'+z),n+z) for z in('wa','wb')]; w_=Image.new('RGBA',(a.width+130,a.height)); at=lambda q:(round(q[0])+65,round(q[1])); w_.alpha_composite(f('fl-'+n+'-wb'),at(wb)); n=='peeper' and w_.alpha_composite(f('fl-'+n+'-wa'),at(wa)); w_.alpha_composite(a,(65,0)); n!='peeper' and w_.alpha_composite(f('fl-'+n+'-wa'),at(wa)); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('grass','tilling','bridge')]
     done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
