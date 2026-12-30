@@ -103,6 +103,15 @@ if 'watch' in sys.argv: # chapter 4: Vera (standing, from the hips up, and the f
         a=f('fl-'+n); sv(a,n); [Image.open(r+'rig/fl-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; [sv(f('fl-'+n+'-'+z),n+z) for z in('wa','wb')]; w_=Image.new('RGBA',(a.width+130,a.height)); at=lambda q:(round(q[0])+65,round(q[1])); w_.alpha_composite(f('fl-'+n+'-wb'),at(wb)); n=='peeper' and w_.alpha_composite(f('fl-'+n+'-wa'),at(wa)); w_.alpha_composite(a,(65,0)); n!='peeper' and w_.alpha_composite(f('fl-'+n+'-wa'),at(wa)); w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('grass','tilling','bridge')]
     done(); book(); sys.exit()
+if 'underlamp' in sys.argv: # chapter 4: who lives at the foot of the tower. A body, and the parts that hang on it; over: which of them are in front of it
+    f=lambda n:Image.open(r+'rig/ul-%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6)
+    for n,L,R9,under,over in(('shutter',0,0,(),()),('rook',75,75,(('wa',-73.5,105),('wb',304.5,105)),()),('catcher',65,145,(('wa',-58.5,322.5),('wb',291,52.5)),()),('starch',105,105,(('wa',-102,312),('wb',349.5,312)),()),('mangle',0,4,(),(('wh',371.2,213.8),)),('dot',0,0,(),())):
+        a=f(n); sv(a,n); [Image.open(r+'rig/ul-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; [sv(f(n+'-'+z),n+z) for z in{'shutter':('wa','wb','gl')}.get(n,[q[0] for q in under+over])]
+        w_=Image.new('RGBA',(a.width+L+R9,a.height)); [w_.alpha_composite(f(n+'-'+z),(max(0,round(x+L)),round(y)),(max(0,-round(x+L)),0)) for z,x,y in under]; w_.alpha_composite(a,(L,0)); [w_.alpha_composite(f(n+'-'+z),(round(x+L),round(y))) for z,x,y in over]
+        if n=='shutter': k_=f('shutter-wa'); z9=k_.resize((round(k_.width*0.5),k_.height),Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT); w_.alpha_composite(z9,(203-z9.width+6,146)); k_=f('shutter-wb'); z9=k_.resize((round(k_.width*0.5),k_.height),Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT); w_.alpha_composite(z9,(412-6,146)) # wide open
+        w_.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
+    [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('under','roofs','laundry')]
+    done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it

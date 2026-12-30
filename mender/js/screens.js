@@ -140,7 +140,7 @@
     pg.append(h('div', 'hd', '<small>Stage ' + st.id + (isHard ? ', hard' : '') + '</small><h1>' + st.name + '</h1>'), h('p', '', st.blurb));
     pg.append(h('div', 'foesline', kinds.map((k) => { const e = D.ENEMIES[k]; return '<span>' + K.type(e.type) + (k === 'squire' && first ? 'The Squire' : e.name) + '</span>'; }).join('')));
     pg.append(h('ul', 'goals', [[1, 'Win the fight'], [2, 'Nobody falls'], [4, 'Win within ' + (st.turns + (isHard ? 2 : 0)) + ' turns']].map(([b, t]) => '<li class="' + (had & b ? 'on' : '') + '">' + A.icon('star') + t + '</li>').join('')));
-    pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? (S.SNAP ? S.SNAP.list : 'Spike traps. ') : '') + (st.beam && S.BEAM ? S.BEAM.list : '') + (st.dark ? (S.LAMP ? 'In the dark. ' : 'Dark. ') : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
+    pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? (S.SNAP ? S.SNAP.list : 'Spike traps. ') : '') + (st.beam && S.BEAM ? S.BEAM.list : '') + (st.bird ? 'The falcon fights with you. ' : '') + (st.dark ? (S.LAMP ? 'In the dark. ' : 'Dark. ') : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
     if (st.drops !== undefined && G.chance) pg.append(prize(st));
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {

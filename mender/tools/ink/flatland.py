@@ -1,10 +1,11 @@
-# The Flats by night. flatland.py pond out.png grass|tilling|bridge [seed]   (the first word only sets the size of the picture)
+# The Flats by night. flatland.py pond out.png grass|tilling|bridge|under|roofs|laundry [seed]   (the first word only sets the size of the picture)
 # grass: a path through grass taller than a fox. tilling: eleven houses, every shutter closed, a poster on every wall. bridge: where the toll is, and nobody to pay it to.
+# under: Underlamp, at the foot of the tower. Every window is painted shut, and a nicer window has been painted on top. roofs: the same, from above, where the washing is. laundry: nine hundred and twelve sheets a week, and the hoist that takes them up.
 # The light at the top of the tower is not painted: js/scene.js turns it (beam). lamp() says where it is.
 import os, sys
-PLACE=[a for a in sys.argv if a in('grass','tilling','bridge')][0]; sys.argv=[a for a in sys.argv if a!=PLACE]
+PLACE=[a for a in sys.argv if a in('grass','tilling','bridge','under','roofs','laundry')][0]; sys.argv=[a for a in sys.argv if a!=PLACE]
 here=os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(here,'wood.py')).read().split('FAR,MID,NEAR,CLOSE=')[0])
-Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; G0={'grass':0.440,'tilling':0.455,'bridge':0.430}[PLACE]; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t; q0=np.linspace(0,6.28,40)
+Yp,Xp=np.mgrid[0:H,0:W].astype(np.float32); u,v=Xp/W,Yp/H; G0={'grass':0.440,'tilling':0.455,'bridge':0.430,'under':0.475,'roofs':0.365,'laundry':0.475}[PLACE]; P_=lambda *q:np.array(q,float)*(W,H); up=lambda a,b,t:np.array(a,float)*(1-t)+np.array(b,float)*t; q0=np.linspace(0,6.28,40)
 def quad(P,c,w=3.0): P=np.array(P,float); C=P.mean(0); d=P-C; fp(C+d*(1+2.0*w*U/np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1)),INK); fp(P,c)
 def disc(c,r,col,ry=None): fp(c+np.c_[np.cos(q0)*r,np.sin(q0)*(ry or r)],col)
 im=np.ascontiguousarray(mix((14,18,56),(112,122,196),np.clip(sm(0,G0,v)**1.25*0.95+0.22*np.exp(-((u-0.5)/0.34)**2-((v-G0)/0.13)**2),0,1)).astype(np.float32))
@@ -13,7 +14,7 @@ def cloud(x,y,s,c,hi):
     for dx,dy,r in((-1.5,0.1,0.55),(-0.7,-0.15,0.8),(0.2,-0.28,1.0),(1.1,-0.05,0.75),(1.9,0.12,0.5)): disc(P_(x,y)+np.array((dx,dy))*s*U,r*s*U,c,r*s*U*0.55)
     for dx,dy,r in((-0.75,-0.28,0.62),(0.12,-0.46,0.78),(1.05,-0.18,0.55)): disc(P_(x,y)+np.array((dx,dy))*s*U,r*s*U,hi,r*s*U*0.42)
 cloud(0.14,0.13,64,(44,54,112),(64,78,146)); cloud(0.90,0.20,56,(46,56,116),(66,80,150)); cloud(0.55,0.065,42,(38,48,104),(56,70,138))
-TW={'grass':(0.715,0.225,1.0),'tilling':(0.505,0.175,1.05),'bridge':(0.235,0.150,1.45)}[PLACE]
+TW={'grass':(0.715,0.225,1.0),'tilling':(0.505,0.175,1.05),'bridge':(0.235,0.150,1.45),'under':(0.500,0.170,2.45),'roofs':(0.790,0.135,1.75),'laundry':(0.5,0.2,1)}[PLACE]
 def tower(x,y,s): # y: where the lamp is
     c=P_(x,y); s*=U; f=lambda a,b:c+np.array((a,b))*s; b_=(H*(G0+0.01)-c[1])/s
     quad([f(-46,b_),f(-26,44),f(26,44),f(46,b_)],(58,66,122),3); fp([f(6,b_),f(6,44),f(26,44),f(46,b_)],(40,46,96)); fp([f(-42,b_),f(-23,46),f(-15,46),f(-28,b_)],(98,110,178)); n=int(b_/34)
@@ -54,6 +55,10 @@ def fence(x0,y0,x1,y1,n,s0,s1,c=((132,102,110),(92,70,92),(176,146,146))):
     a,b=P_(x0,y0),P_(x1,y1); pts=[(a*(1-t)+b*t,s0*(1-t)+s1*t) for t in np.linspace(0,1,n)]
     for h_ in(0.42,0.78): fp([pts[0][0]-(0,pts[0][1]*U*(h_+0.05)),pts[-1][0]-(0,pts[-1][1]*U*(h_+0.05)),pts[-1][0]-(0,pts[-1][1]*U*(h_-0.09)),pts[0][0]-(0,pts[0][1]*U*(h_-0.09))],INK); fp([pts[0][0]-(0,pts[0][1]*U*(h_+0.025)),pts[-1][0]-(0,pts[-1][1]*U*(h_+0.025)),pts[-1][0]-(0,pts[-1][1]*U*(h_-0.06)),pts[0][0]-(0,pts[0][1]*U*(h_-0.06))],c[0])
     for p,s in pts: w=s*U*0.10; h_=s*U; l=rs.normal()*0.05*h_; quad([p+(-w,0),p+(-w+l,-h_*0.92),p+(l,-h_*1.04),p+(w+l,-h_*0.92),p+(w,0)],c[0],2.4); fp([p+(w*0.2,0),p+(w*0.2+l,-h_*0.96),p+(w+l,-h_*0.92),p+(w,0)],c[1])
+def cobbles():
+    for i in range(15): # cobbles
+        y0=G0+0.008+(1-G0)*(i/15)**1.55; y1=G0+0.008+(1-G0)*((i+1)/15)**1.55; n=int(34-20*(i/15)); z=(y0-G0)/(1-G0)
+        for j in range(-1,n+1): x=(j+(i%2)*0.5)/n; w_=0.46/n*W; h_=(y1-y0)*0.42*H; k=rs.uniform(0.95,1.05); c=P_(x+rs.normal()*0.002,(y0+y1)/2); a_=w_*rs.uniform(0.86,0.97); b_=h_*rs.uniform(0.84,0.96); rr=lambda a,b:np.c_[np.sign(np.cos(q0))*np.abs(np.cos(q0))**0.55*a,np.sign(np.sin(q0))*np.abs(np.sin(q0))**0.55*b]; fp(c+rr(a_*1.03,b_*1.05)+(0,b_*0.10),(96,92,134)); fp(c+rr(a_,b_),tuple(np.clip(np.array((132,127,166))*k*(0.94+0.08*z),0,255))); fp(c+rr(a_*0.80,b_*0.34)-(0,b_*0.44),tuple(np.clip(np.array((144,139,178))*k*(0.94+0.08*z),0,255)))
 if PLACE=='grass':
     ground((74,104,140),(62,92,130)); on=path(lambda k:0.60-0.10*k+0.055*math.sin(k*5.2+0.4),0.012,0.330,(150,140,170),(78,82,122)); t9=np.clip((v-G0)/(1-G0),0,1); pebbles(on,150,(186,176,200),(112,104,144))
     turf(G0+0.012,G0+0.21,9,0.040,GRASS,on,150)
@@ -65,9 +70,7 @@ if PLACE=='grass':
         if not on(x,y): z=(y-G0)/(1-G0); r=(2.4+5.4*z)*U; c=P_(x,y-0.05*z); [disc(c+np.array((math.cos(a),math.sin(a)))*r*0.9,r*0.62,(238,228,255)) for a in np.arange(5)*1.2566]; disc(c,r*0.5,(255,214,120))
 if PLACE=='tilling':
     ground((132,128,166),(116,112,152)); 
-    for i in range(15): # cobbles
-        y0=G0+0.008+(1-G0)*(i/15)**1.55; y1=G0+0.008+(1-G0)*((i+1)/15)**1.55; n=int(34-20*(i/15)); z=(y0-G0)/(1-G0)
-        for j in range(-1,n+1): x=(j+(i%2)*0.5)/n; w_=0.46/n*W; h_=(y1-y0)*0.42*H; k=rs.uniform(0.95,1.05); c=P_(x+rs.normal()*0.002,(y0+y1)/2); a_=w_*rs.uniform(0.86,0.97); b_=h_*rs.uniform(0.84,0.96); rr=lambda a,b:np.c_[np.sign(np.cos(q0))*np.abs(np.cos(q0))**0.55*a,np.sign(np.sin(q0))*np.abs(np.sin(q0))**0.55*b]; fp(c+rr(a_*1.03,b_*1.05)+(0,b_*0.10),(96,92,134)); fp(c+rr(a_,b_),tuple(np.clip(np.array((132,127,166))*k*(0.94+0.08*z),0,255))); fp(c+rr(a_*0.80,b_*0.34)-(0,b_*0.44),tuple(np.clip(np.array((144,139,178))*k*(0.94+0.08*z),0,255)))
+    cobbles()
     WALL=(((206,190,204),(158,142,176),(232,222,232)),((178,168,206),(132,122,170),(212,204,234)),((214,184,176),(164,134,150),(238,216,208)))
     def house(x,y,w,h,k,i,roof=(92,66,108)): # x: the middle of its front. k: which way it leans
         c=P_(x,y); w*=U; h*=U; f=lambda a,b:c+np.array((a*w+k*b*w*0.05,-b*h)); W1,W2,W3=WALL[i%3]
@@ -104,5 +107,95 @@ if PLACE=='bridge':
     a,b=f(-76,-60),f(-76,-60)+np.array((-300,-206))*U; 
     for i in range(9): p,q=up(a,b,i/9),up(a,b,(i+1)/9); d=np.array((0.56,-0.82))*7*U; quad([p-d,p+d,q+d,q-d],(236,228,236) if i%2 else (206,70,78),2.4) # the pole is up
     disc(a,14*U,INK); disc(a,10*U,(240,196,96))
+def sheet(a,b,h,c=(236,238,250),d=(176,186,222),wind=0.0): # hung up by two corners
+    a=np.array(a,float); b=np.array(b,float); n=7; t=np.linspace(0,1,n); T_=a+(b-a)*t[:,None]+np.c_[0*t,np.sin(t*3.14)*h*0.05]; B=T_+np.c_[wind*h*(0.5+0.5*np.sin(t*5)),h*(1+0.05*np.sin(t*9+a[0]))]; quad(np.r_[T_,B[::-1]],c,2.6)
+    for q in(0.22,0.5,0.76): m=a+(b-a)*q; fp([m+(-0.012*h,h*0.10),m+(0.035*h+wind*h*0.5,h*0.97),m+(0.085*h+wind*h*0.5,h*0.96),m+(0.02*h,h*0.10)],d)
+    [quad([p+(-3*U,-7*U),p+(3*U,-7*U),p+(3*U,8*U),p+(-3*U,8*U)],(196,150,104),1.6) for p in(a,b)]
+def basket(x,y,s,full=True):
+    c=P_(x,y); s*=U; f=lambda a,b:c+np.array((a,b))*s
+    if full: [disc(f(a,b),r*s*1.06,INK,r*s*0.72) or disc(f(a,b),r*s,col,r*s*0.66) for a,b,r,col in((-22,-58,24,(214,220,244)),(20,-60,26,(236,238,250)),(-2,-72,25,(246,247,253)))]
+    quad([f(-52,-54),f(52,-54),f(42,0),f(-42,0)],(190,136,92),3); fp([f(16,-54),f(52,-54),f(42,0),f(12,0)],(146,98,76)); [stroke([f(-50+i*2,-42+i*14),f(50-i*2,-42+i*14)],2.6*s,(112,72,64)) for i in(0,1,2)]; [stroke([f(a,-54),f(a*0.82,0)],2.2*s,(112,72,64)) for a in(-34,-17,0,17,34)]; quad([f(-57,-62),f(57,-62),f(57,-50),f(-57,-50)],(214,160,110),2.6)
+def tall(x,y,w,h,i,k=0,roof=(92,66,108),door=1): # x: the middle of its front. Every storey sticks out a little further than the one below, to get a better look
+    WL=(((198,184,208),(152,138,178)),((160,170,208),(116,126,172)),((214,186,184),(164,136,158)),((186,176,214),(140,130,180)))[i%4]; SH=((78,132,164),(196,104,112),(104,150,120),(210,152,86),(128,104,168))
+    c=P_(x,y); w*=U; h*=U; f=lambda a,b:c+np.array((a*w*(1+0.10*math.floor(min(b,0.99)*3))+k*b*w*0.06,-b*h))
+    for n in(0,1,2):
+        z=1+0.10*n; g_=lambda a,b,n=n,z=z:c+np.array((a*w*z+k*(n+b)/3*w*0.06,-(n+b)/3*h)); quad([g_(-0.5,0),g_(-0.5,1),g_(0.5,1),g_(0.5,0)],WL[0],3); fp([g_(0.24,0),g_(0.24,1),g_(0.5,1),g_(0.5,0)],WL[1]); quad([g_(-0.53,-0.05),g_(-0.53,0.06),g_(0.53,0.06),g_(0.53,-0.05)],(98,70,98),2)
+        for a in((-0.25,0.25) if n or not door else (-0.25,)):
+            col=SH[(i*2+n+int(a>0))%5]; dk=tuple(np.array(col)*0.66); b0,b1=0.24,0.84; quad([g_(a-0.17,b0),g_(a-0.17,b1),g_(a+0.17,b1),g_(a+0.17,b0)],col,2.6); fp([g_(a-0.006,b0),g_(a-0.006,b1),g_(a+0.006,b1),g_(a+0.006,b0)],INK); m=g_(a,0.55); r=0.085*w
+            j_=(i+n*2+int(a>0))%4 # what has been painted on them, to be cheerful
+            if j_==0: [disc(m+np.array((q*0.085*w,(-0.05+0.07*(q>0))*h/3))+np.array((math.cos(t),math.sin(t)))*r*0.52,r*0.36,((250,222,236),(255,224,140))[q>0]) for q in(-1,1) for t in np.arange(5)*1.2566]; [disc(m+np.array((q*0.085*w,(-0.05+0.07*(q>0))*h/3)),r*0.30,(255,176,84)) for q in(-1,1)]
+            elif j_==1: disc(m,r*0.95,(255,216,110)); [disc(m+np.array((q*r*0.34,-r*0.14)),r*0.10,INK) for q in(-1,1)]; stroke([m+np.array((-r*0.42,r*0.22)),m+np.array((0,r*0.48)),m+np.array((r*0.42,r*0.22))],r*0.14,INK)
+            elif j_==2: quad([m+np.array(q)*r for q in((-1.15,-1.2),(1.15,-1.2),(1.15,1.2),(-1.15,1.2))],(170,220,246),1.6); fp([m+np.array(q)*r for q in((-1.15,0.35),(1.15,0.1),(1.15,1.2),(-1.15,1.2))],(140,196,130)); stroke([m+(0,-1.2*r),m+(0,1.2*r)],r*0.16,(246,240,226)); stroke([m+(-1.15*r,0),m+(1.15*r,0)],r*0.16,(246,240,226))
+            else: [stroke([g_(a-0.13,b0+0.09+0.10*q),g_(a+0.13,b0+0.09+0.10*q)],2.2*U,dk) for q in range(6)]
+            quad([g_(a-0.19,b0-0.07),g_(a-0.19,b0),g_(a+0.19,b0),g_(a+0.19,b0-0.07)],(98,70,98),1.8)
+            if j_==3: fp([g_(a-0.012,b0+0.02),g_(a-0.012,b0+0.30),g_(a+0.012,b0+0.30),g_(a+0.012,b0+0.02)],(255,222,140)) # somebody is up
+        if n==0 and door: quad([g_(0.10,0),g_(0.10,0.72),g_(0.24,0.82),g_(0.38,0.72),g_(0.38,0)],(106,70,86),2.6); fp([g_(0.24,0.02),g_(0.24,0.80),g_(0.37,0.70),g_(0.37,0.02)],(80,52,76)); disc(g_(0.145,0.36),0.018*w,(240,200,110)); fp([g_(0.11,0.0),g_(0.11,0.03),g_(0.37,0.03),g_(0.37,0.0)],(255,214,130))
+    z=1.2; t=c+np.array((k*w*0.06,-h)); quad([t+np.array(q)*w for q in((-0.70,0.02),(-0.34,-0.62),(0.12,-0.70),(0.70,0.02))],roof,3.2); fp([t+np.array(q)*w for q in((0.12,0.0),(0.12,-0.69),(0.68,0.0))],tuple(np.array(roof)*0.72)); [stroke([t+np.array(q)*w for q in((-0.62+0.10*j,-0.06-0.17*j),(-0.1,-0.03-0.18*j),(0.60-0.15*j,-0.06-0.17*j))],2.4*U,tuple(np.array(roof)*0.62)) for j in(0,1,2)]; quad([t+np.array(q)*w for q in((0.24,-0.36),(0.24,-0.86),(0.40,-0.86),(0.40,-0.22))],(120,92,122),2.8)
+if PLACE=='under':
+    ground((132,128,166),(116,112,152)); cobbles()
+    for a in((0.408,G0+0.014,74,196,1),(0.592,G0+0.014,74,204,2)): tall(*a)
+    for a in((0.300,G0+0.036,116,286,3,1,(74,74,128)),(0.705,G0+0.036,116,276,0,-1,(74,74,128))): tall(*a)
+    lamp_post(0.425,G0+0.060,0.66); lamp_post(0.590,G0+0.060,0.66)
+    tall(0.105,G0+0.100,196,452,1,1); tall(0.905,G0+0.105,200,470,2,-1)
+    c=P_(0.262,G0-0.115); quad([c+np.array(q)*U for q in((-52,-40),(-52,-34),(6,-34),(6,-40))],(74,62,92),2); [stroke([c+np.array((a,-34))*U,c+np.array((a,-18))*U],3*U,INK) for a in(-38,-6)]; e=c+np.array((-22,2))*U; disc(e,34*U,INK,23*U); disc(e,30*U,(246,238,214),19*U); disc(e,14*U,INK); disc(e,11*U,(96,150,206)); disc(e,5.4*U,INK); disc(e+np.array((-4,-4))*U,3*U,(255,255,255)) # HE IS ONLY LOOKING
+    hz=(0.40*(1-sm(G0+0.02,G0+0.13,v))*sm(0.02,0.30,v))[...,None]; im=np.ascontiguousarray((im*(1-hz)+np.array((66,72,146),np.float32)*hz).astype(np.float32)) # a bit of night in front of the houses, so that whoever stands there can be seen
+    basket(0.235,G0+0.128,0.62); basket(0.785,G0+0.155,0.80); basket(0.865,G0+0.170,0.66)
+if PLACE=='roofs':
+    ground((70,72,128),(58,60,114)); RF=((78,62,112),(66,66,122),(94,68,106),(60,72,124),(84,74,130))
+    for r in range(6): # everybody's roof but theirs
+        y=G0+0.006+0.125*(r/5.0)**1.15; w=(44+20*r)*U; n=int(W/(w*1.7))+2
+        for i in range(n):
+            x=((i+0.5*(r%2)+rs.uniform(-0.12,0.12))*w*1.72)/W; c=P_(x,y+rs.uniform(-0.004,0.006)); hh=w*rs.uniform(0.74,1.02); q=RF[rs.integers(5)]; q=np.array(q)*(0.80+0.05*r); f=lambda a,b:c+np.array((a*w,-b*hh))
+            if rs.random()<0.75: quad([f(0.30,0.5),f(0.30,1.32),f(0.52,1.32),f(0.52,0.3)],tuple(q*1.12),2.4); quad([f(0.26,1.30),f(0.26,1.40),f(0.56,1.40),f(0.56,1.30)],tuple(q*1.3),2)
+            quad([f(-0.95,-0.7),f(-0.95,0.0),f(-0.42,0.96),f(0.34,1.0),f(0.95,0.0),f(0.95,-0.7)],tuple(q),2.8); fp([f(0.34,0.98),f(0.93,0.0),f(0.93,-0.7),f(0.34,-0.7)],tuple(q*0.76)); [stroke([f(-0.86+0.17*j,0.12+0.27*j),f(0.30,0.12+0.27*j)],2*U,tuple(q*0.68)) for j in(0,1,2)]
+            if rs.random()<0.45: quad([f(-0.38,0.18),f(-0.38,0.56),f(-0.20,0.70),f(-0.02,0.56),f(-0.02,0.18)],tuple(q*1.25),2); fp([f(-0.215,0.22),f(-0.215,0.60),f(-0.185,0.60),f(-0.185,0.22)],(255,218,130))
+    y0=0.505; fp([P_(-0.02,y0-0.022),P_(1.02,y0-0.022),P_(1.02,1.02),P_(-0.02,1.02)],(112,108,156)) # a flat roof, for the washing
+    for i in range(13):
+        a=y0+(1-y0)*(i/13)**1.55; b=y0+(1-y0)*((i+1)/13)**1.55; 
+        for j in range(-6,12):
+            X=lambda k,yy:0.5+(k-3+0.5*(i%2)-0.5)*(0.085+0.235*(yy-y0)/(1-y0)); k_=rs.uniform(0.93,1.07); g_=0.018; P=[P_(X(j+g_,a),a+(b-a)*0.04),P_(X(j+1-g_,a),a+(b-a)*0.04),P_(X(j+1-g_,b),b-(b-a)*0.05),P_(X(j+g_,b),b-(b-a)*0.05)]; fp(P,(76,74,122)); fp([P[0]-(0,1.4*U),P[1]-(0,1.4*U),P[2]-(0,(2+4*i/13)*U),P[3]-(0,(2+4*i/13)*U)],tuple(np.clip(np.array((132,128,178))*k_,0,255)))
+    quad([P_(-0.02,y0-0.052),P_(1.02,y0-0.052),P_(1.02,y0+0.004),P_(-0.02,y0+0.004)],(104,98,148),3); quad([P_(-0.02,y0-0.064),P_(1.02,y0-0.064),P_(1.02,y0-0.044),P_(-0.02,y0-0.044)],(164,156,196),3); [stroke([P_(x,y0-0.043),P_(x,y0+0.002)],2.4*U,(74,70,116)) for x in np.linspace(0.03,0.97,15)] # low enough to look over
+    def stack(x,y,w,h):
+        c=P_(x,y); f=lambda a,b:c+np.array((a*w,-b*h))*U; quad([f(-0.5,0),f(-0.5,1),f(0.5,1),f(0.5,0)],(134,98,130),3.2); fp([f(0.16,0.0),f(0.16,1),f(0.5,1),f(0.5,0)],(98,70,112)); [stroke([f(-0.48,b),f(0.48,b)],2.2*U,(94,68,106)) for b in np.arange(0.08,1,0.09)]; [stroke([f(a+0.12*(i%2),0.08+0.09*i),f(a+0.12*(i%2),0.17+0.09*i)],2.2*U,(94,68,106)) for i in range(10) for a in(-0.3,-0.02,0.26)]; quad([f(-0.6,0.97),f(-0.6,1.06),f(0.6,1.06),f(0.6,0.97)],(168,128,150),3); [quad([f(a-0.12,1.05),f(a-0.09,1.26),f(a+0.09,1.26),f(a+0.12,1.05)],(198,120,98),2.6) for a in(-0.3,0.02,0.33)]
+    stack(0.085,0.610,150,330); stack(0.935,0.600,140,280)
+    L=bez(P_(0.150,0.372),P_(0.36,0.430),P_(0.560,0.366),n=30); stroke(L,3*U,INK); M=P_(0.565,0.520); quad([M+np.array(q)*U for q in((-6,0),(-5,-236),(5,-236),(6,0))],(150,112,110),2.6)
+    for k,w_,h9,col,d9 in((3,26,74,(236,238,250),(176,186,222)),(9,34,88,(244,246,254),(184,192,226)),(16,20,60,(214,132,142),(168,92,116)),(21,28,80,(236,238,250),(176,186,222))): p=L[k]; q=L[min(29,k+max(2,int(w_/7)))]; sheet(p+(0,2*U),q+(0,2*U),h9*U,col,d9,0.10)
+    basket(0.225,0.640,0.92); basket(0.815,0.655,0.72,False)
+if PLACE=='laundry':
+    F0=G0; im[:]=np.array((92,86,128),np.float32); t9=np.clip(v/F0,0,1)[...,None]; im=np.ascontiguousarray((np.array((70,60,104),np.float32)*(1-t9)+np.array((132,116,150),np.float32)*t9).astype(np.float32)); XL,XR,YT=0.13,0.87,0.075
+    VP=0.335; side=lambda s_,a,b:P_(0.5+s_*0.37*(1+a*1.24),VP+(b-VP)*(1+a*1.24)) # a: how far along the wall towards you. b: how high up, at the back
+    for s_ in(-1,1): fp([side(s_,0,YT-0.2),side(s_,1.2,YT-0.2),side(s_,1.2,F0),side(s_,0,F0)],(104,92,132) if s_<0 else (92,80,124))
+    for r in range(17): # bricks on the wall, and tiles where it gets wet
+        y=YT-0.08+r*0.0335
+        if y<F0-0.17: [stroke([P_(XL,y),P_(XR,y)],1.8*U,(98,84,122))]+[stroke([P_(x+(r%2)*0.022,y),P_(x+(r%2)*0.022,y+0.0335)],1.8*U,(98,84,122)) for x in np.arange(XL,XR-0.02,0.044)]
+    wt=F0-0.165; fp([P_(XL,wt),P_(XR,wt),P_(XR,F0),P_(XL,F0)],(120,170,184)); [stroke([P_(XL,y),P_(XR,y)],1.8*U,(88,136,158)) for y in np.arange(wt,F0,0.0275)]; [stroke([P_(x,wt),P_(x,F0)],1.8*U,(88,136,158)) for x in np.arange(XL,XR,0.033)]; quad([P_(XL,wt-0.012),P_(XR,wt-0.012),P_(XR,wt),P_(XL,wt)],(238,226,206),2.4)
+    for s_ in(-1,1): fp([side(s_,0,wt),side(s_,1.2,wt),side(s_,1.2,F0),side(s_,0,F0)],(98,146,166) if s_<0 else (84,128,152)); [stroke([side(s_,0,y),side(s_,1.2,y)],2*U,(70,112,138)) for y in np.arange(wt,F0,0.0275)]; [stroke([side(s_,a,wt),side(s_,a,F0)],2*U,(70,112,138)) for a in np.linspace(0,1.1,15)**1.3]; quad([side(s_,0,wt-0.012),side(s_,1.2,wt-0.012),side(s_,1.2,wt),side(s_,0,wt)],(214,200,190),2.4); stroke([side(s_,0,YT-0.3),side(s_,0,F0)],3*U,INK); stroke([side(s_,0,F0),side(s_,1.2,F0)],3.4*U,INK)
+    fp([P_(XL,F0),P_(XR,F0),side(1,4,F0),side(-1,4,F0)],(206,200,220)); stroke([P_(XL,F0),P_(XR,F0)],3.4*U,INK) # the floor
+    im=np.ascontiguousarray(im.astype(np.float32)); n=9; fx=lambda k,r_:P_(0.5+(k/n-0.5)*0.74*r_,VP+(F0-VP)*r_); AT=[1/(1-i*0.0665) for i in range(13)]
+    for i in range(12):
+        for k in range(n):
+            if (i+k)%2: fp([fx(k,AT[i]),fx(k+1,AT[i]),fx(k+1,AT[i+1]),fx(k,AT[i+1])],tuple(np.array((112,120,166))*(1.02-0.12*i/12)))
+        stroke([fx(0,AT[i]),fx(n,AT[i])],(1.4+2*i/12)*U,(150,146,184))
+    c=P_(0.5,F0); f=lambda a,b:c+np.array((a,-b))*U; ar=np.array([f(-84,0),f(-84,178)]+[f(84*math.cos(t),178+84*math.sin(t)) for t in np.linspace(3.14,0,16)]+[f(84,178),f(84,0)]); C=ar.mean(0); fp(C+(ar-C)*1.24+(0,10*U),INK); fp(C+(ar-C)*1.21+(0,10*U),(176,160,190)); fp(C+(ar-C)*1.03,INK); fp(ar,(42,34,74)) # the hoist. It goes up to the top of the tower, and nobody looks in it
+    [stroke([f(a,0),f(a*0.82,250)],4*U,(74,60,104)) for a in(-50,-16,18,52)]; fp([f(-40,262),f(40,262),f(22,214),f(-22,214)],(255,226,150)); fp([f(-24,214),f(24,214),f(58,8),f(-58,8)],(92,78,110)); stroke([f(-2,262),f(-2,92)],5*U,INK); stroke([f(-2,262),f(-2,92)],2.6*U,(226,190,130)); stroke([f(-46,58),f(-2,96),f(46,58)],4*U,INK); basket(0.5,F0-0.004,1.02); quad([f(-104,4),f(104,4),f(108,-10),f(-108,-10)],(150,134,168),2.6)
+    for x,s_,k in((0.245,1.0,0),(0.755,1.0,1)): # the coppers
+        c=P_(x,F0+0.030); f=lambda a,b:c+np.array((a,-b))*U*s_; quad([f(-92,0),f(-86,52),f(86,52),f(92,0)],(116,84,110),3.2); fp([f(20,2),f(20,50),f(84,50),f(90,2)],(88,62,96)); quad([f(-34,2),f(-30,34),f(30,34),f(34,2)],INK,1); fp([f(-26,3),f(-23,26),f(23,26),f(26,3)],(255,150,60)); fp([f(-15,3),f(-6,22),f(2,12),f(10,20),f(16,3)],(255,226,130)); quad([f(-98,52),f(-104,150),f(-84,172),f(84,172),f(104,150),f(98,52)],(214,126,82),3.4); fp([f(34,54),f(40,170),f(84,170),f(103,150),f(97,54)],(160,84,70)); fp([f(-88,60),f(-94,150),f(-74,162),f(-68,60)],(248,186,130)); disc(f(0,172),92*U*s_,INK,21*U*s_); disc(f(0,173),86*U*s_,(236,240,252),17*U*s_); [disc(f(a,b),r*U,(252,253,255),r*0.7*U) for a,b,r in((-50,180,26),(-10,188,30),(34,182,27),(62,177,18),(-72,176,15))]; [disc(f(a,110),4.6*U,(120,62,60)) for a in(-80,-40,0,40,80)]
+        stroke([f(26 if k else -26,176),f(64 if k else -64,262)],13*U,INK); stroke([f(26 if k else -26,176),f(64 if k else -64,262)],8*U,(190,140,96))
+    for x in(0.305,0.695): # round windows, for the light to look in at
+        c=P_(x,0.200); disc(c,54*U,INK); disc(c,49*U,(176,160,190)); disc(c,41*U,INK); disc(c,38*U,(62,76,150)); disc(c+(9*U,11*U),26*U,(82,98,178)); stroke([c-(38*U,0),c+(38*U,0)],5*U,(176,160,190)); stroke([c-(0,38*U),c+(0,38*U)],5*U,(176,160,190))
+    for s_ in(-1,1): # shelves, and a great many sheets
+        for y in(0.215,0.290): 
+            a,b=side(s_,0.12,y),side(s_,0.92,y); quad([a,b,b+(0,16*U),a+(0,9*U)],(150,104,100),2.6)
+            for j in range(6):
+                t0,t1=0.15+j*0.125,0.15+(j+0.84)*0.125; k_=1+t0*1.55
+                for q in range(3): e0,e1=side(s_,t0,y),side(s_,t1,y); hh=11*U*k_; col=((240,242,252),(214,222,246),(236,206,214),(208,226,232))[(j*3+q)%4]; quad([e0-(0,hh*q),e1-(0,hh*1.12*q),e1-(0,hh*1.12*(q+0.94)),e0-(0,hh*(q+0.94))],col,1.8)
+    for y,x0,x1,z in((0.055,-0.02,1.02,1.0),(0.012,-0.02,1.02,1.45)): # the lines
+        L=bez(P_(x0,y),P_(0.5,y+0.030),P_(x1,y),n=60); stroke(L,3*U,INK); k=1 if z<1.2 else 4
+        while k<56:
+            m=int(rs.choice((5,6,7)) if z<1.2 else rs.choice((7,8))); cen=abs((L[k][0]+L[min(59,k+m)][0])/2/W-0.5)
+            if k+m<59 and (cen>0.20 if z>1.2 else cen>0.055): col,d9=(((238,240,251),(180,190,226)),((226,190,202),(182,142,170)),((238,240,251),(180,190,226)),((196,214,236),(146,166,206)))[rs.integers(4)]; sheet(L[k]+(0,2*U),L[k+m]+(0,2*U),(62 if z<1.2 else 96)*U*rs.uniform(0.85,1.15)*(1.0 if cen>0.3 else 0.72),col,d9)
+            k+=m+1
+    basket(0.075,0.700,1.35); basket(0.945,0.745,1.45); basket(0.905,0.640,1.0,False)
+    warm=np.exp(-((u-0.245)/0.22)**2-((v-0.47)/0.16)**2)+np.exp(-((u-0.755)/0.22)**2-((v-0.47)/0.16)**2); im=im*(0.86+0.26*np.clip(warm,0,1))[...,None]+np.array((26,12,-6),np.float32)*np.clip(warm,0,1)[...,None]
 if PLACE!='bridge': im=np.ascontiguousarray(im)
 vg=1-0.34*np.clip(np.hypot((u-0.5)/0.74,(v-0.54)/0.72)-0.46,0,1); im=im*vg[...,None]*np.array((0.92,0.93,1.0),np.float32); a=cv2.resize(im.clip(0,255).astype(np.uint8),(W0,H0),interpolation=cv2.INTER_AREA); from PIL import Image; Image.fromarray(a).save(out); print(PLACE,'lamp',TW[:2])

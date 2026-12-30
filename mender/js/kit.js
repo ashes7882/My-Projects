@@ -18,7 +18,7 @@
     const d = h('div'); d.append(h('h2', '', title), node, btn('btn', label || 'Close', close));
     sheet.replaceChildren(d); sheet.hidden = false; sheet.onclick = (e) => { if (e.target === sheet) close(); };
   }
-  function bar(title, ...extra) { const b = h('div', 'bar'); b.append(h('h2', '', title), ...extra); return b; }
+  function bar(title, ...extra) { const b = h('div', 'bar'); b.append(h('h2', title.length > 16 && extra.length > 2 ? 'long' : '', title), ...extra); return b; }
   const type = (t) => { const d = D.TYPES[t]; return '<span class="ty" style="background:' + d.color + '" title="' + d.name + '">' + A.icon(d.icon) + '</span>'; };
   const artOf = (kind) => D.ENEMIES[kind].art || kind;
 
@@ -53,6 +53,7 @@
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
       ['Shield', 'Blocks damage until your next turn.' + (traps ? (S.SNAP ? ' It also keeps a cold snap out.' : ' A shielded hero is safe from spikes. Enemies are not.') : '')],
       S.CHAPTERS.some((c) => c.stages.some((s) => s.beam)) && ['The light', 'The light from the tower rests on one hero, and moves along every turn. Every enemy goes for whoever it is on, and that hero hits 25% harder.'],
+      S.CHAPTERS.some((c) => c.stages.some((s) => s.bird)) && ['The falcon', 'In some fights a wild falcon is on your side. At the end of every turn it comes down on whoever you hit last. If somebody catches it in a net, beat them, and it is free.'],
       dark && ['The dark', S.LAMP ? 'In the dark, enemies hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. ' + S.LAMP : 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Wear three pieces of one gear set for its bonus. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
