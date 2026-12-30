@@ -206,19 +206,27 @@
       b.insertAdjacentHTML('beforeend', own ? '<b>' + K.type(d.type) + d.name + '</b><small>Level ' + own.lv + '</small><strong>' + G.stats(sv, i).power + '</strong>' + (G.canImprove(sv, i) ? '<u></u>' : '') : '<b>' + (G.from(i) && G.cleared(sv, G.from(i).id) ? d.name + '</b><small>Not won over yet</small>' : 'Not met yet</b>')); grid.append(b);
     });
     pg.append(h('h1', '', 'Heroes'), grid); hub('heroes', pg);
+    const turn9 = () => { if (!grid.isConnected) return; const seen9 = [...grid.querySelectorAll('.hc:not(.off)')].filter((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }).map((e) => e.querySelector('.living')).filter((f) => f && f.show); if (seen9.length) seen9[Math.floor(Math.random() * seen9.length)].show(Math.floor(Math.random() * 3)); setTimeout(turn9, 2600 + Math.random() * 1800); }; setTimeout(turn9, 1200); // one at a time, somebody shows off
   }
   const probe = (i) => G.battle(sv, '1-1', false, [i]); // a stand-in fight, to read a hero's real card numbers
+  // Somebody at home: every few seconds they do something of their own, and straight away if you tap them. say: where their words go
+  const roomy = (f) => (window.Living && window.Living.roomy ? window.Living.roomy(f) : f());
+  function atHome(pic, id, say) {
+    let n = Math.floor(Math.random() * 3), tm = 0, m = Math.floor(Math.random() * 9), hush = 0; const L = (S.CHAT || {})[id] || [];
+    const go = (tapped) => { clearTimeout(tm); const f = pic.firstChild; if (!pic.isConnected && tapped !== 0) return; let ms = 0; if (f && f.show && !document.querySelector('.modal:not([hidden]), #sheet:not([hidden])')) ms = f.show(n++); if (tapped && say && L.length) { say.textContent = '\u201c' + L[m++ % L.length] + '\u201d'; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => say.classList.remove('on'), 3600); if (f && f.say) f.say(say.textContent); } tm = setTimeout(go, (ms || 1200) + 2600 + Math.random() * 3200); };
+    tm = setTimeout(() => go(0), 1500); pic.tabIndex = 0; pic.setAttribute('role', 'button'); pic.setAttribute('aria-label', 'Say hello to ' + D.HEROES.find((x) => x.id === id).name); pic.onclick = () => { snd('tap'); go(true); }; pic.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } };
+  }
   function hero(i, flash) {
     const d = D.HEROES[i], he = sv.heroes[i], s = G.stats(sv, i), cap = G.cap(he), full = he.lv >= cap, b = probe(i), pg = h('div', 'page');
     const again = (what, tune) => { save(); snd(tune || 'merge'); hero(i, what); };
-    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')); pic.append(A.sprite(d.id, 8.4)); if (flash) pic.firstChild.act('happy', 900);
-    top.append(K.room(5, (S.HOME || { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' })[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'));
+    const top = h('div', 'htop'); top.style.setProperty('--c2', 'var(--' + d.id + ')'); const pic = h('div', 'pic' + (flash ? ' glow' : '')), said = h('div', 'chat'); pic.append(roomy(() => A.sprite(d.id, 8.4))); if (flash) pic.firstChild.act('happy', 900); atHome(pic, d.id, said);
+    top.append(K.room(5, (S.HOME || { odo: 'hall', wren: 'road', moth: 'library', pell: 'yard', quill: 'page' })[d.id]), pic, h('div', 'plate', '<h1>' + d.name + '</h1><p class="ln">' + K.type(d.type) + D.TYPES[d.type].name + ' ' + d.role + '</p><p class="pw2">Power <b class="' + (flash ? 'fl' : '') + '">' + s.power + '</b></p>'), said);
     pg.append(top, h('p', '', d.bio), h('div', 'stats', [['heart', 'Health', s.max], ['sword', 'Attack', s.atk], ['wall', 'Defence', s.def]].map(([ic, n, v]) => '<div>' + A.icon(ic) + '<b>' + v + '</b><small>' + n + '</small></div>').join('')));
     // the outfit: anybody may try it on, and it can be kept on once it is won
     if (outfit(i) && !(window.Dye && window.Dye.dead)) {
       const o = outfit(i), mine = hasLook(i), left = G.BOND.look - (he.bond || 0), bx = h('section', 'blk', '<h2>Outfits</h2>'), row9 = h('div', 'looks'), tiles = [];
       const mark = (k) => tiles.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', j === k); });
-      [[0, 'Everyday'], [1, o.name]].forEach(([k, name]) => { const t = btn('look' + (k && !mine ? ' shut' : ''), '', () => { if (mine) wear(i, k); snd('pick'); mark(k); const f = seen(i, k, () => A.sprite(d.id, 8.4)); pic.replaceChildren(f); f.act('happy', 900); pic.scrollIntoView({ block: 'center', behavior: 'smooth' }); note.textContent = say(k); }); t.style.setProperty('--c2', 'var(--' + d.id + ')'); t.append(seen(i, k, () => A.face(d.id, 74)), h('b', '', name)); tiles.push(t); row9.append(t); });
+      [[0, 'Everyday'], [1, o.name]].forEach(([k, name]) => { const t = btn('look' + (k && !mine ? ' shut' : ''), '', () => { if (mine) wear(i, k); snd('pick'); mark(k); const f = seen(i, k, () => roomy(() => A.sprite(d.id, 8.4))); pic.replaceChildren(f); f.act('happy', 900); pic.scrollIntoView({ block: 'center', behavior: 'smooth' }); note.textContent = say(k); }); t.style.setProperty('--c2', 'var(--' + d.id + ')'); t.append(seen(i, k, () => A.face(d.id, 74)), h('b', '', name)); tiles.push(t); row9.append(t); });
       const more = left > 1 ? left + ' more copies of ' + d.name + '.' : 'one more copy of ' + d.name + '.', say = (k) => (mine ? (k ? d.name + ' wears it everywhere, on the cards too.' : 'Tap an outfit to change.') : k ? 'Only trying it on. It opens with ' + more : 'Opens with ' + more + ' Tap it to try it on.'), note = h('p', 'small', say(inLook(i) ? 1 : 0)); mark(inLook(i) ? 1 : 0); bx.append(row9, note); pg.append(bx);
     }
     // level

@@ -95,6 +95,7 @@ if 'watch' in sys.argv: # chapter 4: Vera (standing, from the hips up, and the f
     for m_,suf,q in(('vsv','',90),('vbv','b',86),('vfv','f',86)):
         for src,z in(('body',''),('hair','r')): sv(f(m_+'-'+src),'vera'+suf+z,q); [Image.open(r+'rig/%s-%s%s.png'%(m_,src,k)).save(d+'vera'+suf+z+k+'.webp',lossless=True) for k in('-map','-bone')]
         if suf!='f': sv(f(m_+'-arm'),'vera'+suf+'a',q); sv(f(m_+'-ham'),'vera'+suf+'h',q)
+    c_=f('vbv-hair'); [c_.alpha_composite(f('vbv-'+n),at) for n,at in(('arm',(172,732)),('body',(0,0)),('ham',(1424,140)))]; sv(c_.resize((930,800),Image.LANCZOS),'verac',88) # all of her in one picture, for a card
     [sv(f('falcon'+z),'falcon'+z,86) for z in('','wa','wb')]; [Image.open(r+'rig/falcon%s.png'%z).save(d+'falcon'+z+'.webp',lossless=True) for z in('-map','-bone')]
     b_=Image.new('RGBA',(872,816)); [b_.alpha_composite(f('falcon'+z)) for z in('wb','','wa')]; b_.resize((654,612),Image.LANCZOS).save(m+'art3d/who/falcon.webp',quality=88,method=6)
     w_=f('vsv-hair'); w_.alpha_composite(f('vsv-arm'),(146,366)); [w_.alpha_composite(a,at) for a,at in((f('vsv-body'),(0,0)),(f('vsv-ham'),(772,70)),(b_.resize((436,408),Image.LANCZOS),(60,60)))]; w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/vera.webp',quality=88,method=6)

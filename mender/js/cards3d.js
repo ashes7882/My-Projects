@@ -10,7 +10,7 @@
     'tess|bolt': ['who/tess', 0.365, 0.150, 205, 0], 'tess|storm': ['nim3/tessb', 0.53, 0.225, 330, 0], 'tess|thunder': ['who/tess', 0.41, 0.17, 158, 0],
     'neve|skate': ['who/neve', 0.365, 0.120, 205, 0], 'neve|fort': ['nim3/neveb', 0.536, 0.165, 330, 0], 'neve|whiteout': ['who/neve', 0.41, 0.135, 158, 0],
     'bram|iron': ['nim3/bramb', 0.55, 0.170, 330, 0], 'bram|warm': ['who/bram', 0.365, 0.215, 205, 0], 'bram|hearth': ['who/bram', 0.40, 0.205, 158, 0],
-    'vera|spear': ['nim3/verab', 0.655, 0.300, 330, 0], 'vera|falcon': ['who/vera', 0.375, 0.215, 215, 0], 'vera|dawnbird': ['who/falcon', 0.60, 0.50, 172, 0],
+    'vera|spear': ['nim3/verac', 0.655, 0.300, 330, 0], 'vera|falcon': ['who/vera', 0.375, 0.215, 215, 0], 'vera|dawnbird': ['who/falcon', 0.60, 0.50, 172, 0],
     'iva|edge': ['who/iva', 0.425, 0.170, 205, 0], 'iva|shards': ['nim3/ivab', 0.485, 0.31, 330, 0], 'iva|lake': ['who/iva', 0.46, 0.180, 156, 0],
     'wren|needle': ['bust/wren', 0.53, 0.34, 118, 0], 'wren|drop': ['bust/wren', 0.55, 0.36, 152, 1], 'wren|burst': ['bust/wren', 0.53, 0.36, 104, 0],
     'pell|sunder': ['bust/pell', 0.5, 0.34, 128, 0], 'pell|horn': ['bust/pell', 0.54, 0.35, 160, 1], 'pell|oath': ['bust/pell', 0.5, 0.36, 112, 0],
