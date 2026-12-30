@@ -3,6 +3,7 @@ WX,WS,WR,SPR=1.26,1.10,0.68,2.16 # the window: middle, sill, half width, where t
 FX=3.16 # the middle of the fireplace
 def group(name,objs): GR[name]=GR.get(name,[])+objs
 GR={}
+SUN=[[[-25.0,-14.0],[-10.6,-27.4],[11.3,-13.2],[11.3,-10.9],[-4.1,1.9],[-19.9,3.6],[-20.0,3.5]],[[51.0,-1.9],[49.9,4.8],[48.3,9.9],[47.7,9.7],[22.3,-12.3],[22.6,-14.7],[36.2,-37.4],[40.6,-33.1],[44.6,-27.7],[47.7,-21.7],[49.8,-15.3],[50.9,-8.6]],[[5.1,49.4],[0.2,50.3],[-6.5,50.4],[-6.7,50.4],[-21.3,20.8],[-21.0,15.0],[-5.3,12.0],[8.4,26.9]],[[-41.5,-29.6],[-39.9,-32.9],[-36.1,-38.5],[-31.4,-43.3],[-26.1,-47.4],[-20.1,-50.6],[-13.8,-52.8],[-12.1,-53.1],[-13.3,-35.4],[-26.5,-20.8]],[[19.1,-20.2],[-4.2,-32.1],[-3.2,-49.8],[1.7,-50.8],[8.5,-51.0],[15.2,-50.2],[21.7,-48.4],[27.8,-45.5],[28.3,-45.2]],[[-12.0,50.1],[-18.5,49.1],[-24.9,47.2],[-31.0,44.2],[-36.5,40.3],[-41.0,36.0],[-26.5,20.4]],[[46.5,18.0],[46.3,19.3],[44.4,25.8],[41.4,31.9],[37.6,37.4],[32.9,42.3],[27.5,46.4],[21.6,49.5],[15.2,51.8],[13.4,52.1],[16.7,29.5],[45.9,17.9]],[[-43.8,29.2],[-44.1,28.8],[-47.3,22.9],[-49.6,16.5],[-50.9,9.9],[-50.9,9.4],[-26.2,10.0],[-26.1,10.1],[-27.3,15.7]],[[16.0,23.0],[3.6,7.0],[19.0,-5.8],[46.1,14.0]],[[-51.9,4.3],[-52.5,-2.0],[-52.1,-8.7],[-50.6,-15.3],[-48.1,-21.6],[-46.6,-24.2],[-32.3,-14.1],[-27.2,3.3]]] # the stolen sun in ten pieces, as in js/art.js
 def floor():
     h=Heap('floor',0.006); y=0.25
     x=-0.6
@@ -86,10 +87,11 @@ def fireplace():
     k=Heap('inside',0); k.sheet(lambda u,v:(FX+(u-0.5)*1.0,-0.02,v*1.25),1,1,'soot'); [k.sheet(lambda u,v,s_=s_:(FX+s_*(ow+0.005),-D+0.04+u*(D-0.05),v*1.2),1,1,'soot') for s_ in(-1,1)]; k.box((FX,-0.2,1.16),(0.98,0.42,0.04),'soot'); o.append(k.done())
     m=Heap('mantel',0.018); m.box((FX,-D-0.08,1.41),(2*hw+0.30,0.40,0.145),'beam',jit=0.012,long=0); [m.box((FX+s_*0.62,-D-0.09,1.25),(0.13,0.24,0.20),'beam',rot=None,jit=0.01,long=2) for s_ in(-1,1)]; y=-D-0.10; z=1.485
     candle(m,(FX-0.72,y,z),1.1,0.17); candle(m,(FX-0.60,y-0.03,z),1.0,0.10); [book(m,(FX+0.30+i*0.040,y,z),c,0,t=0.036,L=R.uniform(0.17,0.22)) for i,c in enumerate(('blue','red','cream','teal','plum'))]; jar(m,(FX+0.62,y,z),1.0); mug(m,(FX-0.40,y,z),0.9,2.6,False); candle(m,(FX+0.76,y-0.04,z),0.9,0.12)
-    # a stolen picture of the last sunrise
+    # a stolen picture of the stolen sun
     zc=2.18; ys=-0.40; [m.box((FX+a,ys-0.02,zc+b),s_,'brass',long=l_) for a,b,s_,l_ in((0,0.30,(0.86,0.06,0.065),0),(0,-0.30,(0.86,0.06,0.065),0),(0.40,0,(0.065,0.06,0.56),2),(-0.40,0,(0.065,0.06,0.56),2))]; m.sheet(lambda u,v:(FX+(u-0.5)*0.78,ys-0.004,zc+(v-0.5)*0.56),1,1,'blue')
-    for i,(r,c) in enumerate(((0.27,'plum'),(0.215,'red'),(0.16,'orange'),(0.10,'cream'))): m.sheet(lambda u,v,r=r,i=i:(FX+math.cos(pi*u)*r*v,ys-0.008-0.003*i,zc-0.16+math.sin(pi*u)*r*v),24,1,c)
-    m.sheet(lambda u,v:(FX+(u-0.5)*0.74,ys-0.022,zc-0.255+v*0.10),1,1,'teal'); o.append(m.done())
+    for i,P in enumerate(SUN): # ten pieces, and a crack between every two of them
+        o_=len(m.v); m.v+=[(FX+x*0.0049,ys-0.012-0.002*(i%3),zc+0.005-y*0.0049) for x,y in P]; m.f.append(list(range(o_,len(m.v)))); m.uv.append([(0,0)]*len(P)); m.m.append(m.mi(('gold','cream','gold','orange','gold')[i%5]))
+    o.append(m.done())
     w=Heap('logs',0.008,True)
     for i,(x,y_,z_,a,t) in enumerate(((-0.14,-0.26,0.13,0.25,0.05),(0.15,-0.24,0.13,-0.3,-0.04),(0.0,-0.30,0.22,0.05,0.10),(0.03,-0.18,0.24,1.2,-0.1))): w.lathe((FX+x,y_,z_),[(0.045,-0.24),(0.055,-0.22),(0.050,0),(0.056,0.22),(0.044,0.24)],'soot',10,rot=rz(a)@ry(pi/2+t))
     for i in range(46): w.lathe((FX+R.gauss(0,0.17),-0.25+R.gauss(0,0.06),0.085+R.uniform(0,0.05)),[(0.004,-0.015),(R.uniform(0.012,0.026),0),(0.004,0.015)],'coal',6)
@@ -116,8 +118,18 @@ def bar():
     s.box((0.14,-1.72,2.86),(0.32,3.0,0.10),'beam',jit=0.004,long=1); o.append(s.done()); return o
 def things():
     o=[]; h=Heap('things',0.008); c=at(596,10.15) # the rug, made of a sunrise
-    for i,(r,m) in enumerate(((1.16,'plum'),(1.06,'cream'),(1.02,'plum'),(0.90,'red'),(0.70,'orange'),(0.48,'gold'),(0.26,'cream'))): h.lathe((c.x,c.y,0.004),[(r,0),(r,0.014+0.0025*i)],m,72)
-    for i in range(74): a=2*pi*i/74; h.box((c.x+math.cos(a)*1.20,c.y+math.sin(a)*1.20,0.008),(0.085,0.026,0.010),'cream',rz(a+R.uniform(-0.12,0.12)))
+    q=0.30; u,w=Vector((math.cos(q),math.sin(q),0)),Vector((-math.sin(q),math.cos(q),0)); LX,LY=1.36,0.86 # woven, and walked on: a dark border, a gold line, and a lozenge with a star in it
+    def flat(P,m,z): o_=len(h.v); h.v+=[tuple(c+u*a+w*b+Vector((0,0,zz))) for zz in(z-0.004,z) for a,b in P]; n=len(P); h.f+=[[o_+n+k for k in range(n)]]+[[o_+k,o_+(k+1)%n,o_+n+(k+1)%n,o_+n+k] for k in range(n)]; h.uv+=[[(0,0)]*n]+[[(0,0)]*4]*n; h.m+=[h.mi(m)]*(n+1)
+    R4=lambda a,b:[(-a,-b),(a,-b),(a,b),(-a,b)]; flat(R4(LX,LY),'blue',0.008); flat(R4(LX-0.17,LY-0.17),'gold',0.011); flat(R4(LX-0.195,LY-0.195),'red',0.014)
+    for k in range(13): x=-LX+0.085+(2*LX-0.17)*k/12; [flat([(x-0.052,y_),(x,y_-0.045),(x+0.052,y_),(x,y_+0.045)],'cream' if k%2 else 'gold',0.0115) for y_ in(-LY+0.085,LY-0.085)]
+    for k in range(1,8): y_=-LY+0.085+(2*LY-0.17)*k/8; [flat([(x-0.045,y_),(x,y_-0.052),(x+0.045,y_),(x,y_+0.052)],'gold' if k%2 else 'cream',0.0115) for x in(-LX+0.085,LX-0.085)]
+    A9,B9=LX-0.195,LY-0.195
+    for sx in(-1,1):
+        for sy in(-1,1): flat([(sx*A9,sy*B9),(sx*(A9-0.46),sy*B9),(sx*(A9-0.33),sy*(B9-0.13)),(sx*(A9-0.16),sy*(B9-0.16)),(sx*(A9-0.13),sy*(B9-0.25)),(sx*A9,sy*(B9-0.36))],'plum',0.0165)
+    flat([(-0.78,0),(-0.42,-0.20),(0,-0.50),(0.42,-0.20),(0.78,0),(0.42,0.20),(0,0.50),(-0.42,0.20)],'plum',0.0165); flat([(-0.62,0),(-0.33,-0.15),(0,-0.39),(0.33,-0.15),(0.62,0),(0.33,0.15),(0,0.39),(-0.33,0.15)],'gold',0.019); flat([(-0.55,0),(-0.29,-0.13),(0,-0.345),(0.29,-0.13),(0.55,0),(0.29,0.13),(0,0.345),(-0.29,0.13)],'blue',0.0215); flat([((0.235 if k%2==0 else 0.085)*math.cos(pi*k/8),(0.235 if k%2==0 else 0.085)*math.sin(pi*k/8)) for k in range(16)],'cream',0.024)
+    [flat([(sx*0.93,0.07*sy),(sx*0.99,0),(sx*0.93,-0.07*sy),(sx*0.87,0)],'gold',0.0165) for sx in(-1,1) for sy in(1,)]
+    for sx in(-1,1):
+        for k in range(30): y_=-LY+0.02+(2*LY-0.04)*k/29; p=c+u*(sx*(LX+0.045))+w*y_; h.box((p.x,p.y,0.006),(0.095,0.016,0.010),'cream',rz(q+R.uniform(-0.12,0.12)))
     # a chest that is not theirs, and pictures that are not either
     p=(2.18,-0.42,0); a=rz(-0.12); h.box((p[0],p[1],0.19),(0.66,0.40,0.36),'panel',a,long=0); [h.box((p[0]+x*math.cos(-0.12),p[1]+x*math.sin(-0.12),0.19),(0.06,0.42,0.38),'iron',a) for x in(-0.25,0,0.25)]; [h.lathe((p[0]+R.gauss(0,0.17),p[1]+R.gauss(0,0.08),0.375+R.uniform(0,0.035)),[(0.026,0),(0.026,0.006)],'brass',12,rot=rx(R.uniform(-0.7,0.7))@ry(R.uniform(-0.7,0.7))) for _ in range(70)]
     h.box((p[0]-0.02,p[1]+0.24,0.52),(0.66,0.05,0.34),'panel',rx(-0.30),long=0); jar(h,(p[0]+0.10,p[1]-0.02,0.37),0.8)

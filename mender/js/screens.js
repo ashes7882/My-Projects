@@ -36,11 +36,12 @@
 
   const dawned = (v) => !!(S.DAWN && v && G.cleared(v, S.DAWN.id)); // the city has its morning back
 
+  const won9 = (v) => (v ? [['1-1', 1], ['1-5', 2], ['2-7', 3], ['3-10', 4], ['4-10', 5]].reduce((n, [id, k]) => (G.LIST.some((s) => s.id === id) && G.cleared(v, id) ? k : n), 0) : 0); // how many pieces of the sun are back
   // ---------- title ----------
   function title() {
     sv = null; K.theme(1); const old = load(); dress(old); const t = h('div', 'title'), p = h('div', 'poster'), cast = h('div', 'cast'), f = h('div', 'foot');
     for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
-    if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', (S.SAVE ? '<svg class="dawnlet" viewBox="0 0 200 100" aria-hidden="true"><path fill="#68429a" d="M0 100a100 100 0 0 1 200 0z"/><path fill="#e24e40" d="M22 100a78 78 0 0 1 156 0z"/><path fill="#f48e34" d="M44 100a56 56 0 0 1 112 0z"/><path fill="#fcca4e" d="M66 100a34 34 0 0 1 68 0z"/></svg>' : '') + '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
+    if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', (S.SAVE ? A.sun(won9(old)) : '') + '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', dawned(old) ? ((Object.entries(S.ENDS || {}).reverse().find(([id, e]) => e.text && G.cleared(old, id)) || [])[1] || S.DAWN).text : TT.text));
     const begin = () => { K.close(); sv = G.newSave(); dress(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
     if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; S.SAVE ? goHome() : storyMap(); })); }
