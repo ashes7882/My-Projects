@@ -118,5 +118,9 @@
   ];
   const RARITY = [{ name: 'Plain', base: 6, step: 1 }, { name: 'Fine', base: 10, step: 1.3 }, { name: 'Rare', base: 15, step: 1.7 }, { name: 'Royal', base: 21, step: 2.2 }];
 
-  g.DATA = { TYPES, STRONG, WEAK, HEROES, ENEMIES, SETS, SLOTS, RARITY, ULT_COST: 5, ACTIONS: 3 };
+  // what the gear pages ask about: here a piece does one thing, has no extras, and three of a kind make a set
+  SLOTS.forEach((s) => { s.stats = [s.stat]; }); Object.values(SETS).forEach((s) => { s.n = 3; });
+  const STATS = { atk: { name: 'Attack', icon: 'sword', text: 'How hard they hit.' }, max: { name: 'Health', icon: 'heart', text: 'How much they can take.' }, def: { name: 'Defence', icon: 'wall', text: 'How little of it hurts.' }, luck: { name: 'Luck', icon: 'star', text: 'How often a hit lands twice as hard.' }, spirit: { name: 'Spirit', icon: 'flame', text: 'How well they heal and shield.' } };
+
+  g.DATA = { TYPES, STRONG, WEAK, HEROES, ENEMIES, SETS, SLOTS, RARITY, STATS, EXTRA: {}, ULT_COST: 5, ACTIONS: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);
