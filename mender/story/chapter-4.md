@@ -1,6 +1,6 @@
 # Chapter 4: The Watchtower
 
-Status: Vera's look is approved (The Night Falcon). Stages 1 to 3 are being built.
+Status: Vera's look is approved (The Night Falcon). Stages 1 to 3 are written into the game (`js/kept/story.js`), and Vera can be won over on the toll bridge (stage 3).
 
 ## What it is about
 
@@ -19,9 +19,9 @@ It is a piece of the sun. The crown had one the whole time, and used it for look
 
 ## The ten stages
 
-1. **The Long Grass.** Down out of the snow, into grass taller than Soot. The light comes over the hill, and stops on them. The rule: **the light** rests on one of you every turn, and then moves along. Every enemy goes for whoever it is on. Whoever it is on also hits a quarter harder, because there is nothing to hide any more. The Peepers: lamps with a lens in them, and wings so that they can be nosy in more places.
-2. **Wanted.** Lower Tilling. There is a poster of Nim on every wall, and she looks like a potato. Tess is furious that there is no poster of her. Everybody knows exactly who they are, and nobody says so, because an old woman has seen the morning come up in the north from her attic, and has been telling people. The rule: **the Whistlers** call for help, and help comes. Take the whistle first.
-3. **Two Days Behind.** The toll bridge. Boss: **Vera**, who has been sitting on the wall, waiting for them to finish their sandwiches. The rule: the falcon **marks** one of you, and that is where the spear goes, twice as hard. Any card played by whoever it is sitting on shakes it off. She loses, which has not happened before. She asks the question. Nim shows her. The falcon sits on Nim's wrist, on top of the light. "It has never done that." She goes home to ask the Commander, because he will know.
+1. **The Long Grass.** (in the game) Down out of the snow, into grass taller than Soot. The light comes over the hill, and stops on them. The rule: **the light** rests on one of you every turn, and then moves along. Every enemy goes for whoever it is on. Whoever it is on also hits a quarter harder, because there is nothing to hide any more. The Peepers: lamps with a lens in them, and wings so that they can be nosy in more places.
+2. **Wanted.** (in the game) Lower Tilling. There is a poster of Nim on every wall, and she looks like a potato. Tess is furious that there is no poster of her. Everybody knows exactly who they are, and nobody says so, because an old woman has seen the morning come up in the north from her attic, and has been telling people. The rule: **the Whistlers** call for help, and help comes. Take the whistle first.
+3. **Two Days Behind.** (in the game) The toll bridge. Boss: **Vera**, who has been sitting on the wall, waiting for them to finish their sandwiches. The rule: the falcon **marks** one of you, and that is where the spear goes, twice as hard. Any card played by whoever it is sitting on shakes it off. She loses, which has not happened before. She asks the question. Nim shows her. The falcon sits on Nim's wrist, on top of the light. "It has never done that." She goes home to ask the Commander, because he will know.
 4. **Shutters.** The town at the foot of the tower, where every window is painted shut. Behind them, people have small, forbidden, ordinary lives.
 5. **The Falcon Comes Alone.** It comes at night, without Vera, and it will not land.
 6. **Laundry Day.** The only things that go into the tower without being looked at are the sheets.

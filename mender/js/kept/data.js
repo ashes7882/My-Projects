@@ -85,11 +85,11 @@
       nope: 'My orders are quite clear. You are free to go.',
       bio: 'Captain of the king\'s guard. Has never been late, and never asked why. The falcon chose her when she was seven. It has excellent taste.',
       skills: [
-        { name: 'Spear Thrust', icon: 'spear', target: 'enemy', dmg: [15, 24, 39] },
-        { name: 'Falcon\'s Eye', icon: 'falcon', target: 'enemy', dmg: [5, 8, 13], tag: 2, tagv: [5, 8, 13] },
+        { name: 'Spear Thrust', icon: 'spear', target: 'enemy', dmg: [17, 27, 44] },
+        { name: 'Falcon\'s Eye', icon: 'falcon', target: 'enemy', dmg: [6, 9, 15], tag: 2, tagv: [6, 10, 16] },
       ],
-      ult: { name: 'First Light', icon: 'dawnbird', target: 'enemies', dmg: 28, tag: 2, tagv: 8 },
-      passive: { name: 'On Watch', key: 'watch', icon: 'wall', at: [6, 8, 10, 12, 14, 16], text: (v) => 'While Vera is standing, everybody else takes ' + v + '% less damage.' },
+      ult: { name: 'First Light', icon: 'dawnbird', target: 'enemies', dmg: 30, tag: 2, tagv: 9 },
+      passive: { name: 'On Watch', key: 'watch', icon: 'wall', at: [8, 10, 12, 14, 16, 18], text: (v) => 'While Vera is standing, everybody else takes ' + v + '% less damage.' },
       bonds: [{ name: 'Longer Reach', text: 'Spear Thrust does 30% more damage.', on: 0, up: 1.3 }, { name: 'A Second Look', text: 'Falcon\'s Eye also makes the enemy hit 25% softer for a turn.', on: 1, add: { dull: 1 } }, { name: 'It Never Blinks', text: 'The falcon stays on an enemy for a turn longer.', flag: 'blink' }, { name: 'On to the Next', text: 'When a marked enemy falls, the falcon flies on to another one.', flag: 'onward' }, { name: 'Stand Behind Me', text: 'First Light does 30% more damage, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 16 } }],
     },
   ];

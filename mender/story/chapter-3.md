@@ -1,6 +1,6 @@
 # Chapter 3: The Frozen Forge
 
-Status: all ten stages are written into the game (`js/kept/story.js`). Bram (stage 2) and Iva (stage 7) can be won over there. Next: chapter 4, The Watchtower, with Vera.
+Status: all ten stages are written into the game (`js/kept/story.js`). Bram (stage 2) and Iva (stage 7) can be won over there. Chapter 4, The Watchtower, is in `chapter-4.md`.
 
 ## In one sentence
 

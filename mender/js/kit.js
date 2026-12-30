@@ -52,6 +52,7 @@
       ['Ultimates', 'Playing and merging cards charges that hero. At 5 charge, their ultimate joins your hand.'],
       ['Read the fight', 'Tap a hero for their status and cards. Tap an enemy to aim, and again to see everything it can do.'],
       ['Shield', 'Blocks damage until your next turn.' + (traps ? (S.SNAP ? ' It also keeps a cold snap out.' : ' A shielded hero is safe from spikes. Enemies are not.') : '')],
+      S.CHAPTERS.some((c) => c.stages.some((s) => s.beam)) && ['The light', 'The light from the tower rests on one hero, and moves along every turn. Every enemy goes for whoever it is on, and that hero hits 25% harder.'],
       dark && ['The dark', S.LAMP ? 'In the dark, enemies hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. ' + S.LAMP : 'In the Ink, enemies you have not lit hide their moves and take 30% less damage. Hitting one lights it until the end of your next turn. Any Ember card lights them all.'],
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Wear three pieces of one gear set for its bonus. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
