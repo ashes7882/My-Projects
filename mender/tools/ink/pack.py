@@ -90,6 +90,15 @@ if 'palace' in sys.argv: # chapter 3, stages 8 to 10: the Cold Queen (standing, 
     w_=Image.new('RGBA',(1024,1500)); w_.alpha_composite(f('qsv-arm'),(82,70)); w_.alpha_composite(f('qsv-body')); w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/queen.webp',quality=88,method=6)
     for n in('cat','dad','pip'): a=f('fk-'+n); sv(a,n); [Image.open(r+'rig/fk-%s%s.png'%(n,z)).save(d+n+z+'.webp',lossless=True) for z in('-map','-bone')]; a.save(m+'art3d/who/%s.webp'%n,quality=88,method=6)
     [Image.open(r+n+'-ink.png').convert('RGB').save(m+'art3d/room/%s.webp'%n,quality=86,method=6) for n in('forgecold','villageday','stairs','throne','thronelit')]; done(); book(); sys.exit()
+if 'watch' in sys.argv: # chapter 4: Vera (standing, from the hips up, and the face) and her falcon
+    f=lambda n:Image.open(r+'rig/%s.png'%n).convert('RGBA'); sv=lambda a,n,q=88:a.save(d+n+'.webp',quality=q,method=6)
+    for m_,suf,q in(('vsv','',90),('vbv','b',86),('vfv','f',86)):
+        for src,z in(('body',''),('hair','r')): sv(f(m_+'-'+src),'vera'+suf+z,q); [Image.open(r+'rig/%s-%s%s.png'%(m_,src,k)).save(d+'vera'+suf+z+k+'.webp',lossless=True) for k in('-map','-bone')]
+        if suf!='f': sv(f(m_+'-arm'),'vera'+suf+'a',q); sv(f(m_+'-ham'),'vera'+suf+'h',q)
+    [sv(f('falcon'+z),'falcon'+z,86) for z in('','wa','wb')]; [Image.open(r+'rig/falcon%s.png'%z).save(d+'falcon'+z+'.webp',lossless=True) for z in('-map','-bone')]
+    b_=Image.new('RGBA',(872,816)); [b_.alpha_composite(f('falcon'+z)) for z in('wb','','wa')]; b_.resize((654,612),Image.LANCZOS).save(m+'art3d/who/falcon.webp',quality=88,method=6)
+    w_=f('vsv-hair'); w_.alpha_composite(f('vsv-arm'),(146,366)); [w_.alpha_composite(a,at) for a,at in((f('vsv-body'),(0,0)),(f('vsv-ham'),(772,70)),(b_.resize((436,408),Image.LANCZOS),(60,60)))]; w_.resize((683,1000),Image.LANCZOS).save(m+'art3d/who/vera.webp',quality=88,method=6)
+    done(); book(); sys.exit()
 if 'den' in sys.argv: # chapter 2, stage 2: King Smudge and the stick foxes
     import json; out_={}; rd=lambda v,k:[rd(q,k) for q in v] if isinstance(v,list) else round(v*k,1)
     def layers(k,main,over,js): # the main layer carries the joints; every other layer keeps only the part with ink on it
