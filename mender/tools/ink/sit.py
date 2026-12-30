@@ -4,7 +4,7 @@ import os; W_=os.environ.get('WORK','work').rstrip('/')+'/'
 import sys, numpy as np, cv2
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, label, distance_transform_edt as DT
-N=sys.argv[1]; D=W_+'nim/sit/'; OUT=W_+'nim/anime/rig/sit-'+N; I=np.asarray(Image.open(D+N+'.webp').convert('RGB'),np.float32)/255; A=np.asarray(Image.open(D+N+'-cut.png').convert('RGBA'),np.float32)/255; H,W=I.shape[:2]; y,x=np.mgrid[:H,:W].astype(np.float32); sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+N=sys.argv[1]; WALK=N.startswith('walk-'); D=W_+('nim/walk/' if WALK else 'nim/sit/'); KEY=N; N=N.replace('walk-',''); OUT=W_+'nim/anime/rig/sit-'+N; I=np.asarray(Image.open(D+N+'.webp').convert('RGB'),np.float32)/255; A=np.asarray(Image.open(D+N+'-cut.png').convert('RGBA'),np.float32)/255; H,W=I.shape[:2]; y,x=np.mgrid[:H,:W].astype(np.float32); sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 def poly(P,blur=0): m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.round(np.array(P,float)*16).astype(np.int32)],1,cv2.LINE_8,4); return G(m.astype(np.float32),blur) if blur else m.astype(np.float32)
 box=lambda a,b,c,d:[(a,b),(c,b),(c,d),(a,d)]
 # holes: paper that is shut in. soft: where something shines on the paper: [box, how light the shine is at least]. off: not in the picture at all. grey: a drawn shadow on the floor
@@ -13,7 +13,8 @@ Q={ 'nim':dict(holes=[box(540,1310,980,1680),box(470,340,570,440),box(1040,360,1
  'neve':dict(holes=[box(560,1240,770,1740),box(545,660,600,760),box(960,1240,1010,1500)],soft=[(box(660,1590,1110,1980),0.66)],off=[]),
  'bram':dict(holes=[box(480,1270,900,1900),box(1000,1200,1250,1800),box(560,700,680,920),box(940,700,1010,920)],soft=[],off=[],grey=[box(300,1660,1370,1900)],warm=[box(1070,1640,1370,1880)]),
  'iva':dict(holes=[box(690,1220,1220,1800),box(840,340,1310,780),box(690,760,800,880),box(560,560,640,760),box(420,1840,560,1920),box(660,1660,840,1760)],soft=[],off=[]),
- 'vera':dict(holes=[box(470,1210,1010,1740),box(490,280,700,980),box(1020,800,1110,900)],soft=[(box(850,270,1140,660),0.80),(box(1180,850,1460,990),0.84)],off=[box(1300,1800,1500,2000)]) }[N]
+ 'vera':dict(holes=[box(470,1210,1010,1740),box(490,280,700,980),box(1020,800,1110,900)],soft=[(box(850,270,1140,660),0.80),(box(1180,850,1460,990),0.84)],off=[box(1300,1800,1500,2000)]),
+ 'walk-nim':dict(holes=[box(468,690,606,965),box(955,820,1035,965),box(380,170,650,620),box(900,330,985,445)],soft=[(box(262,1380,400,1570),0.62),(box(1000,1390,1125,1560),0.62)],off=[box(1300,1800,1500,2000)]) }[KEY]
 edge=np.r_[I[:30].reshape(-1,3),I[-30:].reshape(-1,3)]; bg=np.median(edge,0); near=np.linalg.norm(G(I,(1.2,1.2,0))-bg,axis=-1); s=G((near<0.05).astype(np.float32),60)+1e-4; B=np.dstack([G(I[...,k]*(near<0.05),60)/s for k in range(3)]); lum=I.mean(-1); dif=np.linalg.norm(I-B,axis=-1); a=A[...,3].copy(); F=A[...,:3].copy(); ink=np.array((0.05,0.045,0.055),np.float32)
 def take(out): # these pixels are paper: the edge of the ink beside them is mixed out as paper.py does it
     global a,F
@@ -26,6 +27,7 @@ if 'grey' in Q:
 for b,t in Q['soft']: # light on paper: what the paper does not explain is the light
     m=poly(b)>0; pale=m&(G(lum,0.7)>t)&((a<0.5)|(cv2.dilate((a<0.05).astype(np.uint8),np.ones((3,3),np.uint8))>0)|(G(lum,0.7)>t)); l,n=label(pale); touch=np.unique(l[(a<0.05)&m]); hal=np.isin(l,touch[touch>0])&m; take(hal&(dif<0.03)); k=hal&(dif>=0.03); up=np.clip(dif/0.42,0,1); lightc=np.clip((I-B*(1-up[...,None]))/np.maximum(up,0.06)[...,None],0,1); a=np.where(k,np.minimum(a,up*0.9),a); F=np.where(k[...,None],lightc,F)
 for b in Q['off']: a*=1-np.clip(G(poly(b),0.8),0,1)
+if WALK: l,n=label(a>0.06); sz=np.bincount(l.ravel()); sz[0]=0; a=a*np.isin(l,np.flatnonzero(sz>260)); Image.fromarray((np.dstack([F,a]).clip(0,1)*255).astype(np.uint8)).save(D+N+'-out.png'); print(KEY,'done'); sys.exit()
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/sit_%s.py'%N).read()) if os.path.exists(os.path.dirname(os.path.abspath(__file__))+'/sit_%s.py'%N) else None
 l,n=label(a>0.06); sz=np.bincount(l.ravel()); sz[0]=0; a=a*np.isin(l,np.flatnonzero(sz>260)); Image.fromarray((np.dstack([F,a]).clip(0,1)*255).astype(np.uint8)).save(D+N+'-out.png')
 # the joints. skull: turns with the head. hair, cloth: hang, and move with the air. limb: the hand that does something. jaw: here, whatever breathes on its own

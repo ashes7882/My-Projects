@@ -45,12 +45,15 @@ const start = `
 })(window);`;
 
 const body = ['phone/phone-start.js', ...scripts, 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
-const html = page
-  .replace(/(<link rel="stylesheet"[^>]+>\s*)+/, () => `<style>${css}</style>\n<script>${safe(start)}</script>`)
+// Only plain letters leave this file. Android keeps a text at one byte a letter only as long as every letter fits; a single one that does not (0.22.0 had one "…", in a note) doubles all of it, in every copy, and thirty megabytes became sixty: the app died before it had shown anything.
+const inScript = (t) => t.replace(/[^\x00-\x7f]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), inStyle = (t) => t.replace(/[^\x00-\x7f]/gu, (c) => '\\' + c.codePointAt(0).toString(16) + ' '), inPage = (t) => t.replace(/[^\x00-\x7f]/gu, (c) => '&#' + c.codePointAt(0) + ';');
+const html = inPage(page)
+  .replace(/(<link rel="stylesheet"[^>]+>\s*)+/, () => `<style>${inStyle(css)}</style>\n<script>${inScript(safe(start))}</script>`)
   .replace(/<meta name="claude:search"[^>]+>\n?/, '')
   .replace(/<script src="[^"]+"><\/script>\n?/g, '')
-  .replace('</body>', () => `<script>window.startGame = function () {\n${safe(body)}\n};</script>\n</body>`);
+  .replace('</body>', () => `<script>window.startGame = function () {\n${inScript(safe(body))}\n};</script>\n</body>`);
 
+if (/[^\x00-\x7f]/.test(html)) throw Error('a letter that is not plain is left in the page: ' + JSON.stringify(html.slice(html.search(/[^\x00-\x7f]/) - 40).slice(0, 80)));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
 // The same page as text inside the app's own code, in pieces, for phones and versions of Expo Go that do not let a page be opened from a file.
