@@ -17,7 +17,7 @@ const mockReload = jest.fn(() => Promise.resolve());
 jest.mock('expo-updates', () => ({ isEnabled: true, useUpdates: () => ({ isUpdatePending: mockPending }), reloadAsync: () => mockReload() }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => {} }));
 jest.mock('expo-navigation-bar', () => ({ setVisibilityAsync: jest.fn(() => Promise.resolve()) }));
-jest.mock('../assets/game-text', () => ['<p>the ', 'game</p>'], { virtual: true });
+jest.mock('../assets/game-text', () => ({ page: '<p>the game</p>', pieces: Array.from({ length: 14 }, (_, i) => `p.code(${i},"piece ${i}")`) }), { virtual: true });
 
 const App = require('../App').default;
 const HOME = 'https://daybreak.invalid/', TEXT = { html: '<p>the game</p>', baseUrl: HOME }, FILE = 'file:///cache/daybreak.html', say = (m) => act(async () => { await mockView.onMessage({ nativeEvent: { data: JSON.stringify(m) } }); });
@@ -102,6 +102,29 @@ test('a game that has started is left alone', async () => {
 test('says so when neither way works, and can try again', async () => {
   mockWrite.mockImplementationOnce(() => { throw new Error('no room left'); }); await open(); await act(async () => { mockView.onError({ nativeEvent: { description: 'broken', code: -2 } }); }); await waitFor(() => screen.getByText('Try again'));
   screen.getByText(/broken/); screen.getByText(/no room left/); fireEvent.press(screen.getByText('Try again')); await waitFor(() => screen.getByTestId('game')); expect(mockView.source).toEqual(TEXT);
+});
+
+// 0.22.0 to 0.23.1 crashed at start: the app handed the whole game, thirty megabytes, to the page view as one text.
+test('hands the game over in pieces, a handful at a time, as the page asks for them', async () => {
+  await open(); await say({ t: 'more', from: 0, have: 0, of: 14 }); const got = {}, take = (i, f) => f({ code: (k, t) => { got[k] = [i, t]; } }), run = () => { for (const [js] of mockInject.mock.calls) new Function('window', 'take', js)({ take }, take); mockInject.mockClear(); }; // eslint-disable-line no-new-func
+  expect(mockInject).toHaveBeenCalledTimes(6); run(); expect(got[5]).toEqual([5, 'piece 5']); expect(got[6]).toBeUndefined();
+  await say({ t: 'more', from: 6, have: 6, of: 14 }); run(); screen.getByText('Opening the game 43%'); await say({ t: 'more', from: 12, have: 12, of: 14 }); expect(mockInject).toHaveBeenCalledTimes(2); run(); expect(Object.keys(got)).toHaveLength(14);
+  await say({ t: 'more', from: 3, have: 13, of: 14 }); expect(mockInject.mock.calls[0][0]).toContain('take(3,'); // one got lost, and is asked for again
+});
+
+test('never carries the whole game as one text', () => {
+  const real = jest.requireActual('../assets/game-text'), size = (t) => t.length;
+  expect(size(real.page)).toBeLessThan(1500000); expect(Math.max(...real.pieces.map(size))).toBeLessThan(1500000); expect(real.pieces.length).toBeGreaterThan(20);
+  for (const t of [real.page, ...real.pieces]) expect(/[^\x00-\x7f]/.test(t)).toBe(false); // eslint-disable-line no-control-regex
+});
+
+test('a page that is still being fed is not given up on', async () => {
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask'] });
+  try {
+    render(<App />); await act(async () => { await jest.advanceTimersByTimeAsync(100); });
+    for (let i = 1; i < 5; i++) { await act(async () => { await jest.advanceTimersByTimeAsync(15000); }); await say({ t: 'more', from: i, have: i, of: 14 }); } expect(mockView.source).toEqual(TEXT);
+    await act(async () => { await jest.advanceTimersByTimeAsync(21000); }); expect(mockView.source).toEqual({ uri: FILE });
+  } finally { jest.useRealTimers(); }
 });
 
 test('ignores messages it does not understand', async () => { await open(); await act(async () => { await mockView.onMessage({ nativeEvent: { data: 'not json' } }); }); await say({ t: 'something' }); });

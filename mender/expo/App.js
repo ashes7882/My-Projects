@@ -11,7 +11,7 @@ import { ActivityIndicator, Alert, BackHandler, Platform, Pressable, Share, Styl
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
-import pieces from './assets/game-text';
+import game from './assets/game-text';
 
 const SHELF = 'game:'; // where the second copy of the save lives
 const droid = Platform.OS === 'android';
@@ -29,15 +29,16 @@ async function savedGame() {
   return Object.fromEntries((await AsyncStorage.multiGet(keys)).filter(([, v]) => v !== null).map(([k, v]) => [k.slice(SHELF.length), v]));
 }
 
-// Two ways to open the packed page. As text it needs no permission at all, under an address that can never exist on the internet. The spare writes the same text to a file of the app's own and opens that, so the game is only carried, and downloaded, once.
-const HOME = 'https://daybreak.invalid/';
+// The packed game is a small page and many pieces. The page is opened first, and then asks for the pieces, a handful at a time. The whole game is never one text: thirty megabytes, copied several times on their way into the page view, once took more memory than a phone gives an app.
+// Two ways to open the page. As text it needs no permission at all, under an address that can never exist on the internet. The spare writes it to a file of the app's own and opens that.
+const HOME = 'https://daybreak.invalid/', HANDFUL = 6;
 const WAYS = [
-  async () => ({ source: { html: pieces.join(''), baseUrl: HOME }, mine: (url) => !/^https?:/.test(url) || url.startsWith(HOME) }),
+  async () => ({ source: { html: game.page, baseUrl: HOME }, mine: (url) => !/^https?:/.test(url) || url.startsWith(HOME) }),
   async () => {
     const file = new File(Paths.cache, 'daybreak.html');
     if (file.exists) file.delete();
     file.create();
-    file.write(pieces.join(''));
+    file.write(game.page);
     return { source: { uri: file.uri }, mine: (url) => !/^https?:/.test(url) };
   },
 ];
@@ -64,6 +65,7 @@ export default function App() {
   const [way, setWay] = useState(0);
   const [round, setRound] = useState(0); // a new number starts the page again
   const [playing, setPlaying] = useState(false);
+  const [fed, setFed] = useState(0); // how many pieces the page has
   const [trouble, setTrouble] = useState(null);
   const notes = useRef([]);
   const loaded = useRef('not loaded');
@@ -73,7 +75,7 @@ export default function App() {
   // Unpack the page and show it, one way after the other, until the game answers.
   const next = useCallback((why) => {
     note(`way ${way + 1}: ${why}`);
-    if (way + 1 < WAYS.length) { setPage(null); setWay(way + 1); } else setTrouble(notes.current.join('\n'));
+    if (way + 1 < WAYS.length) { setPage(null); setFed(0); setWay(way + 1); } else setTrouble(notes.current.join('\n'));
   }, [way, note]);
   useEffect(() => {
     let off = false;
@@ -89,8 +91,8 @@ export default function App() {
     if (playing || trouble) return undefined;
     const t = setTimeout(() => next(page ? `the page did not answer (${loaded.current})` : 'unpacking took too long'), PATIENCE + (page ? 0 : 20000));
     return () => clearTimeout(t);
-  }, [playing, trouble, page, next]);
-  const retry = useCallback(() => { notes.current = []; setTrouble(null); setPage(null); setWay(0); setRound((n) => n + 1); }, []);
+  }, [playing, trouble, page, next, fed]); // every handful of pieces starts the clock again
+  const retry = useCallback(() => { notes.current = []; setTrouble(null); setPage(null); setFed(0); setWay(0); setRound((n) => n + 1); }, []);
   useEffect(() => { if (droid) NavigationBar.setVisibilityAsync('hidden').catch(() => {}); }, []);
 
   // The back button: the game steps back by itself, and only from its title screen does the app close.
@@ -109,20 +111,26 @@ export default function App() {
     web.current?.injectJavaScript(`window.hello && hello(${forPage(kept)}, ${forPage(info)}); true;`);
   }, []);
 
+  const feed = useCallback((from, have) => {
+    for (let i = Math.max(0, from); i < Math.min(from + HANDFUL, game.pieces.length); i++) web.current?.injectJavaScript(`window.take && take(${i}, (p) => ${game.pieces[i]}); true;`);
+    setFed(have);
+  }, []);
+
   const hear = useCallback(async (e) => {
     let m;
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.t === 'hello') await answer();
+    if (m.t === 'more') feed(Number(m.from) || 0, Number(m.have) || 0);
+    else if (m.t === 'hello') await answer();
     else if (m.t === 'on') setPlaying(true);
     else if (m.t === 'keep') AsyncStorage.setItem(SHELF + m.k, String(m.v)).catch(() => {});
     else if (m.t === 'share') Share.share({ message: String(m.text) }).catch(() => {}); // the player sees the text and chooses where it goes
     else if (m.t === 'hint') { if (droid) ToastAndroid.show(String(m.text), ToastAndroid.SHORT); }
     else if (m.t === 'back' && !m.done) BackHandler.exitApp();
     else if (m.t === 'oops') note(String(m.text).slice(0, 200));
-  }, [note, answer]);
+  }, [note, answer, feed]);
 
   // The phone took the page away. In the middle of a game it is out of memory: start the page again instead of closing the app. Before the game has started, try the other way, so this can never go round in circles.
-  const again = useCallback(() => { if (playing) { setPlaying(false); setRound((n) => n + 1); } else next('the page view stopped'); }, [playing, next]);
+  const again = useCallback(() => { if (playing) { setPlaying(false); setFed(0); setRound((n) => n + 1); } else next('the page view stopped'); }, [playing, next]);
 
   return (
     <SafeAreaProvider style={s.night}>
@@ -166,7 +174,7 @@ export default function App() {
               <>
                 <Text style={s.title}>Daybreak Thieves</Text>
                 <ActivityIndicator color="#e6bd6c" size="large" />
-                <Text style={s.small}>{way ? 'Opening the game another way' : 'Opening the game'}</Text>
+                <Text style={s.small}>{`${way ? 'Opening the game another way' : 'Opening the game'}${fed ? ` ${Math.round((100 * fed) / game.pieces.length)}%` : ''}`}</Text>
               </>
             )}
           </View>
