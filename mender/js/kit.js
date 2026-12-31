@@ -41,7 +41,7 @@
     const s = h('div', 'strip'), c = h('div', 'cast'); c.append(...names.map((n) => A.sprite(n, scale))); if (extra) c.insertAdjacentHTML('beforeend', extra);
     s.append(room(seed || 7, place), c); return s;
   }
-  function help() {
+  function rules() {
     const dl = h('dl');
     const S = g.STORY, T = Object.values(D.TYPES), dark = S.CHAPTERS.some((c) => c.dark || c.stages.some((s) => s.dark)), traps = S.CHAPTERS.some((c) => c.stages.some((s) => s.trap));
     dl.innerHTML = [
@@ -59,15 +59,16 @@
       ['Get stronger', 'Study tomes to level up. Spend silk on skills. Fill all six gear sockets: two or four pieces of one set do something special. At the level cap, use seals to ascend.'],
       ['Stars', 'Each stage has three: win, let nobody fall, and win quickly. Stars open chests on the story map.'],
     ].filter(Boolean).map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
-    popup('How to play', dl);
+    return dl;
   }
+  const help = () => popup('How to play', rules());
   function menu(...extra) {
     const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; const flip = (name, on, fn) => btn('btn alt', name + ': ' + (on ? 'on' : 'off'), (x) => { x.textContent = name + ': ' + (fn() ? 'on' : 'off'); });
-    d.append(btn('btn', 'How to play', help), flip('Sound', g.Sound.on, () => g.Sound.toggle()), ...(g.VOICES ? [flip('Voices', g.Voice.on, () => g.Voice.toggle())] : []), flip('Attack cut-ins', g.Cutin.on, () => g.Cutin.toggle()), ...extra); if (g.VOICES) d.append(h('p', 'small c', 'Voices made with elevenlabs.io'));
+    d.append(btn('btn', 'How to play', help), ...(g.Wiki && !document.querySelector('.field') ? [btn('btn alt', 'Wiki <small>Gear sets, gear, and how to fight</small>', () => { close(); g.Wiki.open('sets'); })] : []), flip('Sound', g.Sound.on, () => g.Sound.toggle()), ...(g.VOICES ? [flip('Voices', g.Voice.on, () => g.Voice.toggle())] : []), flip('Attack cut-ins', g.Cutin.on, () => g.Cutin.toggle()), ...extra); if (g.VOICES) d.append(h('p', 'small c', 'Voices made with elevenlabs.io'));
     popup('Menu', d);
   }
 
   const bare = (f) => (g.Living && g.Living.bare ? g.Living.bare(f) : f()); // whoever you fight wears their everyday clothes
-  g.Kit = { bare, theme, app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, menu, pref,
+  g.Kit = { bare, theme, app, sheet, calm, snd, wait, speed, HUES, h, btn, show, close, popup, bar, type, artOf, effects, room, strip, help, rules, menu, pref,
     get double() { return double; }, set double(v) { double = v; pref('double', v ? 'on' : 'off'); }, get auto() { return auto; }, set auto(v) { auto = v; pref('auto', v ? 'on' : 'off'); } };
 })(window);
