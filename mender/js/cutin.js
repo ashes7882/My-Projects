@@ -238,7 +238,7 @@
       const x = c.getContext('2d'), ms = (o.calm ? 650 : o.ult ? 1700 : o.big ? 1450 : o.villain ? 1150 : 950 + o.rank * 60) * o.speed; let t0 = 0, over = false, hit = false, frames = 0, last = 0;
       const end = () => { if (over) return; over = true; if (frames > 12 && (last - t0) / frames > 30 && FINE > 2) FINE = Math.max(2, FINE * 0.75); clearTimeout(late); el.remove(); done(); };
       const late = setTimeout(end, ms + 700); // in case the page is hidden and frames stop
-      el.onclick = (e) => { e.stopPropagation(); end(); }; // tap to skip
+      g.Cut3D.skip(el, end); // tap to skip
       const frame = (now) => {
         if (over) return; t0 = t0 || now; frames++; last = now; const t = (now - t0) / ms; if (t >= 1) return end();
         const tick = o.calm ? 0 : Math.floor((now - t0) / 33), p = o.calm ? 0.62 : seg(t, 0.08, 0.93);

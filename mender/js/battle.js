@@ -79,7 +79,7 @@
       if (!first && this.ward) { const h = this.weakest(); if (h && h.hp < h.max) { this.emit('share', {}); this.heal(h, Math.round(this.ward.lights * (12 / this.ward.max) * 0.6 * this.growth)); } } // it shares what light it has
       if (!first) for (const h of this.team()) if (this.wears(h, 'soup') && h.hp < h.max) this.heal(h, Math.round(h.max * 0.07));
       if (!first) { const p = this.passive('hearth'), h = this.weakest(); if (p && h && h.hp < h.max) { this.spent(p.h, 'hearth', { who: h.i }); this.heal(h, Math.max(1, Math.round(p.h.max * p.v / 100))); } } // Bram looks after whoever needs it most
-      this.draw(); this.lockUp();
+      this.draw(); this.lockUp(); this.topUp();
       this.checkOver(); // Double Knot can win the fight during the draw
     }
 
@@ -119,6 +119,13 @@
         this.hand.push(c); this.emit('draw', { card: c.uid, snap: this.snap() });
         this.settle();
       }
+      this.grantUlts();
+    }
+    // Never actions without cards: while there are actions left, there are at least as many cards that can be played. Locked, forbidden and frozen ones do not count.
+    topUp() {
+      const ready = () => this.hand.filter((c) => !this.banned(c)).length, kinds = []; if (this.over || this.actions < 1 || ready() >= this.actions) return;
+      for (const h of this.team()) for (const skill of [0, 1]) if (!this.banned({ hero: h.i, skill })) kinds.push([h.i, skill]);
+      for (let guard = 40; kinds.length && guard && ready() < this.actions; guard--) { const [hero, skill] = this.rng.pick(kinds), c = { uid: this.uid++, hero, skill, rank: 1 }; this.hand.push(c); this.emit('draw', { card: c.uid, more: true, snap: this.snap() }); this.settle(); }
       this.grantUlts();
     }
     snap() { return this.hand.map((c) => ({ ...c })); }
@@ -165,7 +172,7 @@
       if (this.freeMove) this.freeMove = false; else this.actions--;
       const [c] = this.hand.splice(from, 1); this.hand.splice(to, 0, c);
       this.emit('moved', { card: c.uid, snap: this.snap() });
-      this.settle(); this.grantUlts(); this.checkOver();
+      this.settle(); this.grantUlts(); this.checkOver(); this.topUp();
       return this.flush();
     }
 
@@ -199,7 +206,7 @@
       if ((def9(h).passive || {}).key === 'quick' && h.quick < 5) { h.quick++; this.spent(h, 'quick', { n: h.quick * def9(h).passive.at[h.bond] }); }
       if (c.skill < 2) this.charge(c.hero, 1);
       if (weave === 'solid' && this.wears(h, 'mono') && !this.refunded) { this.refunded = true; this.actions++; this.played = []; }
-      this.settle(); this.grantUlts(); this.checkOver();
+      this.settle(); this.grantUlts(); this.checkOver(); this.topUp();
       return this.flush();
     }
 
@@ -337,7 +344,8 @@
     nextWave() {
       this.folded = []; this.wave++; const fresh = this.waves[this.wave].map((k) => this.spawn(k)); this.enemies.push(...fresh);
       const again = !this.enemyPhase; if (again) { for (const e of fresh) this.plan(e); this.actions = D.ACTIONS; this.played = []; } // a new wave is met with a full set of actions; in the enemy phase, the next turn sees to both
-      this.emit('wave', { n: this.wave + 1, of: this.waves.length, uids: fresh.map((e) => e.uid), again }); this.lockUp();
+      this.emit('wave', { n: this.wave + 1, of: this.waves.length, uids: fresh.map((e) => e.uid), again }); if (again) this.draw(); this.lockUp(); // and with a full hand
+      if (again) this.topUp();
     }
 
     // ---------- enemy phase ----------

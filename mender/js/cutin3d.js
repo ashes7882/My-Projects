@@ -108,16 +108,18 @@
   }
 
   let sharp = 1; // falls by itself when a phone cannot keep up, and climbs back when it can
+  // Tap to skip. A finger that plays a card sends its click only after it is lifted, and by then the film lies under it: that click must not close the film. So the press has to begin on the film, and not in its first moments.
+  function skip(el, end) { const born = performance.now(); let own = false; el.addEventListener('pointerdown', () => { own = performance.now() - born > 350; }); el.onclick = (e) => { e.stopPropagation(); if (own) end(true); }; }
   function play(host, o) {
     return new Promise((done) => {
       const m = plan(o), el = document.createElement('div'), c = document.createElement('canvas'), label = document.createElement('p'); el.className = 'cutin big real' + (o.villain ? ' vs' : ''); label.textContent = o.name; el.append(c, label); host.append(el);
       const W = el.clientWidth, H = el.clientHeight, D = Math.max(1, Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)) * (m.paint ? sharp : 1)); c.width = W * D; c.height = H * D; const x = c.getContext('2d'), ms = (o.calm ? 900 : m.ms || (o.ult ? 2300 : 1650)) * o.speed; let t0 = 0, over = false, rang = false, whooshed = false, song = null; const tune = o.tune || o.move, own = (!o.villain || o.tune) && !o.calm && m.paint && g.Living && (o.tune || g.Living.HEROES[o.hero]) && g.Sound && g.Sound.MOVES[tune], say = (n) => { if (!own) o.sound(n); };
-      let frames = 0; const end = (skip) => { if (over) return; over = true; if (song) song.stop(skip === true ? 0.08 : 0.6); if (o.line && skip === true) o.line.stop(); if (m.paint && t0 && frames > 8 && !g.Cut3D.steady) { const fps = frames / (performance.now() - t0) * 1000; sharp = fps < 42 ? Math.max(0.45, sharp * 0.72) : fps > 56 ? Math.min(1, sharp * 1.12) : sharp; } clearTimeout(late); el.remove(); if (reel) reel.forEach((b) => b.close()); done(); }, late = setTimeout(end, ms + 1800); el.onclick = (e) => { e.stopPropagation(); end(true); };
+      let frames = 0; const end = (skip) => { if (over) return; over = true; if (song) song.stop(skip === true ? 0.08 : 0.6); if (o.line && skip === true) o.line.stop(); if (m.paint && t0 && frames > 8 && !g.Cut3D.steady) { const fps = frames / (performance.now() - t0) * 1000; sharp = fps < 42 ? Math.max(0.45, sharp * 0.72) : fps > 56 ? Math.min(1, sharp * 1.12) : sharp; } clearTimeout(late); el.remove(); if (reel) reel.forEach((b) => b.close()); done(); }, late = setTimeout(end, ms + 1800); g.Cut3D.skip(el, end);
       let reel = null; const tick = (now) => { if (over) return; t0 = t0 || now; frames++; const t = (now - t0) / ms; if (t >= 1) return end(); const p = o.calm ? 0.8 : seg(t, 0.05, 0.94); x.setTransform(D, 0, 0, D, 0, 0); frame(x, W, H, o, m, p, o.calm ? 0 : now - t0, reel); if (!o.calm) el.style.transform = 'translateX(' + (t < 0.06 ? -100 * (1 - out(t / 0.06)) : t > 0.94 ? 100 * seg(t, 0.94, 1) ** 3 : 0) + '%)'; if (!whooshed && m.beats && p >= m.beats[2][0] - 0.02) { whooshed = true; say('whoosh'); } if (!rang && p >= m.hit) { rang = true; say(m.gentle ? 'heal' : m.dome ? 'shield' : 'slam'); } requestAnimationFrame(tick); };
       // Unpack every frame before the first one shows, so nothing stutters mid-swing.
       const go = () => { if (!over) { if (o.line && !o.calm) { o.line.play(0.14 * o.speed); g.Voice.caption(el, o.line); } if (own) song = g.Sound.cut(tune, ms); else o.sound('whoosh'); requestAnimationFrame(tick); } };
       if (m.seq && g.createImageBitmap) { el.style.transform = 'translateX(-100%)'; Promise.all(names(o.hero, m).map((n) => createImageBitmap(img[n]))).then((r) => { reel = r; go(); }, go); } else go();
     });
   }
-  g.Cut3D = { SHOTS, FACES, BOSS, plan, warm, ready, frame, play, img };
+  g.Cut3D = { SHOTS, FACES, BOSS, plan, warm, ready, frame, play, img, skip };
 })(window);

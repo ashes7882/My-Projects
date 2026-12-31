@@ -1,0 +1,10 @@
+// Is there always a card to play while there are actions left? Plays every stage with all sorts of teams, who also move cards about.  node tools/check_hand.js [fights] [folder of the scripts]
+const path = require('path'), dir = path.resolve(process.argv[3] || path.join(__dirname, '../js')); for (const f of ['data', 'kept/data', 'kept/story', 'battle', 'auto', 'game']) require(dir + '/' + f + '.js');
+const { Game: G, Auto, RNG } = globalThis, N = +process.argv[2] || 30; let bad = 0, asked = 0, dry = 0, few = 0, fights = 0; const where = {};
+for (const st of G.LIST) for (let s = 1; s <= N; s++) {
+  const r = new RNG(s * 31 + 7), sv = G.newSave(); sv.seed = s * 7919; for (let i = 0; i < 7; i++) if (!sv.heroes[i]) G.bring(sv, i); const all = [0, 1, 2, 3, 4, 5, 6], n = 1 + (s % 3); sv.team = []; while (sv.team.length < n) sv.team.push(all.splice(r.next() * all.length | 0, 1)[0]); for (const i of sv.team) { sv.heroes[i].bond = s % 6; sv.heroes[i].level = 30; }
+  const b = G.battle(sv, st.id), wise = s % 2; b.start(); fights++; for (const h of b.heroes) { h.max *= 3; h.hp = h.max; } let steps = 0;
+  const look = () => { if (b.over || b.actions < 1) return; asked++; const can = b.hand.filter((c) => !b.banned(c)).length; if (!can) { dry++; where[st.id] = (where[st.id] || 0) + 1; } if (can < b.actions) few++; }; look();
+  while (!b.over && b.turn < 60 && steps++ < 900) { const may = b.hand.map((c, i) => i).filter((i) => !b.banned(b.hand[i])); if (b.actions < 1 || !may.length) { b.endTurn(); look(); continue; } if (b.hand.length > 2 && r.next() < 0.25) { const i = r.next() * b.hand.length | 0; b.move(i, (i + 1) % b.hand.length); } else if (wise) { const a = Auto.choose(b); if (a.end) b.endTurn(); else Auto.act(b, a); } else b.play(r.pick(may), b.foes().length ? r.pick(b.foes()).uid : 0); look(); }
+}
+console.log(fights + ' fights, looked ' + asked + ' times: no card to play ' + dry + ' times, fewer cards than actions ' + few + ' times', dry ? JSON.stringify(where) : ''); if (dry || few) bad++; console.log(bad ? 'FAIL the hand runs dry' : 'all good'); process.exit(bad ? 1 : 0);
