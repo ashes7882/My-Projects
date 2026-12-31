@@ -3,7 +3,7 @@
 (function (g) {
   const D = g.DATA, S = g.STORY, K = g.Kit, { h } = K, W = 1200, H = 1800, floorY = (d) => 313 + 9025 / d, metre = (d) => 3112 / d;
   // stand: how much bigger their standing drawing has to be, to go with the others. seat: where their stool is. tall: how high the drawing of them on it is, in metres. top: how much of that is under their hair
-  const HOME = { nim: { seat: [222, 7.95], tall: 1.35, top: 0.908, stand: 1.09 }, neve: { seat: [985, 7.95], tall: 1.385, top: 0.918 }, tess: { seat: [452, 10.7], tall: 1.405, top: 0.918 }, vera: { seat: [752, 10.9], tall: 1.62, top: 0.88 }, bram: { seat: [1052, 11.0], tall: 1.445, top: 0.888 }, iva: { seat: [142, 11.0], tall: 1.32, top: 0.88 }, soot: { seat: [408, 8.15], tall: 0.62, top: 0.80 } };
+  const HOME = { nim: { seat: [222, 7.95], tall: 1.35, top: 0.908, stand: 1.19, up: 1.66 }, neve: { seat: [985, 7.95], tall: 1.385, top: 0.918, stand: 1.16, up: 1.70 }, tess: { seat: [452, 10.7], tall: 1.405, top: 0.918, stand: 1.14, up: 1.62 }, vera: { seat: [752, 10.9], tall: 1.62, top: 0.88 }, bram: { seat: [1052, 11.0], tall: 1.445, top: 0.888, stand: 1.27, up: 1.80 }, iva: { seat: [142, 11.0], tall: 1.32, top: 0.88, stand: 1.24, up: 1.68 }, soot: { seat: [408, 8.15], tall: 0.62, top: 0.80 } };
   const SPOTS = [[598, 10.0], [330, 9.6], [880, 9.5], [610, 12.0], [300, 11.9], [905, 11.9]], RUNS = [[408, 8.15], [600, 10.2], [800, 9.4], [330, 9.2], [560, 11.9]]; // where people go and stand, and where Soot does
   const LAMPS = [[150, 235, 74], [318, 370, 62], [470, 235, 50], [742, 300, 64], [905, 250, 74], [1075, 340, 64], [185, 805, 70], [345, 735, 62], [560, 215, 120], [1045, 640, 60]];
   // what the sky is like outside: one step brighter for every chapter that is over
@@ -23,7 +23,7 @@
     function seat(id, i) {
       const T = HOME[id], el = h('button', 'fig9'), inn = h('div', 'in9'), hit = h('div', 'hit9'), sh = h('div', 'shade9'), here = !!(g.Scene.sitting && g.Living && g.Living.PUP['sit' + id]), stool = here ? pic('stool', 0, 0, 10, 10, 2) : null; el.type = 'button'; el.setAttribute('aria-label', 'Talk to ' + D.HEROES[i].name);
       const p = { id, i, X: T.seat[0], d: T.seat[1], el, inn, T, busy: 0, face: 1, up: !here, soot: id === 'soot', stands: id !== 'soot' && !here };
-      p.high = () => (p.up ? (p.soot ? T.tall : 1.62) : T.tall) * metre(p.d) * (p.up && !p.soot ? 1 : T.top); // how far up their hair is, in the units of the picture
+      p.high = () => (p.up ? (p.soot ? T.tall : T.up || 1.70) : T.tall) * metre(p.d) * (p.up && !p.soot ? 1 : T.top); // how far up their hair is, in the units of the picture
       const unit = (d) => 7.25 * k * (p.soot ? 312 : 540) * (8.3 / d) / 430 * (p.soot ? 1.05 : T.stand || 1);
       p.draw = () => { p.at = p.d; p.seated = here ? g.Scene.sitting(id, T.tall * metre(T.seat[1]) * k) : null; p.fig = p.up ? stand() : p.seated; p.pose = h('div', 'pose9'); p.pose.append(p.fig); inn.replaceChildren(p.pose); if (stool) { const m = metre(T.seat[1]), w = 0.50 * m, hh = 0.62 * m; stool.style.cssText += ';left:' + (T.seat[0] - w / 2) / W * 100 + '%;top:' + (floorY(T.seat[1]) - hh * 0.955) / H * 100 + '%;width:' + w / W * 100 + '%;height:' + hh / H * 100 + '%;z-index:' + (Math.round(floorY(T.seat[1])) - 2); stool.style.filter = 'brightness(.7)'; stool.hidden = !p.up; } p.set(); };
       const stand = () => { p.at = p.d; return g.Living && g.Living.roomy && g.Scene.has(id) ? g.Scene.figure(id, unit(p.d)) : g.Art.sprite(id, Math.max(3, unit(p.d))); };
