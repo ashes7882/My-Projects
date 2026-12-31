@@ -43,7 +43,7 @@
         ],
       },
       {
-        name: 'Afraid of the Dark', place: 'loft', waves: [['fib'], ['hush', 'fib'], ['hush', 'fib', 'hush']], k: 3.05, turns: 8, power: 470, sets: ['eye', 'cobble'], joins: 1, early: true,
+        name: 'Afraid of the Dark', place: 'loft', arena: 'loft', waves: [['fib'], ['hush', 'fib'], ['hush', 'fib', 'hush']], k: 3.05, turns: 8, power: 470, sets: ['eye', 'cobble'], joins: 1, early: true,
         blurb: 'Nim gets home, and finds that somebody small got there first.',
         before: [
           [null, "Nim lives behind the big clock. The rent is free, because nobody knows she's there.", { place: 'loft' }],
@@ -86,7 +86,7 @@
         ],
       },
       {
-        name: 'Light for Sale', place: 'gallery', waves: [['cold', 'cold'], ['cold', 'hush', 'cold']], k: 3.0, turns: 8, power: 510, sets: ['quilt', 'kind'],
+        name: 'Light for Sale', place: 'gallery', arena: 'hall', waves: [['cold', 'cold'], ['cold', 'hush', 'cold']], k: 3.0, turns: 8, power: 510, sets: ['quilt', 'kind'],
         blurb: 'A house with four hundred lamps, a lock, and a hairpin.',
         before: [
           [null, "The Lamplighter's house has four hundred lamps, and every one of them is lit.", { place: 'gallery' }],
@@ -128,7 +128,7 @@
         ],
       },
       {
-        name: 'The Cellar', place: 'vault', waves: [['cold', 'hush'], ['cold', 'bail']], k: 3.2, turns: 9, power: 560, sets: ['whet', 'bobbin'], elite: true,
+        name: 'The Cellar', place: 'vault', arena: 'cellar', waves: [['cold', 'hush'], ['cold', 'bail']], k: 3.2, turns: 9, power: 560, sets: ['whet', 'bobbin'], elite: true,
         blurb: 'Somebody is knocking. The label on the door says: could not pay.',
         before: [
           [null, 'The knocking comes from behind a small door, at the bottom of a very long stair.', { place: 'vault' }],
@@ -171,7 +171,7 @@
         ],
       },
       {
-        name: 'First Light', place: 'gallery2', drops: 0, waves: [['lamp']], k: 3.0, turns: 12, power: 600, sets: ['eye', 'quilt'], boss: true,
+        name: 'First Light', place: 'gallery2', arena: 'lamp', drops: 0, waves: [['lamp']], k: 3.0, turns: 12, power: 600, sets: ['eye', 'quilt'], boss: true,
         blurb: 'One lamp is still burning. He is standing in front of it.',
         before: [
           [null, 'They pull every cork in the house. All four hundred.', { place: 'gallery2' }],
