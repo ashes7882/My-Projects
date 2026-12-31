@@ -21,14 +21,15 @@
     const told = {}; let busy = true, sel = null, target = null, cards = new Map(), order = [];
     const units = new Map(), key = (e) => (e.hero !== undefined ? 'h' + e.hero : 'e' + e.uid);
     // A place with real depth (js/arena.js), where there is one and the phone can draw it: the field fills the screen, and the cards lie over it. From behind only if everybody in the team has been drawn from behind.
-    const arena = o_.arena && g.Arena && g.Arena.can(o_.arena) ? g.Arena.stage(field, { name: o_.arena, units: () => [...units.values()], calm, still: () => !K.sheet.hidden, high: () => { const r = dock.getBoundingClientRect(), f = field.getBoundingClientRect(); return f.height ? Math.min(0.56, (f.bottom - r.top + 116) / f.height) : 0.3; }, top: () => 62, aim: () => (busy ? null : units.get('e' + target)) }) : null, L9 = g.Living, backs = !!arena && !!L9 && b.heroes.filter((x) => !x.out).every((x) => L9.BACK[D.HEROES[x.i].id]);
+    const arena = o_.arena && g.Arena && g.Arena.can(o_.arena) ? g.Arena.stage(field, { name: o_.arena, units: () => [...units.values()], calm, still: () => !K.sheet.hidden, high: () => { const r = dock.getBoundingClientRect(), f = field.getBoundingClientRect(); return f.height ? Math.min(0.56, (f.bottom - r.top + 116) / f.height) : 0.3; }, top: () => 62, aim: () => (busy ? null : units.get('e' + target)) }) : null, L9 = g.Living, backs = !!arena && !!L9 && b.heroes.filter((x) => !x.out).every((x) => L9.canBack(D.HEROES[x.i].id));
+    const closeUp = (f) => (arena && L9 && L9.closeUp ? L9.closeUp(f) : f()); // our side stands right in front of the camera there
     if (arena) { app.classList.add('arena9'); field.classList.add('deep9'); }
 
     function addUnit(u) {
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
       o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b><u></u>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = hero ? (backs ? L9.behind(() => A.sprite(o.art, 3.9)) : A.sprite(o.art, b.size === 1 && !arena ? 5.1 : 3.9)) : K.bare(() => A.sprite(o.art, d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 && !arena ? 4 : 3.5)); o.body.append(o.spr);
+      o.spr = hero ? closeUp(() => (backs ? L9.behind(() => A.sprite(o.art, 3.9)) : A.sprite(o.art, b.size === 1 && !arena ? 5.1 : 3.9))) : K.bare(() => A.sprite(o.art, d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 && !arena ? 4 : 3.5)); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -47,7 +48,7 @@
     }
     // Somebody to look after stands with the team. Lights instead of health, twelve of them.
     function addWard() {
-      const w = b.ward, d = D.WARDS[w.kind], el = h('div', 'unit hero ward'), o = { el, u: w, hp: 0 }; o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.spr = A.sprite(d.art || w.kind, 3.9); o.body.append(o.spr); o.lamps = h('div', 'lamps', '<i></i>'.repeat(Math.min(12, w.max))); o.count = h('b'); const row = h('div', 'lit'); row.append(o.count, o.lamps);
+      const w = b.ward, d = D.WARDS[w.kind], el = h('div', 'unit hero ward'), o = { el, u: w, hp: 0 }; o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.spr = closeUp(() => A.sprite(d.art || w.kind, 3.9)); o.body.append(o.spr); o.lamps = h('div', 'lamps', '<i></i>'.repeat(Math.min(12, w.max))); o.count = h('b'); const row = h('div', 'lit'); row.append(o.count, o.lamps);
       el.append(o.tags, o.body, h('div', 'name', d.name.replace(/^The /, '')), row); el.tabIndex = 0; el.setAttribute('role', 'button'); el.onclick = () => { snd('tap'); wardSheet(); }; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
       const first = team.children[1]; team.insertBefore(el, first || null); units.set('ward', o); lamps(w.lights); if (arena) arena.places();
     }

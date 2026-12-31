@@ -21,15 +21,15 @@
 
     // one of them
     function seat(id, i) {
-      const T = HOME[id], el = h('button', 'fig9'), inn = h('div', 'in9'), hit = h('div', 'hit9'), sh = h('div', 'shade9'), here = !!(g.Scene.sitting && g.Living && g.Living.PUP['sit' + id]), stool = here ? pic('stool', 0, 0, 10, 10, 2) : null; el.type = 'button'; el.setAttribute('aria-label', 'Talk to ' + D.HEROES[i].name);
-      const p = { id, i, X: T.seat[0], d: T.seat[1], el, inn, T, busy: 0, face: 1, up: !here, soot: id === 'soot', stands: id !== 'soot' && !here };
+      const T = HOME[id], el = h('button', 'fig9'), inn = h('div', 'in9'), hit = h('div', 'hit9'), sh = h('div', 'shade9'), skin9 = !!(g.Living && g.Living.inSkin && g.Living.inSkin(id)), here = !skin9 && !!(g.Scene.sitting && g.Living && g.Living.PUP['sit' + id]), stool = here ? pic('stool', 0, 0, 10, 10, 2) : null; el.type = 'button'; el.setAttribute('aria-label', 'Talk to ' + D.HEROES[i].name);
+      const p = { id, i, X: skin9 ? Math.max(225, Math.min(965, T.seat[0])) : T.seat[0], d: T.seat[1], el, inn, T, busy: 0, face: 1, up: !here, soot: id === 'soot', stands: id !== 'soot' && !here };
       p.high = () => (p.up ? (p.soot ? T.tall : T.up || 1.70) : T.tall) * metre(p.d) * (p.up && !p.soot ? 1 : T.top); // how far up their hair is, in the units of the picture
       const unit = (d) => 7.25 * k * (p.soot ? 312 : 540) * (8.3 / d) / 430 * (p.soot ? 1.05 : T.stand || 1);
       p.draw = () => { p.at = p.d; p.seated = here ? g.Scene.sitting(id, T.tall * metre(T.seat[1]) * k) : null; p.fig = p.up ? stand() : p.seated; p.pose = h('div', 'pose9'); p.pose.append(p.fig); inn.replaceChildren(p.pose); if (stool) { const m = metre(T.seat[1]), w = 0.50 * m, hh = 0.62 * m; stool.style.cssText += ';left:' + (T.seat[0] - w / 2) / W * 100 + '%;top:' + (floorY(T.seat[1]) - hh * 0.955) / H * 100 + '%;width:' + w / W * 100 + '%;height:' + hh / H * 100 + '%;z-index:' + (Math.round(floorY(T.seat[1])) - 2); stool.style.filter = 'brightness(.7)'; stool.hidden = !p.up; } p.set(); };
       const stand = () => { p.at = p.d; return g.Living && g.Living.roomy && g.Scene.has(id) ? g.Scene.figure(id, unit(p.d)) : g.Art.sprite(id, Math.max(3, unit(p.d))); };
       // walking has a drawing of its own (Scene.walking), for whoever has one. From one drawing to the next they fade, quickly
       p.swap = (f) => { const old = p.pose; p.fig = f; p.pose = h('div', 'pose9'); p.pose.append(f); inn.append(p.pose); if (old) { old.style.transition = 'opacity .13s'; old.style.opacity = 0; setTimeout(() => old.remove(), K.calm ? 0 : 150); } };
-      const gait = (p.gait = (g.Scene.walks && g.Scene.walks(id)) || null); if (gait) later(gait.warm, 400);
+      const gait = (p.gait = (!skin9 && g.Scene.walks && g.Scene.walks(id)) || null); /* a skin is one standing drawing: no stool, and no legs of its own to walk on */ if (gait) later(gait.warm, 400);
       p.go = (d) => { const f = gait && gait.ready() ? g.Scene.walker(id, metre(d) * k) : null; if (!f) return false; p.at = d; p.swap(f); return true; };
       p.rise = (on) => { p.up = on; if (on && !K.calm && gait && gait.ready()) { if (stool) stool.hidden = false; return; } // straight into the walk
         if (stool) stool.hidden = !on; p.fig = on ? stand() : p.seated || stand(); p.face = 1; if (!on && p.seated) p.seated = g.Scene.sitting(id, T.tall * metre(T.seat[1]) * k); p.swap(!on && p.seated ? p.seated : p.fig); p.set(); };

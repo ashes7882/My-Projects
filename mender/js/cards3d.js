@@ -54,7 +54,7 @@
     else for (let i = 0; i < rank; i++) { const cx = 15 + i * 11.5, cy = 15; x.beginPath(); for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.7 : 6; x.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); } x.closePath(); x.lineWidth = 2.4; x.strokeStyle = '#1a0a08'; x.stroke(); q = x.createLinearGradient(cx, cy - 6, cx, cy + 6); q.addColorStop(0, '#fffbe0'); q.addColorStop(0.5, '#ffcf45'); q.addColorStop(1, '#b5640a'); x.fillStyle = q; x.fill(); }
     return c;
   }
-  function card(hero, icon, rank, ult, src) { const key = [hero, icon, ult ? 'u' : rank, src ? 1 : 0, src && src.tagName === 'CANVAS' ? 1 : 0].join('|'); return base[key] || (base[key] = paint(hero, icon, rank, ult, src)); }
+  function card(hero, icon, rank, ult, src) { const key = [hero, icon, ult ? 'u' : rank, src ? 1 : 0, src && src.skin9 ? 2 : src && src.tagName === 'CANVAS' ? 1 : 0].join('|'); return base[key] || (base[key] = paint(hero, icon, rank, ult, src)); }
   const worn = (hero, path) => (g.Living && g.Living.wears(hero) ? g.Living.look(path) : null); // the same picture in the hero's outfit
   g.HD.cardEl = (hero, icon, rank, ult) => {
     const a = ART[hero + '|' + icon]; if (!a) return old(hero, icon, rank, ult); const im = S.load(a[0]), el = document.createElement('canvas'); el.className = 'art'; el.width = W * D; el.height = H * D;

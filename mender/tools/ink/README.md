@@ -61,3 +61,19 @@ There are two ways, and `Scene.walks(id)` in `js/living.js` knows who has which.
 - **From one drawing** (Nim). `walk.py` cuts it into a body, a leg in three pieces and two forearms, and `WALK` says where the joints are. For somebody on a plain grey background in the middle of a step (Tess, Neve, Bram, Iva): `flatcut.py <id>` takes the background away, `walk4.py <id>` takes them apart and prints the boxes for `WALK`, then `pack.py walk`. With a skirt or an apron the body hangs over both legs; with trousers the near thigh turns in a round hip on top of the body. `tall` has to give the same height as their standing drawing in the tavern (`stand` and `up` in `js/tavern.js`).
 
 An outfit needs an entry in `js/kept/outfits.js`: `film<id>` for a film (one entry for all of its frames), `walk<id>...` for the pieces.
+
+## Skins: a hero in a whole new drawing
+
+An outfit (`js/kept/outfits.js`) is the same drawing in other colours. A skin is another drawing, with measurements of its own: Black Ice (Iva), Winter Gala (Neve), Summer Storm (Tess), from the author's pictures. They are free for whoever has the hero (`look: 2` in the save; 1 is the outfit).
+
+1. Enlarge the picture four times (`enlarge.py in.png <name>4.png x0 y0 x1 y1`), and write down the corner it was cut at (`off`).
+2. `skins.py <folder> <name> --look` cuts the figure off its ground; look at the edges and at the holes between arm and body.
+3. In `WHO`: where the head, the elbow, the palm and the feet are, the eyes, which part is hair, which is cloth, and how big she stands in the three layouts (`at`). The eyes of `b` and `f` lie where they lie in the hero's own drawing, so that cards and close-ups frame her the same way. Nothing in the raised hand: `virtual`, a place in the air beside her.
+4. `skins.py <folder> <name>` writes `art3d/skins/`, `skins.json` and `js/kept/skins.js`. The page fetches that file only when somebody wears a skin; the phone app carries it.
+5. A name in `SKINS` (`js/kept/outfits.js`). `node tools/check_kept.js <out> <page> skins`.
+
+In the tavern a skin stands, because it has no drawings for sitting and walking. In fights the whole team is seen from the front as long as somebody wears a skin, because a skin has no drawing from behind yet (`canBack` in `js/living.js`).
+
+## From behind
+
+`backs.py` painted Nim, Soot and Vera from behind. Tess, Neve, Bram and Iva are drawings the author ordered: `backs_drawn.py <folder>` cleans them and says what moves, `pack.py back` packs them.
