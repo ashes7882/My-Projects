@@ -14,7 +14,7 @@ PLACES = {
  # chapter 2
  'wood': dict(pic='wood', hor=0.12, vx=0.50, base=0.235, side=[0.60, 0.05, 0.95], foe=0.395),
  'den': dict(pic='den', hor=0.06, vx=0.50, base=0.375, side=[0.60, 0.05, 0.95], foe=0.415),
- 'pondside': dict(pic='pondside', hor=0.125, vx=0.505, base=0.185, side=[0.60, 0.0, 1.0], foe=0.390),
+ 'pondside': dict(pic='pondside', hor=0.125, vx=0.505, base=0.185, side=[0.60, 0.0, 1.0], foe=0.372),
  'storm': dict(pic='storm', hor=0.035, vx=0.50, base=0.40, side=[0.60, 0.16, 0.84], foe=0.430),
  'thinice': dict(pic='thinice', hor=0.16, vx=0.50, base=0.265, side=[0.60, 0.0, 1.0], foe=0.410),
  'camp': dict(pic='camp', hor=0.10, vx=0.50, base=0.385, side=[0.60, 0.03, 0.97], foe=0.415),
