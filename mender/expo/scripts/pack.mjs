@@ -2,7 +2,7 @@
 // assets/game-text.js: a small page, and the game in pieces of a few hundred kilobytes, which the app hands to the page one after the other. The app never holds the game as one text: at 30 MB, copied several times on the way, that was too much for a phone (0.22.0 to 0.23.1 crashed at start).
 // assets/game.html: the same page with all of its pieces already in it, for the checks (tools/check_expo_page.js, check_expo_link.js).
 // One page needs no web server and no internet, and works the same in Expo Go, in store builds and on both kinds of phone.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,7 +28,7 @@ const plain = (what, t) => { const at = t.search(/[^\x00-\x7f]/); if (at >= 0) t
 const PIECE = 200000, pieces = [];
 const album = (kind, all) => { let open = [], size = 0; const shut = () => { if (open.length) pieces.push(`p.${kind}({${open.join(',')}})`); open = []; size = 0; }; for (const [k, v] of Object.entries(all)) { if (size && size + v.length > PIECE) shut(); open.push(`${JSON.stringify(k)}:"${v}"`); size += v.length; } shut(); };
 const MOVING = 'js/kept/art.js', moving = {}; if (!scripts.includes(MOVING)) throw Error('where is the moving art?'); new Function('window', text(MOVING))(moving);
-const PLACES = 'js/kept/arena.js', places = {}; new Function('window', text(PLACES))(places); // the 3D places of the fights
+const PLACES = 'js/kept/arena.js', places = {}; for (const f of [PLACES, ...readdirSync(join(game, 'js/kept')).filter((f) => /^arena-\d+\.js$/.test(f)).map((f) => 'js/kept/' + f)]) new Function('window', text(f))(places); // the places of the fights, all chapters
 album('art', art); album('kept', moving.KEPT_ART); album('place', places.KEPT_ARENA);
 const code = ['phone/phone-start.js', ...scripts.filter((f) => f !== MOVING && f !== PLACES), 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
 for (let i = 0, k = 0; i < code.length; i += PIECE, k++) pieces.push(`p.code(${k},${inScript(JSON.stringify(code.slice(i, i + PIECE))).replace(/</g, '\\u003c')})`);
