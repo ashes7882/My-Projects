@@ -59,3 +59,11 @@ The Lantern Market (stage 1-1, `arena: 'market'` in `js/kept/story.js`) is a 3D 
 `js/arena.js` has the floor of each place (`FLOORS`: a new design every time, see LOOK.md), the camera, and `Arena.stage(field, o)`, which puts a real fight on the place: the figures stay what they are on the page, and the stage tells them where they stand and how big they are. On a slow phone the picture gets smaller, and in the end it stands still; without WebGL 2 the fight has the old flat picture.
 
 What makes it feel deep: a wide, mostly empty floor with a pattern that shrinks with distance; a high camera behind our side, so that we are about twice as tall as they are; layers behind (stalls, houses, tower, hills, sky); a camera that never quite stands still, and looks over the hero's shoulder for an attack.
+
+### Painted places
+All places after the market are one painting each (portrait, 3:4, 2K, made with an image model from a description of ours; nothing in it may come from another game).
+
+1. Ask for: high angle, about 4.5 m above the floor, one-point perspective, exactly centred, the floor in the lower two thirds and empty, everything else against the edges, the far end in the upper quarter, no railing in front, bold ink, flat shading, no text, no circle and no star on the floor. Then what the place is, a floor design that no other place has, and the light.
+2. Read five things off the painting and write them into `PLACES` in `arena_paint.py`: where the lines of the floor meet, where the end wall and the side walls stand, and on which row the enemies stand.
+3. `arena_paint.py <paintings> <out>` makes `<place>.webp` and `<place>.json` and finds the lamps by itself. `arena_book.py <out> market loft hall ...` (all of them, every time) puts them into `js/kept/arena.js`: about 250 KB each.
+4. `arena: '<place>'` in the stage. `node tools/check_kept.js <out> <page> places1` (places2 ...: six at a time) looks at every one of them.

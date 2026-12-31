@@ -15,6 +15,8 @@ Before a new design goes in, ask: *what is this game's own thing that could do t
 ## Fights in places with real depth (js/arena.js)
 
 - **Every place gets a floor design of its own, and no design is used twice** (the author, 31 December). It has to say where we are, run into the distance, and be open in the middle. Lantern Market: cobbles, two lanes of worn flagstones that cross and run off to the clock tower, narrow kerbs, brass stitches, puddles that hold the lamps.
+  - Loft (1-2): boards in a herringbone, riveted iron strips at the sides. Hall (1-3): marble diamonds in plum, oxblood and cream, laid in brass. Cellar (1-4): worn slabs, and light running under an iron grid. Great lamp (1-5): long slabs woven like a basket, copper studs, corks everywhere.
+- From the loft on, a place is one painting laid onto a simple room (tools/3d/README.md). The painting is seen from about 4.5 m up, with a wide empty floor, and everything else pushed to the edges.
 - The heroes stand still. Attacks are the cut-ins, and what leaves the hero's hands; only the camera goes anywhere.
 - Health: a slim slanted bar in two flat tones, white for what was just lost, a blue line on top for the shield, the charge as five small segments below.
 
