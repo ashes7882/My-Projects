@@ -110,14 +110,14 @@ def string(a, b, sag, n, power=9): # jars of fireflies on a rope
     for i in range(k): p, q = f(i / k), f((i + 1) / k); quad(p - s, q - s, q + s, p + s, (0, 0, 1), 'plain', (0.20, 0.16, 0.22), step=9); quad(p - up, q - up, q + up, p + up, s, 'plain', (0.20, 0.16, 0.22), step=9)
     for i in range(n): p = f((i + 0.5) / n); jar(At(p), (0, 0, -0.30), 1.35); lamp(p - Vector((0, 0, 0.2)), power, (1.0, 0.56, 0.2), 0.08)
 def tower(o, a): # the clock tower, a little crooked
-    T = At(o, a, (0.034, 0.0)); w = 6.0; z = 15.4; box(T, (0, -w / 2, z / 2), (w, w, z), 'blocks', (0.92, 0.88, 1.0), step=1.8, long=0, scale=1.5, faces='lrfb'); [box(T, (0, -w / 2, q), (w + 0.7, w + 0.7, 0.55), 'blocks', (1.1, 1.05, 1.1), step=2) for q in (4.6, 9.2, 15.4)]; [box(T, (s * w / 2, 0 if v else -w, z / 2), (0.9, 0.9, z), 'blocks', (1.05, 1.0, 1.1), step=2, faces='lrfb', long=0) for s in (-1, 1) for v in (0, 1)]
-    for zz in (2.6, 7.0): window(T, 0, zz, 1.0, 1.9, 0, 2, COLS[3], False)
-    c = 12.35; n = 28; [quad(T(0, 0.22, c), T(2.25 * math.cos(2 * pi * i / n), 0.22, c + 2.25 * math.sin(2 * pi * i / n)), T(2.25 * math.cos(2 * pi * (i + .5) / n), 0.22, c + 2.25 * math.sin(2 * pi * (i + .5) / n)), T(2.25 * math.cos(2 * pi * (i + 1) / n), 0.22, c + 2.25 * math.sin(2 * pi * (i + 1) / n)), T.d(0, 1, 0), 'plain', (1.0, 0.74, 0.40), 1.0, step=9, along=T.d(1, 0, 0), shift=(0, 0)) for i in range(n)]
+    T = At(o, a, (0.034, 0.0)); w = 6.0; z = 12.7; box(T, (0, -w / 2, z / 2), (w, w, z), 'blocks', (0.92, 0.88, 1.0), step=1.8, long=0, scale=1.5, faces='lrfb'); [box(T, (0, -w / 2, q), (w + 0.7, w + 0.7, 0.55), 'blocks', (1.1, 1.05, 1.1), step=2) for q in (3.6, 6.6, 12.7)]; [box(T, (s * w / 2, 0 if v else -w, z / 2), (0.9, 0.9, z), 'blocks', (1.05, 1.0, 1.1), step=2, faces='lrfb', long=0) for s in (-1, 1) for v in (0, 1)]
+    for zz in (2.0, 5.2): window(T, 0, zz, 0.95, 1.5, 0, 2, COLS[3], False)
+    c = 9.65; n = 28; [quad(T(0, 0.22, c), T(2.25 * math.cos(2 * pi * i / n), 0.22, c + 2.25 * math.sin(2 * pi * i / n)), T(2.25 * math.cos(2 * pi * (i + .5) / n), 0.22, c + 2.25 * math.sin(2 * pi * (i + .5) / n)), T(2.25 * math.cos(2 * pi * (i + 1) / n), 0.22, c + 2.25 * math.sin(2 * pi * (i + 1) / n)), T.d(0, 1, 0), 'plain', (1.0, 0.74, 0.40), 1.0, step=9, along=T.d(1, 0, 0), shift=(0, 0)) for i in range(n)]
     for i in range(n): t0, t1 = 2 * pi * i / n, 2 * pi * (i + 1) / n; quad(*[T(r * math.cos(t), 0.5, c + r * math.sin(t)) for r, t in ((2.25, t0), (2.25, t1), (2.65, t1), (2.65, t0))], T.d(0, 1, 0), 'beam', (1.7, 1.4, 1.1), step=9); quad(T(2.25 * math.cos(t0), 0.2, c + 2.25 * math.sin(t0)), T(2.25 * math.cos(t1), 0.2, c + 2.25 * math.sin(t1)), T(2.25 * math.cos(t1), 0.5, c + 2.25 * math.sin(t1)), T(2.25 * math.cos(t0), 0.5, c + 2.25 * math.sin(t0)), T.d(-math.cos(t0), 0, -math.sin(t0)), 'beam', (1.5, 1.2, 1.0), step=9)
     for i in range(12): t = 2 * pi * i / 12; box(T, (1.9 * math.sin(t), 0.27, c + 1.9 * math.cos(t)), (0.12, 0.05, 0.42), 'plain', (0.10, 0.08, 0.14), tilt=-t, step=9)
     for ln, t, q in ((1.65, 0.25, 0.13), (1.15, -1.0, 0.18)): box(T, (ln / 2 * math.sin(t), 0.32, c + ln / 2 * math.cos(t)), (q, 0.05, ln), 'plain', (0.08, 0.06, 0.12), tilt=-t, step=9)
-    lamp(T(0, 2.2, c), 420, (1.0, 0.62, 0.28), 1.2); [box(T, (s * 2.4, v, 17.3), (0.8, 0.8, 3.4), 'blocks', step=2) for s in (-1, 1) for v in (-0.6, -w + 0.6)]; box(T, (0, -w / 2, 17), (2.2, 2.2, 1.6), 'plain', (1.0, 0.6, 0.24), 1.3, faces='lrfb'); lamp(T(0, -w / 2, 17.4), 500, (1.0, 0.55, 0.2), 0.8); box(T, (0, -w / 2, 19.1), (w + 0.9, w + 0.9, 0.5), 'blocks', step=2); h = 8.6; e = w / 2 + 0.75
-    C = [(-e, 0.75), (e, 0.75), (e, -w - 0.75), (-e, -w - 0.75)]; [quad(T(*C[i], 19.3), T(*C[(i + 1) % 4], 19.3), T(0.4, -w / 2, 19.3 + h), T(0.4, -w / 2, 19.3 + h), T.d(C[i][0] + C[(i + 1) % 4][0], C[i][1] + C[(i + 1) % 4][1] + w, 3), 'roof', (0.75, 0.85, 1.3), step=2, scale=1.4) for i in range(4)]
+    lamp(T(0, 2.2, c), 420, (1.0, 0.62, 0.28), 1.2); [box(T, (s * 2.4, v, 14.6), (0.8, 0.8, 3.4), 'blocks', step=2) for s in (-1, 1) for v in (-0.6, -w + 0.6)]; box(T, (0, -w / 2, 14.3), (2.2, 2.2, 1.6), 'plain', (1.0, 0.6, 0.24), 1.3, faces='lrfb'); lamp(T(0, -w / 2, 14.7), 500, (1.0, 0.55, 0.2), 0.8); box(T, (0, -w / 2, 16.4), (w + 0.9, w + 0.9, 0.5), 'blocks', step=2); h = 8.6; e = w / 2 + 0.75
+    C = [(-e, 0.75), (e, 0.75), (e, -w - 0.75), (-e, -w - 0.75)]; [quad(T(*C[i], 16.6), T(*C[(i + 1) % 4], 16.6), T(0.4, -w / 2, 16.6 + h), T(0.4, -w / 2, 16.6 + h), T.d(C[i][0] + C[(i + 1) % 4][0], C[i][1] + C[(i + 1) % 4][1] + w, 3), 'roof', (0.75, 0.85, 1.3), step=2, scale=1.4) for i in range(4)]
 def ground():
     global P; lo = 0.42; n = int(46 / lo); o = len(P); g = lambda x, y: 0.0
     for j in range(n + 1):
@@ -133,7 +133,7 @@ def market():
     for i, (t, w, f) in enumerate(H): t = math.radians(t); r = 17.0 + (i % 3) * 0.7; house(at(t, r), t - pi / 2, w, 6.0, f, 100 + i, 0.8, True, (R.random() - 0.5) * 0.03)
     # down the streets, and up the hill behind: simpler houses, further and further away
     for x in (-1, 1): [house((x * 5.1 + (0.6 if x > 0 else -0.6) * k, 23.5 + k * 6.6, 0), -x * pi / 2 + (pi if False else 0), 6.0, 5.0, 2 + (k + (x > 0)) % 2, 200 + k * 2 + (x > 0), 0.75, k == 0, 0) for k in range(3)]
-    tower((3.4, 42, 0), 0.0)
+    tower((2.7, 42, 0), 0.0)
     for ring, (r, n, base) in enumerate(((31, 22, 0.5), (41, 28, 3.6), (53, 34, 8.0), (68, 40, 13.5))):
         for i in range(n):
             t = 2 * pi * (i + 0.5 * (ring % 2) + R.uniform(-0.2, 0.2)) / n; x, y, _ = at(t, r + R.uniform(-1.5, 1.5))

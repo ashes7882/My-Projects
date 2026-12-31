@@ -47,3 +47,10 @@ Nim (`nim.py`, `nim_moves.py`, `nim_play.py`) works like Moth: one rig, many mov
 ```
 v/bin/python nim.py idle out 760 34        # also: bust, face, needle (29 frames), jar (29), burst (30), thread (34)
 ```
+
+## Arenas with real depth (a demo so far, not in the game)
+`arena_tex.py <out>/tex` paints the surfaces, `arena3d.py <out> 32` builds the Lantern Market and lets Blender work out the light for every corner, `tools/ink/backs.py <out>/fig` paints Nim, Soot and Vera from behind. `js/arena.js` draws it live in WebGL2: the place with ink lines and haze, the hand-drawn figures standing in it with their shadows, sparks, blur for what is close, and a camera that can go anywhere. `tools/demo/arena_demo.js` is the 18-second demo: `ArenaDemo.make(host, base)` and then `frame(T)`.
+
+What makes a fight feel deep: a wide, mostly empty floor with a pattern that shrinks with distance; a high camera behind our side, so that we are about twice as tall as they are; layers behind (stalls, houses, tower, hills, sky); a camera that never quite stands still, drops low behind the team for an attack, and cuts to the front for the big ones.
+
+Before it can go into the game: lighter geometry (300,000 triangles and 15 MB now), a try on real phones, proper drawings from behind for every hero, and one such place for every scene of the story.

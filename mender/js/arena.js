@@ -13,7 +13,7 @@ precision highp float; precision highp sampler2DArray; in vec3 wp; in vec2 u; in
 ${NOISE}
 void main(){ vec3 a = texture(T, vec3(u, float(m))).rgb; a = a*a; float line = 1.;
   if (m == 0) { vec2 s = (wp.xy - vec2(0., .5))/7.0 + .5; if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) { vec4 k = texture(sun, vec2(s.x, 1. - s.y)); a = mix(a, k.rgb*k.rgb*1.25, k.a); } float w = fbm(wp.xy*.35 + 3.); a *= .72 + .5*w; }
-  vec3 L = ll*expo; float bd = length(wp - burst.xyz); L += vec3(1.9, 1.15, .42)*burst.w/(1. + bd*bd*.35)*max(0., m == 0 ? 1. : dot(normalize(nn), normalize(burst.xyz - wp))*.7 + .3);
+  vec3 L = ll*expo; float bd = length(wp - burst.xyz); L += vec3(1.9, 1.15, .52)*burst.w/(1. + bd*bd*.35)*max(0., m == 0 ? .5 : dot(normalize(nn), normalize(burst.xyz - wp))*.7 + .3);
   vec3 c = a*tt.rgb*L; float flick = 1. + .06*sin(t*7. + wp.x*3.7 + wp.y*2.3)*step(1.5, tt.a); c += tt.rgb*tt.rgb*tt.a*flick*(.55 + .45*a);
   float d = length(wp - eye), f = 1. - exp(-pow(max(0., d - 7.)/46., 1.25)); f = clamp(f*(1. - .55*clamp((wp.z - 4.)/26., 0., 1.)), 0., .93)*(1. - .35*min(1., tt.a)); c = mix(c, fogc, f);
   o = vec4(c, 1.); q = vec4(normalize(nn)*.5 + .5, m == 0 ? .25 : tt.a > .5 ? .5 : 1.); }`;
@@ -23,7 +23,7 @@ out vec2 v; void main(){ v = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ?
 precision highp float; in vec2 v; uniform vec3 R, U, F; uniform vec2 tan_; uniform float t; uniform vec3 fogc; layout(location=0) out vec4 o; layout(location=1) out vec4 q;
 ${NOISE}
 void main(){ vec2 s = v*2. - 1.; vec3 d = normalize(F + R*s.x*tan_.x + U*s.y*tan_.y); float az = atan(d.x, d.y), el = asin(clamp(d.z, -1., 1.)); vec3 c = mix(fogc*1.05, vec3(.030, .036, .135), smoothstep(-.02, .62, el)); c = mix(c, vec3(.012, .012, .055), smoothstep(.5, 1.4, el)); c += vec3(.16, .06, .10)*exp(-el*el*60.)*.5;
-  vec3 M = normalize(vec3(-.115, 1., .285)); float a = acos(clamp(dot(d, M), -1., 1.)), mr = .062; vec2 mp = vec2(dot(d, normalize(cross(M, vec3(0, 0, 1)))), dot(d, normalize(cross(normalize(cross(M, vec3(0, 0, 1))), M))))/mr; float disc = 1. - smoothstep(mr - .0016, mr + .0016, a); float cr = smoothstep(.45, .7, fbm(mp*1.6 + 4.)); c += vec3(.42, .46, .80)*(exp(-a*7.)*.34 + exp(-a*2.2)*.10);
+  vec3 M = normalize(vec3(-.075, 1., .150)); float a = acos(clamp(dot(d, M), -1., 1.)), mr = .062; vec2 mp = vec2(dot(d, normalize(cross(M, vec3(0, 0, 1)))), dot(d, normalize(cross(normalize(cross(M, vec3(0, 0, 1))), M))))/mr; float disc = 1. - smoothstep(mr - .0016, mr + .0016, a); float cr = smoothstep(.45, .7, fbm(mp*1.6 + 4.)); c += vec3(.42, .46, .80)*(exp(-a*7.)*.34 + exp(-a*2.2)*.10);
   float star = h1(floor(vec2(az*95., el*95.))); vec2 sf = fract(vec2(az*95., el*95.)) - .5; c += step(.965, star)*smoothstep(.16, .0, length(sf))*(.35 + .65*sin(t*2. + star*900.)*.5 + .3)*smoothstep(.05, .3, el)*vec3(.8, .86, 1.)*.8;
   c = mix(c, mix(vec3(1.35, 1.22, .95), vec3(.92, .82, .74), cr)*(.86 + .25*(1. - length(mp))), disc);
   vec2 cq = d.xy/(max(d.z, 0.) + .42)*1.5; float k = fbm(cq*vec2(1.1, 2.3) + vec2(t*.006, 0.) + fbm(cq*vec2(.8, 1.3) - t*.004 + 9.)*1.4); float cl = smoothstep(.50, .62, k)*smoothstep(-.02, .10, el)*(1. - smoothstep(.55, .95, el)); vec3 cc = mix(vec3(.045, .050, .165), vec3(.17, .17, .37), smoothstep(.55, .75, k)); cc += vec3(.60, .60, .92)*exp(-a*5.)*.75*smoothstep(.72, .52, k); c = mix(c, cc, cl*.86);
@@ -100,6 +100,6 @@ void main(){ vec2 d = v - mid; vec3 c; if (rush > .001) { c = vec3(0); float w =
     }
     return { gl, size, draw, onto, look, get cam() { return cam; } };
   }
-  async function load(base) { const image = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('no ' + n)); i.src = base + n; }); const [json, bin] = await Promise.all([fetch(base + 'market.json').then((r) => r.json()), fetch(base + 'market.bin').then((r) => r.arrayBuffer())]), layers = await Promise.all(json.layers.map((n) => image('tex/' + n + '.png'))), sun = await image('tex/sun.png'); return { json, bin, layers, sun }; }
+  async function load(base) { const image = (n) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(Error('no ' + n)); i.src = base + n; }); const [json, bin] = await Promise.all([fetch(base + 'market.json').then((r) => r.json()), fetch(base + 'market.bin').then((r) => r.arrayBuffer())]), layers = await Promise.all(json.layers.map((n) => image('tex/' + n + '.png'))), sun = await image('tex/sun.png'); return { json, bin, layers, sun }; }
   g.Arena = { start, load, vec: { clamp, sub, add, dot, cross, unit } };
 })(window);
