@@ -4,7 +4,7 @@ Everything is written in base 64 and cut into pieces of at most 180,000 letters,
 """
 import sys, io, json, base64, os
 from PIL import Image
-OUT = sys.argv[1].rstrip('/') + '/'; PLACES = sys.argv[2:] or ['market']; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); CHAPTER = {n: c for c, L in {1: 'market loft hall cellar lamp', 2: 'wood den pondside storm thinice camp hollow', 3: 'village forge pass lake street stairs throne', 4: 'grass square bridge under rooftop laundry cells'}.items() for n in L.split()}
+OUT = sys.argv[1].rstrip('/') + '/'; PLACES = sys.argv[2:] or ['market']; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); CHAPTER = {n: c for c, L in {1: 'market loft hall cellar lamp', 2: 'wood den pondside storm thinice camp hollow', 3: 'village forge pass road lake street stairs throne', 4: 'grass square bridge under rooftop laundry cells'}.items() for n in L.split()}
 E = {}; HEAD = {}; BOOK = {}; CUT = 180000; SIZE = 768; layers = []
 def put(k, b): t = base64.b64encode(b).decode(); E.update({k: t} if len(t) <= CUT else {'%s.%d' % (k, i): t[i * CUT:(i + 1) * CUT] for i in range(-(-len(t) // CUT))})
 for n in PLACES:

@@ -53,7 +53,7 @@ The Lantern Market (stage 1-1, `arena: 'market'` in `js/kept/story.js`) is a 3D 
 
 1. `arena_tex.py <out>/tex [name]` paints the surfaces: they repeat, and are inked like the characters.
 2. `arena3d.py <out> 32 market` builds the place and lets Blender work out how much light falls on every corner (about a minute). It writes `market.json` and `market.bin`: 0.8 MB, every corner as squeezed differences.
-3. `arena_book.py <out> market` puts it into `js/kept/arena.js`, in small pieces.
+3. `arena_book.py <out> market` puts it into `js/kept/arena-1.js`, in small pieces.
 4. `tools/ink/backs.py` and `pack.py back` make the heroes from behind (`BACK` in `js/living.js`). A fight shows the team from behind only if everybody in it has such a drawing; so far Nim, Soot and Vera.
 
 `js/arena.js` has the floor of each place (`FLOORS`: a new design every time, see LOOK.md), the camera, and `Arena.stage(field, o)`, which puts a real fight on the place: the figures stay what they are on the page, and the stage tells them where they stand and how big they are. On a slow phone the picture gets smaller, and in the end it stands still; without WebGL 2 the fight has the old flat picture.
@@ -65,5 +65,5 @@ All places after the market are one painting each (portrait, 3:4, 2K, made with 
 
 1. Ask for: high angle, about 4.5 m above the floor, one-point perspective, exactly centred, the floor in the lower two thirds and empty, everything else against the edges, the far end in the upper quarter, no railing in front, bold ink, flat shading, no text, no circle and no star on the floor. Then what the place is, a floor design that no other place has, and the light.
 2. Read five things off the painting and write them into `PLACES` in `arena_paint.py`: where the lines of the floor meet, where the end wall and the side walls stand, and on which row the enemies stand.
-3. `arena_paint.py <paintings> <out>` makes `<place>.webp` and `<place>.json` and finds the lamps by itself. `arena_book.py <out> market loft hall ...` (all of them, every time) puts them into `js/kept/arena.js`: about 250 KB each.
+3. `arena_paint.py <paintings> <out>` makes `<place>.webp` and `<place>.json` and finds the lamps by itself. `arena_book.py <out> market loft hall ...` (all of them, every time) writes `js/kept/arena.js`, which knows every place (21 KB, loaded at the start), and one file of pictures a chapter (`arena-1.js` ... about 250 KB a place), which the game fetches while the story is being told. A new place also goes into `CHAPTER` in `arena_book.py`. The phone app carries all of them. If a file does not come, that fight has the old flat picture (`check_kept.js ... arenalate`).
 4. `arena: '<place>'` in the stage. `node tools/check_kept.js <out> <page> places1` (places2 ...: six at a time) looks at every one of them.

@@ -871,7 +871,7 @@
         ],
       },
       {
-        name: "The Queen's Road", place: 'iceroad', waves: [['usher', 'usher'], ['usher', 'lancer', 'usher'], ['lancer', 'usher', 'lancer']], crew: 3, k: 4.1, turns: 13, power: 1440, sets: ['umbrella', 'candle'], elite: true,
+        name: "The Queen's Road", place: 'iceroad', arena: 'road', waves: [['usher', 'usher'], ['usher', 'lancer', 'usher'], ['lancer', 'usher', 'lancer']], crew: 3, k: 4.1, turns: 13, power: 1440, sets: ['umbrella', 'candle'], elite: true,
         blurb: 'The road to the palace is very straight, very clean, and lined with people who are waiting to be polite to you.',
         before: [
           [null, 'The road up the hill is made of ice. Somebody has swept it.', { place: 'iceroad' }],

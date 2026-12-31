@@ -23,6 +23,7 @@ PLACES = {
  'village': dict(pic='village', hor=0.20, vx=0.505, base=0.305, side=[0.60, 0.0, 0.97], foe=0.415),
  'forge': dict(pic='forge', hor=-0.08, vx=0.50, base=0.315, side=[0.60, 0.05, 0.93], foe=0.390, flow=0.4),
  'pass': dict(pic='pass', hor=0.27, vx=0.50, base=0.37, side=[0.60, 0.0, 1.0], foe=0.418),
+ 'road': dict(pic='queenroad', hor=0.21, vx=0.50, base=0.31, side=[0.60, 0.08, 0.92], foe=0.425),
  'lake': dict(pic='lake', hor=0.16, vx=0.51, base=0.215, side=[0.60, 0.0, 1.0], foe=0.405),
  'street': dict(pic='street', hor=0.17, vx=0.50, base=0.255, side=[0.60, 0.02, 0.95], foe=0.410),
  'stairs': dict(pic='stairs', hor=0.16, vx=0.495, base=0.265, side=[0.60, 0.0, 1.0], foe=0.405),
