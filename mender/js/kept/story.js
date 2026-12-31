@@ -235,7 +235,7 @@
   }, {
     id: 2, name: 'The Whispering Wood', stages: [
       {
-        name: 'Talking Trees', place: 'wood', waves: [['mutt'], ['fib', 'mutt'], ['mutt', 'hush', 'mutt']], k: 3.45, turns: 9, power: 640, sets: ['cobble', 'thorn'],
+        name: 'Talking Trees', place: 'wood', arena: 'wood', waves: [['mutt'], ['fib', 'mutt'], ['mutt', 'hush', 'mutt']], k: 3.45, turns: 9, power: 640, sets: ['cobble', 'thorn'],
         blurb: 'Past the last green roof it is night again, and the trees are very good listeners.',
         before: [
           [null, 'One hill past the city, the morning stops. It is like stepping off a kerb.', { place: 'wood' }],
@@ -292,7 +292,7 @@
         ],
       },
       {
-        name: 'The Empty Den', place: 'den', waves: [['twig', 'twig'], ['twig', 'mutt', 'twig'], ['twig', 'smudge', 'twig']], k: 3.55, turns: 10, power: 680, sets: ['loose', 'kind'], elite: true,
+        name: 'The Empty Den', place: 'den', arena: 'den', waves: [['twig', 'twig'], ['twig', 'mutt', 'twig'], ['twig', 'smudge', 'twig']], k: 3.55, turns: 10, power: 680, sets: ['loose', 'kind'], elite: true,
         blurb: 'Soot is home. There are seven little beds in the den, and nobody in any of them.',
         before: [
           [null, 'Soot stops so suddenly that Nim nearly falls over the tail.', { place: 'wood' }],
@@ -364,7 +364,7 @@
         ],
       },
       {
-        name: 'The Fading', place: 'pond', waves: [['thin', 'thin'], ['thin', 'hush', 'thin'], ['thin', 'whopper', 'thin']], ward: 'stag', k: 3.8, turns: 11, power: 720, sets: ['soup', 'quilt'], elite: true,
+        name: 'The Fading', place: 'pond', arena: 'pondside', waves: [['thin', 'thin'], ['thin', 'hush', 'thin'], ['thin', 'whopper', 'thin']], ward: 'stag', k: 3.8, turns: 11, power: 720, sets: ['soup', 'quilt'], elite: true,
         blurb: 'Past the pond the wood goes quiet. This is where the thin ones are, if you can see them.',
         before: [
           [null, 'By the pond, even the trees have stopped whispering.', { place: 'pond' }],
@@ -425,7 +425,7 @@
         ],
       },
       {
-        name: 'The Storm Catcher', place: 'pond', waves: [['hush', 'mutt'], ['tess']], drops: 2, k: 3.6, turns: 12, power: 690, sets: ['bobbin', 'knock'], boss: true,
+        name: 'The Storm Catcher', place: 'pond', arena: 'storm', waves: [['hush', 'mutt'], ['tess']], drops: 2, k: 3.6, turns: 12, power: 690, sets: ['bobbin', 'knock'], boss: true,
         blurb: 'The white lights are faster than they look. The weather is getting worse, and some of it is shouting.',
         before: [
           [null, 'They follow the white lights. The white lights are faster.', { place: 'pond' }],
@@ -475,7 +475,7 @@
         ],
       },
       {
-        name: 'Thin Ice', place: 'frostpond', waves: [['cold', 'cold'], ['neve']], drops: 3, crew: 3, k: 3.6, turns: 13, power: 980, sets: ['whet', 'cobble'], boss: true,
+        name: 'Thin Ice', place: 'frostpond', arena: 'thinice', waves: [['cold', 'cold'], ['neve']], drops: 3, crew: 3, k: 3.6, turns: 13, power: 980, sets: ['whet', 'cobble'], boss: true,
         blurb: 'Somebody has frozen the pond. She says you are welcome. She does not look as if she means it.',
         before: [
           [null, 'She did not walk there. She does not seem to have come from anywhere.', { place: 'frostpond' }],
@@ -531,7 +531,7 @@
         ],
       },
       {
-        name: 'The White Hunt', place: 'camp', waves: [['hound', 'hound'], ['hound', 'cold', 'hound'], ['hunt']], crew: 3, k: 4.1, turns: 14, power: 1080, sets: ['eye', 'pick'], boss: true,
+        name: 'The White Hunt', place: 'camp', arena: 'camp', waves: [['hound', 'hound'], ['hound', 'cold', 'hound'], ['hunt']], crew: 3, k: 4.1, turns: 14, power: 1080, sets: ['eye', 'pick'], boss: true,
         blurb: 'Boot prints, sledge tracks, and a light with no warmth in it. Somebody small went this way, and not on foot.',
         before: [
           [null, 'They follow the lines in the snow until the dark stops.', { place: 'camp' }],
@@ -588,7 +588,7 @@
         ],
       },
       {
-        name: 'Mother Dusk', place: 'hollow', waves: [['cub', 'thin', 'cub'], ['dusk']], drops: 1, crew: 3, k: 3.9, turns: 14, power: 1140, sets: ['candle', 'leech'], boss: true,
+        name: 'Mother Dusk', place: 'hollow', arena: 'hollow', waves: [['cub', 'thin', 'cub'], ['dusk']], drops: 1, crew: 3, k: 3.9, turns: 14, power: 1140, sets: ['candle', 'leech'], boss: true,
         blurb: 'Somebody has been breaking lights in the wood, and somebody very large would like to know who.',
         before: [
           [null, 'Nobody runs. There would not be much point.', { place: 'hollow' }],
@@ -660,7 +660,7 @@
   }, {
     id: 3, name: 'The Frozen Forge', from: 12, stages: [
       {
-        name: 'Nobody Home', place: 'village', waves: [['coat', 'coat'], ['coat', 'post', 'coat']], crew: 3, k: 4.7, turns: 12, power: 1180, sets: ['kind', 'soup'],
+        name: 'Nobody Home', place: 'village', arena: 'village', waves: [['coat', 'coat'], ['coat', 'post', 'coat']], crew: 3, k: 4.7, turns: 12, power: 1180, sets: ['kind', 'soup'],
         blurb: 'The first village in the north is very quiet, and everybody in it is smiling a little.',
         before: [
           [null, 'It has been snowing for nine days.', { place: 'village' }],
@@ -700,7 +700,7 @@
         ],
       },
       {
-        name: 'The Last Fire', place: 'forge', waves: [['coat', 'coat'], ['bram']], drops: 4, crew: 3, k: 5.2, turns: 14, power: 1260, sets: ['gold', 'whet'], boss: true,
+        name: 'The Last Fire', place: 'forge', arena: 'forge', waves: [['coat', 'coat'], ['bram']], drops: 4, crew: 3, k: 5.2, turns: 14, power: 1260, sets: ['gold', 'whet'], boss: true,
         blurb: 'There is one warm door in the north. Somebody has painted PLEASE KNOCK on it. Nim picks the lock.',
         before: [
           [null, 'There is one warm door in the north. Somebody has painted PLEASE KNOCK on it.', { place: 'forge' }],
@@ -752,7 +752,7 @@
         ],
       },
       {
-        name: 'Out of Wood', place: 'blizzard', waves: [['draught', 'draught'], ['draught', 'coat', 'draught'], ['draught', 'post', 'draught']], ward: 'sled', crew: 3, k: 5.6, turns: 13, power: 1300, sets: ['thorn', 'umbrella'], elite: true,
+        name: 'Out of Wood', place: 'blizzard', arena: 'pass', waves: [['draught', 'draught'], ['draught', 'coat', 'draught'], ['draught', 'post', 'draught']], ward: 'sled', crew: 3, k: 5.6, turns: 13, power: 1300, sets: ['thorn', 'umbrella'], elite: true,
         blurb: 'There is a whole forest out there. The trouble is that somebody has to mind the fire.',
         before: [
           [null, 'There are three logs in the rack. And then there are two.', { place: 'forge' }],
@@ -790,7 +790,7 @@
         ],
       },
       {
-        name: 'Something Big', place: 'blizzard', waves: [['draught', 'coat', 'draught'], ['drift']], crew: 3, k: 4.0, turns: 14, power: 1340, sets: ['knot', 'eye'], boss: true,
+        name: 'Something Big', place: 'blizzard', arena: 'pass', waves: [['draught', 'coat', 'draught'], ['drift']], crew: 3, k: 4.0, turns: 14, power: 1340, sets: ['knot', 'eye'], boss: true,
         blurb: 'When they walk, it walks. When they stop, it stops. It has got a front door in it.',
         before: [
           [null, 'They walk. It walks. They stop. It stops.', { place: 'blizzard' }],
@@ -833,7 +833,7 @@
         ],
       },
       {
-        name: 'Thirty Chimneys', place: 'village', waves: [['guard', 'draught'], ['guard', 'draught', 'guard'], ['guard', 'post', 'guard']], ward: 'roofs', crew: 3, k: 5.4, turns: 12, power: 1400, sets: ['oil', 'soup'],
+        name: 'Thirty Chimneys', place: 'village', arena: 'village', waves: [['guard', 'draught'], ['guard', 'draught', 'guard'], ['guard', 'post', 'guard']], ward: 'roofs', crew: 3, k: 5.4, turns: 12, power: 1400, sets: ['oil', 'soup'],
         blurb: 'Thirty cold hearths, one hot shovel, and a blacksmith who has never been in anybody else\'s house.',
         before: [
           [null, 'Bram has got a shovel full of hot coals, and a list.', { place: 'village' }],
@@ -910,7 +910,7 @@
         ],
       },
       {
-        name: 'The Black Lake', place: 'rink', waves: [['lancer', 'usher'], ['iva']], drops: 5, crew: 3, k: 4.2, turns: 14, power: 1500, sets: ['dye', 'encore'], boss: true,
+        name: 'The Black Lake', place: 'rink', arena: 'lake', waves: [['lancer', 'usher'], ['iva']], drops: 5, crew: 3, k: 4.2, turns: 14, power: 1500, sets: ['dye', 'encore'], boss: true,
         blurb: 'Two of them learned to skate on this lake. One of them went away. The other one asked for something.',
         before: [
           [null, 'The lake is as black as a window. Somebody is skating on it, all by herself, in a figure of eight.', { place: 'rink' }],
@@ -952,7 +952,7 @@
         ],
       },
       {
-        name: 'The Fire Goes Out', place: 'villagedark', dark: true, waves: [['cat', 'cat'], ['cat', 'guard', 'cat'], ['cat', 'lancer', 'cat']], crew: 3, k: 4.4, turns: 14, power: 1560, sets: ['leech', 'quilt'], elite: true,
+        name: 'The Fire Goes Out', place: 'villagedark', arena: 'street', dark: true, waves: [['cat', 'cat'], ['cat', 'guard', 'cat'], ['cat', 'lancer', 'cat']], crew: 3, k: 4.4, turns: 14, power: 1560, sets: ['leech', 'quilt'], elite: true,
         blurb: 'Thirty chimneys, and not one of them is smoking. Something has come to sit on the ashes.',
         before: [
           [null, 'It is a long way down in the dark. Bram runs all of it.', { place: 'villagedark' }],
@@ -996,7 +996,7 @@
         ],
       },
       {
-        name: 'The Glass Stairs', place: 'stairs', trap: true, waves: [['gsoot', 'gtess'], ['gneve', 'gbram'], ['gsoot', 'gnim', 'gtess']], crew: 3, k: 4.1, turns: 15, power: 1620, sets: ['motley', 'pockets'], elite: true,
+        name: 'The Glass Stairs', place: 'stairs', arena: 'stairs', trap: true, waves: [['gsoot', 'gtess'], ['gneve', 'gbram'], ['gsoot', 'gnim', 'gtess']], crew: 3, k: 4.1, turns: 15, power: 1620, sets: ['motley', 'pockets'], elite: true,
         blurb: 'Four hundred and four stairs. The walls are made of glass, and there is somebody in them. It is you, only tidier.',
         before: [
           [null, 'The doors of the palace are open. There is a mat. It says WELCOME.', { place: 'stairs' }],
@@ -1033,7 +1033,7 @@
         ],
       },
       {
-        name: 'The Cold Queen', place: 'throne', waves: [['cat', 'usher', 'cat'], ['queen']], crew: 3, k: 4.9, turns: 18, power: 1700, sets: ['gold', 'candle'], boss: true,
+        name: 'The Cold Queen', place: 'throne', arena: 'throne', waves: [['cat', 'usher', 'cat'], ['queen']], crew: 3, k: 4.9, turns: 18, power: 1700, sets: ['gold', 'candle'], boss: true,
         blurb: 'She could not make it warm. So she made it not matter. She would like to help you, too.',
         before: [
           [null, 'She is not on the throne. She is at the window, with her back to them, looking down at the dark.', { place: 'throne' }],
@@ -1102,7 +1102,7 @@
   }, {
     id: 4, name: 'The Watchtower', from: 22, stages: [
       {
-        name: 'The Long Grass', place: 'grass', beam: true, waves: [['peeper', 'peeper'], ['watch', 'peeper'], ['peeper', 'watch', 'peeper']], crew: 3, k: 4.5, turns: 13, power: 1760, sets: ['eye', 'pick'],
+        name: 'The Long Grass', place: 'grass', arena: 'grass', beam: true, waves: [['peeper', 'peeper'], ['watch', 'peeper'], ['peeper', 'watch', 'peeper']], crew: 3, k: 4.5, turns: 13, power: 1760, sets: ['eye', 'pick'],
         blurb: 'Down out of the snow, into grass taller than a fox. There is a light over the hill, going round and round.',
         before: [
           [null, 'On the third day the snow stops. After that there is only grass.', { place: 'grass' }],
@@ -1140,7 +1140,7 @@
         ],
       },
       {
-        name: 'Wanted', place: 'tilling', waves: [['watch', 'whistler'], ['peeper', 'whistler', 'peeper'], ['watch', 'whistler', 'watch']], crew: 3, k: 4.4, turns: 14, power: 1820, sets: ['encore', 'cobble'], elite: true,
+        name: 'Wanted', place: 'tilling', arena: 'square', waves: [['watch', 'whistler'], ['peeper', 'whistler', 'peeper'], ['watch', 'whistler', 'watch']], crew: 3, k: 4.4, turns: 14, power: 1820, sets: ['encore', 'cobble'], elite: true,
         blurb: 'Lower Tilling has eleven houses, one pump, and forty-six posters of somebody who looks like a potato.',
         before: [
           [null, 'Lower Tilling has eleven houses, one pump, and forty-six posters.', { place: 'tilling' }],
@@ -1192,7 +1192,7 @@
         ],
       },
       {
-        name: 'Two Days Behind', place: 'bridge', waves: [['peeper', 'watch', 'peeper'], ['vera']], drops: 6, crew: 3, k: 4.4, turns: 14, power: 1880, sets: ['mono', 'pick'], boss: true,
+        name: 'Two Days Behind', place: 'bridge', arena: 'bridge', waves: [['peeper', 'watch', 'peeper'], ['vera']], drops: 6, crew: 3, k: 4.4, turns: 14, power: 1880, sets: ['mono', 'pick'], boss: true,
         blurb: 'Somebody is sitting on the toll bridge with a spear across her knees. She says to finish your sandwiches first.',
         before: [
           [null, 'There is a bridge, and a toll house with nobody in it. Somebody is sitting on the wall, with a spear across her knees and a bird made of light on her arm.', { place: 'bridge' }],
@@ -1250,7 +1250,7 @@
         ],
       },
       {
-        name: 'Shutters', place: 'under', waves: [['shutter', 'watch'], ['shutter', 'shutter'], ['shutter', 'whistler', 'shutter']], crew: 3, k: 4.5, turns: 14, power: 1940, sets: ['umbrella', 'thorn'],
+        name: 'Shutters', place: 'under', arena: 'under', waves: [['shutter', 'watch'], ['shutter', 'shutter'], ['shutter', 'whistler', 'shutter']], crew: 3, k: 4.5, turns: 14, power: 1940, sets: ['umbrella', 'thorn'],
         blurb: 'Every window in Underlamp has been painted shut. Then somebody has painted a nicer window on top.',
         before: [
           [null, 'Underlamp is built right up against the foot of the tower, like a cat against a stove.', { place: 'under' }],
@@ -1291,7 +1291,7 @@
         ],
       },
       {
-        name: 'The Falcon Comes Alone', place: 'roofs', bird: true, waves: [['rook', 'rook'], ['rook', 'catcher', 'rook'], ['catcher', 'rook', 'catcher']], crew: 3, k: 4.5, turns: 14, power: 2000, sets: ['knock', 'loose'],
+        name: 'The Falcon Comes Alone', place: 'roofs', arena: 'rooftop', bird: true, waves: [['rook', 'rook'], ['rook', 'catcher', 'rook'], ['catcher', 'rook', 'catcher']], crew: 3, k: 4.5, turns: 14, power: 2000, sets: ['knock', 'loose'],
         blurb: 'Vera said tomorrow night. It is tomorrow night, and something small and gold is coming over the roofs, on its own.',
         before: [
           [null, 'From Dot\'s roof you can see all of the Flats, and it is very small.', { place: 'roofs' }],
@@ -1338,7 +1338,7 @@
         ],
       },
       {
-        name: 'Laundry Day', place: 'laundry', waves: [['starch', 'starch'], ['starch', 'starch', 'starch'], ['starch', 'mangle', 'starch']], crew: 3, k: 4.6, turns: 15, power: 2060, sets: ['pockets', 'oil'], elite: true,
+        name: 'Laundry Day', place: 'laundry', arena: 'laundry', waves: [['starch', 'starch'], ['starch', 'starch', 'starch'], ['starch', 'mangle', 'starch']], crew: 3, k: 4.6, turns: 15, power: 2060, sets: ['pockets', 'oil'], elite: true,
         blurb: 'Only one thing goes into the tower without being looked at, and it goes in nine hundred and twelve times a week.',
         before: [
           [null, 'The laundry is round the back. It has the only door in the whole tower without a guard on it, because nobody has ever wanted to get IN.', { place: 'laundry' }],
@@ -1381,7 +1381,7 @@
         ],
       },
       {
-        name: 'Cell Nine', place: 'cells', waves: [['padlock', 'starch'], ['padlock', 'watch', 'padlock'], ['latch']], crew: 3, k: 4.6, turns: 16, power: 2130, sets: ['candle', 'encore'], boss: true,
+        name: 'Cell Nine', place: 'cells', arena: 'cells', waves: [['padlock', 'starch'], ['padlock', 'watch', 'padlock'], ['latch']], crew: 3, k: 4.6, turns: 16, power: 2130, sets: ['candle', 'encore'], boss: true,
         blurb: 'Forty doors, forty locks, and one man who counts them every hour. Vera is behind number nine.',
         before: [
           [null, 'The corridor has forty doors. Every door has a number on it, and a very good lock.', { place: 'cells' }],
@@ -1473,15 +1473,15 @@
       skate: 'Cuts one enemy, and it hits 25% softer for 2 turns. At rank 3, it is frozen.', fort: 'A wall of ice shields everybody.', whiteout: 'Hurts every enemy and freezes them all for a turn.', iron: 'Hits one enemy, and everybody hits harder for 2 turns.', warm: 'Heals whoever is hurt most, and melts ice.', hearth: 'Heals and strengthens everybody. Nobody can be frozen for 2 turns.', edge: 'Cuts one enemy, and leaves splinters in it. They hurt again after every turn.', shards: 'Hits every enemy, and leaves a few splinters in each.', lake: 'Hurts every enemy, and breaks every splinter in them at once, for twice the damage.', spear: 'Hits one enemy hard.', falcon: 'Marks one enemy. For 2 turns, every card that hits it brings the falcon down as well.', dawnbird: 'Hurts every enemy, and marks them all.' }, GLASS: 1,
     // Training. after: the stage that opens it. needs: a level that waits for a later part of the story, because of who is in it
     SCHOOLS: [
-      { id: 'school', name: 'Night School', gives: 'tome', place: 'tilling', after: '1-2', text: 'Lessons in the dark, for people who have never read by daylight. Bring a pencil.', needs: { 3: '1-3', 4: '2-3', 6: '3-3', 8: '4-2' },
+      { id: 'school', name: 'Night School', gives: 'tome', place: 'tilling', arena: 'square', after: '1-2', text: 'Lessons in the dark, for people who have never read by daylight. Bring a pencil.', needs: { 3: '1-3', 4: '2-3', 6: '3-3', 8: '4-2' },
         waves: [[['fib', 'fib'], ['hush', 'fib']], [['hush', 'fib'], ['hush', 'fib', 'hush']], [['cold', 'hush', 'cold'], ['hush', 'cold', 'hush']], [['mutt', 'hush'], ['mutt', 'cold', 'mutt']], [['twig', 'mutt', 'twig'], ['mutt', 'hush', 'mutt']], [['draught', 'mutt'], ['draught', 'hush', 'draught']], [['draught', 'coat', 'draught'], ['coat', 'draught', 'coat']], [['peeper', 'watch'], ['watch', 'peeper', 'watch']], [['peeper', 'whistler', 'peeper'], ['watch', 'draught', 'watch']], [['watch', 'whistler', 'watch'], ['peeper', 'watch', 'peeper'], ['watch', 'post', 'watch']]] },
-      { id: 'ring', name: 'Royal Obstacle Course', gives: 'silk', place: 'den', after: '2-2', text: 'King Smudge built it himself, out of sticks. He says that it is VERY dangerous.', needs: { 4: '2-6', 6: '3-6', 7: '3-8', 8: '4-1' },
+      { id: 'ring', name: 'Royal Obstacle Course', gives: 'silk', place: 'den', arena: 'den', after: '2-2', text: 'King Smudge built it himself, out of sticks. He says that it is VERY dangerous.', needs: { 4: '2-6', 6: '3-6', 7: '3-8', 8: '4-1' },
         waves: [[['twig', 'twig'], ['twig', 'fib']], [['twig', 'fib', 'twig'], ['twig', 'twig', 'twig']], [['fib', 'twig', 'fib'], ['twig', 'mutt', 'twig']], [['hound', 'twig'], ['twig', 'hound', 'twig']], [['hound', 'hound'], ['twig', 'hound', 'hound']], [['usher', 'twig', 'usher'], ['hound', 'usher', 'hound']], [['cat', 'usher'], ['usher', 'cat', 'usher']], [['peeper', 'hound', 'peeper'], ['cat', 'peeper', 'cat']], [['usher', 'peeper', 'usher'], ['hound', 'cat', 'hound']], [['cat', 'hound', 'cat'], ['usher', 'peeper', 'usher'], ['twig', 'smudge', 'twig']]] },
-      { id: 'till', name: 'The Counting House', gives: 'coin', place: 'market', after: '1-4', text: 'The Lamplighter still owes the whole city. His boys would rather not talk about it.', needs: { 4: '2-7', 6: '3-7', 8: '4-5' },
+      { id: 'till', name: 'The Counting House', gives: 'coin', place: 'market', arena: 'market', after: '1-4', text: 'The Lamplighter still owes the whole city. His boys would rather not talk about it.', needs: { 4: '2-7', 6: '3-7', 8: '4-5' },
         waves: [[['cold', 'cold'], ['cold', 'fib']], [['cold', 'fib', 'cold'], ['cold', 'cold', 'cold']], [['cold', 'cold'], ['cold', 'bail']], [['hound', 'cold'], ['cold', 'hound', 'cold']], [['hound', 'cold', 'hound'], ['cold', 'bail', 'cold']], [['lancer', 'cold'], ['cold', 'lancer', 'cold']], [['guard', 'cold', 'guard'], ['lancer', 'guard']], [['rook', 'cold', 'rook'], ['cold', 'rook', 'cold']], [['rook', 'lancer', 'rook'], ['cold', 'bail', 'rook']], [['rook', 'watch', 'rook'], ['cold', 'lancer', 'cold'], ['rook', 'bail', 'rook']]] },
-      { id: 'trial', name: 'The Seal Trials', gives: 'seal', place: 'camp', after: '2-7', text: 'Hard, and meant to be. Seals raise the level cap, and nobody hands them out for nothing.', needs: { 4: '3-4', 6: '3-10', 8: '4-6' },
+      { id: 'trial', name: 'The Seal Trials', gives: 'seal', place: 'camp', arena: 'camp', after: '2-7', text: 'Hard, and meant to be. Seals raise the level cap, and nobody hands them out for nothing.', needs: { 4: '3-4', 6: '3-10', 8: '4-6' },
         waves: [[['hound', 'twig', 'hound'], ['mutt', 'hound', 'mutt']], [['hound', 'hound', 'hound'], ['twig', 'smudge', 'twig']], [['mutt', 'hound', 'mutt'], ['hound', 'whopper']], [['coat', 'draught', 'coat'], ['coat', 'post']], [['draught', 'coat', 'draught'], ['draught', 'post', 'draught']], [['guard', 'lancer', 'guard'], ['usher', 'lancer', 'usher']], [['cat', 'lancer', 'cat'], ['gsoot', 'gtess', 'gneve']], [['starch', 'rook', 'starch'], ['starch', 'mangle', 'starch']], [['shutter', 'rook', 'shutter'], ['gneve', 'gnim', 'gtess']], [['rook', 'catcher', 'rook'], ['starch', 'mangle', 'starch'], ['lancer', 'gnim', 'lancer']]] },
-      { id: 'lost', name: 'Lost Property', gives: 'gear', place: 'loft', after: '2-1', text: 'Twenty years of hats, gloves and single boots. Finders keepers, if you can get past whoever lives in it.', needs: { 4: '2-7', 6: '3-7', 8: '4-5' },
+      { id: 'lost', name: 'Lost Property', gives: 'gear', place: 'loft', arena: 'loft', after: '2-1', text: 'Twenty years of hats, gloves and single boots. Finders keepers, if you can get past whoever lives in it.', needs: { 4: '2-7', 6: '3-7', 8: '4-5' },
         sets: [['quilt', 'whet', 'eye'], ['cobble', 'kind', 'bobbin'], ['loose', 'thorn', 'wick'], ['soup', 'knock', 'quilt'], ['candle', 'pick', 'whet'], ['leech', 'umbrella', 'eye'], ['gold', 'oil', 'knot'], ['encore', 'dye', 'bobbin'], ['pockets', 'mono', 'motley'], ['encore', 'leech', 'gold']],
         waves: [[['fib', 'mutt'], ['hush', 'mutt']], [['mutt', 'cold', 'mutt'], ['cold', 'bail']], [['hush', 'mutt', 'hush'], ['mutt', 'bail', 'mutt']], [['hound', 'mutt'], ['twig', 'hound', 'twig']], [['hound', 'bail', 'hound'], ['twig', 'smudge', 'twig']], [['coat', 'post', 'coat'], ['draught', 'coat', 'draught']], [['lancer', 'coat', 'lancer'], ['coat', 'post', 'coat']], [['catcher', 'watch', 'catcher'], ['shutter', 'rook', 'shutter']], [['watch', 'shutter', 'watch'], ['whistler', 'catcher', 'rook']], [['shutter', 'watch', 'shutter'], ['rook', 'catcher', 'rook'], ['watch', 'post', 'watch']]] },
     ],

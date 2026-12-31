@@ -21,7 +21,7 @@
     const told = {}; let busy = true, sel = null, target = null, cards = new Map(), order = [];
     const units = new Map(), key = (e) => (e.hero !== undefined ? 'h' + e.hero : 'e' + e.uid);
     // A place with real depth (js/arena.js), where there is one and the phone can draw it: the field fills the screen, and the cards lie over it. From behind only if everybody in the team has been drawn from behind.
-    const arena = o_.arena && !b.ward && g.Arena && g.Arena.can(o_.arena) ? g.Arena.stage(field, { name: o_.arena, units: () => [...units.values()], calm, still: () => !K.sheet.hidden, high: () => { const r = dock.getBoundingClientRect(), f = field.getBoundingClientRect(); return f.height ? Math.min(0.56, (f.bottom - r.top + 116) / f.height) : 0.3; }, top: () => 62, aim: () => (busy ? null : units.get('e' + target)) }) : null, L9 = g.Living, backs = !!arena && !!L9 && b.heroes.filter((x) => !x.out).every((x) => L9.BACK[D.HEROES[x.i].id]);
+    const arena = o_.arena && g.Arena && g.Arena.can(o_.arena) ? g.Arena.stage(field, { name: o_.arena, units: () => [...units.values()], calm, still: () => !K.sheet.hidden, high: () => { const r = dock.getBoundingClientRect(), f = field.getBoundingClientRect(); return f.height ? Math.min(0.56, (f.bottom - r.top + 116) / f.height) : 0.3; }, top: () => 62, aim: () => (busy ? null : units.get('e' + target)) }) : null, L9 = g.Living, backs = !!arena && !!L9 && b.heroes.filter((x) => !x.out).every((x) => L9.BACK[D.HEROES[x.i].id]);
     if (arena) { app.classList.add('arena9'); field.classList.add('deep9'); }
 
     function addUnit(u) {
@@ -49,7 +49,7 @@
     function addWard() {
       const w = b.ward, d = D.WARDS[w.kind], el = h('div', 'unit hero ward'), o = { el, u: w, hp: 0 }; o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.spr = A.sprite(d.art || w.kind, 3.9); o.body.append(o.spr); o.lamps = h('div', 'lamps', '<i></i>'.repeat(Math.min(12, w.max))); o.count = h('b'); const row = h('div', 'lit'); row.append(o.count, o.lamps);
       el.append(o.tags, o.body, h('div', 'name', d.name.replace(/^The /, '')), row); el.tabIndex = 0; el.setAttribute('role', 'button'); el.onclick = () => { snd('tap'); wardSheet(); }; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
-      const first = team.children[1]; team.insertBefore(el, first || null); units.set('ward', o); lamps(w.lights);
+      const first = team.children[1]; team.insertBefore(el, first || null); units.set('ward', o); lamps(w.lights); if (arena) arena.places();
     }
     function lamps(n) { const o = units.get('ward'); const per = o.u.max / o.lamps.children.length; [...o.lamps.children].forEach((p, i) => p.classList.toggle('on', n >= Math.round((i + 1) * per) || (i === 0 && n > 0))); o.count.textContent = n + '/' + o.u.max; o.el.classList.toggle('low', n < 3); if (o.spr.lights) o.spr.lights(n); o.el.setAttribute('aria-label', D.WARDS[o.u.kind].name + ': ' + n + ' of ' + o.u.max + ' ' + D.WARDS[o.u.kind].a + 's'); }
     const W9 = () => D.WARDS[b.ward.kind], many = (n) => n + ' ' + W9().a + (n === 1 ? '' : 's'); // how the one we look after is talked about
