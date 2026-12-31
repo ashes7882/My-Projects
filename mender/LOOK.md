@@ -6,13 +6,21 @@ Before a new design goes in, ask: *what is this game's own thing that could do t
 
 ## What is this game's own
 
-- **The broken sun.** The stolen sun in ten pieces (`A.sun(n)` in `js/art.js`, broken by `tools/ink/sunbreak.py`). The pieces that Nim has won back are lit: on the title it shows how far you are. A few pieces of it sit in the corner of every menu page, and it is the picture over the fireplace in the Early Bird.
 - **Gold thread.** Edges of panels are stitched: a dark band and a running stitch.
 - **A crack,** not a stripe, where a picture meets a colour.
 - **Soot's paw print** where something has been done or opened.
 - **Fireflies in jars** for anything that is a light, a gift or a hint.
 - Ink outlines and firelight, as in the drawings of the heroes.
 
+## Fights in places with real depth (js/arena.js)
+
+- **Every place gets a floor design of its own, and no design is used twice** (the author, 31 December). It has to say where we are, run into the distance, and be open in the middle. Lantern Market: cobbles, two lanes of worn flagstones that cross and run off to the clock tower, narrow kerbs, brass stitches, puddles that hold the lamps.
+- The heroes stand still. Attacks are the cut-ins, and what leaves the hero's hands; only the camera goes anywhere.
+- Health: a slim slanted bar in two flat tones, white for what was just lost, a blue line on top for the shield, the charge as five small segments below.
+
 ## What has been taken out
+
+- **The broken sun** (the sun in ten pieces, or as a star of stone, or with rays round a ring): from the title, the menu corners, the painting in the tavern, the floor of the arena, the icon and the loading picture. The author does not want this shape anywhere. The story still has ten pieces of the sun; they are told, not drawn as a mark.
+- Half circles inside each other behind the heroes on their cards, and rays round the current stage on the map.
 
 - Until 0.23.0 the menus used concentric arcs and parallel stripes in purple, red, orange and yellow. They looked like the artwork of Arc Raiders, which had been named as a reference. Not to come back in any form: no concentric colour arcs, no bands of colour side by side, neither in the menus nor in the scenes.

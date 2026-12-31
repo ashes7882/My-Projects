@@ -110,6 +110,10 @@ if 'latch' in sys.argv: # chapter 4, stage 7: Mr Latch (standing, from the hips 
 if 'tavern' in sys.argv: # the Early Bird: the room, what is outside it, the table in front, and a stool nobody is on. Places in 1200ths of the width, as js/tavern.js puts them back
     T=os.environ.get('WORK','work').rstrip('/')+'/tav/big/'; o=m+'art3d/room/tav-'; k=1.1; cut=lambda im,x,y,w,h: im.crop((round(x*k),round(y*k),round((x+w)*k),round((y+h)*k)))
     Image.open(T+'room-ink.png').save(o+'room.webp',quality=82,method=6); cut(Image.open(T+'table-ink.png'),372,960,460,480).save(o+'table.webp',quality=86,method=6); cut(Image.open(T+'stool-ink.png'),507,1173,186,231).save(o+'stool.webp',quality=86,method=6); cut(Image.open(T+'city-ink.png'),400,300,280,470).save(o+'city.webp',quality=84,method=6); done(); sys.exit()
+if 'back' in sys.argv: # the heroes from behind (tools/ink/backs.py), for the fights with real depth
+    for n in('nim','soot','vera','tess','neve','bram','iva'):
+        if os.path.exists(r+'rig/back-%s.png'%n): Image.open(r+'rig/back-%s.png'%n).save(d+'back'+n+'.webp',quality=88,method=6); [Image.open(r+'rig/back-%s%s.png'%(n,z)).save(d+'back'+n+z+'.webp',lossless=True) for z in('-map','-bone')]
+    done(); book(); sys.exit()
 if 'walk' in sys.argv: # whoever can walk: a body, a leg in three pieces (and the same in shadow), two forearms, and what hangs in front
     for n in [n for n in('nim','tess','neve','bram','iva','vera') if os.path.exists(r+'rig/walk-%s.png'%n)]: f=lambda z:Image.open(r+'rig/walk-%s%s.png'%(n,z)); [f(z).save(d+'walk'+n+z+'.webp',quality=88,method=6) for z in('','o','t','s','f','t2','s2','f2','a','b')]; [f(z).save(d+'walk'+n+z+'.webp',lossless=True) for z in('-map','-bone')]
     k=0.56 # and whoever has been filmed walking (tools/ink/walkfilm.py): one picture for each frame of a stride, all of them cut to the same box

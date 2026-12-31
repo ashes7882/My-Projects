@@ -28,15 +28,16 @@ const plain = (what, t) => { const at = t.search(/[^\x00-\x7f]/); if (at >= 0) t
 const PIECE = 200000, pieces = [];
 const album = (kind, all) => { let open = [], size = 0; const shut = () => { if (open.length) pieces.push(`p.${kind}({${open.join(',')}})`); open = []; size = 0; }; for (const [k, v] of Object.entries(all)) { if (size && size + v.length > PIECE) shut(); open.push(`${JSON.stringify(k)}:"${v}"`); size += v.length; } shut(); };
 const MOVING = 'js/kept/art.js', moving = {}; if (!scripts.includes(MOVING)) throw Error('where is the moving art?'); new Function('window', text(MOVING))(moving);
-album('art', art); album('kept', moving.KEPT_ART);
-const code = ['phone/phone-start.js', ...scripts.filter((f) => f !== MOVING), 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
+const PLACES = 'js/kept/arena.js', places = {}; new Function('window', text(PLACES))(places); // the 3D places of the fights
+album('art', art); album('kept', moving.KEPT_ART); album('place', places.KEPT_ARENA);
+const code = ['phone/phone-start.js', ...scripts.filter((f) => f !== MOVING && f !== PLACES), 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
 for (let i = 0, k = 0; i < code.length; i += PIECE, k++) pieces.push(`p.code(${k},${inScript(JSON.stringify(code.slice(i, i + PIECE))).replace(/</g, '\\u003c')})`);
 pieces.forEach((t, i) => plain(`piece ${i}`, t));
 
 // Runs first, in the page: takes the pieces, asks for the ones that are missing, puts the pictures where the game looks for them, and starts the game once everything is there and the app has handed over the save.
 const start = `
 (function (g) {
-  const ART = {}, KEPT = (g.KEPT_ART = {}), CODE = [], ALL = ${pieces.length}, got = new Set(), own = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  const ART = {}, KEPT = (g.KEPT_ART = {}), PLACE = (g.KEPT_ARENA = {}), CODE = [], ALL = ${pieces.length}, got = new Set(), own = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   const packed = (v) => { v = String(v); if (v.startsWith('data:')) return v; const i = v.indexOf('art3d/'); if (i < 0) return v; const n = v.slice(i), k = n.startsWith('art3d/nim3/') && KEPT[n.slice(11, -5)], d = ART[n] || k; return d ? 'data:image/webp;base64,' + d : v; };
   Object.defineProperty(HTMLImageElement.prototype, 'src', { ...own, set(v) { own.set.call(this, packed(v)); } });
   // color-mix() is the newest thing the page is drawn with (Android web view 111, iPhone iOS 16.2)
@@ -57,7 +58,7 @@ const start = `
     say('hello'); setTimeout(knock, 300, t0);
   };
   // The pieces
-  const hands = { art: (o) => Object.assign(ART, o), kept: (o) => Object.assign(KEPT, o), code: (k, t) => { CODE[k] = t; } }, ask = () => { let i = 0; while (got.has(i)) i++; moved = Date.now(); if (i < ALL) say('more', { from: i, have: got.size, of: ALL }); };
+  const hands = { art: (o) => Object.assign(ART, o), kept: (o) => Object.assign(KEPT, o), place: (o) => Object.assign(PLACE, o), code: (k, t) => { CODE[k] = t; } }, ask = () => { let i = 0; while (got.has(i)) i++; moved = Date.now(); if (i < ALL) say('more', { from: i, have: got.size, of: ALL }); };
   const whole = () => { if (full || got.size < ALL || document.readyState === 'loading') return; full = true; const s = document.createElement('script'); s.textContent = 'window.startGame = function () {\\n' + CODE.join('') + '\\n};'; CODE.length = 0; document.head.append(s); s.remove(); if (given) open(); else knock(Date.now()); };
   g.take = (i, f) => { if (!got.has(i)) { f(hands); got.add(i); } moved = Date.now(); if (got.size === ALL) whole(); else if (i % ${6} === ${5}) ask(); };
   g.addEventListener('DOMContentLoaded', () => { whole(); if (!full) ask(); const w = setInterval(() => { if (full) return clearInterval(w); if (Date.now() - moved > 900) ask(); }, 300); }); // whatever got lost on the way is asked for again

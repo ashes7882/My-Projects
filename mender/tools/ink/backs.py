@@ -1,19 +1,21 @@
-"""The heroes from behind, for the arena demo: python backs.py <out folder> [nim soot vera]
+"""The heroes from behind, for the fights with real depth: python backs.py [nim soot vera]   ->   $WORK/nim/anime/rig/back-*.png with -map and -bone, for pack.py back
 Boots, sleeves, hands and weapons are the ones from their own drawings; hair, coat, cape and fur are painted here in the same way: flat colours, a dark side, a light streak, ink lines that swell and thin out.
 Stand-ins until there are proper drawings from behind.
 """
 import sys, os, math, numpy as np, cv2
-OUT = sys.argv[1].rstrip('/') + '/'; WHO = sys.argv[2:] or ['nim', 'soot', 'vera']; ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art3d/nim3/'); W = os.environ.get('WORK', '').rstrip('/') + '/'; SS = 2; INK = (22, 12, 20)
+WHO = sys.argv[1:] or ['nim', 'soot', 'vera']; ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art3d/nim3/'); W = os.environ.get('WORK', '').rstrip('/') + '/'; OUT = W + 'nim/anime/rig/'; SS = 2; INK = (22, 12, 20)
 rd = lambda n: cv2.cvtColor(cv2.imread(ART + n + '.webp', -1), cv2.COLOR_BGRA2RGBA)
 class Page: # colours 0..255 with cover; everything is drawn at twice the size
-    def __init__(s, w, h): s.w, s.h = w, h; s.c = np.zeros((h * SS, w * SS, 4), np.float32)
+    def __init__(s, w, h): s.w, s.h = w, h; s.c = np.zeros((h * SS, w * SS, 4), np.float32); s.tag = ''; s.T = {k: np.zeros((h * SS, w * SS), np.float32) for k in ('hair', 'cloth', 'limb', 'skull')} # what each spot belongs to: that decides how it moves
+    def own(s, m, at=np.s_[:, :]):
+        for k, t in s.T.items(): t[at] = t[at] * (1 - m) + m * (k in s.tag)
     def put(s, m, col): # m: cover 0..1; col: a colour or a picture
-        a = m[..., None]; s.c[..., :3] = s.c[..., :3] * (1 - a) + (np.float32(col) if np.ndim(col) == 1 else col[..., :3]) * a; s.c[..., 3] = s.c[..., 3] * (1 - m) + m
+        a = m[..., None]; s.c[..., :3] = s.c[..., :3] * (1 - a) + (np.float32(col) if np.ndim(col) == 1 else col[..., :3]) * a; s.c[..., 3] = s.c[..., 3] * (1 - m) + m; s.own(m)
     def mask(s, pts): m = np.zeros(s.c.shape[:2], np.uint8); cv2.fillPoly(m, [np.round(np.float32(pts) * SS * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); return m.astype(np.float32) / 255
     def fill(s, pts, col, clip=None, a=1.0): # the same as mask and put, but only where the shape is: quick
         q = np.float32(pts) * SS; x0, y0 = np.floor(q.min(0)).astype(int) - 2; x1, y1 = np.ceil(q.max(0)).astype(int) + 3; X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(s.c.shape[1], x1), min(s.c.shape[0], y1)
         if X1 <= X0 or Y1 <= Y0: return
-        m = np.zeros((Y1 - Y0, X1 - X0), np.uint8); cv2.fillPoly(m, [np.round((q - (X0, Y0)) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32) / 255 * a; m = m if clip is None else m * clip[Y0:Y1, X0:X1]; d = s.c[Y0:Y1, X0:X1]; d[..., :3] = d[..., :3] * (1 - m[..., None]) + np.float32(col[:3]) * m[..., None]; d[..., 3] = d[..., 3] * (1 - m) + m
+        m = np.zeros((Y1 - Y0, X1 - X0), np.uint8); cv2.fillPoly(m, [np.round((q - (X0, Y0)) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32) / 255 * a; m = m if clip is None else m * clip[Y0:Y1, X0:X1]; d = s.c[Y0:Y1, X0:X1]; d[..., :3] = d[..., :3] * (1 - m[..., None]) + np.float32(col[:3]) * m[..., None]; d[..., 3] = d[..., 3] * (1 - m) + m; s.own(m, np.s_[Y0:Y1, X0:X1])
     def line(s, pts, w, col=INK, clip=None, ends=(0.15, 0.15), a=1.0): # a pen line: thick in the middle
         P = np.float32(pts); n = len(P); t = np.linspace(0, 1, n); q = np.minimum(1, np.minimum(ends[0] + t * 5, ends[1] + (1 - t) * 5)) * w; d = np.gradient(P, axis=0); d /= np.maximum(np.hypot(d[:, 0], d[:, 1])[:, None], 1e-6); nn = np.stack([-d[:, 1], d[:, 0]], 1) * q[:, None] / 2; s.fill(np.concatenate([P + nn, (P - nn)[::-1]]), col, clip, a)
     def picture(s, im, x, y, k=1.0, mir=False, poly=None, rot=0, about=None): # a piece of a drawing; poly: which part of it, in its own pixels
@@ -21,9 +23,9 @@ class Page: # colours 0..255 with cover; everything is drawn at twice the size
         if poly is not None: m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(poly)], 255, cv2.LINE_AA); im[..., 3] *= cv2.GaussianBlur(m, (3, 3), 0).astype(np.float32) / 255
         im[..., :3] *= im[..., 3:] / 255; M = np.float32([[k * SS * (-1 if mir else 1), 0, x * SS], [0, k * SS, y * SS]])
         if rot: c, z = math.cos(rot), math.sin(rot); ax, ay = about[0] * SS, about[1] * SS; Q = np.float32([[c, -z, ax - c * ax + z * ay], [z, c, ay - z * ax - c * ay], [0, 0, 1]]); M = (Q @ np.vstack([M, [0, 0, 1]]))[:2]
-        b = cv2.warpAffine(im, M.astype(np.float32), (s.w * SS, s.h * SS), flags=cv2.INTER_CUBIC); a = np.clip(b[..., 3] / 255, 0, 1); s.c[..., :3] = s.c[..., :3] * (1 - a[..., None]) + b[..., :3]; s.c[..., 3] = s.c[..., 3] * (1 - a) + a
-    def save(s, n):
-        c = s.c.copy(); a = np.clip(c[..., 3:], 0, 1); c = cv2.resize(np.dstack([c[..., :3], a[..., 0] * 255]), (s.w, s.h), interpolation=cv2.INTER_AREA); al = c[..., 3:] / 255; rgb = np.where(al > 0.004, c[..., :3], 0); cv2.imwrite(OUT + n + '.png', cv2.cvtColor(np.dstack([np.clip(rgb, 0, 255), c[..., 3]]).round().astype(np.uint8), cv2.COLOR_RGBA2BGRA)); ys, xs = np.where(c[..., 3] > 40); print(n, c.shape[:2], 'box', xs.min(), ys.min(), xs.max(), ys.max())
+        b = cv2.warpAffine(im, M.astype(np.float32), (s.w * SS, s.h * SS), flags=cv2.INTER_CUBIC); a = np.clip(b[..., 3] / 255, 0, 1); s.c[..., :3] = s.c[..., :3] * (1 - a[..., None]) + b[..., :3]; s.c[..., 3] = s.c[..., 3] * (1 - a) + a; s.own(a)
+    def save(s, n, waist=0, hem=1, crown=0, tips=1, k=0.66): # cloth moves more towards the hem, hair towards the tips
+        c = s.c.copy(); a = np.clip(c[..., 3:], 0, 1); c = cv2.resize(np.dstack([c[..., :3], a[..., 0] * 255]), (s.w, s.h), interpolation=cv2.INTER_AREA); al = c[..., 3:] / 255; rgb = np.where(al > 0.004, c[..., :3], 0); im = np.dstack([np.clip(rgb, 0, 255) * al, c[..., 3]]); W2, H2 = round(s.w * k), round(s.h * k); im = cv2.resize(im, (W2, H2), interpolation=cv2.INTER_AREA); im[..., :3] = np.where(im[..., 3:] > 1, im[..., :3] / np.maximum(im[..., 3:] / 255, 1e-3), 0).clip(0, 255); cv2.imwrite(OUT + n + '.png', cv2.cvtColor(im.round().astype(np.uint8), cv2.COLOR_RGBA2BGRA)); y = np.linspace(0, s.h, H2 // 4)[:, None]; sm = lambda t: cv2.GaussianBlur(cv2.resize(t, (W2 // 4, H2 // 4), interpolation=cv2.INTER_AREA), (0, 0), 1.4); T = {q: sm(t) for q, t in s.T.items()}; cl = T['cloth'] * np.clip((y - waist) / (hem - waist), 0, 1) ** 1.3; ha = T['hair'] * np.clip((y - crown) / (tips - crown), 0, 1) ** 1.2 * 0.85; z = np.zeros_like(cl); [cv2.imwrite(OUT + n + q + '.png', (np.dstack(v) * 255).clip(0, 255).astype(np.uint8)[..., ::-1]) for q, v in (('-map', (ha, cl, z)), ('-bone', (T['skull'], T['limb'], z)))]; ys, xs = np.where(c[..., 3] > 40); print(n, c.shape[:2], 'box', xs.min(), ys.min(), xs.max(), ys.max())
 def curve(P, n=40): # a smooth line through the points
     P = np.float32(P); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); out = []; m = len(P) - 1; per = max(2, n // m)
     for i in range(m):
@@ -39,6 +41,7 @@ def nim():
     boots = [[f(130, 945), f(222, 945), f(215, 1180), f(60, 1180), f(60, 1080)], [f(545, 945), f(622, 945), f(640, 1060), f(710, 1100), f(710, 1180), f(570, 1180)]]; [pg.picture(w, 1024 + 18, 0, 1, True, p) for p in boots]
     gold, shade, deep, lit = (206, 145, 38), (150, 95, 28), (92, 52, 22), (238, 186, 74)
     L = [(cx - 118, 345), (cx - 112, 450), (cx - 96, 560), (cx - 128, 680), (cx - 215, 850), (cx - 330, 1040), (cx - 425, 1230), (cx - 440, 1345)]; H = [(cx - 440, 1345), (cx - 385, 1290), (cx - 330, 1262), (cx - 262, 1286), (cx - 205, 1306), (cx - 150, 1272), (cx - 88, 1266), (cx - 14, 1312)]; J = [(cx + 14, 1306), (cx + 80, 1262), (cx + 142, 1268), (cx + 205, 1304), (cx + 262, 1284), (cx + 330, 1258), (cx + 392, 1290), (cx + 446, 1350)]; Rr = [(cx + 446, 1350), (cx + 428, 1230), (cx + 335, 1040), (cx + 220, 850), (cx + 130, 680), (cx + 98, 560), (cx + 112, 450), (cx + 118, 345)]
+    pg.tag = 'cloth'
     lining = np.concatenate([curve([(cx - 20, 790), (cx - 60, 900), (cx - 200, 1230), (cx - 20, 1262), (cx + 30, 1262), (cx + 210, 1230), (cx + 60, 900), (cx + 20, 790)], 60)]); m = pg.mask(lining); pg.put(m, (86, 16, 28)); pg.line(lining, 6)
     vent = [(cx + 14, 1306), (cx + 10, 1150), (cx + 2, 960), (cx, 820), (cx - 4, 960), (cx - 12, 1150), (cx - 14, 1312)]; coat = np.concatenate([curve(L), curve(H), curve(vent[::-1]), curve(J), curve(Rr), curve([(cx + 118, 345), (cx + 60, 318), (cx, 310), (cx - 60, 318), (cx - 118, 345)])]); m = pg.mask(coat); pg.put(m, gold)
     yy, xx = np.mgrid[:pg.h * SS, :pg.w * SS].astype(np.float32) / SS; side = np.clip((xx - cx) / np.interp(yy, [300, 560, 850, 1345], [120, 96, 215, 440]), -1.2, 1.2); pg.put(m * np.clip((side - 0.42) * 2.2, 0, 1) * 0.8, shade); pg.put(m * np.clip((-side - 0.80) * 4, 0, 1) * 0.8, lit); pg.put(m * np.clip((620 - yy) / 260, 0, 1) * np.clip((yy - 300) / 60, 0, 1) * 0.35, shade)
@@ -52,10 +55,12 @@ def nim():
     jar = rd('jar0'); jk = 118 / jar.shape[0]
     for x, y in ((cx - 128, 1040), (cx - 250, 1130), (cx - 372, 1225), (cx + 150, 1050), (cx + 262, 1150), (cx + 392, 1235)): pg.line([(x, y - 78), (x + 1, y - 56), (x, y - 40)], 4); pg.picture(jar, x - jar.shape[1] * jk / 2, y - 46, jk)
     # sleeves and the raised arm with the coin, from the drawing, turned over
-    e = curve([(cx + 88, 332), (cx + 170, 352), (cx + 232, 398), (cx + 226, 486), (cx + 150, 500), (cx + 92, 458), (cx + 88, 332)], 50); m = pg.mask(e); pg.put(m, gold); pg.put(m * (yy > 440), shade); pg.line(e, 7, ends=(0.6, 0.6)); arm = [f(95, 0), f(210, 0), f(205, 100), f(168, 190), f(200, 250), f(214, 205), f(262, 202), f(298, 232), f(300, 300), f(270, 372), f(214, 352), f(140, 330), f(112, 240), f(95, 120)]; pg.picture(w, 1024 + 6, 42, 1, True, arm); 
+    pg.tag = ''
+    e = curve([(cx + 88, 332), (cx + 170, 352), (cx + 232, 398), (cx + 226, 486), (cx + 150, 500), (cx + 92, 458), (cx + 88, 332)], 50); m = pg.mask(e); pg.put(m, gold); pg.put(m * (yy > 440), shade); pg.line(e, 7, ends=(0.6, 0.6)); pg.tag = 'limb'; arm = [f(95, 0), f(210, 0), f(205, 100), f(168, 190), f(200, 250), f(214, 205), f(262, 202), f(298, 232), f(300, 300), f(270, 372), f(214, 352), f(140, 330), f(112, 240), f(95, 120)]; pg.picture(w, 1024 + 6, 42, 1, True, arm); pg.tag = ''; 
     for pts, dk in (([(cx - 96, 338), (cx - 156, 372), (cx - 214, 446), (cx - 246, 512), (cx - 232, 548), (cx - 188, 556), (cx - 128, 520), (cx - 92, 462)], [(cx - 246, 512), (cx - 232, 548), (cx - 188, 556), (cx - 128, 520), (cx - 104, 484), (cx - 180, 500)]),): # her left arm, with the hand on the hip
         e = curve(pts + pts[:1], 60); m = pg.mask(e); pg.put(m, gold); pg.fill(curve(dk + dk[:1], 40), shade, m); [pg.line(curve([(cx - 118 - q, 372 + q * 0.9), (cx - 150 - q * 0.8, 430 + q * 0.6), (cx - 150 - q * 0.9, 480 + q * 0.4)], 16), 3, clip=m) for q in (0, 24, 48)]; pg.line(e, 7, ends=(0.6, 0.6))
     collar = np.concatenate([curve([(cx - 126, 352), (cx - 80, 330), (cx, 320), (cx + 80, 330), (cx + 126, 352)]), curve([(cx + 118, 418), (cx + 60, 440), (cx, 446), (cx - 60, 440), (cx - 118, 418)])]); m = pg.mask(collar); pg.put(m, gold); pg.put(m * (yy > 405), shade); pg.line(np.vstack([collar, collar[:1]]), 6)
+    pg.tag = 'hair skull'
     base, dark, light = (206, 62, 22), (140, 28, 16), (250, 124, 44); fan = np.linspace(-1, 1, 13)
     for ring, (rootw, reach, drop, w0, tone) in enumerate(((60, 205, 470, 74, 0.72), (56, 172, 420, 76, 0.88), (44, 130, 385, 76, 1.0))): # the mane, from the back to the front
         for u in sorted(np.linspace(-1, 1, 11 - ring * 2) + r.uniform(-0.05, 0.05, 11 - ring * 2), key=lambda q: -abs(q)):
@@ -63,7 +68,7 @@ def nim():
     m = pg.mask([(cx + 6 + math.cos(t) * 112, 142 + math.sin(t) * 112) for t in np.linspace(0, 2 * math.pi, 50)]); pg.put(m, dark)
     for u in (-1, 1, -0.78, 0.80, -0.55, 0.58, -0.32, 0.36, -0.10, 0.13): # over the top of the head: from the parting outwards, then down in waves
         k = 1 - abs(u); s9 = r.choice((-1, 1)); x3 = cx + u * 142 + 10; y3 = 330 + 150 * k + r.uniform(-24, 24); P = [(cx + 10 + u * 4, 30), (cx + u * 58 + 8, 36 + abs(u) * 16), (cx + u * 106 + 6, 104 + 10 * k), (cx + u * 128 + s9 * 10, 190 + 40 * k), (x3 - s9 * 13, 250 + 80 * k), (x3 + s9 * 15, y3), (x3 + u * 14 - s9 * 8, y3 + 40)]; lock(pg, P, 58 + 10 * k, base, dark, light, 3.6, r, 3, 0.42)
-    pg.save('back-nim')
+    pg.save('back-nim', 640, 1320, 160, 520)
 def soot():
     r = np.random.default_rng(8); a = rd('soot'); t = rd('sootail'); pg = Page(980, 1060); pg.picture(a, 880, 6, 1, True); A = pg.c[..., 3].copy(); big = cv2.GaussianBlur(A, (0, 0), 6); inner = np.clip((cv2.erode(A, np.ones((19, 19))) - 0.2) * 2, 0, 1); yy, xx = np.mgrid[:pg.h * SS, :pg.w * SS].astype(np.float32) / SS; H = cv2.cvtColor((pg.c[..., :3] / 255).clip(0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); face = inner.copy()
     pg.put(face, (44, 32, 84)); near = np.clip(big * 1.6 - 0.3, 0, 1) * (A > 0.5); solid = (A > 0.5).astype(np.float32); hx, hy = 330, 380; tones = [((30, 20, 62), 1), ((62, 46, 118), 1.6), ((92, 72, 164), 1.0), ((128, 104, 204), 0.35)]
@@ -72,7 +77,7 @@ def soot():
         if face[iy, ix] < 0.5: continue
         ear = y < 330 and not (y > 250 and 240 < x < 560); d = np.float32([x - 440, y - 300]) if not ear else np.float32([0.1 * (1 if x > 440 else -1), -1]); d /= max(1e-3, np.hypot(*d)); d = d * 0.55 + np.float32([0, 0.8 if not ear else -0.5]); d /= np.hypot(*d); L = r.uniform(18, 40); n = np.float32([-d[1], d[0]]); w = r.uniform(4, 9); lum = r.random() + (0.22 if x < 330 else -0.10); c = tones[0 if lum < 0.34 else 1 if lum < 0.72 else 2 if lum < 1.0 else 3][0]; p = np.float32([x, y]); bend = n * r.uniform(-5, 5); pg.fill([p - n * w / 2, p + d * L * 0.5 + bend - n * w * 0.35, p + d * L + bend * 1.6, p + d * L * 0.5 + bend + n * w * 0.35, p + n * w / 2], c, near)
         if r.random() < 0.10: pg.line([p, p + d * L * 0.6 + bend, p + d * L * 1.1 + bend * 1.6], 2.6, clip=solid)
-    pg.picture(t, 168, 78, 0.94, False); pg.save('back-soot')
+    yy, xx = np.mgrid[:pg.h * SS, :pg.w * SS].astype(np.float32) / SS; pg.T['skull'] = pg.c[..., 3] * np.clip((640 - yy) / 90, 0, 1); pg.tag = 'cloth'; pg.picture(t, 168, 78, 0.94, False); pg.T['cloth'] *= np.clip((900 - yy) / 700, 0, 1); pg.save('back-soot', -1, 0)
 def braid(pg, P, w, r, ring=True): # a braid: links that lie over each other, and gold rings
     P = curve(P, 60); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); n = max(4, int(L[-1] / (w * 0.62))); q = [np.float32([np.interp(v, L, P[:, 0]), np.interp(v, L, P[:, 1])]) for v in np.linspace(0, L[-1], n + 1)]; gold = set(r.choice(range(2, n), 2, replace=False)) if ring and n > 5 else set()
     for i in range(n):
@@ -83,18 +88,22 @@ def vera():
     yy, xx = np.mgrid[:pg.h * SS, :pg.w * SS].astype(np.float32) / SS; skin, skind = (142, 86, 56), (104, 58, 40); navy, dk, lt, gold, gd = (48, 66, 108), (24, 30, 58), (92, 122, 176), (206, 152, 60), (138, 92, 34)
     # the spear and the arm that holds it, from the walking film
     k = 1.36; sp = [(560, 60), (690, 60), (690, 860), (520, 860), (520, 560), (452, 560), (440, 470), (520, 440), (572, 430)]; pg.picture(c, cx + 92 - 440 * k, 560 - 500 * k, k, False, sp)
+    pg.T['limb'][:] = pg.c[..., 3] * (yy < 900); pg.tag = ''
     neck = curve([(cx - 34, 260), (cx - 40, 350), (cx + 40, 350), (cx + 34, 260)], 30); m = pg.mask(neck); pg.put(m, skin); pg.put(m * (xx > cx + 6), skind); pg.line(neck, 5)
     L = [(cx - 128, 372), (cx - 168, 470), (cx - 190, 640), (cx - 214, 840), (cx - 252, 1040), (cx - 268, 1190)]; H = [(cx - 268, 1190), (cx - 196, 1236), (cx - 120, 1206), (cx - 40, 1250), (cx + 50, 1214), (cx + 140, 1262), (cx + 236, 1222), (cx + 352, 1286)]; Q = [(cx + 352, 1286), (cx + 300, 1090), (cx + 236, 880), (cx + 196, 660), (cx + 172, 470), (cx + 130, 372)]
+    pg.tag = 'cloth'
     cape = np.concatenate([curve(L), curve(H), curve(Q), curve([(cx + 130, 372), (cx + 64, 344), (cx, 338), (cx - 64, 344), (cx - 128, 372)])]); m = pg.mask(cape); pg.put(m, navy); side = np.clip((xx - cx - np.interp(yy, [370, 1200], [0, 40])) / np.interp(yy, [370, 640, 1200], [130, 190, 300]), -1.2, 1.2); pg.put(m * np.clip((side - 0.35) * 2, 0, 1) * 0.85, dk); pg.put(m * np.clip((-side - 0.78) * 4, 0, 1) * 0.7, lt)
     for u, w2, wd, col, a in ((-0.78, -0.72, 26, dk, .9), (-0.45, -0.52, 38, dk, .95), (-0.12, -0.20, 30, dk, .9), (0.18, 0.14, 40, dk, .95), (0.50, 0.46, 44, dk, .9), (0.80, 0.80, 30, dk, .9), (-0.60, -0.62, 14, lt, .75), (-0.28, -0.36, 14, lt, .7), (0.04, -0.03, 13, lt, .6), (0.34, 0.30, 12, lt, .45)):
         P = curve([(cx + u * 112, 392), (cx + u * 158, 620), (cx + (u + w2) / 2 * 230 + 12, 880), (cx + w2 * 300 + 36, 1262)], 40); t = np.linspace(0.12, 1, len(P)); x1, x2, _ = sides(P, wd * t * 1.5); pg.fill(np.concatenate([x1, x2[::-1]]), col, m, a)
         if col is dk: pg.line(x1, 3.8, clip=m, ends=(0.1, 0.5)); [pg.line(curve([P[1] + (d, 0), P[7] + (d * 1.5, 0), P[14] + (d * 2, 0)], 16), 2.4, clip=m) for d in r.uniform(-12, 12, 3)]
     e = curve(H); a_, b_, _ = sides(e - (0, 12), np.full(len(e), 15.0)); pg.put(pg.mask(np.concatenate([a_, b_[::-1]])) * m, gold); pg.line(a_, 3, clip=m); pg.line(b_, 3, clip=m); [pg.line(z, 8, ends=(0.6, 0.6)) for z in (curve(L), curve(H), curve(Q))]
     col = np.concatenate([curve([(cx - 136, 384), (cx - 70, 336), (cx, 322), (cx + 70, 336), (cx + 138, 384)]), curve([(cx + 112, 418), (cx + 50, 398), (cx, 394), (cx - 50, 398), (cx - 112, 418)])]); m = pg.mask(col); pg.put(m, gold); pg.put(m * (xx > cx + 20), gd); pg.line(np.vstack([col, col[:1]]), 5.5); [pg.line(curve([(cx + s * q, 338 + q * 0.22), (cx + s * (q + 6), 372 + q * 0.2), (cx + s * (q - 6), 398 + q * 0.12)], 12), 2.6, clip=m) for s in (-1, 1) for q in (24, 58, 92)]
+    pg.tag = 'skull'
     ex, ey = cx - 4, 176; head = [(ex + math.cos(t) * 84, ey + math.sin(t) * 104) for t in np.linspace(0, 2 * math.pi, 60)]; m = pg.mask(head); pg.put(m, (46, 32, 32)); pg.line(head, 7); [pg.put(pg.mask([(ex + s * 80, 176), (ex + s * 96, 172), (ex + s * 98, 206), (ex + s * 82, 220)]), skin) or pg.line([(ex + s * 80, 174), (ex + s * 97, 170), (ex + s * 99, 206), (ex + s * 82, 222)], 4) for s in (-1, 1)]
     top = (cx - 2, 58)
     for t in np.linspace(0.10, 0.90, 11): a0 = math.pi * (0.0 + t); st = (ex - math.cos(a0) * 80, ey + math.sin(a0) * 100); braid(pg, [st, (st[0] * 0.62 + top[0] * 0.38, st[1] * 0.60 + top[1] * 0.40 - 6), top], 19, r, False)
+    pg.tag = 'hair skull'
     for u in np.r_[np.linspace(-1, 1, 9), np.linspace(-0.7, 0.8, 6)]: # the high tail
         ln = r.uniform(350, 520) * (1 - 0.18 * abs(u)); s = r.uniform(-1, 1); braid(pg, [top, (top[0] + u * 40, top[1] - 34 + 16 * abs(u)), (top[0] + u * 58, top[1] + 60), (top[0] + u * 56 + 10 + s * 8, top[1] + ln * 0.55), (top[0] + u * 88 + 34 + s * 20, top[1] + ln)], 20, r)
-    tie = curve([(cx - 44, 50), (cx, 62), (cx + 40, 48)], 20); a_, b_, _ = sides(tie, np.full(len(tie), 26.0)); m = pg.mask(np.concatenate([a_, b_[::-1]])); pg.put(m, gold); pg.line(np.concatenate([a_, b_[::-1], a_[:1]]), 4.5); pg.save('back-vera')
+    tie = curve([(cx - 44, 50), (cx, 62), (cx + 40, 48)], 20); a_, b_, _ = sides(tie, np.full(len(tie), 26.0)); m = pg.mask(np.concatenate([a_, b_[::-1]])); pg.put(m, gold); pg.line(np.concatenate([a_, b_[::-1], a_[:1]]), 4.5); pg.save('back-vera', 420, 1240, 120, 560)
 for n in WHO: globals()[n]()

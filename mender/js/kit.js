@@ -11,7 +11,7 @@
 
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
   const btn = (cls, html, fn) => { const b = h('button', cls, html); b.type = 'button'; b.onclick = () => { snd('tap'); fn(b); }; return b; };
-  function show(...els) { app.replaceChildren(...els); }
+  function show(...els) { app.classList.remove('arena9'); app.replaceChildren(...els); }
   if (g.STORY.SAVE) document.body.classList.add('kept'); const theme = (ch) => document.body.classList.toggle('ink', ch === 2 && !g.STORY.SAVE); // the Ink has no colour of its own
   const close = () => { sheet.hidden = true; };
   function popup(title, node, label) {

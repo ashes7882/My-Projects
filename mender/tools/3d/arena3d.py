@@ -1,12 +1,12 @@
 """A place to fight in, as real geometry that the phone can draw: python arena3d.py <out folder> <samples> [market]
 Metres; x to the right, y away from our side, z up. Our side stands near y = -3, theirs near y = +4, and there are buildings all the way round, because the camera turns.
 Every corner carries: place, texture place, which surface, a tint, how much it glows by itself, and how much light falls on it (worked out by Blender).
-Written: <name>.bin (corners, 32 bytes each, then triangles) and <name>.json. js/arena.js reads them.
+Written: <name>.json, and <name>.bin: every corner as planes of differences, squeezed. All surfaces are little grids, so the triangles need not be written down. js/arena.js reads them.
 """
 import bpy, sys, json, math, random, numpy as np
 from mathutils import Vector, Matrix
 A = sys.argv[1:]; OUT = A[0].rstrip('/') + '/'; SPP = int(A[1]); R = random.Random(11); pi = math.pi
-L = {n: i for i, n in enumerate(['cobble', 'blocks', 'planks', 'beam', 'plaster', 'roof', 'cloth', 'plain'])}; SIZE = dict(cobble=3.0, blocks=2.6, planks=1.3, beam=0.62, plaster=3.4, roof=2.3, cloth=1.6, plain=1.4)
+L = {n: i for i, n in enumerate(['cobble', 'blocks', 'planks', 'beam', 'plaster', 'roof', 'cloth', 'plain', 'flags'])}; SIZE = dict(cobble=3.0, blocks=2.6, planks=1.3, beam=0.62, plaster=3.4, roof=2.3, cloth=1.6, plain=1.4)
 P, UV, MAT, TINT, GLOW, NRM, TRI, LAMPS, GRIDS = [], [], [], [], [], [], [], [], []
 class At: # a corner of the world to build in: u to the right, v towards the square, w up
     def __init__(s, o=(0, 0, 0), a=0, lean=(0, 0)): s.o = Vector(o); s.r = Vector((math.cos(a), math.sin(a), 0)); s.n = Vector((math.sin(a), -math.cos(a), 0)); s.l = lean
@@ -21,7 +21,7 @@ def quad(a, b, c, d, n, mat, tint=(1, 1, 1), glow=0.0, step=1.1, along=None, sca
         if ra: ra[1], ra[3] = ra[3], ra[1]
     m = (b - a).cross(d - a); m = (m if m.length > 1e-9 else (c - b).cross(d - c)).normalized(); e = Vector(along) if along else (b - a); e = (e - m * e.dot(m)).normalized(); f = m.cross(e); k = 1 / (SIZE[mat] * scale); sh = shift or (R.random(), R.random())
     nu = max(1, math.ceil(max((b - a).length, (c - d).length) / step)); nv = max(1, math.ceil(max((d - a).length, (c - b).length) / step)); o = len(P)
-    if nu * nv > 1: GRIDS.append((o, nu + 1, nv + 1))
+    GRIDS.append((o, nu + 1, nv + 1))
     for j in range(nv + 1):
         for i in range(nu + 1):
             u, v = i / nu, j / nv; p = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v; P.append(p[:]); UV.append((p.dot(e) * k + sh[0], p.dot(f) * k + sh[1])); MAT.append(L[mat]); TINT.append(tint); GLOW.append(glow); NRM.append(((ra[0] * (1 - u) + ra[1] * u) * (1 - v) + (ra[3] * (1 - u) + ra[2] * u) * v).normalized()[:] if ra else m[:])
@@ -39,13 +39,16 @@ def lathe(T, c, prof, mat, n=12, tint=(1, 1, 1), glow=0.0, cap=True):
         for i in range(n):
             a, b = 2 * pi * i / n, 2 * pi * (i + 1) / n; f = lambda r, t, z: T(c[0] + r * math.cos(t), c[1] + r * math.sin(t), c[2] + z); m = (a + b) / 2; nz = r0 - r1; nr = z1 - z0; quad(f(r0, a, z0), f(r0, b, z0), f(r1, b, z1), f(r1, a, z1), T.d(math.cos(m) * nr, math.sin(m) * nr, nz), mat, tint, glow, 9, T.d(0, 0, 1), shift=(0.2, i * 0.09), round_=[T.d(math.cos(q) * abs(nr) + 1e-6, math.sin(q) * abs(nr), nz).normalized() for q in (a, b, b, a)])
     if cap: r, z = prof[-1]; [quad(T(*c[:2], c[2] + z), T(c[0] + r * math.cos(2 * pi * i / n), c[1] + r * math.sin(2 * pi * i / n), c[2] + z), T(c[0] + r * math.cos(2 * pi * (i + .5) / n), c[1] + r * math.sin(2 * pi * (i + .5) / n), c[2] + z), T(c[0] + r * math.cos(2 * pi * (i + 1) / n), c[1] + r * math.sin(2 * pi * (i + 1) / n), c[2] + z), T.d(0, 0, 1), mat, tint, glow, 9) for i in range(n)]
-WARM = (1.0, 0.58, 0.20); DARK = (0.30, 0.27, 0.36)
+FAR = False; WARM = (1.0, 0.58, 0.20); DARK = (0.30, 0.27, 0.36)
 def lamp(p, power, col=(1.0, 0.52, 0.17), size=0.12): LAMPS.append((tuple(p), power, col, size))
 def lantern(T, c, s=1.0, power=60): # four panes in a dark frame, with a hat
     u, v, w = c; box(T, (u, v, w), (0.20 * s, 0.20 * s, 0.30 * s), 'plain', WARM, 2.4, faces='lrfb'); [box(T, (u + a * 0.11 * s, v + b * 0.11 * s, w), (0.035 * s, 0.035 * s, 0.34 * s), 'plain', (0.16, 0.14, 0.20)) for a in (-1, 1) for b in (-1, 1)]; box(T, (u, v, w - 0.18 * s), (0.27 * s, 0.27 * s, 0.05 * s), 'plain', (0.16, 0.14, 0.20)); lathe(T, (u, v, w + 0.165 * s), [(0.20 * s, 0), (0.05 * s, 0.13 * s), (0.02 * s, 0.17 * s)], 'plain', 4, (0.18, 0.15, 0.22))
     if power: lamp(T(u, v + 0.02, w), power)
 def jar(T, c, s=1.0): lathe(T, c, [(0.055 * s, 0), (0.075 * s, 0.03 * s), (0.075 * s, 0.13 * s), (0.05 * s, 0.17 * s)], 'plain', 7, (1.0, 0.66, 0.26), 2.0, False); lathe(T, (c[0], c[1], c[2] + 0.17 * s), [(0.056 * s, 0), (0.056 * s, 0.035 * s)], 'plain', 7, (0.35, 0.26, 0.20))
 def window(T, u, w, wd, ht, v, lit, col, shutters=True, bars=2):
+    if FAR: # seen from far away: one pane, with a dark cross and sill
+        if not lit: return
+        box(T, (u, v + 0.05, w), (wd, 0.02, ht), 'plain', WARM, 1.1 if lit > 1 else 0.8, faces='f', step=9); box(T, (u, v + 0.08, w), (0.07, 0.02, ht), 'plain', DARK, faces='f', step=9); box(T, (u, v + 0.08, w + ht * 0.08), (wd, 0.02, 0.07), 'plain', DARK, faces='f', step=9); return
     box(T, (u, v + 0.02, w), (wd, 0.03, ht), 'plain', WARM if lit else (0.16, 0.20, 0.36), (1.25 if lit > 1 else 0.85) if lit else 0.10, faces='f', step=9); f = 0.09
     for a, b, c, d in ((-wd / 2 - f / 2, 0, f, ht + 2 * f), (wd / 2 + f / 2, 0, f, ht + 2 * f), (0, ht / 2 + f / 2, wd + 2 * f, f), (0, -ht / 2 - f / 2, wd + 4 * f, f * 1.2)): box(T, (u + a, v + 0.07, w + b), (c, 0.14, d), 'beam', (1.1, 1.0, 1.0), faces='udlrf', step=9)
     for i in range(1, bars): box(T, (u - wd / 2 + wd * i / bars, v + 0.05, w), (0.045, 0.05, ht), 'beam', faces='lrf', step=9)
@@ -53,7 +56,7 @@ def window(T, u, w, wd, ht, v, lit, col, shutters=True, bars=2):
     if shutters: [box(T, (u + s * (wd / 2 + f + wd * 0.24), v + 0.06, w), (wd * 0.46, 0.05, ht + 0.06), 'planks', col, faces='udlrf', step=9, long=2) for s in (-1, 1)]
 COLS = [(0.55, 1.35, 1.65), (1.55, 0.62, 0.62), (0.85, 1.25, 0.72), (1.55, 1.10, 0.45), (0.85, 0.75, 1.75), (0.6, 0.95, 1.75)]; WALLS = [(1, 1, 1), (1.05, 0.88, 0.78), (0.86, 0.92, 1.02), (1.08, 1.02, 0.84), (0.98, 0.80, 0.78)]; ROOFS = [(1, 1, 1), (0.72, 0.86, 1.35), (1.2, 0.92, 0.72), (0.8, 1.05, 1.1), (1.05, 0.75, 1.0)]
 def house(o, a, w, d, floors, seed, lights=0.7, detail=True, lean=0.0, lantern_on=True):
-    global R; keep, R = R, random.Random(seed); T = At(o, a, (lean, 0)); col, wall, rf = R.choice(COLS), R.choice(WALLS), R.choice(ROOFS); z = 0; g = 2.9; st = 0.62 if detail else 1.6
+    global R, FAR; keep, R = R, random.Random(seed); FAR = not detail; T = At(o, a, (lean, 0)); col, wall, rf = R.choice(COLS), R.choice(WALLS), R.choice(ROOFS); z = 0; g = 2.9; st = 1.05 if detail else 2.6
     box(T, (0, -d / 2, g / 2), (w, d, g), 'blocks', (0.95, 0.92, 0.98), faces='lrfb' if detail else 'lrf', step=st, long=0)
     if detail: # the ground floor: a door, a shop window, a step
         s = R.choice((-1, 1)); du = s * w * 0.27; box(T, (du, 0.03, 1.12), (1.06, 0.10, 2.2), 'planks', col, faces='udlrf', long=2, step=1.2); [box(T, (du + q * 0.62, 0.07, 1.18), (0.16, 0.22, 2.36), 'beam', faces='udlrf') for q in (-1, 1)]; box(T, (du, 0.09, 2.42), (1.6, 0.28, 0.2), 'beam'); box(T, (du, 0.30, 0.09), (1.5, 0.6, 0.18), 'blocks'); lathe(T, (du + 0.36, 0.10, 1.05), [(0.05, 0), (0.05, 0.08)], 'plain', 6, (1.3, 0.9, 0.4))
@@ -65,12 +68,12 @@ def house(o, a, w, d, floors, seed, lights=0.7, detail=True, lean=0.0, lantern_o
         if detail:
             [box(T, (-ww / 2 + 0.35 + (ww - 0.7) * i / 4, out - 0.14, z - 0.08), (0.17, 0.5, 0.17), 'beam', faces='udlrf') for i in range(5)] # beam ends that carry the floor
         v = out + 0.03; [box(T, (0, v, z + q), (ww + 0.12, 0.12, 0.20), 'beam', faces='udlrf', step=st) for q in (0.08, h - 0.08)]; n = max(2, round(ww / 1.55)); xs = [-ww / 2 + ww * i / n for i in range(n + 1)]
-        for i, x in enumerate(xs): box(T, (x + (0.06 if i == 0 else -0.06 if i == n else 0), v, z + h / 2), (0.17, 0.12, h - 0.3), 'beam', faces='lrf', step=st)
-        for s in (-1, 1): [box(T, (s * (ww / 2 + 0.03), out - dd * q, z + h / 2), (0.12, 0.17, h), 'beam', faces='lrfb', step=st) for q in ((0.02, 0.33, 0.66) if detail else (0.02,))]; box(T, (s * (ww / 2 + 0.03), out - dd / 2, z + 0.08), (0.12, dd, 0.2), 'beam', faces='udlr', step=st)
+        for i, x in enumerate(xs if detail else ()): box(T, (x + (0.06 if i == 0 else -0.06 if i == n else 0), v, z + h / 2), (0.17, 0.12, h - 0.3), 'beam', faces='lrf', step=st)
+        for s in (-1, 1) if detail else (): [box(T, (s * (ww / 2 + 0.03), out - dd * q, z + h / 2), (0.12, 0.17, h), 'beam', faces='lrfb', step=st) for q in ((0.02, 0.33, 0.66) if detail else (0.02,))]; box(T, (s * (ww / 2 + 0.03), out - dd / 2, z + 0.08), (0.12, dd, 0.2), 'beam', faces='udlr', step=st)
         for i in range(n):
             m = (xs[i] + xs[i + 1]) / 2; q = R.random()
             if q < 0.66: window(T, m, z + h * 0.52, 0.72, 1.06, v - 0.03, (2 if R.random() < 0.6 else 1) if R.random() < lights else 0, col, detail, 2)
-            else: ln = math.hypot(xs[i + 1] - xs[i], h - 0.4); [box(T, (m, v - 0.02, z + h / 2), (0.13, 0.10, ln * 0.93), 'beam', faces='lrf', tilt=t, step=st) for t in ((math.atan2(xs[i + 1] - xs[i], h - 0.4),) if q < 0.86 else (math.atan2(xs[i + 1] - xs[i], h - 0.4), -math.atan2(xs[i + 1] - xs[i], h - 0.4)))]
+            elif detail: ln = math.hypot(xs[i + 1] - xs[i], h - 0.4); [box(T, (m, v - 0.02, z + h / 2), (0.13, 0.10, ln * 0.93), 'beam', faces='lrf', tilt=t, step=st) for t in ((math.atan2(xs[i + 1] - xs[i], h - 0.4),) if q < 0.86 else (math.atan2(xs[i + 1] - xs[i], h - 0.4), -math.atan2(xs[i + 1] - xs[i], h - 0.4)))]
         z += h
     dd = d + out; ww = w + 0.1 * floors; gable = R.random() < 0.6; ov = 0.42
     if gable: # the pointed side looks at the square
@@ -90,7 +93,7 @@ def house(o, a, w, d, floors, seed, lights=0.7, detail=True, lean=0.0, lantern_o
     cu = R.uniform(-0.3, 0.3) * ww; box(T, (cu, out - dd * 0.62, z + hh * 0.75), (0.7, 0.7, hh * 0.9 + 1.2), 'blocks', (0.9, 0.82, 0.86), faces='ulrfb', step=st); box(T, (cu, out - dd * 0.62, z + hh * 1.2 + 0.62), (0.86, 0.86, 0.16), 'blocks', (0.8, 0.75, 0.8), step=st)
     if detail and R.random() < 0.6: # a sign that hangs out over the street
         s = R.choice((-1, 1)); box(T, (s * w * 0.42, 0.75, g - 0.10), (0.06, 1.1, 0.06), 'plain', DARK); box(T, (s * w * 0.42, 0.85, g - 0.55), (0.06, 0.8, 0.62), 'planks', col, long=1)
-    R = keep; return z + hh
+    R = keep; FAR = False; return z + hh
 def crate(T, c, s, rot=0): u, v, w = c; box(T, (u, v, w + s / 2), (s, s, s), 'planks', (1.35, 1.2, 1.0), rot=rot, step=s / 3.5); [box(T, (u + math.cos(rot) * a * s / 2 - math.sin(rot) * b * s / 2, v + math.sin(rot) * a * s / 2 + math.cos(rot) * b * s / 2, w + s / 2), (0.08, 0.08, s + 0.03), 'beam', (1.4, 1.2, 1.0), rot=rot) for a in (-1, 1) for b in (-1, 1)]
 def barrel(T, c, s=1.0): lathe(T, c, [(0.27 * s, 0), (0.34 * s, 0.22 * s), (0.36 * s, 0.45 * s), (0.34 * s, 0.68 * s), (0.27 * s, 0.9 * s)], 'planks', 12, (1.25, 1.05, 0.9)); [lathe(T, (c[0], c[1], c[2] + z * s), [(r * s, 0), (r * s, 0.06 * s)], 'plain', 12, (0.30, 0.26, 0.34), 0, False) for z, r in ((0.12, 0.325), (0.72, 0.345))]
 def sack(T, c, s=1.0): lathe(T, c, [(0.24 * s, 0), (0.33 * s, 0.14 * s), (0.28 * s, 0.38 * s), (0.10 * s, 0.52 * s), (0.15 * s, 0.62 * s)], 'cloth', 9, (0.95, 0.74, 0.48))
@@ -118,13 +121,13 @@ def tower(o, a): # the clock tower, a little crooked
     for ln, t, q in ((1.65, 0.25, 0.13), (1.15, -1.0, 0.18)): box(T, (ln / 2 * math.sin(t), 0.32, c + ln / 2 * math.cos(t)), (q, 0.05, ln), 'plain', (0.08, 0.06, 0.12), tilt=-t, step=9)
     lamp(T(0, 2.2, c), 420, (1.0, 0.62, 0.28), 1.2); [box(T, (s * 2.4, v, 14.6), (0.8, 0.8, 3.4), 'blocks', step=2) for s in (-1, 1) for v in (-0.6, -w + 0.6)]; box(T, (0, -w / 2, 14.3), (2.2, 2.2, 1.6), 'plain', (1.0, 0.6, 0.24), 1.3, faces='lrfb'); lamp(T(0, -w / 2, 14.7), 500, (1.0, 0.55, 0.2), 0.8); box(T, (0, -w / 2, 16.4), (w + 0.9, w + 0.9, 0.5), 'blocks', step=2); h = 8.6; e = w / 2 + 0.75
     C = [(-e, 0.75), (e, 0.75), (e, -w - 0.75), (-e, -w - 0.75)]; [quad(T(*C[i], 16.6), T(*C[(i + 1) % 4], 16.6), T(0.4, -w / 2, 16.6 + h), T(0.4, -w / 2, 16.6 + h), T.d(C[i][0] + C[(i + 1) % 4][0], C[i][1] + C[(i + 1) % 4][1] + w, 3), 'roof', (0.75, 0.85, 1.3), step=2, scale=1.4) for i in range(4)]
-def ground():
-    global P; lo = 0.42; n = int(46 / lo); o = len(P); g = lambda x, y: 0.0
+def ground(): # its pattern is laid by the floor of each place, in js/arena.js: here is only where it is, and how the light falls on it
+    lo = 0.5; n = 68; o = len(P); GRIDS.append((o, n + 1, n + 1))
     for j in range(n + 1):
-        for i in range(n + 1): x, y = -23 + i * lo, -23 + j * lo; P.append((x, y, 0)); UV.append((x / 3.0, y / 3.0)); MAT.append(0); TINT.append((1, 1, 1)); GLOW.append(0); NRM.append((0, 0, 1))
+        for i in range(n + 1): x, y = -17 + i * lo, -17 + j * lo; P.append((x, y, 0)); UV.append((x / 3.0, y / 3.0)); MAT.append(0); TINT.append((1, 1, 1)); GLOW.append(0); NRM.append((0, 0, 1))
     for j in range(n):
         for i in range(n): q = o + j * (n + 1) + i; TRI.extend((q, q + 1, q + n + 2, q, q + n + 2, q + n + 1))
-    e = -23 + n * lo; [quad(a, b, c, d, (0, 0, 1), 'cobble', step=5, along=(1, 0, 0), shift=(0, 0)) for a, b, c, d in (((-95, e, -.02), (95, e, -.02), (95, 95, -.02), (-95, 95, -.02)), ((-95, -95, -.02), (95, -95, -.02), (95, -23, -.02), (-95, -23, -.02)), ((-95, -23, -.02), (-23, -23, -.02), (-23, e, -.02), (-95, e, -.02)), ((e, -23, -.02), (95, -23, -.02), (95, e, -.02), (e, e, -.02)))]
+    e = 17; [quad(a, b, c, d, (0, 0, 1), 'cobble', step=s, along=(1, 0, 0), shift=(0, 0)) for s, a, b, c, d in ((1.6, (-9, e, 0), (9, e, 0), (9, 45, 0), (-9, 45, 0)), (6, (-60, e, -.02), (-9, e, -.02), (-9, 70, -.02), (-60, 70, -.02)), (6, (9, e, -.02), (60, e, -.02), (60, 70, -.02), (9, 70, -.02)), (6, (-9, 45, -.02), (9, 45, -.02), (9, 90, -.02), (-9, 90, -.02)), (6, (-60, -60, -.02), (60, -60, -.02), (60, -e, -.02), (-60, -e, -.02)), (6, (-60, -e, -.02), (-e, -e, -.02), (-e, e, -.02), (-60, e, -.02)), (6, (e, -e, -.02), (60, -e, -.02), (60, e, -.02), (e, e, -.02)))]
 def market():
     ground(); face = lambda t: t + pi / 2 # a thing at angle t (from the x axis) that looks at the middle
     at = lambda t, r: (r * math.cos(t), r * math.sin(t), 0)
@@ -149,7 +152,7 @@ def market():
     string(tops[0] + Vector((0, 0, 0.2)), tops[11] + Vector((0, 0, 0.2)), 1.0, 9); string(Vector(at(math.radians(62), 16.4)) + Vector((0, 0, 6.6)), Vector(at(math.radians(111), 16.4)) + Vector((0, 0, 7.4)), 1.6, 11, 12); string(Vector((-4.4, 24, 6.4)), Vector((4.6, 24, 6.8)), 1.0, 6, 14); string(Vector((-5, 31, 6.4)), Vector((5.2, 31, 6.8)), 1.0, 6, 14)
     for t, r, k in ((67, 11.6, 'b'), (64, 12.4, 'c'), (44, 11.4, 'b'), (33, 12.0, 's'), (20, 11.8, 'c'), (9, 11.6, 'b'), (-14, 11.9, 's'), (-28, 12.4, 'c'), (-48, 11.8, 'b'), (-70, 11.9, 'c'), (-92, 11.9, 'b'), (-103, 11.8, 's'), (-127, 11.8, 'c'), (-150, 11.8, 'b'), (170, 11.7, 'c'), (145, 11.7, 'b'), (134, 11.9, 's'), (113, 11.6, 'c'), (115.5, 12.3, 'b'), (98, 12.2, 'b'), (82, 12.3, 's')):
         x, y, _ = at(math.radians(t), r); T = At((x, y, 0), R.uniform(0, 6)); [barrel(T, (0, 0, 0)), barrel(T, (0.72, 0.18, 0), 0.9)] if k == 'b' else [crate(T, (0, 0, 0), 0.8), crate(T, (0.1, 0.05, 0.8), 0.55, 0.5), crate(T, (0.85, 0.1, 0), 0.6, 0.3)] if k == 'c' else [sack(T, (0, 0, 0), 1.1), sack(T, (0.6, 0.1, 0)), sack(T, (0.3, 0.5, 0), 0.9)]
-market(); V = len(P); print('corners', V, 'triangles', len(TRI) // 3, 'lamps', len(LAMPS))
+NAME = A[2] if len(A) > 2 else 'market'; globals()[NAME](); V = len(P); print('corners', V, 'triangles', len(TRI) // 3, 'lamps', len(LAMPS))
 # ---------- light, by Blender
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; me = bpy.data.meshes.new('all'); T3 = np.array(TRI, np.int32).reshape(-1, 3); PP = np.array(P, np.float32); me.vertices.add(V); me.vertices.foreach_set('co', PP.ravel()); me.loops.add(len(TRI)); me.loops.foreach_set('vertex_index', T3.ravel()); me.polygons.add(len(T3)); me.polygons.foreach_set('loop_start', np.arange(0, len(TRI), 3)); me.polygons.foreach_set('loop_total', np.full(len(T3), 3)); me.update(calc_edges=True)
 at_ = me.color_attributes.new('light', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = at_; ob = bpy.data.objects.new('all', me); sc.collection.objects.link(ob); m = bpy.data.materials.new('w'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.36, 0.36, 1); m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; me.materials.append(m)
@@ -165,5 +168,11 @@ lum = C.sum(1)
 for o, a, b in GRIDS: # a corner that is buried in a beam gets no light: it takes it from the corners beside it
     G = C[o:o + a * b].reshape(b, a, 3); q = lum[o:o + a * b].reshape(b, a); Q = np.pad(q, 1, constant_values=-1); GG = np.pad(G, ((1, 1), (1, 1), (0, 0))); n_ = [(Q[1 + y:b + 1 + y, 1 + x:a + 1 + x], GG[1 + y:b + 1 + y, 1 + x:a + 1 + x]) for y, x in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1))]; best = np.max([z for z, _ in n_], 0); low = q < best * 0.45
     if low.any(): pick = np.argmax([z for z, _ in n_], 0); src = np.take_along_axis(np.stack([c for _, c in n_]), pick[None, ..., None].repeat(3, -1), 0)[0]; G[low] = (src * 0.62)[low]
-B = np.zeros(V, dtype=[('p', '<f4', 3), ('uv', '<f4', 2), ('n', 'i1', 4), ('tint', 'u1', 4), ('light', 'u1', 4)]); uv = np.array(UV, np.float32); B['p'] = PP; B['uv'] = uv; B['n'][:, :3] = np.round(N3 * 127); B['n'][:, 3] = MAT; B['tint'][:, :3] = np.clip(np.array(TINT) / 2 * 255, 0, 255).round(); B['tint'][:, 3] = np.clip(np.array(GLOW) / 4 * 255, 0, 255).round(); B['light'][:, :3] = np.clip(np.sqrt(np.clip(C, 0, 8) / 8) * 255, 0, 255).round(); B['light'][:, 3] = 255
-open(OUT + 'market.bin', 'wb').write(B.tobytes() + T3.astype('<u4').tobytes()); json.dump(dict(corners=V, triangles=len(T3), layers=list(L), lamps=[[round(q, 2) for q in p] + [w] + list(c) for p, w, c, s in LAMPS]), open(OUT + 'market.json', 'w')); print('written', (B.nbytes + T3.nbytes) // 1024, 'KB')
+import zlib
+uv = np.array(UV, np.float64); tints = {}; TI = np.array([tints.setdefault(tuple(int(np.clip(round(c / 2 * 255), 0, 255)) for c in t) + (int(np.clip(round(g / 4 * 255), 0, 255)),), len(tints)) for t, g in zip(TINT, GLOW)]); assert len(tints) < 65536 # a list of tints, and a number for each corner
+for o, a, b in GRIDS: uv[o:o + a * b] -= np.floor(uv[o:o + a * b].min(0)) # a surface may start anywhere: whole repeats are taken off
+uv = np.where(np.array(MAT)[:, None] == 0, PP[:, :2] / 3.0 + 32, uv); assert uv.max() < 64 and uv.min() >= 0, (uv.min(), uv.max())
+Q = np.column_stack([np.round((PP + (100, 100, 10)) * (320, 320, 640)), np.round(uv * 1024).clip(0, 65535)]).astype(np.uint16); by = np.column_stack([np.round(N3 * 127).astype(np.int8).view(np.uint8), np.array(MAT, np.uint8), np.clip(np.sqrt(np.clip(C, 0, 8) / 8) * 255, 0, 255).round().astype(np.uint8)])
+def planes(a): d = np.diff(a.astype(np.int64), axis=0, prepend=0) % (1 << (8 * a.itemsize)); d = d.astype(a.dtype).T; return b''.join((c & 255).astype(np.uint8).tobytes() + (c >> 8).astype(np.uint8).tobytes() for c in d) if a.itemsize == 2 else d.tobytes()
+raw = planes(Q) + planes(TI.astype(np.uint16)[:, None]) + planes(by) + np.array([(a, b) for _, a, b in GRIDS], np.uint8).T.tobytes(); z = zlib.compress(raw, 9); open(OUT + NAME + '.bin', 'wb').write(z)
+json.dump(dict(corners=V, grids=len(GRIDS), triangles=sum((a - 1) * (b - 1) * 2 for _, a, b in GRIDS), layers=list(L), tints=[c for t in tints for c in t], lamps=[[round(q, 2) for q in p] + [w] + list(c) for p, w, c, s in LAMPS]), open(OUT + NAME + '.json', 'w')); print('written', len(raw) // 1024, 'KB, squeezed', len(z) // 1024, 'KB')

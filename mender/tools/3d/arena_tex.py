@@ -67,13 +67,17 @@ def roof(seed=80, base=(0.36, 0.22, 0.25)): # rows of rounded tiles; up is up
 def cloth(seed=90): # white; the colour comes from the thing itself
     a = np.ones((N, N, 3), np.float32) * 0.80; f = noise(seed, 150, 1100, 3); a *= (0.72 + 0.46 * f)[..., None]; a = mix(a, a * 0.55, sm(0.36, 0.28, f) * 0.6); a = mix(a, INK, strokes(seed + 1, 70, 200, 1.4, 1.57, 0.05) * 0.5); return a
 def plain(seed=95): a = np.ones((N, N, 3), np.float32) * 0.78; a *= (0.86 + 0.26 * noise(seed, 240, oct=5))[..., None]; return mix(a, INK, strokes(seed + 1, 220, 46, 1.0, 0.8, 0.15) * 0.35)
-def sun(): # the broken sun, laid into the square: 1024 across, clear (black) where there is only cobble
-    c = N / 2; x, y = X - c, Y - c; rr = np.hypot(x, y); th = np.arctan2(y, x); r = rnd(5); P = np.float32([[c, c]] + [[c + math_cos(t) * q, c + math_sin(t) * q] for q, m, o in ((110, 6, 0.3), (215, 11, 0.1), (320, 17, 0.0), (430, 20, 0.0)) for t in [(k / m) * 2 * np.pi + o + r.uniform(-0.12, 0.12) for k in range(m)]])
-    from scipy.spatial import cKDTree; d, i = cKDTree(P).query(np.stack([X.ravel(), Y.ravel()], -1), k=2); d1, d2, i = d[:, 0].reshape(N, N), d[:, 1].reshape(N, N), i[:, 0].reshape(N, N); a, ink, e = rounded(d1.astype(np.float32), d2.astype(np.float32), i, P[i], 31, (0.66, 0.40, 0.17), 0.13, 8, 0.14)
-    ray = 300 + 175 * np.abs(((th / (2 * np.pi) * 10) % 1) * 2 - 1) ** 1.25; edge = ray - rr + 6 * (noise(9, 40, oct=2) - 0.5); m = sm(-3, 3, edge); a *= (0.82 + 0.34 * noise(12, 260, oct=5))[..., None]; a = mix(a, INK, strokes(13, 260, 40, 1.0, 0.8, 0.3) * sm(12, 22, e) * 0.5); a = mix(a, INK, ink * 0.95); a = mix(a, INK, (1 - sm(4, 9, np.abs(edge - 4))) * 0.95)
-    lost = np.isin(i, r.permutation(len(P))[:14]) & (rr > 70); a = mix(a, (0.20, 0.18, 0.24), blur(lost.astype(np.float32), 1.2) * 0.86); return np.dstack([a, m])
-T = dict(cobble=cobble, blocks=blocks, planks=planks, beam=beam, plaster=plaster, roof=roof, cloth=cloth, plain=plain, sun=sun)
-for n in WANT or T:
-    a = T[n]()
-    if a.shape[2] == 4: cv2.imwrite(OUT + n + '.png', (np.clip(a[..., [2, 1, 0, 3]], 0, 1) * 255).round().astype(np.uint8)); print(n, 'with edges')
-    else: save(n, a)
+def flags(seed=110, base=(0.50, 0.43, 0.38)): # big flagstones of many sizes, worn smooth in the middle
+    r = rnd(seed); rows = [0]; a = np.zeros((N, N, 3), np.float32); e = np.full((N, N), 1e3, np.float32); nx = np.zeros((N, N), np.float32); ny = nx.copy()
+    while rows[-1] < N - 150: rows.append(rows[-1] + int(r.choice((150, 190, 230, 270))))
+    rows = [round(q * N / rows[-1]) for q in rows]
+    for y0, y1 in zip(rows, rows[1:]):
+        cut = [r.uniform(0, 260)]
+        while cut[-1] < cut[0] + N - 170: cut.append(cut[-1] + r.uniform(170, 400))
+        cut = np.array(cut[:-1] if cut[0] + N - cut[-1] < 150 else cut); m = (Y >= y0) & (Y < y1); h = y1 - y0
+        for q in range(len(cut)):
+            x0 = cut[q]; w = (cut[(q + 1) % len(cut)] + (N if q == len(cut) - 1 else 0)) - x0; u = (X - x0) % N; k = m & (u < w); a[k] = np.float32(base) * (1 + r.normal(0, 0.10)) + r.normal(0, 0.014, 3); cx, cy = np.minimum(u, w - u), np.minimum(Y - y0, y1 - Y); d = np.where((cx < 22) & (cy < 22), 22 - np.hypot(22 - cx, 22 - cy), np.minimum(cx, cy)); e[k] = d[k]; nx[k] = (1 - 2 * u / w)[k]; ny[k] = (1 - 2 * (Y - y0) / h)[k]
+    e2 = e + noise(seed + 1, 60, oct=3) * 9 - 4.5; a *= (0.84 + 0.32 * noise(seed + 2, 330, oct=5))[..., None]; a = mix(a, a + 0.05, sm(20, 60, e2) * noise(seed + 5, 200, oct=3)); a = mix(a, a + 0.13, sm(5, 9, e2) * (1 - sm(10, 20, e2)) * sm(0.2, 0.9, np.maximum(nx, ny))); a *= (1 - 0.26 * (1 - sm(6, 30, e2)) * sm(0.2, 0.9, -np.minimum(nx, ny)))[..., None]
+    a = mix(a, INK, strokes(seed + 3, 200, 46, 1.0, 0.8, 0.2) * sm(12, 24, e2) * 0.4); a = mix(a, INK, strokes(seed + 4, 26, 150, 1.7, 1.9, 1.2) * 0.65); return mix(a, INK, (1 - sm(1.5, 6, e2)) * 0.95)
+T = dict(cobble=cobble, blocks=blocks, planks=planks, beam=beam, plaster=plaster, roof=roof, cloth=cloth, plain=plain, flags=flags)
+for n in WANT or T: save(n, T[n]())

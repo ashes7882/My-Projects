@@ -1,0 +1,17 @@
+"""The app's icon and loading picture (expo/assets): python icons.py market.png     market.png: a picture of the Lantern Market (js/arena.js)
+Behind Nim: the lights of the market, far out of focus. In one colour, and while the app loads: her jar of fireflies.
+"""
+import sys, os, numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFilter
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); A = R + 'expo/assets/'; rng = np.random.default_rng(5); N = 1024
+def jar(): # out of her drawing; pale scraps round the edge go
+    j = np.array(Image.open(R + 'art3d/nim3/sjar.webp').convert('RGBA')); h = cv2.cvtColor(j[..., :3], cv2.COLOR_RGB2HSV); yy, xx = np.mgrid[:j.shape[0], :j.shape[1]]; body = (xx > 12) & (xx < 113) & (yy > 64); neck = (xx > 48) & (xx < 86); keep = (body & (yy > 96)) | ((xx > 22) & (xx < 104) & (yy > 62)) | neck; pale = (h[..., 1] < 70) & (h[..., 2] > 95) & ((xx < 16) | (xx > 109)); j[..., 3] = np.where(keep & ~pale, j[..., 3], 0); return Image.fromarray(j)
+b = Image.open(sys.argv[1]).convert('RGB'); w, h = b.size; b = b.crop(((w - h) // 2, 0, (w + h) // 2, h)).resize((N, N), Image.LANCZOS).filter(ImageFilter.GaussianBlur(26)); a = np.array(b).astype(np.float32); y = np.linspace(0, 1, N)[:, None, None]; a = a * 0.75 + (np.float32((70, 44, 128)) * (1 - y) + np.float32((236, 120, 74)) * y) * 0.42
+for _ in range(46): # lanterns out of focus
+    x0, y0, r = rng.uniform(0, N), rng.uniform(N * 0.06, N), rng.uniform(26, 78); d = np.hypot(*(np.mgrid[:N, :N][::-1] - np.array([x0, y0])[:, None, None])); m = np.clip((r - d) / 5, 0, 1) * (0.55 + 0.45 * np.clip(d / r, 0, 1) ** 4) * rng.uniform(0.16, 0.5); a += m[..., None] * np.float32((255, 176, 70))
+back = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); back.resize(Image.open(A + 'icon-back.png').size, Image.LANCZOS).save(A + 'icon-back.png')
+f = Image.open(A + 'icon-front.png').convert('RGBA'); s = Image.open(A + 'icon.png').size; full = back.resize(f.size, Image.LANCZOS).convert('RGBA'); full.alpha_composite(f); c = f.size[0]; k = round(c * 0.145); full.crop((k, k, c - k, c - k)).convert('RGB').resize(s, Image.LANCZOS).save(A + 'icon.png')
+j = jar(); t = Image.new('RGBA', (N, N), (0, 0, 0, 0)); q = j.resize((round(j.width * N * 0.62 / j.height), round(N * 0.62)), Image.LANCZOS); yy, xx = np.mgrid[:N, :N]; g = np.clip(1 - np.hypot(xx - N / 2, yy - N * 0.56) / (N * 0.48), 0, 1) ** 2; G = np.zeros((N, N, 4), np.uint8); G[..., :3] = (255, 176, 70); G[..., 3] = (g * 150).astype(np.uint8); t.alpha_composite(Image.fromarray(G)); t.alpha_composite(q, ((N - q.width) // 2, (N - q.height) // 2)); t.save(A + 'splash.png')
+S = 4; m = Image.new('L', (N * S, N * S), 0); D = ImageDraw.Draw(m); u = lambda *v: [round(z * S) for z in v]; D.rounded_rectangle(u(352, 430, 672, 780), 70 * S, fill=255); D.rounded_rectangle(u(396, 330, 628, 402), 18 * S, fill=255); D.rounded_rectangle(u(424, 392, 600, 470), 20 * S, fill=255); D.rounded_rectangle(u(388, 466, 636, 744), 44 * S, fill=0); D.arc(u(440, 230, 584, 374), 180, 360, fill=255, width=26 * S)
+for x0, y0, r in ((512, 604, 46), (446, 540, 22), (578, 536, 26), (454, 674, 27), (574, 682, 21)): D.polygon([(round((x0 + math_r * np.cos(a_)) * S), round((y0 + math_r * np.sin(a_)) * S)) for a_, math_r in ((np.pi / 4 * i, r * (1 if i % 2 == 0 else 0.34)) for i in range(8))], fill=255)
+m = m.resize((N, N), Image.LANCZOS); o = Image.new('RGBA', (N, N), (255, 255, 255, 0)); o.putalpha(m); z = Image.open(A + 'icon-mark.png').size; o.resize(z, Image.LANCZOS).save(A + 'icon-mark.png'); print('icons written')

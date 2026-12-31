@@ -3,7 +3,7 @@
   const CHAPTERS = [{
     id: 1, name: 'The Lantern Market', stages: [
       {
-        name: 'Real Sunlight', place: 'alley', waves: [['fib'], ['fib', 'fib'], ['whopper']], k: 2.95, turns: 6, power: 230, sets: ['quilt', 'whet'], elite: true,
+        name: 'Real Sunlight', place: 'alley', arena: 'market', waves: [['fib'], ['fib', 'fib'], ['whopper']], k: 2.95, turns: 6, power: 230, sets: ['quilt', 'whet'], elite: true,
         blurb: 'A firefly, an angry customer, and the last piece of daylight in the city.',
         before: [
           [null, 'Twenty years ago, somebody stole the sun.', { place: 'market' }],
@@ -17,13 +17,13 @@
           ['nim', 'So it set. Suns do that.'],
           ['pruett', 'GUARDS!', { shake: 1 }],
           ['nim', 'Lovely doing business with you.'],
-          [null, 'She takes the back alleys. Her jars are glowing, and something in the dark has noticed.', { place: 'alley', clear: 1 }],
+          [null, 'She waits until the market has gone to bed, and cuts across the empty square. Her jars are glowing, and something in the dark has noticed.', { place: 'market', clear: 1 }],
           ['fib', 'Hhhrrrrr...'],
           [null, 'Nightfoxes. Shadow beasts hunt anything that shines.'],
           ['nim', "Shoo. It's only fireflies. You can't even eat them."],
         ],
         after: [
-          [null, 'At the end of the alley, an old man is sitting against the wall. There is light leaking out of his coat.', { place: 'alley' }],
+          [null, 'In the alley behind the stalls, an old man is sitting against the wall. There is light leaking out of his coat.', { place: 'alley' }],
           ['nim', 'You all right, grandad?'],
           ['stranger', "They're coming. Take it."],
           ['nim', 'Take what?'],

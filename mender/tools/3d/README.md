@@ -48,9 +48,14 @@ Nim (`nim.py`, `nim_moves.py`, `nim_play.py`) works like Moth: one rig, many mov
 v/bin/python nim.py idle out 760 34        # also: bust, face, needle (29 frames), jar (29), burst (30), thread (34)
 ```
 
-## Arenas with real depth (a demo so far, not in the game)
-`arena_tex.py <out>/tex` paints the surfaces, `arena3d.py <out> 32` builds the Lantern Market and lets Blender work out the light for every corner, `tools/ink/backs.py <out>/fig` paints Nim, Soot and Vera from behind. `js/arena.js` draws it live in WebGL2: the place with ink lines and haze, the hand-drawn figures standing in it with their shadows, sparks, blur for what is close, and a camera that can go anywhere. `tools/demo/arena_demo.js` is the 18-second demo: `ArenaDemo.make(host, base)` and then `frame(T)`.
+## Arenas with real depth
+The Lantern Market (stage 1-1, `arena: 'market'` in `js/kept/story.js`) is a 3D place that the phone draws live.
 
-What makes a fight feel deep: a wide, mostly empty floor with a pattern that shrinks with distance; a high camera behind our side, so that we are about twice as tall as they are; layers behind (stalls, houses, tower, hills, sky); a camera that never quite stands still, drops low behind the team for an attack, and cuts to the front for the big ones.
+1. `arena_tex.py <out>/tex [name]` paints the surfaces: they repeat, and are inked like the characters.
+2. `arena3d.py <out> 32 market` builds the place and lets Blender work out how much light falls on every corner (about a minute). It writes `market.json` and `market.bin`: 0.8 MB, every corner as squeezed differences.
+3. `arena_book.py <out> market` puts it into `js/kept/arena.js`, in small pieces.
+4. `tools/ink/backs.py` and `pack.py back` make the heroes from behind (`BACK` in `js/living.js`). A fight shows the team from behind only if everybody in it has such a drawing; so far Nim, Soot and Vera.
 
-Before it can go into the game: lighter geometry (300,000 triangles and 15 MB now), a try on real phones, proper drawings from behind for every hero, and one such place for every scene of the story.
+`js/arena.js` has the floor of each place (`FLOORS`: a new design every time, see LOOK.md), the camera, and `Arena.stage(field, o)`, which puts a real fight on the place: the figures stay what they are on the page, and the stage tells them where they stand and how big they are. On a slow phone the picture gets smaller, and in the end it stands still; without WebGL 2 the fight has the old flat picture.
+
+What makes it feel deep: a wide, mostly empty floor with a pattern that shrinks with distance; a high camera behind our side, so that we are about twice as tall as they are; layers behind (stalls, houses, tower, hills, sky); a camera that never quite stands still, and looks over the hero's shoulder for an attack.

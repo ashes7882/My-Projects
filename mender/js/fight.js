@@ -20,12 +20,15 @@
 
     const told = {}; let busy = true, sel = null, target = null, cards = new Map(), order = [];
     const units = new Map(), key = (e) => (e.hero !== undefined ? 'h' + e.hero : 'e' + e.uid);
+    // A place with real depth (js/arena.js), where there is one and the phone can draw it: the field fills the screen, and the cards lie over it. From behind only if everybody in the team has been drawn from behind.
+    const arena = o_.arena && !b.ward && g.Arena && g.Arena.can(o_.arena) ? g.Arena.stage(field, { name: o_.arena, units: () => [...units.values()], calm, still: () => !K.sheet.hidden, high: () => { const r = dock.getBoundingClientRect(), f = field.getBoundingClientRect(); return f.height ? Math.min(0.56, (f.bottom - r.top + 116) / f.height) : 0.3; }, top: () => 62, aim: () => (busy ? null : units.get('e' + target)) }) : null, L9 = g.Living, backs = !!arena && !!L9 && b.heroes.filter((x) => !x.out).every((x) => L9.BACK[D.HEROES[x.i].id]);
+    if (arena) { app.classList.add('arena9'); field.classList.add('deep9'); }
 
     function addUnit(u) {
       const hero = u.side === 'hero', d = hero ? D.HEROES[u.i] : D.ENEMIES[u.kind], el = h('div', 'unit ' + (hero ? 'hero' : 'foe'));
       const o = { el, u, hp: u.hp, shield: u.shield, bleed: 0, charge: u.charge || 0, stun: false, taunt: false, ready: false, lit: hero || b.seen(u), art: hero ? d.id : K.artOf(u.kind) };
-      o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
-      o.spr = hero ? A.sprite(o.art, b.size === 1 ? 5.1 : 3.9) : K.bare(() => A.sprite(o.art, d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 ? 4 : 3.5)); o.body.append(o.spr);
+      o.intent = h('div', 'intent'); o.tags = h('div', 'tags'); o.body = h('div', 'body'); o.bar = h('div', 'hp', '<i></i><b></b><u></u>'); o.pips = h('div', 'pips', '<i></i>'.repeat(D.ULT_COST));
+      o.spr = hero ? (backs ? L9.behind(() => A.sprite(o.art, 3.9)) : A.sprite(o.art, b.size === 1 && !arena ? 5.1 : 3.9)) : K.bare(() => A.sprite(o.art, d.boss ? d.size || 4.3 : d.elite ? 4.2 : b.size === 1 && !arena ? 4 : 3.5)); o.body.append(o.spr);
       if (hero) {
         o.body.prepend(h('div', 'aura')); o.rdy = h('div', 'rdy', 'Ultimate ready');
         el.append(o.tags, o.body, h('div', 'name', K.type(d.type) + d.name), o.bar, o.pips, o.rdy);
@@ -40,7 +43,7 @@
           if (busy) return; target = u.uid; refresh(); if (sel === null) say(d.name, 'Aiming here. Tap it again for details.');
         };
         el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; }
-      if (d.cross) el.classList.add('crossing'); (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o);
+      if (d.cross) el.classList.add('crossing'); (hero ? team : foes).append(el); units.set(hero ? 'h' + u.i : 'e' + u.uid, o); paint(o); if (arena) arena.places();
     }
     // Somebody to look after stands with the team. Lights instead of health, twelve of them.
     function addWard() {
@@ -60,7 +63,7 @@
     function iced(o) { if (o.ice) return; const L = window.Living, k = o.ice = document.createElement('canvas'), r = o.body.getBoundingClientRect(), w = Math.max(80, r.width * 1.1), t = Math.max(70, r.height * 0.8); k.className = 'iced'; k.width = Math.round(w * 2); k.height = Math.round(t * 2); if (L && L.ice) L.ice(k.getContext('2d'), k.width / 2, k.height * 0.98, k.height * 0.74, 1, 4, 1.7); o.body.append(k); o.spr.classList.add('frozen'); }
     function thaw(o) { if (o.ice) { const k = o.ice; o.ice = null; k.classList.add('gone'); setTimeout(() => k.remove(), 500); } o.spr.classList.remove('frozen'); o.cold = false; }
     function paint(o) {
-      const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; o.bar.style.setProperty('--v', o.hp / o.u.max); t.textContent = o.hp + '/' + o.u.max; o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
+      const [i, t] = o.bar.children; i.style.transform = 'scaleX(' + o.hp / o.u.max + ')'; o.bar.style.setProperty('--v', o.hp / o.u.max); t.innerHTML = o.hp + '<small>/' + o.u.max + '</small>'; { const u9 = o.bar.lastElementChild; o.bar.style.setProperty('--s', Math.min(1, (o.shield || 0) / o.u.max)); u9.className = o.shield ? '' : 'none'; } o.bar.classList.toggle('low', o.hp / o.u.max < 0.35);
       o.tags.innerHTML = (o.shield ? '<div class="tag sh">' + A.icon((D.ENEMIES[o.u.kind] || {}).crown ? 'crown' : 'wall') + o.shield + '</div>' : '') + (o.bleed ? '<div class="tag bl' + (g.STORY && g.STORY.GLASS ? ' glass' : '') + '">' + A.icon(g.STORY && g.STORY.GLASS ? 'edge' : 'drop') + o.bleed + '</div>' : '') + (o.tag ? '<div class="tag fk">' + A.icon('falcon') + o.tag + '</div>' : '') + (o.u.power ? '<div class="tag pw">' + A.icon('up') + o.u.power + '</div>' : '') + (o.u.weak && o.hp > 0 ? '<div class="tag wk">Weak</div>' : '') + (o.u.dull && o.hp > 0 ? '<div class="tag">Dull</div>' : '') + (o.quick && o.hp > 0 ? '<div class="tag pw">' + A.icon('up') + o.quick + '%</div>' : '') + (o.might ? '<div class="tag pw">' + A.icon('up') + o.might + '%</div>' : '') + (o.stun ? '<div class="tag st' + (o.cold ? ' cold' : '') + '">' + (o.cold ? 'Frozen' : 'Stunned') + '</div>' : '') + (o.taunt ? '<div class="tag">Taunt</div>' : '') + (o.u.side === 'enemy' && o.hp > 0 && o.u.polite && !o.stun ? '<div class="tag nice">After you</div>' : '') + (o.u.side === 'enemy' && o.hp > 0 && (D.ENEMIES[o.u.kind] || {}).cross ? '<div class="tag nice">Next turn ' + K.type(D.ENEMIES[o.u.kind].cross[1 - (o.u.side8 || 0)]) + '</div>' : '') + (o.u.side === 'enemy' && o.hp > 0 && (D.ENEMIES[o.u.kind] || {}).lids ? '<div class="tag ' + (b.open(o.u) ? 'nice">Open' : 'pk">Shut tight') + '</div>' : o.u.side === 'enemy' && o.hp > 0 && b.soft(o.u) < 1 ? '<div class="tag pk">' + (o.u.crust ? 'Packed snow ' + o.u.crust : 'Half damage') + '</div>' : '');
       if (o.u.side === 'hero') { [...o.pips.children].forEach((p, n) => p.classList.toggle('on', n < o.charge)); o.el.classList.toggle('ready', o.ready && o.hp > 0); }
       const calls = (D.ENEMIES[o.u.kind] || {}).yields; o.el.classList.toggle('dead', o.hp <= 0 && !calls); o.el.classList.toggle('yields', o.hp <= 0 && !!calls);
@@ -148,7 +151,7 @@
       for (const o of units.values()) if (o.u.side === 'hero') prey(o, !!b.mark && b.mark.hero === o.u.i); roomFor();
     }
     // Somebody tall can push their own sign out of the top of a small screen; then it comes down over their head.
-    function roomFor() { for (const o of units.values()) if (o.u.side === 'enemy' && o.u.alive) { let y = 0; for (let n = o.intent; n && n !== field; n = n.offsetParent) y += n.offsetTop; const d = Math.max(0, Math.ceil(5 - y)); if (d !== (o.down || 0)) { o.down = d; o.intent.style.transform = o.tags.style.transform = d ? 'translateY(' + d + 'px)' : ''; } } }
+    function roomFor() { if (arena) return; for (const o of units.values()) if (o.u.side === 'enemy' && o.u.alive) { let y = 0; for (let n = o.intent; n && n !== field; n = n.offsetParent) y += n.offsetTop; const d = Math.max(0, Math.ceil(5 - y)); if (d !== (o.down || 0)) { o.down = d; o.intent.style.transform = o.tags.style.transform = d ? 'translateY(' + d + 'px)' : ''; } } }
     const d9 = (e) => D.ENEMIES[e.kind].piece;
     // The hero the hunter is looking at.
     function prey(o, on, bird) { if (on === !!o.prey) return; if (!on) { o.prey.remove(); o.prey = null; return; } if (bird) { o.prey = h('div', 'prey bird'); o.prey.append(K.bare(() => g.Scene.figure('falcon', 1.45))); o.body.append(o.prey); return; } o.prey = h('div', 'prey', '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><path d="M50 6v20M50 74v20M6 50h20M74 50h20"/></g></svg>'); o.body.append(o.prey); }
@@ -254,8 +257,10 @@
       setHand(e.snap, null, { uid: e.card, x: a.left - z.left, y: a.top - z.top }); await wait(650);
       dim.remove(); fx.remove(); tag.remove(); o.el.classList.remove('front');
     }
+    const home9 = async () => { if (field.classList.contains('strike9')) await wait(280); arena.hold(false); await arena.go('normal', 520 * K.speed()); }; // the last sparks fall before the camera leaves
     async function playback(ev) {
       for (const e of ev) {
+        if (arena && ['turn', 'draw', 'wave', 'play', 'over'].includes(e.t)) { if (e.t === 'play') arena.hold(false); else await home9(); }
         const o = units.get(key(e));
         if (e.t === 'turn') { for (const u of units.values()) if (u.u.side === 'hero' && e.n > 1) { u.shield = (e.keep || {})[u.u.i] || 0; u.taunt = false; paint(u); } intents(); if (e.n > 1) await wait(150); }
         else if (e.t === 'draw' && e.ult) await ultReady(e);
@@ -269,6 +274,7 @@
         else if (e.t === 'play') { setHand(e.snap); lastCard = (e.skill === 2 ? D.HEROES[e.hero].ult : D.HEROES[e.hero].skills[e.skill]).name; const u = units.get('h' + e.hero); if (!u.spr.perform) { twitch(u.body, 'lunge-u'); u.spr.act(e.skill === 0 ? 'strike' : 'cast', 520 * K.speed()); } const em = info.querySelector('em'); if (em) em.remove();
           const d = D.HEROES[e.hero], s = e.skill === 2 ? d.ult : d.skills[e.skill];
           const line = g.Voice && e.skill !== 2 ? g.Voice.line(s.icon) : null, big = e.skill === 2 && window.Cutin.on && g.Ultimate && g.Ultimate.can(s.icon, d.id); if (line && !(window.Cutin.on && g.Cut3D.ready({ hero: d.id, move: s.icon, ult: false }))) line.play(0.05); else if (!line && !big && g.Voice && g.Voice.has(s.icon, 'c')) g.Voice.line(s.icon, 'c').play(0.1);
+          const low = arena && (e.foes.length || e.skill === 2) ? arena.go('strike', window.Cutin.on ? 420 : 380 * K.speed(), u) : null; if (arena) arena.hold(true); if (low && !window.Cutin.on) await low;
           if (window.Cutin.on) await window.Cutin.play(field, { line, hero: d.id, heroName: d.name, move: s.icon, name: s.name, rank: e.rank, ult: e.skill === 2, foes: e.foes.map((x) => units.get('e' + x).art), allies: e.allies.map((x) => D.HEROES[x].id), speed: K.speed(), calm, sound: snd });
           else if (e.skill === 2) await banner(s.name, 700); else await wait(140);
           if (u.spr.perform) { const a = g.Living && (g.Living.ACTS[d.id] || {})[s.icon], h9 = a && a.hit ? a.ms * a.hit * K.speed() : 0; if (!(g.Sound.land && !calm && g.Sound.land(s.icon, h9))) snd('whoosh');
@@ -279,7 +285,7 @@
         else if (e.t === 'umbrella') { const u = units.get('h' + e.hero); snd('shield'); pop(u, 'Umbrella', 'sh'); await wait(120); }
         else if (e.t === 'weave') { snd('weave'); await banner(e.kind === 'solid' ? (g.STORY.WEAVE || ['Solid weave'])[0] : (g.STORY.WEAVE || ['', 'Patchwork weave'])[1], 520); }
         else if (e.t === 'charge') { const u = units.get('h' + e.hero); u.charge = e.v; if (!e.v) u.ready = false; paint(u); }
-        else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); burst(o.body, e.n ? 'hit' : 'block', e.crit || e.edge > 0); if (e.crit || (e.n && e.n > o.u.max * 0.3)) twitch(field, 'quake'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
+        else if (e.t === 'hit') { o.hp = e.hp; o.shield = e.shield; paint(o); if (arena) arena.spark(o, e.crit ? 5 : e.n ? 2.6 : 1.2); twitch(o.body, 'shake'); o.spr.act(e.n ? 'hurt' : 'guard', 380 * K.speed()); snd(e.n ? 'hit' : 'block'); burst(o.body, e.n ? 'hit' : 'block', e.crit || e.edge > 0); if (e.crit || (e.n && e.n > o.u.max * 0.3)) twitch(field, 'quake'); pop(o, e.n ? '-' + e.n + (e.edge > 0 ? '<small>Strong</small>' : e.edge < 0 ? '<small>Weak</small>' : '') : 'Blocked', e.crit ? 'crit' : e.edge > 0 ? 'strong' : e.edge < 0 ? 'poor' : e.kind === 'bleed' ? 'bleed' : e.n ? '' : 'sh'); await wait(190); }
         else if (e.t === 'heal') { o.hp = e.hp; paint(o); if (e.n) { snd('heal'); burst(o.body, 'heal'); pop(o, '+' + e.n, 'heal'); await wait(130); } }
         else if (e.t === 'shield') { o.shield = e.v; paint(o); snd('shield'); burst(o.body, 'shield'); pop(o, '+' + e.n, 'sh'); await wait(90); }
         else if (e.t === 'shatter') { snd('merge'); pop(o, 'Shatter!', 'say'); const L = field.living; if (L && !calm) { const [x0, y0] = L.at(o.body); for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, k = 90 + Math.random() * 240; L.add({ k: 'bit', x: x0, y: y0, vx: Math.cos(a) * k, vy: Math.sin(a) * k - 60, r: 2 + Math.random() * 5, col: i % 3 ? '255,255,255' : '190,150,255', life: 0.4 + Math.random() * 0.4 }); } } await wait(160); }
@@ -336,9 +342,9 @@
         else if (e.t === 'down' && o.u.kind === 'twig' && !calm) { o.spr.act('fall'); snd('slam'); await wait(560); burst(o.body, 'die'); paint(o); await wait(240); }
         else if (e.t === 'down' && (D.ENEMIES[o.u.kind] || {}).folds && !calm) { if (o.ice) thaw(o); o.spr.act('fold'); snd('down'); await wait(520); burst(o.body, 'die'); paint(o); if (!o.u.up && b.folded.length && !told.fold) { told.fold = 1; say('It gets up again', 'Unless nobody is left standing when your turn ends.'); } await wait(160); }
         else if (e.t === 'down') { snd('down'); burst(o.body, 'die'); paint(o); await wait(420); }
-        else if (e.t === 'enemyphase') { sel = null; lay(); for (const u of units.values()) if (u.u.side === 'enemy') { u.shield = 0; } await wait(200); }
+        else if (e.t === 'enemyphase') { if (arena) await home9(); sel = null; lay(); for (const u of units.values()) if (u.u.side === 'enemy') { u.shield = 0; } await wait(200); }
         else if (e.t === 'trap') { snd('trap'); twitch(field, 'shake'); if (SNAP && !calm && field.living) { const L = field.living, r9 = field.getBoundingClientRect(); for (let i = 0; i < 60; i++) L.add({ k: 'snow', x: Math.random() * r9.width, y: -20 - Math.random() * 60, vx: 60 + Math.random() * 120, vy: 260 + Math.random() * 260, r: 5 + Math.random() * 10, f: Math.random() * 6, w: 2, life: 0.8 + Math.random() * 0.6 }); } await banner(SNAP ? 'Cold snap!' : 'Spikes!', SNAP ? 620 : 420); }
-        else if (e.t === 'act') { const own = D.ENEMIES[o.u.kind].acts, mv = e.film || (own && (own[e.k] || (e.k === 'sweep' && 'whiteout'))) || 'strike', live = o.spr.perform && (e.k === 'atk' || e.k === 'sweep' || (own && own[e.k])); if (!o.spr.perform) twitch(o.body, 'lunge-d'); if (!live) o.spr.act(e.k === 'guard' || e.k === 'fetch' ? e.k : 'strike', 420 * K.speed()); if ((D.ENEMIES[o.u.kind] || {}).crown && (e.k === 'guard' || e.k === 'fetch')) { for (const u of units.values()) if (u.u.side === 'hero') u.spr.act('uncrowned'); if (e.k === 'fetch') { pop(o, '\u201cMINE!\u201d', 'say'); await wait(650); } }
+        else if (e.t === 'act') { if (arena) { await arena.go('foe', 260 * K.speed()); arena.hold(true); } const own = D.ENEMIES[o.u.kind].acts, mv = e.film || (own && (own[e.k] || (e.k === 'sweep' && 'whiteout'))) || 'strike', live = o.spr.perform && (e.k === 'atk' || e.k === 'sweep' || (own && own[e.k])); if (!o.spr.perform) twitch(o.body, 'lunge-d'); if (!live) o.spr.act(e.k === 'guard' || e.k === 'fetch' ? e.k : 'strike', 420 * K.speed()); if ((D.ENEMIES[o.u.kind] || {}).crown && (e.k === 'guard' || e.k === 'fetch')) { for (const u of units.values()) if (u.u.side === 'hero') u.spr.act('uncrowned'); if (e.k === 'fetch') { pop(o, '\u201cMINE!\u201d', 'say'); await wait(650); } }
           if (g.Voice && !calm && !(window.Cutin.on && D.ENEMIES[o.u.kind].boss)) { const L = g.Voice.foe(o.art, e.k) || (own && own[e.k] && g.Voice.line(own[e.k])); if (L) { L.play(0.05); if (!['fetch', 'summon', 'fray'].includes(e.k)) pop(o, '\u201c' + L.text + '\u201d', 'say'); } }
           if (window.Cutin.on && D.ENEMIES[o.u.kind].boss) {
             const def = D.ENEMIES[o.u.kind], angry = o.art === def.angryArt;
@@ -366,7 +372,7 @@
         if (b.actions < 1 && !b.freeMove) { await wait(250); ev = b.endTurn(); } // nothing left to do
       }
       for (const o of units.values()) { if (o.u.side === 'ward') { lamps(o.u.lights); continue; } if (o.u.side === 'enemy') o.lit = b.seen(o.u); o.shield = o.u.shield; o.hp = o.u.hp; o.bleed = o.u.bleed || 0; o.tag = o.u.tag || 0; o.charge = o.u.charge || 0; o.stun = !!o.u.stun; o.taunt = !!o.u.taunt; o.might = o.u.side === 'hero' && b.might ? b.might.v : 0; o.ready = o.u.side === 'hero' && b.hand.some((c) => c.hero === o.u.i && c.skill === 2); paint(o); }
-      busy = false; app.classList.remove('busy'); refresh(); robot();
+      if (arena) await home9(); if (!field.isConnected) return; busy = false; app.classList.remove('busy'); refresh(); robot();
     }
     function robot() { // the Auto button plays the next action, pausing while a panel is open
       clearTimeout(robot.t); if (!K.auto) return;
