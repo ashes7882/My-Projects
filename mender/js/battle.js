@@ -91,7 +91,7 @@
     scorch() { this.find(); const u = this.glare && this.glare.on; if (!u) return; this.emit('scorch', this.ref(u)); this.hurt(u, this.burn, { kind: 'glare', pierce: u.side === 'enemy' }); }
     // Commander Rook: he has seen that one before. The same card, a second time in one turn, does nothing to him at all
     knows(c) { return c.skill < 2 && this.shown.has(c.hero * 2 + c.skill) && this.foes().some((e) => D.ENEMIES[e.kind].seen); }
-    // An empty uniform gets up again, once, if there is anybody left to help it up.
+    // An Oathbound rises again, once, if anybody is left standing when the turn ends.
     unfold() { for (const f of this.folded.splice(0)) { if (!this.foes().length || this.foes().length >= 3) continue; const n = this.spawn(f.kind); n.hp = Math.ceil(n.max / 2); n.up = true; this.enemies.push(n); this.emit('spawn', { uid: n.uid, up: true, from: f.uid }); } }
     // A wild falcon, on nobody's arm. At the end of every turn it comes down on whoever was hit last, unless somebody has it in a net.
     stoop() { if (!this.bird || this.bird.held || !this.foes().length) return; const e = this.foes().find((x) => x.uid === this.last) || this.foes().sort((x, y) => x.hp - y.hp)[0], ty = this.typeOf(e), k = D.TYPES.sun.beats === ty ? D.STRONG : D.TYPES[ty].beats === 'sun' ? D.WEAK : 1; this.emit('stoop', { uid: e.uid }); this.hurt(e, Math.max(1, Math.round(17 * this.growth * k * this.soft(e))), { kind: 'falcon', edge: k > 1 ? 1 : k < 1 ? -1 : 0 }); }
