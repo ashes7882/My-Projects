@@ -41,5 +41,6 @@ Every new enemy has to pass all of these before it is ordered:
 
 - **The broken sun** (the sun in ten pieces, or as a star of stone, or with rays round a ring): from the title, the menu corners, the painting in the tavern, the floor of the arena, the icon and the loading picture. The author does not want this shape anywhere. The story still has ten pieces of the sun; they are told, not drawn as a mark.
 - Half circles inside each other behind the heroes on their cards, and rays round the current stage on the map.
+- Since 0.33.1 also the fan of rays behind a hero whose ultimate is ready (now a pillar of light), behind the winner, and in the two dawns of the story. Light falls, glows or comes down a road; it does not stand round a point like spokes.
 
 - Until 0.23.0 the menus used concentric arcs and parallel stripes in purple, red, orange and yellow. They looked like the artwork of Arc Raiders, which had been named as a reference. Not to come back in any form: no concentric colour arcs, no bands of colour side by side, neither in the menus nor in the scenes.
