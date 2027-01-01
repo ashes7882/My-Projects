@@ -198,3 +198,5 @@ body.kept{background:#e6d6b6;font-weight:600}.kept #app{background:var(--bg)}
 .prey.bird.crow{top:-34px}
 .arena9 .deep9 .cone.cold9{opacity:.95;width:120px;margin-left:-60px;height:330px;background:linear-gradient(to top,#f4f8ffe6,#d4e3ff8c 45%,#c9dcff00);z-index:0}.arena9 .deep9 .foe .cone.cold9{width:96px;margin-left:-48px;height:210px;opacity:1}
 @media(max-height:700px){.arena9 .deep9 .trap{top:52px}.arena9 .deep9 .trap.beam{padding:3px 10px 4px 8px;font-size:12.5px}.arena9 .deep9 .trap.beam small{display:none}}
+/* only the lamp can be tapped, and not the chains over it: somebody may be standing behind them */
+.arena9 .deep9 .unit.w-biglamp{pointer-events:none}.arena9 .deep9 .w-biglamp .body::before{content:"";position:absolute;inset:30% 0 0;pointer-events:auto}.arena9 .deep9 .w-biglamp .lit{pointer-events:auto}

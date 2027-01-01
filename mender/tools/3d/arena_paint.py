@@ -35,8 +35,8 @@ PLACES = {
  'under': dict(pic='under', hor=0.22, vx=0.50, base=0.435, side=[0.60, 0.19, 0.82], foe=0.446),
  'rooftop': dict(pic='rooftop', hor=0.09, vx=0.50, base=0.395, side=[0.60, 0.22, 0.79], foe=0.405),
  'laundry': dict(pic='laundry', hor=0.05, vx=0.50, base=0.265, side=[0.60, 0.11, 0.88], foe=0.400),
- 'mirrors': dict(pic='mirrors', hor=0.23, vx=0.50, base=0.345, side=[0.60, 0.0, 1.0], foe=0.425),
- 'lamproom': dict(pic='lamproom_empty', hor=0.17, vx=0.50, base=0.405, side=[0.60, 0.03, 0.97], foe=0.445),
+ 'mirrors': dict(pic='mirrors', hor=0.23, vx=0.50, base=0.345, side=[0.60, 0.0, 1.0], foe=0.400),
+ 'lamproom': dict(pic='lamproom_empty', hor=0.17, vx=0.50, base=0.405, side=[0.60, 0.03, 0.97], foe=0.411),
  'towertop': dict(pic='towertop_light', hor=0.13, vx=0.505, base=0.28, side=[0.60, 0.07, 0.97], foe=0.41),
  'cells': dict(pic='cells', hor=0.05, vx=0.50, base=0.225, side=[0.60, 0.03, 0.97], foe=0.395),
 }
