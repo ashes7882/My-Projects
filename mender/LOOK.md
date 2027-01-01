@@ -12,6 +12,19 @@ Before a new design goes in, ask: *what is this game's own thing that could do t
 - **Fireflies in jars** for anything that is a light, a gift or a hint.
 - Ink outlines and firelight, as in the drawings of the heroes.
 
+## Enemies
+
+**The rule (from the author, 1 January 2027): no more things as enemies.** No washing machines, no padlocks, no furniture, clothes, tools or household goods that have come to life, and nothing that is there as a joke. An enemy is somebody, or something alive, that one would be afraid to meet.
+
+Every new enemy has to pass all of these before it is ordered:
+
+1. **A body that could hurt you:** a beast, a spirit, a soldier, a hunter, a monster. It has weight, a way of standing, and something to strike with (claws, teeth, a blade, its own element).
+2. **One clear idea,** readable as a dark outline on a small phone.
+3. **Somewhere to come from:** it could only live in this place, and its weapon or its skin shows it.
+4. **A reason.** Threatening is not the same as evil (see the stories).
+5. **As good as a boss drawing:** realistic proportions, bold ink, dramatic light. Not round, not cute, not a mascot.
+6. At least three kinds of build in every chapter: something fast and lean, something big and heavy, something that stands back and does magic.
+
 ## Fights in places with real depth (js/arena.js)
 
 - **Every place gets a floor design of its own, and no design is used twice** (the author, 31 December). It has to say where we are, run into the distance, and be open in the middle. Lantern Market: cobbles, two lanes of worn flagstones that cross and run off to the clock tower, narrow kerbs, brass stitches, puddles that hold the lamps.

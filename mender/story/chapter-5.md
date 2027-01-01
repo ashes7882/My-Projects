@@ -1,6 +1,6 @@
 # Chapter 5: The Drowned Harbour
 
-Status: **a plan, waiting for approval.** Nothing of it is in the game yet.
+Status: **approved** (1 January 2027). Nothing of it is in the game yet. Ruan's looks are ordered. Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
 
 ## In one sentence
 
@@ -37,21 +37,21 @@ The sixth piece of the sun is down there. To take it is to make the pipes go qui
 
 ## The ten stages
 
-1. **The Tide Road.** Down from the Flats to the sea, along a road that is only there for three hours. Nim's arm is in a sling, and she makes jokes about it until nobody laughs. Nobody will say what they are all thinking: what happens when it is not the arm? The water comes back early.
+1. **The Tide Road.** Down from the Flats to the sea, along a road that is only there for three hours. Nim's arm is in a sling, and she makes jokes about it until nobody laughs. Nobody will say what they are all thinking: what happens when it is not the arm? The water comes back early, and **Tide Stalkers** come in with it: taller than a man, half heron and half eel, hunting in the shallows on legs like blades.
    *The rule, the wave:* when your turn ends, the sea takes the two cards nearest to the water. Move the ones you want to keep.
-2. **Saltmercy.** A city on ropes. Everybody is kind to them, and nobody asks a question, which Vera notices. Then the tide turns, every voice stops in the middle of a word, and a whole city puts its ear to a pipe. Bram looks at a grandmother laughing at something nobody else can hear. Wreckers come alongside in the dark.
+2. **Saltmercy.** A city on ropes. Everybody is kind to them, and nobody asks a question, which Vera notices. Then the tide turns, every voice stops in the middle of a word, and a whole city puts its ear to a pipe. Bram looks at a grandmother laughing at something nobody else can hear. **Wreckers** come alongside in the dark: raiders in sharkskin cloaks with boarding hooks, who take ships apart while there are still people on them.
    *The rule, the deck tilts:* one turn up, one turn down. Uphill your hits are a third harder. Downhill, theirs are.
 3. **The Man Who Was Already Here.** Nim wakes up, and the three coins are gone. She has lost things before. She has never been frightened like this, and everybody sees it. Boss: **Ruan**, sitting on the mast, counting. He gives them back when he sees her face. "I knew a man with coins like these. Comes once a year. Good boots." Afterwards he can be won over.
    *The rule, light fingers:* every turn he takes one card out of your hand, and plays it himself. Hit him hard enough and he drops it.
 4. **The Last Word.** They go and listen. Everybody hears somebody. Vera hears her mother, and stands there for an hour, and comes back white. "She told me that she was proud of me." Nobody knows what is wrong with that. "My mother would have asked what time it was." Nim's pipe only hums: three notes, over and over. She makes a joke about it, and then she hums them all the way home. **First twist: whatever is down there, it is not the drowned.** *Hero moment, Vera:* she hangs up on her own mother.
-   *The rule, the last word:* at the end of your turn, they do whatever your last card did. Finish with something gentle.
-5. **Low Water.** Once a month, for one hour, a diving bell can reach the old streets. Plates on tables. A dog's lead on a hook. In the church tower, something gold is glowing inside the biggest bell. *Hero moment, Neve:* she freezes the water out of one room, so that everybody can breathe, and holds it with her bare hands until her own lips are blue.
+   *The rule, the last word:* at the end of your turn, they do whatever your last card did. Finish with something gentle. **The Echoes** are made of black water, and have the outline of whoever they are looking at.
+5. **Low Water.** Once a month, for one hour, a diving bell can reach the old streets. Plates on tables. A dog's lead on a hook. In the church tower, something gold is glowing inside the biggest bell. **Saltguards** are standing round it: the king's drowned marines, still at their posts, in plate armour that coral has grown through. *Hero moment, Neve:* she freezes the water out of one room, so that everybody can breathe, and holds it with her bare hands until her own lips are blue.
    *The rule, twelve breaths:* every card costs a breath, and everything you beat gives some back.
 6. **What Vera Did.** They come back with a bell, and the bell is empty. Vera got there first. She has given the piece back to the sea. Nim finds her on the last plank of the harbour. "He told you something. On the stairs." "Yes." "And you let me sit on that grass and..." "You lied first. *Shadows*, you said." **Second twist: it all comes out**, in front of everybody. Boss: **Vera**, and Nim is on her own. Vera fights with the blunt end of the spear. The falcon will not come down on Nim: it sits between the two of them, with its back to Vera. Nobody wins. Nim's legs go. *Hero moment, Soot,* who is very small, and walks into the middle, and says: "You're both being stupid, and I want to go to bed."
    *The rule, one hand:* Nim alone, and only four cards.
 7. **The Night the Bells Rang.** The piece fell back on top of the Listener, and hurt it. It calls, and the sea gets up. One whole street of boats goes down in the dark. This is what Vera's good intention costs, and it is not Vera who pays. *Hero moment, Bram:* the bridge breaks, and he takes hold of both ends.
    *The rule, somebody holds the rope:* every turn, choose who. They cannot fight, and the longer they hold, the more people get across.
-8. **The Choir.** Maud is at the pipes, shouting down every name she knows, to calm it. She is not surprised by anything that they tell her. **Third twist: she has always known.** "I buried three hundred people, and then I had a city that would not get out of bed. So yes. I let it talk." Tess, who always has something to say, has nothing to say. Boss: **three empty diving suits that sing**.
+8. **The Choir.** Maud is at the pipes, shouting down every name she knows, to calm it. She is not surprised by anything that they tell her. **Third twist: she has always known.** "I buried three hundred people, and then I had a city that would not get out of bed. So yes. I let it talk." Tess, who always has something to say, has nothing to say. Boss: **the three Choristers**, tall pale spirits of the deep in torn robes of kelp, with masks of whalebone where their faces should be.
    *The rule, the chord:* one of them alone is only a noise. All three in one turn, and it hits everybody. Break one note every turn.
 9. **Hold Your Breath.** Down, for real this time, all the way, with one person on the outside of the bell to work the chain. It can only be somebody who can hold his breath for four minutes. Ruan grins, and then he does not. Somebody had been on watch at the sea gate that night. He was ten, and he had fallen asleep. **Fourth twist.** His brother is one of the voices. *Hero moment, Ruan:* half way down he hears him, clear as anything, asking him to come home. He does not let go of the chain.
    *The rule, deeper:* every wave is further down, and you hold one card less.
@@ -103,7 +103,7 @@ Moon (there are three Suns and two Stars already). Quick, and not very strong: h
 | Ruan: from behind, sitting, walking | 3 | 492 |
 | The Listener: two looks to choose from | 2 | 328 |
 | Maud, and the man in good boots (only his back) | 2 | 328 |
-| New enemies: two for the road and the sea, a wrecker, an echo, a diving suit | 5 | 820 |
+| New enemies: Tide Stalker, Wrecker, Echo, Saltguard, Chorister | 5 | 820 |
 | Places, each with a floor of its own | 9 | 1,476 |
 | The harbour on the morning after | 1 | 164 |
 | **Everything** | **25** | **about 4,100** |
