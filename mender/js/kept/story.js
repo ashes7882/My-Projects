@@ -425,10 +425,10 @@
         ],
       },
       {
-        name: 'The Storm Catcher', place: 'pond', arena: 'storm', waves: [['hush', 'mutt'], ['tess']], drops: 2, k: 3.6, turns: 12, power: 690, sets: ['bobbin', 'knock'], boss: true,
+        name: 'The Storm Catcher', place: 'storm', arena: 'storm', waves: [['hush', 'mutt'], ['tess']], drops: 2, k: 3.6, turns: 12, power: 690, sets: ['bobbin', 'knock'], boss: true,
         blurb: 'The white lights are faster than they look. The weather is getting worse, and some of it is shouting.',
         before: [
-          [null, 'They follow the white lights. The white lights are faster.', { place: 'pond' }],
+          [null, 'They follow the white lights. The white lights are faster.', { place: 'storm' }],
           ['nim', "We've been past this pond twice."],
           ['soot', "Three times. Nim? What's that noise?"],
           ['nim', "Thunder. It's a long way off."],
@@ -453,7 +453,7 @@
           ['tess', "Oi! One at a TIME! I saw her FIRST!"],
         ],
         after: [
-          [null, 'There is a very loud bang, and then a very long silence.', { place: 'pond' }],
+          [null, 'There is a very loud bang, and then a very long silence.', { place: 'storm' }],
           ['tess', 'TEN! That was a TEN! Nobody has EVER given me a ten!', { side: 1, act: ['tess', 'cast'] }],
           ['nim', 'You lost.', { side: 0 }],
           ['tess', "I KNOW! Wasn't it BRILLIANT?"],
@@ -999,7 +999,7 @@
         name: 'The Glass Stairs', place: 'stairs', arena: 'stairs', trap: true, waves: [['gsoot', 'gtess'], ['gneve', 'gbram'], ['gsoot', 'gnim', 'gtess']], crew: 3, k: 4.1, turns: 15, power: 1620, sets: ['motley', 'pockets'], elite: true,
         blurb: 'Four hundred and four stairs. The walls are made of glass, and there is somebody in them. It is you, only tidier.',
         before: [
-          [null, 'The doors of the palace are open. There is a mat. It says WELCOME.', { place: 'stairs' }],
+          [null, 'The doors of the palace are open. There is no lock on them, and no guard. She has never needed one.', { place: 'stairs' }],
           ['voice', 'Good evening, my dears. You must be so tired.', { side: 1 }],
           [null, 'It is the kindest voice any of them has ever heard. It comes from everywhere.'],
           ['voice', 'There are four hundred and four stairs. Do sit down, whenever you like. Everybody does.'],
