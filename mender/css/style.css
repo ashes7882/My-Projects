@@ -52,7 +52,8 @@ button:focus-visible{outline:2px solid var(--gold1);outline-offset:2px}
 canvas.room{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .room-in{position:absolute;left:50%;top:0;width:max(100cqw,83.4cqh);aspect-ratio:1/1.2;translate:-50% 0;transform-origin:50% 30%;animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:scale(1.005)}to{transform:scale(1.065)}}
 .room-in>*{position:absolute;inset:0;width:100%;height:100%}
-.passing .room-in{animation:none}.row9{position:absolute;left:0;animation:pass9 20s linear infinite}.room-in>.row9{right:auto}.room-in>.row9.far{top:0;bottom:auto}.room-in>.row9.near{top:auto;bottom:0}.row9 img{position:absolute;top:0;height:100%}@keyframes pass9{to{transform:translateX(var(--go))}}.strolls{pointer-events:none;right:16px;top:9px}.geared .strolls{right:0}.htop .pic .fig:not(.living)>img{height:98%!important;bottom:0!important}
+.passing{overflow:hidden}.passing>canvas{position:absolute;inset:0;width:100%;height:100%}.row9{position:absolute;left:0;display:flex;width:max-content;animation:pass9 20s linear infinite;will-change:transform}.row9.far{top:0}.row9.near{bottom:0}.row9>div{position:relative;flex:none;height:100%;overflow:hidden;margin-right:-1px}.row9 img{position:absolute;left:0;width:100%}.row9.far img{top:0}.row9.near img{bottom:0}@keyframes pass9{to{transform:translateX(-50%)}}
+.strolls{pointer-events:none;margin-right:18px}.geared .strolls{margin-right:0}.htop .pic .fig:not(.living)>img{height:98%!important;bottom:0!important}
 .room.tall .room-in{width:max(100cqw,52.7cqh);aspect-ratio:1/1.9;top:auto;bottom:0;transform-origin:50% 40%}.strip .room.at-morning .room-in{bottom:auto;top:-42cqw}
 .room::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,#0000 55%,#05040899),linear-gradient(#0000 70%,#05040888)}
 

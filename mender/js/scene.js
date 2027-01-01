@@ -106,12 +106,12 @@
     im.onerror = () => { if (place !== 'title') el.replaceWith(g.Rooms.paint(seed, place)); }; box.append(im, c); el.append(box); if (!calm) live(c, P); return el;
   }
 
-  // A place that passes by while somebody walks along in front of it: the ground at the speed of their feet (pace: pixels a second), what is behind it far more slowly. Two pictures (tools/ink/stroll.py), each next to its own mirror picture
-  const PASS = { frostpond: { near: [0.785, 0.4028], far: [1, 0.6667], slow: 0.24 } };
-  function passing(place, pace) {
-    const P = PLACES[place], Q = PASS[place]; if (!P || !Q || calm) return null; const el = document.createElement('div'), box = document.createElement('div'), c = document.createElement('canvas'), rows = []; el.className = 'room passing at-' + place; box.className = 'room-in';
-    for (const [k, n] of [['far', 4], ['near', 6]]) { const row = document.createElement('div'), [w, h] = Q[k]; row.className = 'row9 ' + k; row.style.cssText = 'width:' + w * n * 100 + '%;height:' + h * 100 + '%;--go:' + -200 / n + '%'; for (let i = 0; i < n; i++) { const im = document.createElement('img'); im.alt = ''; im.src = load('room/' + place + '-' + k).src; im.style.cssText = 'left:' + i * 100 / n + '%;width:calc(' + 100 / n + '% + 1px);' + (i % 2 ? 'scale:-1 1' : ''); row.append(im); } box.append(row); rows.push([row, 2 * w, k === 'far' ? pace * Q.slow : pace]); }
-    box.append(c); el.append(box); live(c, { ...P, caps: null, shine: null }); requestAnimationFrame(() => { const w = box.clientWidth || 390; rows.forEach(([r, n, v]) => { r.style.animationDuration = (n * w / v).toFixed(2) + 's'; }); }); return el;
+  // A place that passes by while somebody walks along in front of it: the ground at the speed of their feet (pace: pixels a second), what is behind it far more slowly. One picture for each of them (tools/ink/stroll.py): above, what is far away (that many pixels), below it the ground; 860 of its pixels are as high as the page's own picture. Both stand next to their own mirror picture, over and over
+  const PASS = { nim: [592, 349, {}], tess: [660, 206, {}], bram: [659, 262, { snow: 46 }], iva: [650, 262, { snow: 26 }], vera: [602, 373, {}], neve: [654, 262, { snow: 40 }] };
+  function passing(id, pace) {
+    const Q = PASS[id]; if (!Q || calm) return null; const el = document.createElement('div'), c = document.createElement('canvas'), rows = [], all = Q[0] + Q[1]; el.className = 'room passing of-' + id;
+    for (const [k, h, v] of [['far', Q[0], pace * 0.22], ['near', Q[1], pace]]) { const row = document.createElement('div'); row.className = 'row9 ' + k; row.style.height = h / 8.6 + '%'; for (let i = 0; i < 4; i++) { const t = document.createElement('div'), im = document.createElement('img'); t.style.cssText = 'aspect-ratio:1400/' + h + (i % 2 ? ';scale:-1 1' : ''); im.alt = ''; im.src = load('room/walk-' + id).src; im.style.height = all / h * 100 + '%'; t.append(im); row.append(t); } el.append(row); rows.push([row, v]); }
+    el.append(c); live(c, { fire: [], leaves: 0, mouths: [], haze: '200,214,255', ...Q[2] }); requestAnimationFrame(() => rows.forEach(([r, v]) => { r.style.animationDuration = ((r.offsetWidth || 1600) / 2 / v).toFixed(2) + 's'; })); return el;
   }
 
   // ---------- characters ----------
