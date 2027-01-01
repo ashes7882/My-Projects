@@ -143,7 +143,7 @@
     pg.append(h('div', 'hd', '<small>Stage ' + st.id + (isHard ? ', hard' : '') + '</small><h1>' + st.name + '</h1>'), h('p', '', st.blurb));
     pg.append(h('div', 'foesline', kinds.map((k) => { const e = D.ENEMIES[k]; return '<span>' + K.type(e.type) + (k === 'squire' && first ? 'The Squire' : e.name) + '</span>'; }).join('')));
     pg.append(h('ul', 'goals', [[1, 'Win the fight'], [2, 'Nobody falls'], [4, 'Win within ' + (st.turns + (isHard ? 2 : 0)) + ' turns']].map(([b, t]) => '<li class="' + (had & b ? 'on' : '') + '">' + A.icon('star') + t + '</li>').join('')));
-    pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? (S.SNAP ? S.SNAP.list : 'Spike traps. ') : '') + (st.beam && S.BEAM ? S.BEAM.list : '') + (st.bird ? 'The falcon fights with you. ' : '') + (st.dark ? (S.LAMP ? 'In the dark. ' : 'Dark. ') : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
+    pg.append(h('p', 'small', (st.waves.length > 1 ? st.waves.length + ' waves. ' : '') + (st.trap ? (S.SNAP ? S.SNAP.list : 'Spike traps. ') : '') + (st.beam && S.BEAM ? S.BEAM.list : '') + (st.bird ? 'The falcon fights with you. ' : '') + (st.mirrors ? 'The light burns whoever it rests on. ' : '') + (st.dark ? (S.LAMP ? 'In the dark. ' : 'Dark. ') : '') + 'Drops ' + G.stageSets(st, isHard).map((s) => D.SETS[s].name).join(' and ') + ' gear.'));
     if (st.drops !== undefined && G.chance) pg.append(prize(st));
     const pick = h('div', 'roster'), pow = h('p', 'pow'), go = btn('btn', 'Start', () => { save(); enter(st, isHard, first); });
     const draw = () => {
@@ -152,7 +152,7 @@
       pow.innerHTML = 'Team power <b>' + p + '</b> Suggested <b>' + want + '</b>' + (alone ? '<br><small>Help is closer than you think.</small>' : '') + (sets.length ? '<br><small>Set bonus: ' + sets.map((s) => D.SETS[s].name).join(', ') + '</small>' : '');
       if (st.dark && !sv.team.some((i) => D.HEROES[i].type === 'ember' || [...D.HEROES[i].skills, D.HEROES[i].ult].some((k) => k.warm))) pow.innerHTML += '<br><small>' + (S.LAMP ? 'Nobody in this team can light the dark. Bring Nim, Soot or Bram.' : 'No Ember hero, so nobody carries a lamp.') + '</small>'; const need = Math.min(3, all.length); go.disabled = sv.team.length < need; go.textContent = sv.team.length < need ? 'Pick ' + need + ' heroes' : 'Start';
     };
-    draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...st.after], st.place, () => prep(id))));
+    draw(); pg.append(h('h2', '', 'Your team'), pick); const foot = h('div', 'foot2'); foot.append(pow, go); if (!first && !isHard) pg.append(btn('btn alt', 'Watch the story again', () => talk([...st.before, ...(st.mid ? st.mid.lines : []), ...st.after], st.place, () => prep(id))));
     const view = K.bare(() => K.strip(last.map(K.artOf), last.length > 1 ? 3.6 : 4.4, st.place, st.n + 20)); view.classList.add('low');
     show(K.bar(isHard ? 'Hard mode' : 'Story', ...(S.SAVE ? [homeBtn()] : []), btn('', 'Back', storyMap)), view, pg, foot);
   }
@@ -160,7 +160,7 @@
     if (st.arena && window.Arena) window.Arena.warm(st.arena); // unpacks while the story is being told
     window.Scene.warmMoments(st.after); window.Scene.warmMoments(st.before);
     const fight = () => window.Fight.play({
-      battle: G.battle(sv, st.id, isHard), title: st.name, place: st.place, arena: st.arena, seed: st.n + 20, tips: first && !isHard ? TIPS[st.id] : null,
+      battle: G.battle(sv, st.id, isHard), title: st.name, place: st.place, arena: st.arena, seed: st.n + 20, tips: first && !isHard ? TIPS[st.id] : null, mid: first && !isHard && st.mid && !sv.seen['m' + st.id] ? { ...st.mid, told: () => { sv.seen['m' + st.id] = 1; save(); } } : null, who: WHO,
       onLeave: () => prep(st.id),
       onEnd: (b) => { const r = G.finish(sv, st.id, isHard, b); save(); const res = () => result(st, isHard, b, r); if (r.win && r.first && !isHard) talk(st.after, st.place, res); else res(); },
     });
@@ -195,7 +195,7 @@
       if (st.boss && r.first && !isHard && S.HARD !== false) pg.insertBefore(h('p', 'note', 'Hard mode is open for this chapter. Enemies hit much harder there, and drop better gear.'), rows);
     } else {
       const low = G.teamPower(sv) < G.recommended(st, isHard, sv.team.length);
-      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Defeated</h1>'), h('p', '', b.ward && !b.ward.alive ? (D.WARDS[b.ward.kind].goal ? 'The last chimney goes out, and Bram fetches more coals. You lose nothing else. Anything warm lights chimneys, and so does everybody you beat.' : D.WARDS[b.ward.kind].burns ? 'The fire goes out, and Bram runs back to the forge for another spark. You lose nothing else. Night Light and Warm Hands feed it, and so does everything you beat.' : 'The last light on the stag goes out, and you lose sight of it. You lose nothing else. Night Light puts lights back.') : 'Your heroes get away. You lose nothing.'), h('p', 'note', G.waiting(sv).length ? list(G.waiting(sv)) + ' can ascend. Visit the Heroes page: it raises the level cap and makes them stronger straight away.' : low ? 'Your team is below the suggested power of ' + G.recommended(st, isHard, sv.team.length) + '. Study tomes, train skills, or replay an earlier stage for gear.' : 'Check the enemy types before you go in, and keep a shield card for its strongest move.'),
+      pg.append(h('div', 'hd', '<small>' + st.name + '</small><h1>Defeated</h1>'), h('p', '', b.ward && !b.ward.alive ? (D.WARDS[b.ward.kind].goal ? 'The last chimney goes out, and Bram fetches more coals. You lose nothing else. Anything warm lights chimneys, and so does everybody you beat.' : D.WARDS[b.ward.kind].holds ? 'The last chain goes, and Bram throws himself under the lamp just long enough to get everybody down the stairs. You lose nothing else. Night Light, Warm Hands and Snow Fort put chains back, and so does everything you beat.' : D.WARDS[b.ward.kind].burns ? 'The fire goes out, and Bram runs back to the forge for another spark. You lose nothing else. Night Light and Warm Hands feed it, and so does everything you beat.' : 'The last light on the stag goes out, and you lose sight of it. You lose nothing else. Night Light puts lights back.') : 'Your heroes get away. You lose nothing.'), h('p', 'note', G.waiting(sv).length ? list(G.waiting(sv)) + ' can ascend. Visit the Heroes page: it raises the level cap and makes them stronger straight away.' : low ? 'Your team is below the suggested power of ' + G.recommended(st, isHard, sv.team.length) + '. Study tomes, train skills, or replay an earlier stage for gear.' : 'Check the enemy types before you go in, and keep a shield card for its strongest move.'),
         btn('btn push', 'Try again', () => prep(st.id)), btn('btn alt', 'Upgrade heroes', () => heroes()), btn('btn alt', 'Story map', storyMap));
       snd('lose');
     }

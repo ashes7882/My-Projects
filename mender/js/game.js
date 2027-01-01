@@ -172,7 +172,7 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
   }
   function battle(sv, id, hard, team = sv.team) {
     const st = stage(id), k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, mirrors: !!st.mirrors, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
     const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };
