@@ -102,4 +102,5 @@ if __name__ == '__main__':
     rd = lambda p: cv2.cvtColor(np.array(Image.open(p).convert('RGBA')), cv2.COLOR_RGBA2BGRA)
     for t in ('', 'wa', 'wb'): save(red(rd(D + 'coat%s.webp' % t)), D + 'post' + t); save(cracked(rd(D + 'drift%s.webp' % t), 5 + len(t) + (t == 'wb'), 6 if t else 15), D + 'drift2' + t)
     save(red(rd(ROOT + 'art3d/who/coat.webp')), ROOT + 'art3d/who/post', 86); save(cracked(rd(ROOT + 'art3d/who/drift.webp'), 5, 15), ROOT + 'art3d/who/drift2', 86)
+    open(ROOT + 'art3d/who/lund.webp', 'wb').write(open(ROOT + 'art3d/who/guard.webp', 'rb').read()) # Mr Lund is one of them
     json.dump(J, open(J9, 'w'), separators=(',', ':')); print(len(J), 'figures', sum(os.path.getsize(D + q['t'] + '.webp') for v in J.values() for q in v['parts']) // 1024, 'KB')
