@@ -1510,15 +1510,22 @@ void main(){ vec2 p = uv; float ink = 0., flat_ = 0.;
   // Walking from a film (tools/ink/walkfilm.py): one stride, a picture for each frame. px: pixels to a metre. foot: the spot on the floor under them. stride: how far the floor goes by in one round, in pixels. from: a frame with both feet flat, side by side; half a round later there is another one. They set out from one of these, end on one, and stand still on it.
   const FILM = {
     vera: { n: 40, w: 379, h: 610, px: 318, foot: [170, 603], stride: 403, fps: 24, from: 12 },
+    neve: { n: 29, w: 400, h: 800, px: 451, foot: [236, 786], stride: 367, fps: 24, from: 12 },
   };
   const film = (id, i) => 'film' + id + String(i).padStart(2, '0'), rolls = (id) => Array.from({ length: FILM[id].n }, (_, i) => film(id, i));
-  // Who can walk, and how: pace: metres a second. For a film: how many frames a stride has, how many metres one frame carries them (snap), and frames a second. Somebody in a film moves on only when the picture does, so that the foot on the floor stays where it is. ready: all of the pictures are here; warm: go and get them.
-  S.walks = (id) => { const F = FILM[id], A = PUP['walk' + id]; if (F) return { film: F.n, snap: F.stride / F.px / F.n, fps: F.fps, ready: () => rolls(id).every((n) => raw(n).naturalWidth), warm: () => rolls(id).forEach(raw) }; return A ? { pace: A.pace, ready: () => has('walk' + id), warm: () => warm('walk' + id) } : null; };
+  // Who can walk, and how: part: after how many pictures they can stop (half a stride, or a whole one where the two halves are not equally long). pace: metres a second. For a film: how many frames a stride has, how many metres one frame carries them (snap), and frames a second. Somebody in a film moves on only when the picture does, so that the foot on the floor stays where it is. ready: all of the pictures are here; warm: go and get them.
+  S.walks = (id) => { const F = FILM[id], A = PUP['walk' + id]; if (F) return { film: F.n, part: F.n % 2 ? F.n : F.n / 2, snap: F.stride / F.px / F.n, fps: F.fps, ready: () => rolls(id).every((n) => raw(n).naturalWidth), warm: () => rolls(id).forEach(raw) }; return A ? { pace: A.pace, ready: () => has('walk' + id), warm: () => warm('walk' + id) } : null; };
   // metre: how many pixels of the page a metre is, where they walk
   S.walker = function (id, metre) {
     const F = FILM[id]; if (!F) return S.walking(id, PUP['walk' + id].tall * metre); const el = document.createElement('div'), c = document.createElement('canvas'), x = c.getContext('2d'), D = Math.min(2.5, Math.max(1.5, g.devicePixelRatio || 1)), k = metre / F.px, W = F.w * k, H = F.h * k; el.className = 'walks is-' + id; el.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0'; c.width = Math.round(W * D); c.height = Math.round(H * D); c.style.cssText = 'position:absolute;width:' + W + 'px;height:' + H + 'px;left:' + (-F.foot[0] * k) + 'px;top:' + (-F.foot[1] * k) + 'px'; el.append(c); x.imageSmoothingQuality = 'high';
     let shown = -1; const show = (i) => { if (i === shown) return; const n = film(id, i), im = raw(n); if (!im.naturalWidth) return; shown = i; const d = wearing(id) && g.Dye ? g.Dye.make(id, 'film' + id, im) : null; x.clearRect(0, 0, c.width, c.height); x.drawImage(d || im, 0, 0, c.width, c.height); el.dataset.up = 1; el.dataset.at = i; };
     el.frame = (i) => { c.classList.remove('calm9'); show((F.from + i) % F.n); }; el.rest = () => c.classList.add('calm9'); el.say = () => {}; el.frame(0); return el;
+  };
+  // Somebody walking on and on, on the spot, tall pixels high; el.pace: how fast the ground has to go by (pixels a second). Nothing, if there is no film of them or they wear something else. It shows itself (el.dataset.up) as soon as the pictures are here
+  S.stroller = function (id, tall) {
+    const F = FILM[id]; if (!F || calm || mode(id)) return null; const el = document.createElement('div'), c = document.createElement('canvas'), x = c.getContext('2d'), k = tall / F.h, all = rolls(id); el.className = 'strolls is-' + id; el.style.cssText = 'position:relative;width:' + F.w * k + 'px;height:' + tall + 'px'; c.width = F.w; c.height = F.h; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; el.append(c); el.pace = F.stride * k / (F.n / F.fps); el.act = () => {}; all.forEach(raw);
+    let at = -1, seen = 0; const t0 = performance.now(), go = (now) => { if (!el.isConnected) { if (seen || now - t0 > 6000) return; return requestAnimationFrame(go); } seen = 1; requestAnimationFrame(go); if (!el.dataset.up) { if (!all.every((n) => raw(n).naturalWidth)) return; el.dataset.up = 1; if (el.onup) el.onup(); } const i = Math.floor((now - t0) / 1000 * F.fps) % F.n; if (i === at) return; at = i; x.clearRect(0, 0, F.w, F.h); x.drawImage(raw(all[i]), 0, 0); el.dataset.at = i; };
+    requestAnimationFrame(go); return el;
   };
   // The fire in the tavern, w by h
   S.hearth = function (w, h) {
