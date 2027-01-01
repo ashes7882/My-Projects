@@ -77,7 +77,8 @@ def make(n):
     s, tx, ty = d['at']['b']; sv(cv2.resize(warp(whole, d, s, tx, ty, 2, 0, 2048, d['h'] * 2), (683, round(683 * d['h'] / 1024)), interpolation=cv2.INTER_AREA), 'w', 90) # the whole of her, for cards
     return J
 def book(): L = sorted(f for f in os.listdir(OUT) if f.endswith('.webp')); open(ROOT + 'js/kept/skins.js', 'w').write('// Written by tools/ink/skins.py: the drawings of the skins, carried inside the page. js/living.js fetches this file when somebody wears one.\nObject.assign((window.KEPT_ART = window.KEPT_ART || {}), {\n' + ''.join('  %s: "%s",\n' % (json.dumps(f[:-5]), base64.b64encode(open(OUT + f, 'rb').read()).decode()) for f in L) + '  "skin-at": "%s",\n' % base64.b64encode(open(ROOT + 'tools/ink/skins.json', 'rb').read()).decode() + '});\n'); print(len(L), 'pictures', sum(os.path.getsize(OUT + f) for f in L) // 1024, 'KB')
+if __name__ == '__main__' and '--book' in sys.argv: book(); sys.exit()
 if __name__ == '__main__' and '--look' not in sys.argv:
     F = ROOT + 'tools/ink/skins.json'; J = json.load(open(F)) if os.path.exists(F) else {}
-    for n in [x for x in sys.argv[2:] if x in WHO] or WHO: J[n] = make(n)
+    for n in [x for x in sys.argv[2:] if x in WHO] or WHO: J[n] = {**make(n), **({'back': J[n]['back']} if 'back' in J.get(n, {}) else {})}
     json.dump(J, open(F, 'w')); book()

@@ -54,7 +54,7 @@ The Lantern Market (stage 1-1, `arena: 'market'` in `js/kept/story.js`) is a 3D 
 1. `arena_tex.py <out>/tex [name]` paints the surfaces: they repeat, and are inked like the characters.
 2. `arena3d.py <out> 32 market` builds the place and lets Blender work out how much light falls on every corner (about a minute). It writes `market.json` and `market.bin`: 0.8 MB, every corner as squeezed differences.
 3. `arena_book.py <out> market` puts it into `js/kept/arena-1.js`, in small pieces.
-4. `tools/ink/backs.py` and `pack.py back` make the heroes from behind (`BACK` in `js/living.js`). A fight shows the team from behind only if everybody in it has such a drawing; so far Nim, Soot and Vera.
+4. `tools/ink/backs.py` and `pack.py back` make the heroes from behind (`BACK` in `js/living.js`). A fight shows the team from behind only if everybody in it has such a drawing; since 0.30.0 all seven have one.
 
 `js/arena.js` has the floor of each place (`FLOORS`: a new design every time, see LOOK.md), the camera, and `Arena.stage(field, o)`, which puts a real fight on the place: the figures stay what they are on the page, and the stage tells them where they stand and how big they are. On a slow phone the picture gets smaller, and in the end it stands still; without WebGL 2 the fight has the old flat picture.
 

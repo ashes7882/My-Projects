@@ -72,8 +72,8 @@ An outfit (`js/kept/outfits.js`) is the same drawing in other colours. A skin is
 4. `skins.py <folder> <name>` writes `art3d/skins/`, `skins.json` and `js/kept/skins.js`. The page fetches that file only when somebody wears a skin; the phone app carries it.
 5. A name in `SKINS` (`js/kept/outfits.js`). `node tools/check_kept.js <out> <page> skins`.
 
-In the tavern a skin stands, because it has no drawings for sitting and walking. In fights the whole team is seen from the front as long as somebody wears a skin, because a skin has no drawing from behind yet (`canBack` in `js/living.js`).
+In the tavern a skin stands, because it has no drawings for sitting and walking. From behind each skin has a drawing of its own as well (`backs_drawn.py <folder> skiniva ...`, then `skins.py x --book`). A skin without one makes the whole team turn round to us (`canBack` in `js/living.js`).
 
 ## From behind
 
-`backs.py` painted Nim, Soot and Vera from behind. Tess, Neve, Bram and Iva are drawings the author ordered: `backs_drawn.py <folder>` cleans them and says what moves, `pack.py back` packs them.
+`backs.py` painted Nim, Soot and Vera from behind. Tess, Neve, Bram and Iva are drawings the author ordered: `backs_drawn.py <folder>` cleans them and says what moves, `pack.py back` packs them. `mir`: painted the wrong way round; whatever is in a hand has to be on the side where it is in front. `palm`: where the power stands. An outfit needs its colours from behind too (`back...` in `js/kept/outfits.js`).
