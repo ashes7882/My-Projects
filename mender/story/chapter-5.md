@@ -1,6 +1,6 @@
 # Chapter 5: The Drowned Harbour
 
-Status: **approved** (1 January 2027). Nothing of it is in the game yet. Ruan's looks are ordered. Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
+Status: **approved** (1 January 2027). Nothing of it is in the game yet. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
 
 ## In one sentence
 
