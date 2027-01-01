@@ -7,7 +7,7 @@ const project = '6ed40c94-c0c6-4759-806c-538e1b3c9640';
 export default {
   name: 'Daybreak Thieves',
   slug: 'daybreak-thieves',
-  version: '0.32.0',
+  version: '0.32.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'dark',
@@ -20,7 +20,7 @@ export default {
   ios: { bundleIdentifier: id, buildNumber: '1', supportsTablet: false, requireFullScreen: true, config: { usesNonExemptEncryption: false } },
   android: {
     package: id,
-    versionCode: 21,
+    versionCode: 22,
     adaptiveIcon: { backgroundImage: './assets/icon-back.png', foregroundImage: './assets/icon-front.png', monochromeImage: './assets/icon-mark.png', backgroundColor: '#ec5c58' },
     permissions: [],
     blockedPermissions: ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.VIBRATE'],
