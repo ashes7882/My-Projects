@@ -1,5 +1,5 @@
 // How strong a team has to be for every level of training. node tools/sim_drill.js [fights]   For each level: the lowest power that wins nine times in ten
-for (const f of ['data', 'kept/data', 'kept/story', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
+for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Auto } = globalThis, N = +process.argv[2] || 12, only = process.argv[3];
 const team = (lv) => { const sv = G.newSave(); for (const i of [2, 3, 4]) G.bring(sv, i); sv.team = [0, 2, 3]; for (const h of Object.values(sv.heroes)) { h.lv = Math.min(50, Math.floor(lv)); h.asc = Math.min(4, Math.max(0, Math.ceil(h.lv / 10) - 1)); h.skill = [1, 1, 1].map(() => Math.min(6, 1 + Math.floor(h.lv / 9))); } return sv; };
 const wins = (id, lv) => { let w = 0, turns = 0, hp = 0; for (let s = 1; s <= N; s++) { const sv = team(lv); sv.seed = s * 7919; const b = G.battle(sv, id); b.start(); let n = 0; while (!b.over && b.turn < 60 && n++ < 900) { Auto.act(b, Auto.choose(b)); if (!b.over && b.actions < 1 && !b.freeMove) b.endTurn(); } if (b.over === 'win') { w++; turns += b.turn; hp += b.team().reduce((a, h) => a + h.hp / h.max, 0) / 3; } } return [w / N, turns / Math.max(1, w), hp / Math.max(1, w)]; };

@@ -15,12 +15,12 @@
   const seen = (i, on, f) => { const L = window.Living; return !L || !L.asIf ? f() : on ? L.asIf(D.HEROES[i].id + (on === 2 ? '*' : ''), f) : L.bare(f); }; // the hero in the outfit, or in everyday clothes, whatever is worn
 
   // ---------- shared pieces ----------
-  const MONEY = { coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
+  const MONEY = { ...(S.GEM ? { gem: ['gem', 'Sunstones'] } : {}), coin: ['coin', 'Coins'], tome: ['book', 'Tomes'], silk: ['needle', 'Silk'], seal: ['seal', 'Seals'] };
   const amount = (k, n) => '<span class="amt ' + k + '" title="' + MONEY[k][1] + '">' + A.icon(MONEY[k][0]) + n + '</span>';
-  const purse = () => h('div', 'purse', Object.keys(MONEY).map((k) => amount(k, S.SAVE && sv[k] > 9999 ? Math.floor(sv[k] / 100) / 10 + 'k' : sv[k])).join(''));
+  const purse = (only) => h('div', 'purse', Object.keys(MONEY).filter((k) => (only ? only.includes(k) : k !== 'gem')).map((k) => amount(k, S.SAVE && sv[k] > 9999 ? Math.floor(sv[k] / 100) / 10 + 'k' : sv[k] || 0)).join(''));
   const price = (c) => Object.keys(c).map((k) => '<span class="amt ' + k + (sv[k] < c[k] ? ' no' : '') + '">' + A.icon(MONEY[k][0]) + c[k] + '</span>').join('');
   const stars = (bits) => '<span class="stars">' + [1, 2, 4].map((b) => '<i class="' + (bits & b ? 'on' : '') + '">' + A.icon('star') + '</i>').join('') + '</span>';
-  const menuBtn = () => { const m = btn('menub', S.SAVE ? A.icon('bars') : 'Menu', () => K.menu(btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); }))); m.setAttribute('aria-label', 'Menu'); return m; };
+  const menuBtn = () => { const m = btn('menub', S.SAVE ? A.icon('bars') : 'Menu', () => K.menu(...(window.Intro ? [btn('btn alt', 'How the world got dark <small>The beginning, once more</small>', () => { K.close(); window.Intro.play(goHome); })] : []), btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); }))); m.setAttribute('aria-label', 'Menu'); return m; };
   const goHome = () => window.Home.home(), homeBtn = () => { const b = btn('homeb', A.icon('home'), goHome); b.setAttribute('aria-label', 'Home'); return b; };
   function hub(tab, ...body) {
     if (S.SAVE) { K.theme(chap); const p = h('div', 'top2'), b = homeBtn(); p.append(b, purse(), menuBtn()); return show(p, ...body); } // everything opens from the tavern
@@ -42,7 +42,7 @@
     for (const [n, z] of TT.cast) if (window.Scene.has(n)) cast.append(A.sprite(n, z));
     if (dawned(old)) t.classList.add('dawned'); p.append(K.room(4, dawned(old) ? S.DAWN.place : TT.place), cast, h('div', 'logo', '<small>' + TT.small + '</small><h1>' + TT.big + '</h1><svg viewBox="0 0 330 34" aria-hidden="true"><path class="th" d="M4 20C40 4 62 30 96 17S150 6 176 18s52 8 92-1" fill="none" stroke="' + TT.thread + '" stroke-width="2.6" stroke-linecap="round"/><path d="M262 18.6L326 4.5 268 22.5c-7 2-9-3-6-3.9z" fill="#f6dfae" stroke="#6b4311" stroke-width=".8"/></svg>'));
     f.append(h('p', '', dawned(old) ? ((Object.entries(S.ENDS || {}).reverse().find(([id, e]) => e.text && G.cleared(old, id)) || [])[1] || S.DAWN).text : TT.text));
-    const begin = () => { K.close(); sv = G.newSave(); dress(); hard = false; chap = 1; save(); prep(G.LIST[0].id, true); };
+    const begin = () => { K.close(); sv = G.newSave(); dress(); hard = false; chap = 1; save(); const on = () => prep(G.LIST[0].id, true); window.Intro ? window.Intro.play(on) : on(); };
     if (old) { const c = G.current(old); f.append(btn('btn', 'Continue <small>' + (c ? 'Stage ' + c.id + ': ' + c.name : S.SOON ? 'Coming next: ' + S.SOON : 'Every chapter complete') + '</small>', () => { sv = old; hard = false; chap = c ? c.ch : S.CHAPTERS.length; S.SAVE ? goHome() : storyMap(); })); }
     f.append(btn(old ? 'btn alt' : 'btn', 'New game', () => {
       if (!old) return begin();
@@ -188,7 +188,7 @@
       for (const j of r.joined || []) { const d = D.HEROES[j], c = h('div', 'joined'); c.style.background = 'var(--' + d.id + ')'; c.append(A.sprite(d.id, 4), h('div', '', '<h2>' + d.name + ' joins you</h2><p>' + K.type(d.type) + ' ' + d.role + ', level ' + sv.heroes[j].lv + '</p>')); pg.append(c); }
       if (r.drop) { pg.append(reveal(r)); if (!r.drop.full) { const d = D.HEROES[r.drop.i], more = btn('btn alt', (r.drop.got ? 'Play again' : 'Try again') + ' <small>' + G.chance(sv, r.drop.i) + '% chance of ' + (sv.heroes[r.drop.i] ? 'another ' : '') + d.name + '</small>', () => prep(st.id)); pg.append(more); } }
       const rows = h('div', 'xps'); r.xp.forEach((x) => { const d = D.HEROES[x.i], he = sv.heroes[x.i], full = he.lv >= G.cap(he), e = h('div'); e.append(A.sprite(d.id, 2)); e.insertAdjacentHTML('beforeend', '<div><p>' + d.name + ' <b>Level ' + he.lv + '</b>' + (x.to > x.from ? ' <em>Level up</em>' : '') + '</p><div class="xpbar"><i style="width:' + (full ? 100 : he.xp / G.xpNeed(he.lv) * 100) + '%"></i></div></div><small>' + (full ? 'At cap' : '+' + x.xp + ' XP') + '</small>'); rows.append(e); }); if (Object.keys(sv.heroes).length > r.xp.length + (r.joined !== null || (r.drop && r.drop.fresh) ? 1 : 0)) rows.append(h('small', 'small', 'Heroes who stayed behind got half.')); pg.append(rows);
-      const loot = h('div', 'loot', ['coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
+      const loot = h('div', 'loot', ['gem', 'coin', 'tome', 'silk', 'seal'].filter((k) => r[k]).map((k) => amount(k, r[k])).join('')); r.items.forEach((it) => loot.insertAdjacentHTML('beforeend', itemArt(it) + '<p>' + D.RARITY[it.rar].name + ' ' + G.itemName(it) + '<br><small>' + itemLine(it) + '</small></p>')); pg.append(loot);
       const next = after && G.open(sv, after.id, isHard) ? after : null, stuck = G.waiting(sv); if (stuck.length) pg.append(h('p', 'note', list(stuck) + (stuck.length > 1 ? ' are' : ' is') + ' at the level cap and can ascend. Until then, experience is wasted.'));
       const up = Object.keys(sv.heroes).some((i) => G.canImprove(sv, +i)); if (up) pg.append(btn('btn alt push', 'Upgrade heroes', () => heroes()));
       pg.append(btn('btn' + (up ? '' : ' push'), next ? (next.ch !== st.ch ? 'Chapter ' + next.ch : 'Next stage') + ' <small>' + next.name + '</small>' : 'Story map', () => (next ? prep(next.id) : storyMap()))); if (next) pg.append(btn('btn alt', 'Story map', storyMap)); else if (S.SOON && r.first) pg.insertBefore(h('p', 'note', S.NEXT.text), rows);
@@ -286,7 +286,7 @@
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 
-  window.Screens = { get sv() { return sv; }, get chap() { return chap; }, set chap(v) { chap = v; hard = false; }, save, purse, menuBtn, crew, itemArt, itemLine, storyMap, prep, heroes, hero, gear };
+  window.Screens = { get sv() { return sv; }, get chap() { return chap; }, set chap(v) { chap = v; hard = false; }, save, purse, menuBtn, crew, talk, title, WHO, itemArt, itemLine, storyMap, prep, heroes, hero, gear };
   window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; dress(); }, storyMap, talk, prep, heroes, hero, gear };
   A.ready.then(title);
 })();
