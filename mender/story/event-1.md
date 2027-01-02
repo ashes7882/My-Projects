@@ -1,6 +1,6 @@
 # The first event: The Last Day
 
-Status: proposed to the author on 2 January 2027. Nothing is drawn yet. Two looks for each of them are to be ordered once the author has said yes to the price.
+Status: the author said yes on 2 January 2027. Two looks for each of them are drawn (`tools/ink/src/event-*.webp`, 984 credits), and are waiting for the author's choice.
 
 ## The idea
 
