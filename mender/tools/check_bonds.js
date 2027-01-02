@@ -1,5 +1,5 @@
 // Every passive and every bond, checked against the rules themselves. Usage: node tools/check_bonds.js
-for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
+for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Battle, RNG } = globalThis; let bad = 0; const ok = (n, v) => { console.log((v ? 'ok   ' : 'FAIL ') + n); if (!v) bad++; };
 const fight = (bond, team = [0, 1, 2, 3], foes = ['cold', 'cold', 'cold']) => { const b = new Battle({ team: team.map((i) => ({ i, max: 200, atk: 100, def: 100, skill: [1, 1, 1], bond: typeof bond === 'object' ? bond[i] || 0 : bond })), waves: [foes], scale: { hp: 20, dmg: 0.5 }, rng: new RNG(5) }); b.start(); return b; };
 const play = (b, hero, skill, rank = 1, on) => { b.actions = 3; b.played = []; b.hand = [{ uid: b.uid++, hero, skill, rank }]; return b.play(0, on === undefined ? b.foes()[0].uid : on) || []; }, lost = (ev, uid) => ev.filter((e) => e.t === 'hit' && e.uid === uid).reduce((n, e) => n + e.n + e.soak, 0);

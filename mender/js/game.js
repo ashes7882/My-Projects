@@ -32,7 +32,7 @@
   // ---------- stages ----------
   const stages = () => S.CHAPTERS.flatMap((c) => c.stages.map((s, n) => ({ ...s, ch: c.id, n, g: (c.from === undefined ? (c.id - 1) * (S.PER || 10) : c.from) + n, dark: !!(s.dark || c.dark), id: c.id + '-' + (n + 1) })));
   const LIST = stages();
-  const stage = (id) => LIST.find((s) => s.id === id) || drill(id) || floor(id);
+  const stage = (id) => LIST.find((s) => s.id === id) || drill(id) || floor(id) || tale(id);
   const key = (id, hard) => (hard ? 'h' : '') + id;
   const starsOf = (sv, id, hard) => sv.stars[key(id, hard)] || 0;
   const count = (bits) => (bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1);
@@ -145,6 +145,16 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
     for (const k of ['coin', 'tome', 'silk', 'seal', 'gem']) { out[k] = st.gives[k] || 0; sv[k] = (sv[k] || 0) + out[k]; } const xp = 400 + 30 * st.lv; for (const i of team) { const before = sv.heroes[i].lv, up = gainXp(sv.heroes[i], xp); out.xp.push({ i, xp, from: before, to: before + up }); } return out;
   }
 
+  // ---------- memories: six stages for every hero, played by that hero alone. At the end there is a copy of them ----------
+  const TALES = S.TALES || {}, TALE = { gem: 20, last: 100, coin: 400, tome: 4, silk: 3 }, heroOf = (key9) => D.HEROES.findIndex((d) => d.id === key9);
+  function tale(id) { const m = /^p:(\w+)-(\d)$/.exec(id || ''), T = m && TALES[m[1]], s = T && T.stages[+m[2] - 1]; if (!s) return undefined; const n = +m[2]; return { ...s, id, tale: m[1], i: heroOf(m[1]), n: n - 1, lv: n, ch: 0, g: T.lv, crew: 1, turns: 14, power: 1, sets: [], hero: T.lv + n - 1, last: n === T.stages.length }; }
+  const told = (sv, key9) => ((sv.tales || {})[key9] || 0), taleOpen = (sv, key9) => !!TALES[key9] && cleared(sv, TALES[key9].after), tellable = (sv, id) => { const s = tale(id); return !!s && taleOpen(sv, s.tale) && s.lv <= told(sv, s.tale) + 1; };
+  function asThen(sv, st) { const lv = st.hero, then = { ...newHero(lv), asc: CAP.findIndex((c) => c >= lv), skill: [1, 1, 1].map(() => Math.min(SKILL_MAX, 1 + Math.floor(lv / 9))) }, own = sv.heroes[st.i], a = stats(sv, st.i, then), b = own ? stats(sv, st.i) : null; return b && b.power > a.power ? { h: own, s: b, own: true } : { h: then, s: a, own: false }; } // as strong as they were then, or as strong as yours is, if that is more
+  function finishTale(sv, id, b) {
+    const st = tale(id), out = { win: b.over === 'win', first: false, coin: 0, tome: 0, silk: 0, seal: 0, gem: 0, items: [], xp: [] }; if (!out.win) return out; out.first = st.lv > told(sv, st.tale); if (!out.first) return out;
+    sv.tales = { ...(sv.tales || {}), [st.tale]: st.lv }; Object.assign(out, { coin: TALE.coin, tome: TALE.tome, silk: TALE.silk, gem: st.last ? TALE.last : TALE.gem }); for (const k of ['coin', 'tome', 'silk', 'gem']) sv[k] = (sv[k] || 0) + out[k]; if (st.last) out.copy = copy(sv, st.i); return out;
+  }
+
   // ---------- energy: what training costs. It comes back by itself, and a lost fight costs nothing ----------
   const ENERGY = { max: 60, every: 240000, run: 4 }; // one every four minutes: an empty bar is full again in four hours, and is fifteen fights
   function energy(sv, now = Date.now()) {
@@ -190,7 +200,8 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
     for (const i of fresh) bring(sv, i, team); return true;
   }
   function battle(sv, id, hard, team = sv.team) {
-    const st = stage(id), k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
+    const st = stage(id); if (st.tale) { const a = asThen(sv, st); return new g.Battle({ team: [{ i: st.i, ...a.s, skill: a.h.skill, bond: a.h.bond || 0 }], waves: st.waves, scale: { hp: st.k * DIFFICULTY.hp, dmg: st.d * DIFFICULTY.dmg }, trap: !!st.trap, dark: !!st.dark, cards: st.cards, rng: new g.RNG(sv.seed) }); }
+    const k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
     return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, mirrors: !!st.mirrors, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
@@ -220,5 +231,5 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { GLOW, glow, TOWER, FLOORS, floor, floorPower, towerGives, climbed, towerOpen, floorOpen, bandOf, finishFloor, ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setsOf, activeSets, sums, worn, mainOf, value, cares, refit, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { TALES, TALE, tale, told, taleOpen, tellable, asThen, finishTale, GLOW, glow, TOWER, FLOORS, floor, floorPower, towerGives, climbed, towerOpen, floorOpen, bandOf, finishFloor, ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setsOf, activeSets, sums, worn, mainOf, value, cares, refit, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);

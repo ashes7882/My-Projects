@@ -1,5 +1,5 @@
 // Is there always a card to play while there are actions left? Plays every stage with all sorts of teams, who also move cards about.  node tools/check_hand.js [fights] [folder of the scripts]
-const path = require('path'), dir = path.resolve(process.argv[3] || path.join(__dirname, '../js')); for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'battle', 'auto', 'game']) require(dir + '/' + f + '.js');
+const path = require('path'), dir = path.resolve(process.argv[3] || path.join(__dirname, '../js')); for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'battle', 'auto', 'game']) require(dir + '/' + f + '.js');
 const { Game: G, Auto, RNG } = globalThis, N = +process.argv[2] || 30; let bad = 0, asked = 0, dry = 0, few = 0, fights = 0; const where = {};
 for (const st of G.LIST) for (let s = 1; s <= N; s++) {
   const r = new RNG(s * 31 + 7), sv = G.newSave(); sv.seed = s * 7919; for (let i = 0; i < 7; i++) if (!sv.heroes[i]) G.bring(sv, i); const all = [0, 1, 2, 3, 4, 5, 6], n = 1 + (s % 3); sv.team = []; while (sv.team.length < n) sv.team.push(all.splice(r.next() * all.length | 0, 1)[0]); for (const i of sv.team) { sv.heroes[i].bond = s % 6; sv.heroes[i].level = 30; }

@@ -20,7 +20,8 @@
   class Battle {
     // team: [{ i, hp, max, atk, def, skill: [level, level, level] }]. waves: lists of enemy kinds, fought in order.
     // ward: somebody the heroes look after, who has lights instead of health. The fight is lost when the last one goes out.
-    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, beam = false, bird = false, mirrors = false, dark = false, sets = [], ward = null, rng }) {
+    constructor({ team, waves, scale = { hp: 1, dmg: 1 }, trap = false, beam = false, bird = false, mirrors = false, dark = false, sets = [], ward = null, cards = 3, rng }) {
+      this.cards = cards; // in a backstory, somebody may not have found out yet what they can do: 1 the first skill, 2 both, 3 the ultimate as well
       this.rng = rng; this.sets = new Set(sets); this.scale = scale; this.dark = dark; this.waves = waves; this.wave = 0;
       this.uid = 1; this.turn = 0; this.over = null; this.hand = []; this.ev = []; this.might = null; this.proof = 0; this.ban = null; this.mark = null; this.beam = beam ? -1 : null; this.bird = bird ? { held: 0 } : null; this.glare = mirrors ? { on: null } : null; this.shown = new Set(); this.wing = 0; this.folded = []; this.last = 0; this.fallen = 0; this.enemyPhase = false;
       this.heroes = D.HEROES.map((_, i) => { // heroes left at home stay in the list, marked out
@@ -115,11 +116,11 @@
     dims(e) { return Math.max(0, (e.intent.dim || 1) - (e.dull ? 1 : 0)); } // how many lights its move would put out; a beast that is looking at fireflies forgets one
     incoming(e, h, v = e.intent.v) { return Math.max(1, Math.round((v + ((e.intent || {}).per || 0) * this.shut + e.power) * this.edge(e, h) * (e.dull ? 0.75 : 1) * 200 / (100 + h.def) * (this.passive('thick') ? 1 - this.passive('thick').v / 100 : 1) * (this.passive('watch') && this.passive('watch').h !== h ? 1 - this.passive('watch').v / 100 : 1) * (this.might && this.team().some((x) => this.kit(x, 'temper')) ? 0.88 : 1))); }
 
-    get handSize() { return Math.max(D.HAND_MIN || 0, 1 + 2 * this.size) + (this.has('pockets') ? 1 : 0); }
+    get handSize() { return this.cards < 2 ? 3 : Math.max(D.HAND_MIN || 0, 1 + 2 * this.size) + (this.has('pockets') ? 1 : 0); }
 
     draw() {
       const kinds = [];
-      for (const h of this.team()) kinds.push([h.i, 0], [h.i, 1]);
+      for (const h of this.team()) for (const k of [0, 1]) if (k < this.cards) kinds.push([h.i, k]);
       let guard = 60;
       while (kinds.length && guard-- && this.hand.filter((c) => c.skill < 2).length < this.handSize) {
         const [hero, skill] = this.rng.pick(kinds);
@@ -132,7 +133,7 @@
     // Never actions without cards: while there are actions left, there are at least as many cards that can be played. Locked, forbidden and frozen ones do not count.
     topUp() {
       const ready = () => this.hand.filter((c) => !this.banned(c)).length, kinds = []; if (this.over || this.actions < 1 || ready() >= this.actions) return;
-      for (const h of this.team()) for (const skill of [0, 1]) if (!this.banned({ hero: h.i, skill })) kinds.push([h.i, skill]);
+      for (const h of this.team()) for (const skill of [0, 1]) if (skill < this.cards && !this.banned({ hero: h.i, skill })) kinds.push([h.i, skill]);
       for (let guard = 40; kinds.length && guard && ready() < this.actions; guard--) { const [hero, skill] = this.rng.pick(kinds), c = { uid: this.uid++, hero, skill, rank: 1 }; this.hand.push(c); this.emit('draw', { card: c.uid, more: true, snap: this.snap() }); this.settle(); }
       this.grantUlts();
     }
@@ -153,7 +154,7 @@
     }
     charge(i, n) {
       const h = this.heroes[i];
-      if (!h.alive) return;
+      if (!h.alive || this.cards < 3) return;
       h.charge = Math.min(D.ULT_COST, h.charge + n); this.emit('charge', { hero: i, v: h.charge });
     }
     grantUlts() {
