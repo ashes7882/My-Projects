@@ -152,6 +152,13 @@
       moves: [{ name: 'Light Fingers', k: 'loot' }, { name: 'Undertow', k: 'sweep', v: 19 }, { name: 'Light Fingers', k: 'loot' }, { name: 'Rope and Knife', k: 'atk', v: 34 }],
       enraged: [{ name: 'The Seventh Wave', k: 'sweep', v: 27, film: 'seventh' }, { name: 'Light Fingers', k: 'loot' }, { name: 'Light Fingers', k: 'loot' }, { name: 'Undertow', k: 'sweep', v: 22 }],
       lore: 'The best diver in Saltmercy, and the best thief. He only ever stole from ships without people on them. Until tonight.' },
+    // stages 4 to 6. copies: whatever your last card was, it does the same when your turn ends (by the rank of the card)
+    murmur: { name: 'Echo', type: 'star', folk: 1, hp: 96, copies: { atk: [20, 27, 36], sweep: [11, 15, 20], mend: [6, 9, 12], guard: [8, 11, 14] }, moves: [{ name: 'Waiting for a Word', k: 'atk', v: 27 }], lore: 'It is made of black sea water. It has no voice of its own, so it uses the voice of somebody you have lost.' },
+    saltguard: { name: 'Saltguard', type: 'sun', hp: 112, moves: [{ name: 'Hold the Post', k: 'guard', v: 24 }, { name: 'Salt Blade', k: 'atk', v: 35 }, { name: 'Old Orders', k: 'sweep', v: 16 }], lore: 'The king told them to guard the sea gate, and nobody ever told them to stop. They drowned twenty years ago, and they are still standing there.' },
+    vera5: { name: 'Vera', role: 'Your Friend', art: 'vera', type: 'sun', hp: 520, boss: true, size: 3.9, yields: 1, she: 1, tongue: 'vera5', half: 'She is crying', angryArt: 'vera', angryType: 'sun', angryText: 'She is crying', bow: 'Stop. Please. Just stop.', wind: 'Make her stop', oops: 'She can\'t do it.', acts: { atk: 'spear', sweep: 'spear' },
+      moves: [{ name: 'The Blunt End', k: 'atk', v: 30 }, { name: 'Send the Falcon', k: 'refuse', v: 0 }, { name: 'Out of My Way', k: 'guard', v: 22 }],
+      enraged: [{ name: 'Stay Down!', k: 'atk', v: 52, steady: 42 }, { name: 'Send the Falcon', k: 'refuse', v: 0 }, { name: 'The Blunt End', k: 'atk', v: 34 }],
+      lore: 'She is holding her spear the wrong way round, with the blade behind her. She doesn\'t want to hurt Nim. She wants to stop her.' },
     // Chapter 4: the Flats
     // the top of the tower. mirror: every card that hits it throws the light over to the other side. seen: the same card twice in a turn does nothing to him. wings: how hard the falcon hits, once Vera has put her spear down
     mirror: { name: 'Looking Glass', type: 'moon', hp: 84, folk: 1, mirror: 1, moves: [{ name: 'Long Fingers', k: 'atk', v: 26 }, { name: 'Turn Away', k: 'guard', v: 15 }, { name: 'Come Closer', k: 'atk', v: 30 }], lore: 'It has watched the same street for twenty years. Lately somebody in there has started to look back.' },

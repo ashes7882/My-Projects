@@ -31,6 +31,8 @@
 
   const say = (who, list) => ({ who, say: list.map((s) => [s, Math.round((0.5 + s.length * 0.058) * 100) / 100, '']) }), part = (s) => [[s, Math.round((0.5 + s.length * 0.06) * 100) / 100, '']];
   Object.assign(g.VOICES = g.VOICES || {}, { fingers: say('ruan', ["I'll take that.", 'Thank you very much!', "You won't need this any more.", 'Look over there!']), under: say('ruan', ['Hold your breath!', 'Come down here. It is quiet.', 'They will never find you.']), seventh: { who: 'ruan', a: part('Five... six...'), c: part('SEVEN!') } });
+  // Vera at the end of the breakwater. She is fighting a friend
+  Object.assign(g.VOICES, { 'vera5.atk': say('vera', ['Stay down!', "Don't make me do this!", "I won't let you die!", 'Please, Nim!']), 'vera5.enrage': say('vera', ['Why are you still getting up?']), 'vera5.guard': say('vera', ['No. Not one step further.']), 'vera5.yields': say('vera', ['Stop. Please. Just stop.']) });
 
   const S = g.Sound; if (!S || !S.kit) return; const { note, air, boom, swish, hush, thump, chord, wind, swell, R } = S.kit, M = S.MOVES;
   const drip = (a, v = 1, f = 900) => note(a, f, f * 1.9, 0.07, 0.05 * v, { rise: 0.004, far: 0.5 }), rush = (a, len, v, lo = 300, hi = 1500) => { air(a, lo, hi, len, v, { q: 0.6, rise: len * 0.45 }); air(a + len * 0.15, hi * 1.6, lo * 2, len * 0.9, v * 0.45, { q: 0.8, rise: len * 0.3 }); };

@@ -43,15 +43,19 @@ PLACES = {
  'tideroad': dict(pic='tideroad', hor=0.09, vx=0.50, base=0.165, side=[0.60, 0.0, 1.0], foe=0.385),
  'harbour': dict(pic='harbour', hor=0.08, vx=0.50, base=0.315, side=[0.60, 0.25, 0.75], foe=0.435),
  'wreck': dict(pic='wreck', hor=0.28, vx=0.50, base=0.385, side=[0.60, 0.0, 1.0], foe=0.455),
+ 'listening': dict(pic='listening', hor=0.09, vx=0.505, base=0.365, side=[0.60, 0.20, 0.79], foe=0.440, lamps=[(.323, .398), (.293, .432), (.276, .455), (.233, .490), (.210, .561), (.146, .638), (.681, .396), (.707, .432), (.730, .462), (.767, .492), (.768, .560), (.844, .655)]), # only the candles: the brass shines as well
+ 'church': dict(pic='church2', hor=0.03, vx=0.508, base=0.315, side=[0.60, 0.14, 0.87], foe=0.415), # church_floor.py
+ 'breakwater': dict(pic='breakwater', hor=0.12, vx=0.505, base=0.255, side=[0.60, 0.03, 0.97], foe=0.400),
 }
 if __name__ == '__main__':
     SRC, OUT = [q.rstrip('/') + '/' for q in sys.argv[1:3]]
     for n in sys.argv[3:] or PLACES:
-        P = dict(PLACES[n]); im = Image.open(SRC + P.pop('pic') + '.png').convert('RGB'); P['asp'] = round(im.width / im.height, 4); im = im.resize((1248, round(1248 / P['asp'])), Image.LANCZOS); im.save(OUT + n + '.webp', quality=80, method=6)
+        P = dict(PLACES[n]); own = P.pop('lamps', None); im = Image.open(SRC + P.pop('pic') + '.png').convert('RGB'); P['asp'] = round(im.width / im.height, 4); im = im.resize((1248, round(1248 / P['asp'])), Image.LANCZOS); im.save(OUT + n + '.webp', quality=80, method=6)
         a = np.asarray(im.resize((624, round(624 / P['asp'])), Image.LANCZOS), np.float32) / 255; h, w = a.shape[:2]; l = a @ (0.3, 0.59, 0.11); hot = G(((l > 0.74) & (a[..., 0] - a[..., 2] > 0.20)).astype(np.float32), 1.0) > 0.4; m, k = label(hot); size = total(hot, m, range(1, k + 1)); C = center_of_mass(hot, m, range(1, k + 1)); L = []
         for i in np.argsort(-size)[:60]:
             y, x = C[i]; r = (size[i] / 3.14) ** 0.5
             if size[i] < 5 or (y / h > P['base'] and l[int(y), int(x)] < 0.8 and size[i] > 900): continue # shine on the floor is no lamp
             if any(abs(x / w - q[0]) + abs(y / h - q[1]) < 0.02 for q in L): continue
             L.append([round(x / w, 4), round(y / h, 4), round(min(0.10, 0.012 + 3.0 * r / h), 4), round(float(min(0.42, 0.16 + r / 40)), 3)])
+        if own: L = [[x, y, 0.020, 0.215] for x, y in own]
         json.dump(dict(paint=P, spots=L[:36]), open(OUT + n + '.json', 'w')); print(n, len(L), 'lamps', os.path.getsize(OUT + n + '.webp') // 1024, 'KB')

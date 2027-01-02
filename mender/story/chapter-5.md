@@ -1,6 +1,6 @@
 # Chapter 5: The Drowned Harbour
 
-Status: **approved** (1 January 2027). **Stages 1 to 3 are in the game since 0.38.0**, with Ruan as boss and hero, and his six memories (`story/words/main5.txt`, `tale-ruan.txt`). Stage 3 is called *Three Coins* there. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
+Status: **approved** (1 January 2027). **Stages 1 to 3 are in the game since 0.38.0**, with Ruan as boss and hero, and his six memories (`story/words/main5.txt`, `tale-ruan.txt`). Stage 3 is called *Three Coins* there. **Stages 4 to 6 are in since 0.39.0.** Differences from the plan below: Tess finds out about the voices (Hal could not speak), and Soot (Mr Tansy said "Biscuit"); the last fight of stage 5 begins with Neve at the window, and gives all the air back; the falcon refuses to attack Nim; Nim has not felt her left foot since the tower. The bell lies in the drowned church, not in the tower. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
 
 ## In one sentence
 
@@ -110,7 +110,7 @@ Moon (there are three Suns and two Stars already). Quick, and not very strong: h
 
 Ordered on 2 January 2027 for stages 4 to 6 (984 credits): the Echo, the Saltguard, Maud, the Listening Hall (copper plates), the drowned church (octagons and black squares) and the end of the breakwater (six-sided basalt), in `tools/ink/src/folk-*.webp` and `arena-*.webp`.
 
-Each batch gets its own question first. The looks of Ruan and of the Listener are the author's to choose.
+Each batch gets its own question first. From here on every drawing is ordered at 1.5K (121 credits) and enlarged to 2K here. The looks of Ruan and of the Listener are the author's to choose.
 
 ## The order of work
 

@@ -11,7 +11,7 @@ for (const st of G.LIST.filter((x) => !only || x.id === only)) for (const how of
       const a = how === 'random' ? (() => { const may = b.hand.map((c, i) => i).filter((i) => !b.banned(b.hand[i])); return b.actions && may.length ? { play: r.pick(may), target: r.pick(b.foes()).uid } : { end: true }; })() : Auto.choose(b); const ev = Auto.act(b, a); assert(ev, 'refused'); stole += ev.filter((e) => e.t === 'erase').length; full += ev.filter((e) => e.t === 'blaze').length;
       if (!b.over && b.actions < 1 && !b.freeMove) b.endTurn(); assert(b.turn < 120, 'endless'); for (const u of [...b.heroes, ...b.enemies]) assert(u.hp >= 0 && u.shield >= 0 && Number.isInteger(u.hp));
     }
-    if (b.over === 'win') { win++; if (b.ward) lit += b.ward.lights; turns += b.turn; hp += b.team().reduce((n, h) => n + h.hp / h.max, 0) / sv.team.length; if (b.turn <= st.turns) three++; } steals.push(stole);
+    if (b.over === 'win') { win++; if (b.ward) lit += b.ward.lights; turns += b.turn; hp += b.team().reduce((n, h) => n + h.hp / h.max, 0) / b.size; if (b.turn <= st.turns) three++; } steals.push(stole);
   }
   console.log(st.id, how.padEnd(8), 'wins', (100 * win / N).toFixed(0) + '%', 'turns', (turns / win).toFixed(1), 'health left', (100 * hp / win).toFixed(0) + '%', '3 stars', (100 * three / N).toFixed(0) + '%', 'shields stolen', (steals.reduce((a, b) => a + b) / N).toFixed(1), st.ward ? 'lights left ' + (lit / win).toFixed(1) + ', all twelve lit ' + (full / N).toFixed(1) + ' times' : '');
 }

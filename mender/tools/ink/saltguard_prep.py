@@ -1,0 +1,16 @@
+"""The Saltguard, before folk.py: python saltguard_prep.py <drawing.png> <out folder>   ->   saltguard.png (without the blue glow that had been drawn round his helmet) and saltguard-under.png (what is behind the sword: the leg goes on, and so does the cape)."""
+import sys, numpy as np, cv2
+im = cv2.imread(sys.argv[1], -1); OUT = sys.argv[2].rstrip('/') + '/'; h, w = im.shape[:2]; Y, X = np.mgrid[0:h, 0:w]; B, G, R, A = [im[..., i].astype(np.float32) for i in range(4)]
+box = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32([(760, 0), (1230, 0), (1215, 330), (1135, 345), (1106, 392), (1084, 352), (1080, 320), (890, 320), (872, 262), (850, 256), (760, 240)])], 1) > 0; helm = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32([(898, 205), (930, 194), (962, 168), (984, 148), (1000, 131), (1030, 160), (1046, 200), (1085, 262), (1093, 300), (1087, 334), (1078, 350), (900, 330)])], 1) > 0
+blue = (B - R > 34) & (G - R > 20) & (B > 80); glow = box & ~helm & (blue | (A < 250)); glow = cv2.dilate(cv2.morphologyEx(glow.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((3, 3))) > 0
+solid = box & ~(glow & ~helm); n, l, st, _ = cv2.connectedComponentsWithStats(solid.astype(np.uint8)); keep = np.isin(l, [i for i in range(1, n) if st[i, 4] > 700]).astype(np.uint8)
+k = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.9); inside = cv2.erode(box.astype(np.uint8), np.ones((5, 5))) > 0; a = np.where(inside, np.minimum(A, k * 255), A); im[..., 3] = a.round().astype(np.uint8); cv2.imwrite(OUT + 'saltguard.png', im)
+# behind the sword
+sword = [(400, 1120), (480, 1130), (470, 1180), (425, 1235), (560, 1395), (700, 1550), (850, 1715), (915, 1850), (1002, 2062), (955, 2056), (860, 1975), (788, 1912), (770, 1862), (735, 1860), (600, 1700), (480, 1540), (345, 1335), (300, 1300)]
+m = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(sword)], 1); m = cv2.dilate(m, np.ones((9, 9))) > 0; F = im.astype(np.float32); out = F.copy(); leg = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32([(520, 1290), (820, 1290), (820, 1400), (760, 1560), (690, 1790), (680, 1830), (440, 1830), (470, 1600), (540, 1400)])], 1) > 0; cape = cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32([(140, 1100), (545, 1100), (545, 1400), (470, 1600), (440, 1700), (300, 1700), (200, 1500)])], 1) > 0
+for x in range(w): # the plates above and below the blade run on into each other
+    ys = np.where(m[:, x] & leg[:, x])[0]
+    if not len(ys): continue
+    y0, y1 = ys.min(), ys.max(); t = y1 - y0 + 14; u = ((ys - y0) / max(1, y1 - y0))[:, None]; u = u * u * (3 - 2 * u); up, dn = F[np.maximum(ys - t, 0), x], F[np.minimum(ys + t, h - 1), x]; ok = up[:, 3:] > 200; od = dn[:, 3:] > 200; wu, wd = (1 - u) * ok, u * od; s = wu + wd; out[ys, x] = np.where(s > 0.01, (up * wu + dn * wd) / np.maximum(s, 0.01), 0); out[ys, x, 3] = np.where(s[:, 0] > 0.01, 255, 0)
+need = m & cape & ~leg; base = np.median(F[cape & ~m & (A > 250) & (B > R + 8) & (B < 90)], 0) if (cape & ~m & (A > 250) & (B > R + 8) & (B < 90)).any() else np.float32([60, 36, 28, 255]); out[need] = base; out[need, 3] = 255; out[m & ~leg & ~cape, 3] = 0
+inp = cv2.GaussianBlur(out, (0, 0), 1.2); out = np.where((m & (leg | cape))[..., None], inp, out); cv2.imwrite(OUT + 'saltguard-under.png', out.clip(0, 255).astype(np.uint8)); print('glow', int(glow.sum()), 'behind the blade', int((m & leg).sum()), base)

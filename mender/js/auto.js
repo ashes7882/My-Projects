@@ -28,6 +28,8 @@
       if (s.dmg) { const ring = foes.find((x) => x.intent && x.intent.shards > 0 && !x.stun); if (ring && (s.all || t === ring || foes.length === 1)) v += team.reduce((n, h) => n + b.incoming(ring, h, ring.intent.each), 0) * 0.8 * (s.chain && foes.length > 1 ? 1 : 1); }
       if (s.swag && b.actions > 1) v += s.swag / 100 * 20 * b.growth; if (s.dmg && b.heroes[c.hero].swag) v += 1; // the card after it is the strong one
       if (s.under) { const L = b.down9(s.under), hit = (h) => foes.reduce((n, e) => n + (e.stun || !e.intent ? 0 : e.intent.k === 'sweep' || (e.intent.k === 'atk' && e.intent.target === h.i) ? b.incoming(e, h) : 0), 0); v += L.reduce((n, h) => n + hit(h) * (team.length > 1 ? 0.9 : 0.45) * (hit(h) >= h.hp + h.shield ? 1.8 : 1) + Math.min(s.dip, h.max - h.hp) * 0.8, L.length ? 0 : Math.min(s.dip, b.weakest().max - b.weakest().hp) * 0.8); }
+      if (s.dmg && b.air) v += (s.all ? foes : [t]).filter((e) => e && e.hp + e.shield <= s.dmg * b.edge(b.heroes[c.hero], e)).length * (b.air.max - b.air.v) * 1.6 * b.growth; if (b.air && b.air.v < 1) v -= b.heroes[c.hero].max * 0.08 * (b.heroes[c.hero].hp < b.heroes[c.hero].max * 0.3 ? 1.6 : 0.8); // out of breath
+      { const back = b.actions < 2 && foes.filter((e) => D.ENEMIES[e.kind].copies && !e.stun && !(s.dmg && (s.all || e === t) && e.hp + e.shield <= s.dmg * b.edge(b.heroes[c.hero], e))); if (back && back.length) for (const e of back) { const w9 = b.wouldSay(e, c); v -= w9.k === 'atk' ? b.incoming(e, b.weakest(), w9.v) * 0.9 : w9.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(e, h, w9.v), 0) * 0.9 : w9.k === 'mend' ? Math.min(w9.v, e.max - e.hp) * 0.6 : w9.v * 0.5; } } // the last word of the turn: they will say it back
       if (b.tide && b.wet.includes(c)) v += (c.rank * 7 - 4) * b.growth; // before the sea has it
       if (s.pull) { const sunny = foes.find((x) => x.piece > 0); if (sunny) { t = sunny; v += Math.min(1, s.pull / sunny.piece) * Math.min(sunny.hp, 90 * b.growth); } }
       if (s.steal && t) v += t.shield * 1.4; if (s.erase) v += foes.reduce((n, e) => n + e.shield * 0.5 + e.power * 2, 0);
@@ -49,7 +51,7 @@
         if (x.skill < 2 && x.rank < 3 && x.hero === y.hero && x.skill === y.skill && x.rank === y.rank) return { move: [j, i + 1] };
       }
     }
-    if (b.actions < 1 || !b.hand.length || bs <= -1e9) return { end: true };
+    if (b.actions < 1 || !b.hand.length || bs <= -1e9 || (b.air && b.air.v < 1 && bs < 0)) return { end: true };
     return { play: best, target: target.uid };
   }
   const act = (b, a) => (a.move ? b.move(...a.move) : a.end ? b.endTurn() : b.play(a.play, a.target));

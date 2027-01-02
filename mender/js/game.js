@@ -217,12 +217,12 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
     for (const i of fresh) bring(sv, i, team); return true;
   }
   function battle(sv, id, hard, team = sv.team) {
-    const st = stage(id); if (st.tale) { const a = asThen(sv, st); return new g.Battle({ team: [{ i: st.i, ...a.s, skill: a.h.skill, bond: a.h.bond || 0 }], waves: st.waves, scale: { hp: st.k * DIFFICULTY.hp, dmg: st.d * DIFFICULTY.dmg }, trap: !!st.trap, dark: !!st.dark, cards: st.cards, rng: new g.RNG(sv.seed) }); }
+    const st = stage(id); if (st.solo !== undefined) team = [st.solo]; /* somebody has to do this one on their own */ if (st.tale) { const a = asThen(sv, st); return new g.Battle({ team: [{ i: st.i, ...a.s, skill: a.h.skill, bond: a.h.bond || 0 }], waves: st.waves, scale: { hp: st.k * DIFFICULTY.hp, dmg: st.d * DIFFICULTY.dmg }, trap: !!st.trap, dark: !!st.dark, cards: st.cards, rng: new g.RNG(sv.seed) }); }
     const k = factor(st, hard), few = st.crew && team.length < st.crew ? S.FEW : { hp: 1, dmg: 1 }; // written for three, but not everybody has had the luck to find a third
-    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, mirrors: !!st.mirrors, tide: !!st.tide, deck: !!st.deck, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
+    return new g.Battle({ team: team.map((i) => ({ i, ...stats(sv, i), skill: sv.heroes[i].skill, bond: sv.heroes[i].bond || 0 })), waves: st.waves, scale: { hp: k * 0.62 * DIFFICULTY.hp * few.hp, dmg: k * (st.d || 1) * DIFFICULTY.dmg * few.dmg }, trap: !!st.trap, beam: !!st.beam, bird: !!st.bird, mirrors: !!st.mirrors, tide: !!st.tide, deck: !!st.deck, air: st.air, palm: st.palm, dark: st.dark, ward: st.ward, rng: new g.RNG(sv.seed) });
   }
   function finish(sv, id, hard, b, team = sv.team) {
-    const st = stage(id), rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };
+    const st = stage(id); if (st.solo !== undefined) team = [st.solo]; const rng = new g.RNG(sv.seed); rng.next(); rng.next(); const out = { win: b.over === 'win', turns: b.turn, xp: [], items: [], joined: null, coin: 0, tome: 0, silk: 0, seal: 0 };
     sv.seed = (rng.next() * 2 ** 32) >>> 0;
     if (!out.win) return out;
     const had = starsOf(sv, id, hard), got = 1 | (b.fallen ? 0 : 2) | (b.turn <= st.turns + (hard ? 2 : 0) ? 4 : 0), first = !(had & 1);

@@ -5,7 +5,7 @@ Everything is written in base 64 and cut into pieces of at most 180,000 letters,
 """
 import sys, io, json, base64, os
 from PIL import Image
-OUT = sys.argv[1].rstrip('/') + '/'; PLACES = sys.argv[2:] or ['market']; ADD = PLACES[0][0] == '+'; PLACES[0] = PLACES[0].lstrip('+'); ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); CHAPTER = {n: c for c, L in {1: 'market loft hall cellar lamp', 2: 'wood den pondside storm thinice camp hollow', 3: 'village forge pass road lake street stairs throne', 4: 'grass square bridge under rooftop laundry cells mirrors lamproom towertop', 5: 'tideroad harbour wreck'}.items() for n in L.split()}
+OUT = sys.argv[1].rstrip('/') + '/'; PLACES = sys.argv[2:] or ['market']; ADD = PLACES[0][0] == '+'; PLACES[0] = PLACES[0].lstrip('+'); ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../'); CHAPTER = {n: c for c, L in {1: 'market loft hall cellar lamp', 2: 'wood den pondside storm thinice camp hollow', 3: 'village forge pass road lake street stairs throne', 4: 'grass square bridge under rooftop laundry cells mirrors lamproom towertop', 5: 'tideroad harbour wreck listening church breakwater'}.items() for n in L.split()}
 E = {}; BOOK = {}; HEAD = json.loads('{' + open(ROOT + 'js/kept/arena.js').read().split('), {', 1)[1].rsplit(',\n});', 1)[0] + '}') if ADD else {}; CUT = 180000; SIZE = 768; layers = []
 def put(k, b): t = base64.b64encode(b).decode(); E.update({k: t} if len(t) <= CUT else {'%s.%d' % (k, i): t[i * CUT:(i + 1) * CUT] for i in range(-(-len(t) // CUT))})
 for n in PLACES:

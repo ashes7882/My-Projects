@@ -119,3 +119,160 @@ ruan: Me? I was ten years old. I slept through the whole thing. Is there any bre
 vera: He's hiding something as well. {side:1}
 nim: Everybody here is hiding something. {side:0}
 -: She ties the string with the coins back around her neck. Her hand is still shaking.
+
+######## The Last Word
+blurb: All the pipes of the town come together in the Listening Hall. Nim wants to know who is really speaking at the other end.
+== before
+-: In the middle of Saltmercy there is a hall where all the pipes of the town come together. Anybody may come here, and listen to the dead. {place:"listening"}
+-: The piece of the sun is down there, where the voices are. If Nim takes it away, the voices will stop. So first she wants to know who is really speaking.
+maud: Sit down, my dears. Think of somebody you miss, and put your ear to a pipe. They'll answer you. They always do. {side:1}
+-: Maud leaves them alone. Tess goes first. For once, she is completely quiet. {clear:1}
+-: She is thinking of Hal, the man she loved. He died in a storm, because he was holding a wire for her.
+-: "There you are, Tess," says a warm voice in the pipe. "It was a ten. It was always a ten."
+tess: Hal...? {side:0,whisper:1}
+-: Tess puts both hands over her mouth. She is crying and smiling at the same time.
+-: Soot is thinking of Mr Tansy, an old man who once let Soot stay with him for a whole winter. "Good evening, Soot," says the pipe. "I'm not cold any more."
+soot: It's him! It's really him! {side:1}
+-: Vera listens for a long time. When she puts the pipe down, her face is white. {clear:1}
+vera: It was my mother. She told me that she's proud of me. {side:1}
+nim: But that's good, isn't it? {side:0}
+vera: I don't know.
+-: Then it is Nim's turn. She doesn't know who to think of. She can't remember her parents.
+-: Nobody speaks to her. She only hears somebody humming. Three notes, again and again.
+nim: I think mine is broken. It only hums. {side:0}
+-: Suddenly Tess jumps to her feet. {clear:1,shake:1}
+tess: Wait. That can't be Hal. Hal couldn't SPEAK! He lost his voice when he was a child. I've never heard it in my life! {side:0,shake:1}
+soot: And Mr Tansy never knew my name. He thought that I was his cat. He always called me Biscuit. {side:1}
+-: All at once, the pipes go silent. At the end of the hall, black water climbs over the railing. It stands up like a human being. {clear:1,shake:1}
+murmur: There you are, Tess. It was a ten. {side:1,shake:1}
+-: It has no face. And it is speaking with Hal's voice.
+== after
+-: The last Echo falls apart. It is nothing but sea water, and it runs back down into the pipes. {place:"listening"}
+-: Nobody says anything for a while. Tess is sitting on the floor, with her arms around her knees.
+tess: All I ever wanted from Hal was a ten. I've never told anybody that. I only ever THOUGHT it. {side:0}
+neve: Then I believe that I understand it. Those are not the dead. Something down there is listening to us. It finds out what we want to hear most of all, and then it says it. {side:1}
+bram: So these people have been talking to a stranger? For twenty years? {side:0}
+-: One pipe is still whispering. It is the one that Vera was holding. {clear:1}
+-: "Don't go yet, my darling," says the voice of her mother. "Stay with me. Only a little longer."
+-: Vera kneels down in front of it. Her hands are shaking.
+vera: My mother waited for me in a prison cell for three years. I couldn't even say goodbye to her. I would give anything to hear her voice. {side:1}
+vera: But you aren't her.
+-: She takes the lid, and closes the pipe. Then she stays there for a moment, with her hand on the cold metal.
+-: Soot goes to her, and leans against her without a word. {clear:1}
+bram: We have to tell Maud! We have to tell everybody! {side:0}
+nim: Tell them what? That nobody has ever said good night to them? Four thousand people live here, Bram. Every one of them has somebody down there. {side:1}
+-: Nobody has an answer to that.
+-: Ruan is waiting for them at the door. He isn't making any jokes tonight. {clear:1}
+ruan: Tomorrow night the sea is lower than at any other time of the month. I have an old diving bell. I can take you down to the church. {side:1}
+ruan: After that you'd have to wait for four weeks.
+nim: Then we'll go tomorrow. {side:0}
+-: On the way back, Nim is humming three notes. She doesn't notice it. She has no idea where she knows them from. {clear:1}
+-: Vera walks behind her, and looks at the arm in the sling. If Nim takes this piece as well, she will lose even more.
+-: Somebody has to stop her. And Vera is the only one who knows it.
+
+######## Low Water
+blurb: Tonight the tide is low enough to reach the drowned town in a diving bell. But they only have air for a few minutes.
+== before
+-: In the middle of the night, they climb into Ruan's diving bell. It is made of iron, and it is full of air. A long chain lets it down into the black water. {place:"harbour"}
+ruan: I'll swim next to you. If I pull on the chain three times, we go back up at once. No matter what. {side:1}
+-: Under the town there is another town. Through the small window they can see streets, and houses with open doors. In one of them, the table is still laid for dinner. {clear:1}
+-: Nobody speaks. Three hundred people drowned here, twenty years ago, in a single night.
+-: Then they reach the church. The diving bell comes down through the broken roof. Its air spreads out under the ceiling, and pushes the water back. {place:"church",clear:1}
+ruan: There isn't much of it. When the air is gone, we're gone. {side:1}
+nim: There it is! {side:0}
+-: The biggest bell has fallen down from the tower. It has a crack, and a golden light is shining out of it. Nim's mark burns so much that she bites her lip.
+-: But somebody is standing in front of the bell. They are soldiers in rusty armour, and coral is growing out of their shoulders. {clear:1}
+ruan: The Saltguards. They were guarding the sea gate, on the night of the flood. {side:1}
+vera: Why didn't they run away? {side:0}
+ruan: Because nobody came to warn them. {side:1}
+-: He says it very quietly, and turns his face away. Only Neve notices it.
+saltguard: ... {side:1,shake:1}
+-: All at once, the drowned soldiers raise their swords. {shake:1}
+neve: Do not waste your breath! Every move costs us air! {side:0}
+== mid.lines
+-: There is a terrible crash. One of the church windows has broken, and the sea comes in. {shake:1}
+bram: We're going to drown! {side:0,shake:1}
+-: Neve runs to the window, and presses both hands against the water.
+neve: No. You are not. {side:1}
+-: The water freezes under her fingers. The ice grows up the wall, and closes the window. But it is already cracking. If she lets go, it will break.
+tess: Neve! Your HANDS! {side:0}
+neve: I can hold it. I do not know for how long. So please, be quick. {side:1}
+== after
+-: The last Saltguard goes down on his knees. He lays his sword on the floor, as if somebody had finally told him that he could go home. {place:"church"}
+-: Neve is still standing at the window. Her lips are blue, and she can't feel her hands any more.
+tess: It's over! You can let go! {side:0}
+neve: If I let go, the sea will come in. All of you have to leave first. {side:1}
+-: Bram puts his arms around her from behind. He has worked at a fire all his life, and he is always warm. He holds her until she stops shaking.
+-: Nim has reached the big bell. She puts her good hand into the crack, but the light is too far inside. {clear:1}
+nim: I can't reach it! I need more time! {side:0}
+-: Somebody pulls on the chain. Once. Twice. Three times. {shake:1}
+vera: Then we'll take the whole bell with us. Go and help Bram. I'll tie the chain around it. {side:1}
+nim: Are you sure? {side:0}
+vera: Yes. Go. {side:1}
+-: So Nim runs to the others. For one minute, Vera is alone with the bell.
+-: Then the ice breaks. {shake:1,clear:1}
+-: They throw themselves into the diving bell, and Ruan pulls them up. The church bell swings on the chain below them. Behind them, the whole church fills with water. {place:"harbour",clear:1}
+-: Neve is lying in Bram's arms, under all the blankets they have. She is breathing.
+tess: That was the bravest thing I've ever seen. And the most STUPID! {side:0}
+neve: Thank you. I think. {side:1}
+-: Everybody laughs, even Neve. Only Nim is looking at her wrist. {clear:1}
+-: The piece of the sun is supposed to be in the bell, right next to her. The mark should be burning. But it is pointing down into the sea again.
+nim: That's strange... {side:0}
+-: Vera is standing at the railing, with her back to them. Her sleeve is wet up to the shoulder.
+
+######## What Vera Did
+blurb: The bell is empty. Only one person was alone with it, and she is Nim's friend.
+== before
+-: It is almost morning. They have pulled the church bell onto the wreck. Bram turns it over with both hands. {place:"wreck"}
+-: There is nothing inside.
+tess: WHAT? But we all SAW it! It was shining! {side:0}
+ruan: It's been shining down there for twenty years. It was there last night, I swear! {side:1}
+soot: Where's Vera? {side:0}
+-: Nobody knows. And then Nim understands. One person was alone with the bell.
+-: She finds Vera at the end of the breakwater, where there is nothing but rocks and sea. It is raining. {place:"breakwater",clear:1}
+nim: Where is it? {side:0}
+vera: In the sea. I threw it as far as I could. {side:1}
+nim: Why? WHY would you do that? {side:0}
+vera: Because of your arm. Every piece takes something away from you, and you never get it back. First it was your hand. Then it was your arm. What is it going to be next? Your eyes? Your heart? {side:1}
+vera: Rook knew it. It was the last thing that he said to me. "Don't let Nim take another piece of the sun."
+-: Nim stares at her.
+nim: You said that he told you to be careful on the stairs. {side:0}
+vera: I lied. {side:1}
+nim: I was sitting in the grass, and I couldn't move my arm, and I was so frightened. And you knew why! You knew it, and you didn't say a word! {side:0,shake:1}
+vera: You lied to us as well! The light in the Watchtower wasn't looking for shadow beasts. I read the books, Nim. It was looking for a girl with three coins. The king is hunting YOU! {side:1,shake:1}
+-: The others have followed Nim. They are standing in the rain, and they have heard everything. {clear:1}
+bram: Nim? Is that true? {side:1}
+-: Nim doesn't answer him. She walks towards the water.
+nim: I'm going to get it back. {side:0}
+vera: With one arm? In this sea? You'll be dead before you get there. {side:1}
+nim: Get out of my way, Vera. {side:0}
+vera: No. {side:1}
+-: Vera turns her spear round, so that the blade is behind her. She doesn't want to hurt Nim. She only wants to stop her.
+vera: Everybody who ever looked after me is dead. I am not going to stand here, and watch you die one piece at a time. {side:1,shake:1}
+== mid.lines
+-: Vera is stronger. Both of them know it. But every time she could end the fight, she takes a step back.
+vera: Stay down! Please, Nim! Stay DOWN! {side:1,shake:1}
+-: Nim gets up again. She can hardly stand.
+nim: If I stop now, it stays dark. For everybody. For ever. {side:0}
+vera: Then let it stay dark! {side:1,shake:1}
+-: Vera is shocked by her own words. She has sworn to protect people. And now she would leave the whole world in the dark, for one of them.
+== after
+-: Nobody has won. Vera drops her spear. Nim takes one more step towards the sea. {place:"breakwater"}
+-: Then her legs give way.
+vera: NIM! {side:1,shake:1}
+-: Vera catches her, before she hits the stones.
+nim: I can't feel my left foot. {side:0,whisper:1}
+vera: Since when? {side:1}
+nim: Since the tower. I didn't want to tell you. {side:0}
+-: So that was a lie as well. Nobody knows what to say. Then Soot walks into the middle. Soot is so small that both of them have to look down. {clear:1}
+soot: You're both being STUPID! Vera is afraid that Nim will die. Nim is afraid that it will stay dark for ever. Why didn't you just SAY that? {side:0,shake:1}
+-: For a moment there is only the sound of the rain.
+vera: I should have told you. On the very first day. {side:1}
+nim: So should I. {side:0}
+nim: But it's my arm, Vera, and it's my life. You can't decide that for me. Nobody can.
+vera: I know. {side:1}
+vera: And I would do it again.
+-: Nim looks at her for a long time. She isn't angry any more. But she can't forgive her yet. {clear:1}
+-: Then the stones under their feet begin to shake. Far out, where the piece of the sun sank into the sea, something enormous is moving under the water. {shake:1}
+ruan: What is THAT? {side:1,shake:1}
+-: Behind them, in Saltmercy, all the bells begin to ring. There is nobody pulling the ropes.
