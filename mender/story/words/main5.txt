@@ -276,3 +276,177 @@ vera: And I would do it again.
 -: Then the stones under their feet begin to shake. Far out, where the piece of the sun sank into the sea, something enormous is moving under the water. {shake:1}
 ruan: What is THAT? {side:1,shake:1}
 -: Behind them, in Saltmercy, all the bells begin to ring. There is nobody pulling the ropes.
+
+######## The Night the Bells Rang
+blurb: The sea is rising, and a whole street of boats has sunk. A hundred people are still on the wrong side of the last bridge.
+== before
+-: All the bells of Saltmercy are ringing. People run out of their houses, into the rain. The sea is rising, and it pulls at the ropes that hold the town together. {place:"bellbridge",shake:1}
+maud: What is happening? What have you DONE? {side:1,shake:1}
+ruan: There's something down there, Maud. I saw it once, asleep behind the church bell. It was as big as a ship. I should have told you, but I was scared. {side:0}
+vera: And I've hurt it. I threw the piece of the sun into the sea. It was burning hot, and it must have hit that thing. {side:1}
+-: A terrible cry comes out of all the pipes at once. Every time the creature cries, the sea climbs higher. {clear:1,shake:1}
+-: Then a rope breaks, and a whole street of boats tears away from the town. Eleven houses. There is still light in the windows. {shake:1}
+-: They sink in less than a minute. Some of the people can jump. Others have no time.
+vera: No... No, no, no! {side:1,whisper:1}
+-: Vera wants to jump in after them. Tess holds on to her arm.
+tess: You can cry LATER! Look over there! There are still people on the other side! {side:0,shake:1}
+-: A hundred people are standing on the last boats. The bridge is their only way out. And it is breaking in the middle. {clear:1}
+-: Bram doesn't stop to think. He runs to the broken place, and catches the rope that the bridge is hanging from.
+bram: I've got it! Run! All of you, RUN! {side:0,shake:1}
+neve: Nobody can hold that for long. We have to take turns! {side:1}
+-: And then the Tide Stalkers climb out of the waves. {shake:1}
+== mid.lines
+-: One after another, people run across the bridge. A man is carrying his mother on his back. A girl is carrying two cats.
+bram: My hands... I can't feel my hands any more! {side:0}
+-: Tess goes white. Hal died in a storm like this one, because he was holding a wire for her, and didn't let go.
+tess: Not again. Not AGAIN! Hold on, Bram! I'm coming! I'll hold it with you! {side:1,shake:1}
+== after
+-: The last child jumps off the bridge, and Bram lets go of the rope. Behind them, the bridge falls into the sea. {place:"bellbridge",shake:1}
+-: The skin on Bram's hands is torn. He hasn't even noticed.
+bram: Is everybody across? {side:0}
+neve: Everybody who was still on the other side. {side:1}
+-: She doesn't say anything about the eleven houses. But all of them are looking at the black water where they used to be.
+-: Vera is kneeling at the edge. She has pulled a small shoe out of the water. She is holding it in both hands. {clear:1}
+vera: I only wanted to save you. I didn't think about anybody else. Not for one moment. {side:1}
+nim: And I lied to you, until you didn't know what else to do. We both did this, Vera. {side:0}
+nim: Now we're going to stop it. Together.
+-: The pipes cry out again. This time it goes on for a long time, and it hurts to listen to it. {clear:1,shake:1}
+soot: It isn't angry. Don't you hear it? It's in PAIN! {side:0}
+ruan: There's a light in the Listening Hall. Somebody is still in there! {side:1}
+
+######## The Choir
+blurb: Maud is trying to calm the creature in the sea. She isn't surprised by anything that they tell her about it.
+== before
+-: Under the Listening Hall there is a room that nobody in Saltmercy knows about. All the pipes of the town end here, in one huge organ. {place:"choir"}
+-: Maud is standing in front of it. She is shouting one name after another into the pipes.
+maud: Anna Pell! Tom Pell! Little Josie Marsh! Please, calm down! I'm giving you every name I have! {side:1,shake:1}
+bram: Maud, stop! Those aren't the dead down there! It's a creature that only talks like them! {side:0}
+maud: I know. {side:1}
+-: Everybody stares at her.
+maud: I've known it since the first year. The voice of my sister told me that she forgave me. My sister never forgave anybody in her whole life.
+vera: You KNEW it? And you let four thousand people believe in it? {side:0,shake:1}
+maud: I buried three hundred people. After that, nobody in this town got out of bed any more. They didn't eat. Some of them walked into the sea, to be with their children. {side:1}
+maud: Then the pipes began to speak. And the next morning, I heard somebody laugh. So yes, I let it talk. And I would do it again.
+-: "I would do it again." Vera said the very same words, only an hour ago. She looks at the floor. {clear:1}
+-: Tess always has something to say. But not now.
+soot: Why is it so loud tonight? {side:0}
+maud: It's hurt, and it's afraid. It wants all of us to come down to it. I can't calm it any more. {side:1}
+-: Black water runs out of the pipes, and stands up. {clear:1,shake:1}
+== mid.lines
+-: The organ begins to play by itself. Three tall figures come out of it. They are wearing robes of seaweed, and masks made of bone. {shake:1}
+maud: The Choir! Those are its own three voices! {side:1,shake:1}
+choir3: Stay with us... {side:0}
+-: One voice alone is only a noise. But when all three of them sing together, the walls begin to crack.
+neve: Then we must not let them sing together! {side:1}
+== after
+-: The last mask breaks on the floor. There has never been a face behind it. The organ is silent. {place:"choir"}
+-: Maud sits down on the old chair. All of a sudden, she looks very tired.
+maud: And what now? If you take the voices away, four thousand people will lose their families for the second time. {side:1}
+-: It is Tess who answers her. She isn't loud at all. {clear:1}
+tess: I lost the man I loved. Last night, that thing spoke to me, and for one minute I was happy. And then I was so much sadder than before. {side:0}
+tess: I never got to say goodbye to Hal. Your people didn't either. They've been saying good night for twenty years, Maud. Let them say goodbye.
+-: Maud doesn't say anything for a long time. Then she takes an old iron key from her belt.
+maud: It lives in the deep, on the other side of the sea gate. This is the key. Only one person has ever been able to swim that far down. {side:1}
+-: Everybody looks at Ruan. For once, he isn't smiling. {clear:1}
+
+######## Hold Your Breath
+blurb: The way to the creature leads through the sea gate. It is the one place that Ruan never wanted to see again.
+== before
+-: They climb into the diving bell again. This time they have to go much deeper, through the sea gate, and down to the place where the creature lives. {place:"harbour",shake:1}
+neve: The sea is too wild. The bell will hit the gate, and break. {side:1}
+ruan: Not if somebody swims outside, and pulls it through by the chain. That takes four minutes. I'm the only one who can hold his breath for that long. {side:0}
+-: He grins. Then he stops grinning.
+ruan: Before we go, there's something I have to tell you. Vera asked me why the Saltguards didn't run away. I said that nobody had warned them. {side:0}
+ruan: There was a boy on watch that night. When the water rose, he was supposed to ring the bell, so that they could close the gate in time.
+ruan: He was ten years old. It was late. He only wanted to shut his eyes for a minute.
+soot: It was you. {side:1,whisper:1}
+ruan: I fell asleep. Three hundred people died, and my brother Kit was one of them. I've never told anybody. {side:0}
+-: Nobody moves. Maud is standing behind them. She has heard every word. Her sister died that night. {clear:1}
+maud: I wrote the list, Ruan. I put a ten-year-old boy on the night watch, because I didn't have enough men. {side:1}
+maud: I've known for twenty years that it was your turn that night. And I was too much of a coward to tell you. You were a child. It was my fault. It was never yours.
+-: Ruan can't speak. Once, the voice in the pipe told him the same thing. But now it's a real person who says it.
+maud: Now go. And come back, do you hear me? {side:1}
+-: Ruan nods. He takes the key, and jumps into the black water. {clear:1,shake:1}
+== mid.lines
+-: The sea gate is open. Ruan is swimming in front of the diving bell, and pulls it through by the chain. His chest is burning. Then he hears a voice.
+kit: Ruan! There you are! I've been waiting for you for so long! {side:1}
+-: It is the voice of his brother. It's coming out of the dark, right next to him.
+kit: Let go of the chain. Come home. {side:1}
+-: Ruan has waited for these words for twenty years. He looks into the dark. Then he looks at the chain.
+-: Kit dived into the flood, so that his little brother would live. He would never ask him to drown. Ruan doesn't let go. {shake:1}
+== after
+-: The last Saltguard lies down in front of the gate that he has guarded for so long. The diving bell is through. {place:"seagate"}
+-: Four minutes have passed. Then five. Ruan is still holding the chain. But he isn't moving any more. {shake:1}
+nim: RUAN! {side:0,shake:1}
+-: Vera is already in the water. She grabs his arm, and pulls him into the bell.
+-: For a few terrible seconds, nothing happens. Then Ruan coughs, and spits out half the sea.
+ruan: Did we get through? {side:1}
+vera: Yes. You didn't let go. {side:0}
+ruan: I heard my brother. He wanted me to come home. {side:1}
+-: Then he begins to cry. He doesn't try to hide it, and nobody makes a joke.
+-: The bell goes deeper and deeper. At last there is a light below them. Thin, shining lines run through the black rock, like the veins in a hand. {place:"deep",clear:1}
+-: And all around them, hundreds of voices are whispering in the dark.
+
+######## The Listener
+blurb: At the bottom of the sea lives a creature with three hundred voices. It has the piece of the sun, and it is terribly afraid.
+== before
+-: At the bottom of the sea there is a cave full of air. Everything that people have ever dropped into the water is here: bells, lamps, shoes and rings. {place:"deep"}
+-: Somebody has collected it all, and put it in order.
+soot: This is a home. Somebody LIVES here! {side:0}
+-: A tall, pale creature comes out of the dark. It was only its shadow that was as big as a ship. The piece of the sun is stuck between its ribs, and burns it with every breath. {clear:1,shake:1}
+listener: There you are, my darling. I'm so proud of you. {side:1}
+-: It is the voice of Vera's mother.
+vera: Stop it. I know that you aren't her. {side:0}
+listener: It was a ten, Tess. I'm not cold any more, Soot. Come home, Ruan. Come home, all of you! {side:1,shake:1}
+nim: We don't want to hurt you. We only want to take the light out of you. {side:0}
+listener: No! It was dark here, and there was never a sound. Then the light fell down, and I could hear. I heard people crying for somebody. So I answered them. {side:1}
+listener: If you take it, I won't hear anybody any more. It will be quiet again. For ever! {shake:1}
+-: So that is what it's afraid of. It isn't evil. It is lonely.
+-: But every time it cries, the sea rises. And up there are four thousand people on their boats. {shake:1}
+nim: I'm sorry. I'm really sorry. {side:0}
+== mid.lines
+-: The voices of the dead fall silent, one after another. Now only its own voice is left. It is very quiet, and it sounds like a child.
+listener: Please. I only wanted to make them happy. They were so sad. {side:1}
+listener: Please do not go. Everybody always goes.
+-: Tess has tears in her eyes. But above them, one rope after another is breaking. {shake:1}
+tess: I hate this! I HATE this! {side:0,shake:1}
+== after
+-: The Listener falls on its knees. It can't fight any more. The piece of the sun drops out of its chest, and rolls across the floor. {place:"deep"}
+-: The light goes out. Now it is only a grey stone.
+-: Ruan picks it up. Nothing happens. He gives it to Bram. Nothing happens. Then Vera takes it away from him. {clear:1}
+vera: Not her! Not this time! Take something from ME! {side:1,shake:1}
+-: She closes both hands around the stone, as hard as she can. She wants it to burn her. But it stays cold.
+-: Then Nim touches it with one finger. The whole cave turns to gold.
+nim: It only burns for me. I'm the only one who can carry it. {side:0,light:"nim"}
+-: Now everybody knows everything. Every piece takes something away from Nim, and nobody can do it for her. Vera gives her the stone back, without a word. {clear:1}
+nim: Rook decided what was good for me. Then Vera decided it. Nobody has ever asked me. {side:0}
+nim: So ask me.
+-: It is Vera who does it. Her voice is shaking.
+vera: Nim. Do you really want to do this? {side:1}
+nim: I'm scared, Vera. I'm so scared. But yes. I want to. {side:0}
+-: First, Nim kneels down in front of the Listener. {clear:1}
+nim: You gave them three hundred voices. Now you have to let them go. And then tell them who YOU are. I think that somebody will answer. {side:0}
+-: For a long time, the Listener looks at her. Then it lets go of every voice that it has ever had.
+-: Up in Saltmercy, all the pipes begin to speak at the same time. People come out into the rain. They all know that this is the last time. {place:"harbour",clear:1}
+-: "Good night, love." "Have you eaten?" "I left the key with Joan."
+-: And this time, people don't say good night. They say goodbye.
+maud: Goodbye, little sister. {side:1}
+-: Three hundred voices rise out of the water, and fly away over the sea.
+-: Down in the cave, one last voice is left. It doesn't belong to the drowned. It is the voice of a living man, and it is humming. Three notes. {place:"deep",clear:1}
+boots: I told you to forget me. I hope you did. {side:1}
+boots: Every year on your birthday I come here, and I ask for you. There is never an answer. And every year I am glad. The dead always answer here. So you must be alive.
+boots: Happy birthday, little coin.
+ruan: That's him! That's the man in the grey coat, who had the same coin! {side:0}
+-: Nim is holding the three coins around her neck. She doesn't know this man. But tears are running down her face, and she doesn't understand why. {clear:1}
+-: Vera does. And she has sworn to herself that there won't be any more secrets.
+vera: Nim... I think that was your father. {side:1}
+-: Nim can't speak. She holds the coins for a moment longer. Then she lets go of them, and takes the piece of the sun.
+-: And over Saltmercy, for the first time in twenty years, the sun comes up. {place:"lowtide",clear:1}
+-: The sea goes back. It goes back further and further, until the old streets are dry. A woman climbs down a ladder, and stands in her own kitchen again.
+-: Maud is kneeling in front of the last pipe. "Good morning," she says. "I'm Maud. And who are you?"
+-: For a while there is no answer. Then a small, quiet voice says: "Good morning, Maud."
+tess: Nim, LOOK! Look at that! It's a ten! It's a TEN! {side:0}
+-: Nim is sitting next to her, in the warm light. Her eyes are closed. {clear:1}
+tess: Nim? {side:0,whisper:1}
+vera: Nim! Wake up! NIM! {side:1,shake:1}
+-: She is breathing. But she doesn't wake up. {clear:1}

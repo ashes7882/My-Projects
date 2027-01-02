@@ -135,7 +135,9 @@
   };
 
   // ---------- everything else ----------
+  const sing9 = (F, len, k = 1) => F.forEach((f, i) => { note(0.02 * i, f * 0.985, f, len, 0.045 * k, { fm: [1.003, 0.35], rise: len * 0.25, far: 0.8 }); note(0.02 * i, f * 2, f * 2.004, len * 0.8, 0.012 * k, { rise: len * 0.3, far: 0.9 }); });
   const S = {
+    aah9: () => sing9([659, 988], 1.1), ooh9: () => sing9([440, 659], 1.2), mmm9: () => sing9([220, 330], 1.4), chord9: () => { sing9([220, 330, 440, 659, 988], 2.0, 1.5); boom(0, 0.5); }, // one voice, another one, and the last one; and all of them at once
     copy9: () => { [[520, 0], [520, 0.11], [494, 0.24]].forEach(([f, at], i) => note(at, f, f * 0.985, 0.30, 0.05 - i * 0.012, { fm: [2.01, 0.5], rise: 0.06, far: 0.9 })); air(0, 1800, 700, 0.5, 0.05, { q: 3, rise: 0.25 }); }, // somebody says it back, from the other end of a pipe
     wave9: () => { air(0, 260, 1500, 0.55, 0.30, { q: 0.6, rise: 0.3 }); air(0.25, 2400, 500, 0.6, 0.14, { q: 0.8, rise: 0.1 }); for (let i = 0; i < 5; i++) note(0.45 + i * 0.07, 500 + 160 * i, 980 + 300 * i, 0.07, 0.03, { rise: 0.004, far: 0.5 }); }, // the sea has been, and has taken something with it
     fingers: () => { air(0, 600, 3200, 0.22, 0.16, { q: 1, rise: 0.14 }); note(0.20, 1900, 1800, 0.18, 0.05, { fm: [1.41, 0.8], rise: 0.001, far: 0.3 }); }, under: () => { air(0, 900, 240, 0.4, 0.2, { q: 0.7, rise: 0.05 }); for (let i = 0; i < 6; i++) note(0.10 + i * 0.06, 300 + 90 * i, 560 + 190 * i, 0.07, 0.035, { rise: 0.004, far: 0.5 }); },

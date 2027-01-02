@@ -256,3 +256,10 @@ body.kept{background:#e6d6b6;font-weight:600}.kept #app{background:var(--bg)}
 .onlynim{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;color:#fff}.onlynim b{display:block;font-size:1.15em}
 @media (prefers-reduced-motion:reduce){.puff9,.intent.said9,.between9{animation:none}}
 .tile.story small{max-width:50%;white-space:normal;text-wrap:balance;line-height:1.2}
+.trap.beam.tide9.sign7{cursor:pointer;pointer-events:auto}
+.ropes9{display:grid;gap:9px;margin:12px 0}.ropes9 .btn{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;padding:8px 12px}.ropes9 .btn small{display:block}.ropes9 .btn:disabled{opacity:.5}
+.nope.rope9{background:#3a2a1ccc}
+.field>.deep9{position:absolute;inset:0;z-index:0;pointer-events:none;background:#01060f;opacity:0;transition:opacity 1.2s}
+.asleep9{filter:saturate(.25) brightness(.72);animation:asleep9 2.6s ease-in-out infinite}@keyframes asleep9{50%{rotate:1.6deg;translate:2px 2px}}
+.chord9{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(#bffaf2cc,#5fd8cc66 55%,#5fd8cc00);animation:chord9 1.2s ease-out both}@keyframes chord9{0%{opacity:0}14%{opacity:1}34%{opacity:.35}46%{opacity:.8}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.asleep9,.chord9{animation:none}}

@@ -4,7 +4,7 @@
 // The tales know about each other. Nobody in them does.
 (function (g) {
   const S = g.STORY;
-  Object.assign(S.WHO, { kit: ['Kit', null, '#3a6a86'], boots: ['A man in a grey coat', null, '#4a4f5e'], jory: ['Jory', 'mem-jory', '#3f7a52'], tansy: ['Mr Tansy', 'mem-tansy', '#8a6a3a'], hal: ['Hal, on his slate', 'mem-hal', '#4a5a6a'], signe: ['Signe', 'mem-signe', '#a8423a'], marit: ['Marit', 'mem-marit', '#6a5a9a'], osk: ['Osk Fenner', 'mem-osk', '#8a6a4a'] });
+  Object.assign(S.WHO, { kit: ['Kit', null, '#3a6a86'], boots: ['A man in a grey coat', 'boots', '#4a4f5e'], jory: ['Jory', 'mem-jory', '#3f7a52'], tansy: ['Mr Tansy', 'mem-tansy', '#8a6a3a'], hal: ['Hal, on his slate', 'mem-hal', '#4a5a6a'], signe: ['Signe', 'mem-signe', '#a8423a'], marit: ['Marit', 'mem-marit', '#6a5a9a'], osk: ['Osk Fenner', 'mem-osk', '#8a6a4a'] });
   S.TALES = {
     nim: { name: 'Nobody\'s Partner', after: '1-5', lv: 8, text: "Nim says that she works alone. Two years ago she had a partner. This is how she lost him.", stages: [
       { name: 'Two for the Price of One', place: 'market', arena: 'market', cards: 1, k: 4.9, d: 6.75, waves: [['fib'], ['fib', 'fib']], before: [
