@@ -1,0 +1,87 @@
+text: Neve left her best friend behind at a train station. She has tried to make up for it ever since.
+######## Not Transferable
+== before
+-: Neve and Iva were best friends. They wanted to leave their village in the north, and go to the city together. Neve had bought two tickets for the early train. {place:"blizzard"}
+iva: I cannot come with you. My mother is ill, and she needs me. Sometimes she does not even know who I am.
+neve: Then come tomorrow.
+iva: Yes. Perhaps tomorrow.
+-: Both of them knew that it wasn't true.
+neve: I will miss your figure of eight. You always skate it the wrong way round.
+iva: I know. I only do it to make you laugh.
+-: The train came. Neve could have stayed. But she got in, and left Iva standing there. {clear:1}
+-: After nine miles the train had to stop. Gale Wraiths were on the track. {shake:1}
+== after
+-: Neve held on to the rail to pull herself up. Ice spread out from under her hand, and covered the whole track.
+-: She had never been able to do that before.
+neve: That was just the cold.
+-: She put her hand in her pocket. Iva's ticket was still in there.
+
+######## End of the Line
+== before
+-: The train never got to the city. There were too many Gale Wraiths on the track, and the driver refused to go on. {place:"blizzard"}
+-: So Neve went on foot, until she came to a wide, black river. It was flowing south. {place:"frostpond"}
+-: She put on her skates, because skating was the only thing that she could do well.
+-: When she stepped on the river, there was ice. She skated for a mile. Then she looked back, and got a shock. Behind her the water was flowing again.
+neve: There was never any ice here.
+-: The river only froze where she was. She was the one who was doing it.
+== after
+-: Neve tried it again. She took a step to the left, and the ice was there before her foot touched the water.
+-: So the cold obeyed her. She began to cry, and she noticed that her tears were warm, but that she wasn't cold at all.
+-: Since that morning at the station, she has never felt cold again. It took her years to understand why. It had begun in the moment when she left Iva behind.
+
+######## Lucky Weather
+== before
+-: Neve lived on the river for five years. She mended skates, and carried letters. There was never one from Iva. {place:"frostpond"}
+-: One night she met a family who were running away from the north. They told her about the Cold Queen.
+-: The Queen's soldiers came to every house, and asked people if they wanted their pain to stop. Most of them said yes, and were frozen.
+-: "We are so lucky that the river is frozen this year," said the father. "The soldiers are guarding all the roads."
+neve: Yes. Very lucky.
+-: She didn't tell them that it was her. She skated ahead of them the whole night, and kept the ice strong.
+-: After that, more families came every week. And the soldiers followed them. {place:"blizzard"}
+== after
+-: A little boy had been watching her feet.
+-: "It's you, isn't it?" he said. "When you stop, the ice stops, too."
+neve: Do not be silly. Eat your bread.
+-: She never told anybody. If people had known that only one tired girl was holding up the ice, they would have been too frightened to walk on it.
+
+######## Nine Nights
+== before
+-: In the sixth winter, a whole valley had to flee at once. There were four hundred and eleven people, with children, and beds, and chickens. {place:"frostpond"}
+-: The way down the river took nine nights. If Neve fell asleep, the ice would melt, and all of them would drown.
+-: So she didn't sleep. On the fourth night she tied herself to a tree, so that she would wake up if she fell. On the seventh night she began to see things. She saw Iva, skating on the river.
+neve: You are not real. I have no time for this.
+-: On the ninth night, the Queen's soldiers were standing on the bank.
+== after
+-: There were too many of them. Neve couldn't win. She knew it, and the soldiers knew it, too.
+-: But suddenly all of them stopped. They bowed, turned round, and went home.
+neve: Why are they leaving?
+-: Neve never found out. She thought that it was luck. She didn't know that somebody had paid for it. {clear:1}
+-: All four hundred and eleven people reached the other side. Neve lay down on the bank, and slept for two days.
+
+######## She Was Smiling
+== before
+-: Now there was nobody left to save. So Neve went back to the north, to find Iva, and to tell her that she was sorry. {place:"iceroad"}
+-: The journey took a month. She practised what she was going to say the whole way.
+-: But when she reached the black lake, the Queen's soldiers were waiting in the trees. {place:"rink"}
+== after
+-: And there was Iva. She was skating on the lake, all alone, in a beautiful dress. She was much better than before.
+-: And she was smiling.
+-: Neve had been prepared for anything. She had thought that Iva might be angry, or ill, or dead. She hadn't expected her to be happy.
+neve: She does not need me any more.
+-: Neve thought that she would only remind her of the worst day of her life. So she left again, without saying a word.
+-: Something had been strange, but it took her years to understand what it was. Iva had skated the figure of eight the right way round. She never did that. Something must have been wrong with her, and Neve hadn't helped her.
+
+######## Saw Marks
+== before
+-: One part of the river had never melted again. It was the place where the four hundred and eleven people had crossed it. Their footprints were still in the ice. {place:"frostpond"}
+-: Neve was proud of that place. It was the only good thing that she had ever done.
+-: One spring, she found that somebody had cut it up with a saw. A hundred blocks of ice were missing.
+-: There were the tracks of a sledge, and the paw prints of big dogs.
+neve: They will give it back to me. All of it.
+-: She followed the tracks into the hills. {place:"camp"}
+== after
+-: She had found the first two blocks. Ninety-eight were still missing.
+-: She followed the thieves for a whole year. In the beginning she asked people politely if they had seen them. Later she stopped being polite.
+-: Then, one night, she came to a pond in the Whispering Wood. A storm was raging, and a small deer was standing by the water. It was about to be struck by lightning. {place:"pond"}
+-: Neve could have walked on. But she had left somebody behind once, and she didn't want to do that ever again.
+-: She put one foot on the water.

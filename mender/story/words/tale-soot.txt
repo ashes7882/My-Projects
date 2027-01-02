@@ -1,0 +1,103 @@
+text: How a small shadow fox lost a family, walked all the way to the city, and ended up under Nim's bed.
+######## Not Me
+== before
+-: Seven cubs slept next to Mother Dusk every night. There was a piece of the sun inside her, and its light kept them alive. {place:"den"}
+-: Soot was the smallest, and always had to lie at the very end of the row.
+smudge: You're breathing on me.
+soot: Sorry.
+-: But Mother Dusk's light was getting weaker. This winter it was only strong enough for six of them.
+duskc: Which of you is afraid of the dark?
+smudge: Me!
+-: One after another, all the cubs said that they were afraid. Only Soot said nothing.
+-: Soot was more afraid of the dark than any of them. But Mother Dusk sounded so tired, and Soot didn't want to be any trouble.
+soot: Not me.
+-: Smudge knew that it was a lie. But Smudge didn't say anything.
+-: Then something began to scratch at the roof of the den. {clear:1,shake:1}
+== after
+duskc: You went out there, and fought them all on your own.
+soot: I wasn't scared.
+-: Soot was shaking all over.
+duskc: No. I can see that.
+-: She looked at Soot for a long time, and she was very sad. She had just made a decision. But Soot didn't know that yet.
+
+######## Count to a Hundred
+== before
+duskc: Stay here, Soot. Close your eyes, and count to a hundred. I will be back before you have finished. {place:"wood"}
+-: Soot thought that it was a game. {clear:1}
+soot: One. Two. Three...
+-: When Soot got to a hundred, nobody was there. Soot thought: maybe I counted too fast. So Soot started again, more slowly.
+-: And then again. And again.
+-: Soot had understood a long time ago that Mother Dusk wasn't coming back. But as long as Soot was still counting, it wasn't true yet.
+-: Now there were eyes in the dark, all around the tree. Other beasts had noticed that the cub was alone.
+== after
+-: The beasts had gone. And it wasn't as dark as before. Soot could see the tree, and the leaves on the ground.
+soot: Hello? Is somebody there?
+-: Soot looked for a lamp, but there wasn't one.
+-: The light came from Soot. It was only a small, warm glow. Soot was the only cub in the pack who had a light of its own. {clear:1}
+-: Mother Dusk had seen it at night, when Soot was asleep. That was why she believed that Soot could survive without her.
+-: She had wanted to explain that to Soot. But when the time came, she couldn't say it. She only said: count to a hundred.
+
+######## Where the Lamps Are
+== before
+-: Everybody in the wood knew about the city. Thousands of lamps were burning there. But no shadow beast ever went there, because the people hated them. {place:"bridge"}
+soot: There are so many lamps there. It can't be dark in a place like that.
+-: Soot walked for eleven nights. People threw stones, because Soot was a shadow beast. And other shadow beasts attacked, because Soot was shining.
+-: On the bridge in front of the city, they all came at once.
+soot: I only want to get to the other side. Please let me through.
+== after
+-: At the city gate stood a guard with a lantern. He looked straight at Soot.
+-: He should have called for help. But he saw how small Soot was, and how tired. So he turned round, and pretended that he hadn't seen anything.
+soot: Thank you.
+-: The guard nearly dropped his lantern. He hadn't known that shadow beasts could speak.
+
+######## Biscuit
+== before
+-: In the poorest street of the city, an old man was sitting in the dark. His window was open. {place:"alley"}
+tansy: There you are, Biscuit! Come in, before you freeze.
+-: The old man was called Mr Tansy, and he was almost blind. He thought that Soot was his cat. But Biscuit had been dead for six years.
+-: Soot was cold and lonely. So Soot went in, and sat on his knee, and didn't say a word.
+tansy: It's funny. It's always a bit brighter in here when you're with me.
+-: Soot stayed with him the whole winter.
+-: But Mr Tansy couldn't pay for his candles any more. The Lamplighter had already sent him a letter. Mr Tansy couldn't read it. He asked Biscuit to read it to him, and laughed.
+-: On the coldest night of the year, somebody knocked at the door. The Lamplighter's servants had come to take the old man's light. {clear:1,shake:1}
+== after
+-: Soot drove the Coldwicks away. But when Soot came back to the chair, Mr Tansy had died in his sleep. He was very old, and he wasn't cold, and he hadn't been alone.
+-: There was a letter under his blanket.
+-: "To the Lamplighter. I have paid for one more hour of light. Please give it to my cat."
+-: Soot couldn't read. But Soot has kept the letter until today.
+-: That night, a warm light was shining in Mr Tansy's window until the morning. All the neighbours saw it, and nobody could explain it.
+soot: Goodbye, Mr Tansy.
+-: Those were the first words that Soot had said to anybody for months.
+
+######## Under Somebody's Bed
+== before
+-: Soot needed a new place to sleep, and found an empty room behind the big clock. There was a bed in it. Soot crept underneath, and wanted to stay for only one night. {place:"loft"}
+-: But the room wasn't empty. On the second evening, a young woman with red hair came home.
+-: She had eleven jars full of fireflies. She talked to herself. She counted her money into two piles, and then she got angry, and pushed them together again.
+-: Soot kept very quiet, and stayed for five weeks. Nim never looked under her bed.
+-: Nim often wondered why no shadow beast ever came up to her room, although there were eleven lights in it. She thought that she was just lucky.
+-: But it wasn't luck. Every night, when she was asleep, Soot sat down at the top of the stairs, and guarded her.
+== after
+-: The beasts were gone. Soot cleaned up the stairs, so that Nim wouldn't notice anything.
+nim: ...two for the price of one...
+-: She was talking in her sleep.
+soot: It's all right. It was only the wind. Go back to sleep.
+-: In the morning, Nim said to herself that she hadn't slept so well for years. {clear:1}
+
+######## No Trouble
+== before
+-: One night, Nim came home with a light on her wrist. It was the piece of the sun that the old man in the alley had given her. {place:"loft"}
+nim: Come off! Why won't it come OFF?
+-: Soot had only ever seen one light like that: the one inside Mother Dusk. {clear:1}
+-: But every shadow beast in the city could feel it, too. They were already coming up the stairs. This time there were a lot of them, and a huge Gloomhorn was with them.
+-: There was a hole in the wall. Soot could have run away.
+soot: I'm not scared.
+-: It was the same lie as back then, in the den. But this time Soot wasn't saying it to please somebody. Soot was saying it to protect somebody.
+== after
+-: The stairs were quiet again. Nim was still trying to wash the light off her wrist. She hadn't heard the fight.
+-: Soot crept back under the bed. Nim must not find out that there was a shadow beast in her room, or she would send Soot away.
+-: But it was very dusty under there.
+soot: ...Achoo!
+nim: Hello? Who's there?
+-: Soot could still have run away through the hole in the wall. But Soot was tired of being alone.
+soot: ...Hello.

@@ -1,0 +1,461 @@
+######## The Long Grass
+blurb: The friends reach the Flats, where a huge light on a tower watches everybody. Now it has seen them.
+== before
+-: After three days, Nim and her friends leave the snow behind. They come to the Flats, a wide country full of long grass. {place:"grass"}
+soot: I can't see anything. Only grass. {side:0}
+bram: There's so much of it! Who looks after it all? {side:1}
+nim: Nobody, Bram. It's just grass. {side:0}
+tess: What's THAT over there? {side:0}
+-: A huge tower stands in the middle of the Flats. On top of it there is a bright light that turns round and round.
+neve: A lighthouse? But there is no sea here. {side:1}
+nim: That's the Watchtower. It belongs to the king. They say that its light keeps the shadow beasts away. {side:0}
+soot: But I'm a shadow beast, and I like it. {side:1}
+-: The light moves slowly over the grass. It passes them.
+-: Then it stops, comes back, and shines right on them.
+soot: Nim? It's looking at me. {side:1,shake:1}
+nim: It's only a lamp, Soot. Lamps can't look at you. {side:0}
+-: Something rises out of the grass. It looks like a giant moth. Instead of a face, it has one big, glowing eye. {clear:1}
+peeper: ... {side:1,shake:1}
+tess: Well, THAT thing can! {side:0}
+== after
+-: The last of the moths folds its wings, and the light in its eye goes out. {place:"grass"}
+bram: What did it want from us? {side:1}
+neve: It is called a Watcher. It did not want to hurt us. It wanted to show us to somebody. {side:0}
+tess: To who? {side:1}
+neve: To whoever is up there, in that tower.
+-: The big light has moved on. It shines on the houses in the distance, one after another, and looks in at every window. {clear:1}
+soot: I don't like it any more. {side:0}
+bram: How's your hand, Nim? You've been hiding it in your pocket since we left the north. {side:1}
+nim: It's fine. It's just cold. {side:0}
+-: That isn't true. She can't feel it at all. She has tied a piece of string around one finger, so that she doesn't forget to be careful with it. {clear:1}
+nim: Come on. I can see some houses. {side:0}
+-: Behind the next hill they find a small village. All the windows are closed. {place:"tilling",clear:1}
+
+######## Wanted
+blurb: There are posters of Nim all over the village. Everybody knows who she is. Will they hand her over?
+== before
+-: The village is called Lower Tilling. It has eleven houses, and there is a wanted poster on every wall. {place:"tilling"}
+tess: Nim! NIM! That's YOU! {side:1}
+nim: That's not me. That looks like a potato. {side:0}
+bram: It's got your hair. {side:1}
+soot: It says WANTED. That's nice. Somebody wants you! {side:1}
+nim: It means that they want to put me in prison, Soot. How much are they offering? {side:0}
+tess: Five THOUSAND! {side:1}
+neve: That is a great deal of money. {side:1}
+nim: Don't even think about it. {side:0}
+tess: Why isn't there one of ME? {side:1}
+-: A policeman comes round the corner. He is carrying more posters, and a pot of glue. {clear:1}
+tibb: Good evening, miss. Would you hold this for me, please? {side:1}
+-: Nim holds the glue for him.
+tibb: Thank you. Constable Tibb. That's a dangerous criminal, that one. I drew the picture myself. {side:1}
+nim: It's very good. {side:0}
+tibb: You haven't seen her, have you? {side:1}
+nim: No. {side:0}
+-: He looks at the poster. He looks at Nim. He looks at the poster again.
+tibb: It's just that you've got the same... {side:1}
+-: "Leave her alone!" shouts an old woman from behind a window.
+tibb: I have to report you, miss. Those are the rules. I'm really sorry. {side:1}
+bram: That's all right. I know how you feel. {side:0}
+-: But somebody has already done it. On the road, a guard blows his horn to call for help. {shake:1,clear:1}
+== after
+-: The guards run away. Only Constable Tibb is still there. {place:"tilling"}
+tibb: I did say that I was sorry. {side:1}
+nim: You did. {side:0}
+-: On the other side of the square, an old woman opens her window a little. Her name is Mrs Hobb. {clear:1}
+hobb: Is it true? {side:1}
+nim: Is what true? {side:0}
+hobb: From my attic I can see all the way to the north. On Tuesday, there was an orange light in the sky. {side:1}
+hobb: I'm eighty-one years old. I know what a sunrise looks like. But he told me that I'd only dreamed it.
+tibb: I have to say that, Mrs Hobb. Nobody is allowed to talk about the sun. {side:0}
+hobb: Was it you, girl? Did you bring it back? {side:1}
+-: All around the square, people are listening behind their windows.
+nim: Yes. That was us. {side:0}
+-: For a moment it is silent. Then all eleven front doors open, one after another. {clear:1}
+hobb: Come in, and have some soup. But you can't stay long. She was here this morning, asking about you. {side:1}
+nim: Who was? {side:0}
+tibb: Captain Vera, of the king's guard. She has never lost a fight, and she has never let anybody go. {side:1}
+tess: Could you draw a poster of me? With lightning? {side:0}
+tibb: What have you done, miss? {side:1}
+tess: I broke ninety-six of the king's lamps. {side:0}
+-: He takes out his pencil. Behind him, Mrs Hobb takes one of Nim's posters off the wall. She wants to hang it up at home. To her, Nim isn't a criminal. {clear:1}
+
+######## Two Days Behind
+blurb: Captain Vera has been chasing Nim since the city. Her orders are to arrest her, and not to ask any questions.
+== before
+-: A woman is waiting for them on the bridge. She has a spear, and a falcon made of light is sitting on her arm. {place:"bridge"}
+vera: Sit down, and finish your sandwiches. I'll wait. {side:1}
+bram: Thank you. That's very kind of you. {side:0}
+tess: Bram! She's here to ARREST us! {side:0}
+vera: I am Vera, captain of the king's guard. I've been following you ever since you left the city. I always arrive two days too late. {side:1}
+vera: Do you know what I find every time?
+nim: What? {side:0}
+vera: Daylight. And people standing in the street, looking at the sky, and crying because they're so happy. {side:1}
+nim: Then let us go. {side:0}
+-: Vera takes a piece of paper out of her belt. She has read it so many times that it is nearly falling apart.
+vera: My orders say: "Bring me the thief. Do not ask what she stole." {side:1}
+vera: I have followed orders for twenty-three years. I have never asked why.
+neve: Would you like to ask? {side:0}
+vera: It is an ORDER. It doesn't matter what I would like. {side:1}
+soot: Your bird's very shiny. {side:0}
+-: The falcon looks at Soot, and moves a little closer.
+vera: That's strange. It doesn't usually like anybody. {side:1}
+vera: Now please stand up. I have to do my duty. {side:1,shake:1}
+== after
+-: Vera's spear is lying on the ground. She can't believe it. {place:"bridge"}
+vera: I've lost. I've never lost before. {side:1}
+nim: You get used to it. {side:0}
+vera: Then I can't arrest you. So I may as well ask. {side:1}
+-: She folds up her orders, and puts them away.
+vera: What did you steal?
+-: Nim rolls up her sleeve, and shows her the glowing mark. {scene:"nim-fourth",clear:1}
+-: Its golden light shines on the whole bridge. {keep:1}
+-: The falcon leaves Vera's arm. It lands on Nim's wrist, right on top of the light, and closes its eyes. {place:"bridge",clear:1}
+vera: It has never done that before. {side:1}
+nim: This is the light of the sun. Somebody broke the sun into ten pieces. I've found four of them, and I'm bringing back the day. {side:0}
+vera: That can't be true. The sun is gone for ever. The shadow beasts pulled it out of the sky. The king told us so himself. {side:1}
+soot: We never did that! {side:0}
+-: The light of the Watchtower moves over the river, and stops on them. {clear:1}
+-: Vera looks at the light on Nim's wrist. Then she looks up at the light of the tower.
+-: They are exactly the same colour.
+vera: No. That would mean that there is a piece of the sun in our tower. {side:1}
+vera: There must be some explanation. I'll ask Commander Rook. He brought me up, and he has never lied to me.
+nim: How do you know that? {side:0}
+-: Vera has no answer to that.
+vera: Give me until tomorrow night. I will ask him, and then I'll come back to you. {side:1}
+tess: We can't just let her GO! She'll tell them where we are! {side:0}
+vera: You have my word. I have never broken it. {side:1}
+-: She walks up the road to the tower. {clear:1}
+soot: What if he doesn't want her to ask? {side:0}
+-: Nobody answers. They are all afraid of the same thing. {clear:1}
+
+######## Shutters
+blurb: In the town below the tower, people hide everything that makes them happy. Anybody who is seen gets taken away.
+== before
+-: Nim and her friends have come to Underlamp, the town at the foot of the Watchtower. They want to wait for Vera here. {place:"under"}
+-: All the windows in Underlamp are painted black, so that the light from the tower can't look inside.
+soot: Somebody's playing music in there. It's very quiet. {side:1}
+bram: It's lovely. Why are they hiding it? {side:1}
+-: A woman with a big basket of washing comes round the corner. {clear:1}
+dot: Music is forbidden at night. So is laughing on the stairs, and standing about in the street. And you're standing about. {side:1}
+nim: We were only listening. {side:0}
+dot: Then don't. Somebody will see you, and they'll take all of us away. {side:1}
+nim: Who will? {side:0}
+dot: The guards. When the light finds somebody who is breaking the rules, they come for the whole family. And then something else moves into the empty house. {side:1}
+-: In the doorway of the empty house next door, something moves. Two tall wooden doors swing open. There is a thin, grey creature behind them, and the doors are fixed to its arms. {shake:1}
+dot: We call them Lurkers. Run! {side:1}
+== after
+-: The last Lurker closes its doors, and creeps back into the dark. Behind one of the black windows, the quiet music starts again. {place:"under"}
+dot: Eleven houses in this street have got a Lurker in them. Every one of those houses used to belong to a family. {side:1}
+bram: What did they do wrong? {side:0}
+dot: One of them kept a cat. One of them baked a birthday cake. And one of them asked what was up there in the tower. {side:1}
+neve: None of that is a crime. {side:0}
+dot: It is here. {side:1}
+-: The light from the tower passes over the street. Everybody stands still until it has gone. {clear:1}
+tess: And who are you? {side:0}
+dot: My name's Dot. I do the laundry for the whole tower. {side:1}
+nim: So you can go in there? {side:0}
+-: Dot looks at Nim for a long time.
+dot: You're the girl on the posters. {side:1}
+nim: Are you going to report me? {side:0}
+dot: No. You can hide on my roof, behind the washing. The light never looks there. {side:1}
+soot: Have you seen a lady with a bird? {side:0}
+dot: Captain Vera? Yes. She went into the tower last night. {side:1}
+nim: And? {side:0}
+dot: I change all the beds in there, every morning. Hers was empty. She never went to bed, and nobody has seen her since. {side:1}
+
+######## The Falcon Comes Alone
+blurb: Vera promised to come back tonight. But only her falcon comes, and somebody is hunting it.
+== before
+-: Nim and her friends are hiding on Dot's roof. Vera promised to be here tonight. {place:"roofs"}
+tess: She's LATE. {side:1}
+neve: She told us that she is never late. Something must have happened to her. {side:0}
+soot: Shh! Listen! {side:1}
+-: Something small and golden is flying towards them, very fast. {clear:1}
+falcon: KREEE! {side:1,shake:1}
+soot: It's her falcon! But where's Vera? {side:0}
+-: The falcon flies round and round above the roof. It won't land.
+nim: Come here. You sat on my arm yesterday. {side:0}
+falcon: Kree! {side:1}
+bram: It's frightened. Something is chasing it. {side:0}
+-: Big black birds come flying over the roofs. Their wings are made of iron. {clear:1}
+rook: KRAAA! {side:1,shake:1}
+-: Behind them comes a man in a cloak of feathers. He is wearing the skull of a bird as a mask, and he is carrying a net.
+catcher: That falcon belongs to Commander Rook. Give it to me, and I will let you live. {side:1}
+nim: It belongs to Vera. And you're not getting it. {side:0}
+== after
+-: The last Iron Raven crashes through the roof. {place:"roofs"}
+catcher: Then keep the bird. It won't help you. You will never see the captain again. {side:1}
+-: The man steps off the edge of the roof, and disappears in the dark. But the falcon is still too frightened to land. {clear:1}
+-: Soot sits down in the middle of the roof, and waits.
+soot: You can sit with me, if you like. I know what it's like when you've lost somebody. {side:0}
+-: The falcon flies one more circle. Then it lands next to Soot, and hides its head in the warm fur. {clear:1}
+bram: There's something tied to its leg! {side:1}
+-: It is a piece of paper. Nim has seen it before.
+nim: These are Vera's orders. "Bring me the thief. Do not ask what she stole." {side:0}
+neve: There is something on the back. {side:1}
+-: Somebody has written on it in pencil, in very neat handwriting.
+nim: "I asked him. Now I am in Cell Nine. Mind the stairs." {side:0}
+tess: He locked her up? Only because she ASKED him? {side:1,shake:1}
+-: Nim looks up at the tower. {clear:1}
+nim: She's in there because of us. We have to get her out. {side:0}
+neve: There are guards at every door. {side:1}
+nim: Dot, how do you take the washing into the tower? {side:0}
+dot: In baskets. Big ones. And nobody ever looks inside. {side:1}
+
+######## Under the Tower
+blurb: The friends want to get into the tower in Dot's laundry baskets. But the laundry has its own guards.
+== before
+-: The laundry is in the cellar of the Watchtower. Dot lets them in through the back door. {place:"laundry"}
+dot: This lift takes the baskets up into the tower. You hide under the sheets. But you have to be quiet. {side:1}
+nim: And nobody checks the baskets? {side:0}
+dot: No. They're full of dirty socks. {side:1}
+bram: It's so nice and warm in here! {side:0}
+tess: I am NOT getting into a basket. {side:0}
+neve: You are exactly the right size for one. {side:1}
+-: Soot jumps into the nearest basket, and hides between the socks. {clear:1}
+dot: Hurry up, now. We're not alone down here. {side:1}
+nim: Who else is here? {side:0}
+-: A soldier in an old white uniform steps out of the steam. He has no head. A blue flame is burning where it should be.
+starch: Who has come to relieve me? {side:1,shake:1}
+dot: That's one of the Oathbound. They promised to guard this tower until somebody came to replace them. Nobody ever came. They died a hundred years ago, and they're still on duty. {side:0}
+== after
+-: The blue flames go out, one after another. The last soldier puts down his sword. At last, he is allowed to stop. {place:"laundry"}
+dot: Poor boys. Now they can rest. {side:1}
+bram: And the big one, with the hooks? {side:0}
+dot: That was my nephew. He worked here, and there was a terrible accident. What came out of the boiling water wasn't him any more. Thank you for ending it. {side:1}
+-: They climb into the baskets. {clear:1}
+dot: You, girl. Show me that hand. {side:1}
+nim: It's fine. It's just cold. {side:0}
+-: Dot takes Nim's left hand, and presses her fingernail into one finger, quite hard. Nim doesn't even notice.
+dot: You can't feel that, can you? How long has it been like this? {side:1}
+nim: Please don't tell the others. {side:0}
+dot: I won't. But you should. They're your friends. {side:1}
+-: She covers Nim with a clean sheet. {clear:1}
+-: In the basket next to them, Soot has heard every word.
+-: The lift takes the baskets up into the tower. {clear:1}
+tess: This sock is MOVING! {side:0}
+soot: That's not a sock. That's me. {side:1}
+-: The lift stops. Through the holes in the baskets they can see a long corridor with many doors. A man with a bunch of keys is walking up and down. {clear:1}
+voice: Six... seven... eight... {side:1}
+voice: Who has touched the door of number NINE?
+
+######## Cell Nine
+blurb: Vera is locked up in Cell Nine. The man with the keys counts his prisoners every hour, and he never opens a door.
+== before
+-: This is the prison of the Watchtower. There are forty cells, and Vera is in number nine. {place:"cells"}
+-: The jailer is called Mr Latch. He loves locks and numbers, and he counts his prisoners every hour.
+latch: Six. Seven. Eight. Nine. {side:1}
+-: One of the laundry baskets sneezes. {shake:1}
+latch: Who was that? {side:1}
+soot: Nobody. We're only the laundry. {side:0}
+latch: Laundry does not talk. {side:1}
+tess: I've got a SOCK in my MOUTH! {side:0}
+-: They climb out of the baskets. Mr Latch opens his little book. His hands are shaking.
+latch: Five people who are not on my list! In my corridor! You are getting my numbers all WRONG! {side:1}
+nim: Which cell is Vera in? {side:0}
+latch: I will certainly not tell you that she is in number nine. {side:1}
+neve: Thank you. {side:0}
+-: Mr Latch notices his mistake. He lifts his giant key with both hands.
+latch: Everything in here has to be locked. Only then is it safe. And you are not locked up YET. {side:1}
+-: His helpers are coming from both ends of the corridor. They are dragging heavy chains behind them. {shake:1,clear:1}
+== after
+-: Mr Latch has lost. All the locks in the corridor spring open. {place:"cells",shake:1}
+latch: They are open. All the doors are OPEN! {side:1}
+-: He sits down on the floor, and covers his face with his hands.
+bram: It's all right. Nobody is angry with you. {side:0}
+latch: When I was a boy, somebody left the front door open one night. {side:1}
+soot: And then something bad came in? {side:0}
+latch: No. My mother went out. She never came back. {side:1}
+-: So that is why he locks every door. Soot sits down next to him for a moment. {clear:1}
+-: Then they open Cell Nine. Vera is sitting on the bed, with a very straight back. {clear:1}
+vera: You came for me. {side:1}
+nim: Of course we did. {side:0}
+-: The falcon flies into the cell, and lands on Vera's head.
+vera: Hello. Yes, I missed you, too. That is my ear. {side:1}
+neve: So you asked Commander Rook. {side:0}
+vera: I asked him what is in the lamp. He said: "I always knew that you would ask me one day." And then he locked me up himself. {side:1}
+tess: But did he tell you what it IS? {side:0}
+vera: Yes. It is a piece of the sun. He has known that for twenty years. They use it to watch people. {side:1}
+-: Then there is a thud. Nim has fallen down. {clear:1}
+-: She wanted to hold on to the bars of the cell with her left hand. But the hand didn't close.
+nim: I'm fine. I just... {side:0}
+soot: You are NOT fine! You can't feel your hand! I heard you talking to Dot! {side:1}
+bram: How long has it been like that? {side:1}
+nim: Since the wood. Every time I take a piece of the sun, a bit more of my arm goes numb. {side:0}
+neve: Then one of us will take the next one. {side:1}
+nim: That won't work. The mark is on my arm. They come to me. {side:0}
+vera: Do you know that, or do you only think so? Has anybody else ever tried? {side:1}
+-: Nim has to admit that nobody has. But there is no time to talk about it now. {clear:1}
+-: At the end of the corridor, a staircase leads up to the lamp.
+
+######## A Thousand Windows
+blurb: The light in the stairway burns everything that it touches. And Vera has found out something about her mother.
+== before
+-: The staircase leads up inside the wall of the tower. There are mirrors everywhere. {place:"mirrors"}
+-: The lamp at the top is the only light. The mirrors send it down the stairs, and out over the whole country. That is how it can look into every window.
+-: Vera hasn't said a word since they left the cells.
+nim: Something is wrong. What happened in there? {side:0}
+vera: Somebody scratched a name into the wall of my cell, a long time ago. {side:1}
+vera: "Ilse Harrow. Locked up for asking a question."
+tess: Who's Ilse Harrow? {side:0}
+vera: My mother. {side:1}
+-: Everybody stops.
+vera: Commander Rook found me in the long grass when I was seven. I was all alone. He told me that nobody was looking for me.
+vera: Now I know why. He had arrested my mother. She was in his prison the whole time, and he never told me.
+bram: Vera, I'm so sorry. {side:0}
+vera: Not now, please. First I want to hear it from him. {side:1}
+-: Above them, one of the mirrors climbs down from the wall. It has arms and legs made of iron. {shake:1,clear:1}
+soot: There's somebody in that mirror! {side:0}
+-: It catches the light of the lamp, and throws it at them. Where the light hits the stairs, the stone begins to smoke.
+nim: Don't let the light touch you! It burns! {side:0}
+== mid.lines
+-: Now the light is coming from six mirrors at once. It fills the whole staircase. They can't go on, and they can't go back.
+vera: Get back! We'll burn!
+-: Soot looks at the light. Soot is made of shadow. If Soot walks into it, there will be a shadow behind Soot, and the others could walk through there.
+-: But a light as strong as this can also destroy a shadow beast.
+soot: I can do it. It's only for a moment.
+nim: Soot, no! Don't!
+-: Soot walks into the middle of the light, and stops there.
+soot: Hurry! Stay behind me! I'm making myself as big as I can!
+== after
+-: The last mirror breaks. The burning light is gone. {place:"mirrors",shake:1}
+-: Soot is still standing on the same spot.
+nim: You can stop now, Soot. It's over. {side:0}
+soot: I can't feel my feet. {side:1}
+-: Nim picks Soot up. Soot has become much lighter, and there is a hole in Soot's tail. She can see the stairs through it.
+soot: Did I do it right?
+nim: Yes. You saved us all. But never do that again. Do you hear me? You could have died! {side:0}
+soot: But you do it all the time. You keep taking the pieces, and they make you ill. {side:1}
+-: Nim doesn't know what to say to that. She buttons up her coat, with Soot inside it, to keep the little fox warm. {clear:1}
+-: Vera is looking at the broken mirror. She can see a woman in it, who looks like her, only older. It is her mother.
+vera: When I was little, I sometimes saw her face in the windows. I told Commander Rook. He said that it was only the light. {side:1}
+neve: And you believed him. {side:0}
+vera: I always believed him. {side:1}
+-: She turns the mirror to the wall, very gently. {clear:1}
+-: At the top of the stairs there is a door. Bright light is shining through the gaps around it.
+
+######## The Lamp Room
+blurb: For twenty years, the light in the tower has been searching for one person. Now Nim finds out who it is.
+== before
+-: They have reached the room at the top of the tower. A gigantic lamp is hanging there on twelve chains. {place:"lamproom"}
+bram: And there's the piece of the sun, right in the middle. It's so small! {side:0}
+neve: Look at all these books. Somebody has written down everything that the light has seen. Every street, every night, for twenty years. {side:1}
+-: Nim opens one of the books. Inside there is an order from the king. {clear:1}
+-: "Find the girl with the three coins. Search every night until you have her."
+-: Nim touches the three coins around her neck. The king has been looking for HER, all this time.
+tess: What does it say? Who are they looking for? {side:0}
+nim: Just shadow beasts. {side:1}
+-: She closes the book quickly. She doesn't want to frighten the others.
+-: But Vera can tell when somebody is lying. She opens the other books herself. {clear:1}
+vera: They have searched the whole city. Every street, every roof, every cellar. {side:1}
+vera: Every street except one.
+nim: Which one? {side:0}
+-: In twenty years, the light has never been pointed at the Lantern Market, where Nim grew up. {clear:1}
+-: Vera looks at the three coins around Nim's neck, and understands. Somebody in this tower knew where Nim was. And he has been hiding her from the king.
+-: Before she can say it, one of the chains breaks. {shake:1}
+tess: That wasn't us! {side:0}
+-: A huge machine stands up behind the lamp. It has turned the lamp for three hundred years. Now somebody has ordered it to let the lamp fall.
+neve: If that lamp crashes through the floor, the whole tower will fall down, and we are in it! {side:1}
+bram: Then we have to hold it up! {side:0}
+== mid.lines
+-: Two more chains break. The lamp drops, and the floor tilts.
+neve: Somebody has to hold this chain. And somebody has to climb up, and fix the others.
+tess: You hold it. You're...
+neve: Heavier?
+tess: Stronger. I was going to say stronger.
+-: For once, they don't argue. Neve freezes her own hands to the chain, so that she can't let go. Tess climbs up it.
+neve: If I let go, you will fall forty metres.
+tess: Then don't let go!
+== after
+-: The machine stops moving. The lamp is safe. {place:"lamproom"}
+-: Tess climbs down again. Neve is still holding the chain. They need a whole jar of fireflies to melt the ice on her hands.
+tess: You didn't let go. {side:0}
+neve: You told me not to. {side:1}
+tess: But you never do what I tell you! {side:0}
+neve: This time it was a good idea. {side:1}
+-: Nim looks up at the piece of the sun in the lamp. {clear:1}
+soot: If you take it, will it make you worse? {side:1}
+nim: Probably. But we can't leave it here. {side:0}
+voice: You should have run away while you could. {side:1}
+-: An old man in a dark uniform is standing at the door to the roof. {clear:1}
+commander: Captain. {side:1}
+vera: Commander Rook. {side:0}
+commander: You have left your cell without permission. {side:1}
+vera: Yes, I have. {side:0}
+commander: Good. I hoped that you would. {side:1}
+commander: Come up to the roof. We have to talk.
+
+######## Commander Rook
+blurb: Vera faces the man who brought her up. She wants to know what he did to her mother.
+== before
+-: They are standing on the roof of the tower. A storm is coming. From here they can see the whole country, and it is completely dark. {place:"towertop"}
+commander: There is a coach at the back gate, and nobody is guarding it. Take your friends, Vera, and go. Nobody will follow you. {side:1}
+vera: And the piece of the sun? {side:0}
+commander: It stays here. {side:1}
+vera: You told me that this light protects people. That was a lie. You use it to watch them. {side:0}
+commander: It does protect somebody. As long as I am the one who points it, I decide what the king can see. {side:1}
+vera: Who are you protecting? {side:0}
+-: He doesn't answer that. He has already said too much.
+nim: I'm sorry, but we're taking it with us. {side:0}
+commander: Then I have to stop you. {side:1}
+-: A crow made of brass and iron is sitting on his shoulder. It turns its head, and counts them. {clear:1}
+vera: Be careful. He taught me how to fight. He knows everything that I can do. {side:0}
+commander: Show me what you have learned, Captain. {side:1,shake:1}
+== mid.lines
+-: Rook blocks every attack that Vera tries. He isn't even out of breath.
+commander: You are dropping your left shoulder. I have told you that a hundred times.
+-: Vera sees that she can't win this way. She puts her spear down on the ground.
+commander: Pick that up.
+vera: No. First you tell me what happened to my mother.
+-: Rook lowers his own spear.
+commander: She found out that the king was building something in secret. She asked him what it was, in front of everybody. He ordered me to arrest her, and you as well.
+commander: I told him that I couldn't find you. That was a lie. I hid you here, as one of my own soldiers.
+vera: And my mother?
+commander: She lived in Cell Nine for three years, and then she died. She asked about you every day. I never told her that you were safe, and I never told you that she was here. I was too much of a coward.
+-: Vera has tears in her eyes. But she doesn't pick up the spear. Instead she raises her arm, and sends the falcon up into the storm.
+-: Rook never taught her this. She has to find her own way of fighting now.
+commander: So you have learned something without me. Good.
+== after
+-: Rook is down on one knee. They think that it is over. But he jumps up, and grabs Nim by the throat. {place:"towertop",shake:1}
+soot: Nim! {side:0}
+commander: I am sorry, thief. I can't let you take it. {side:1}
+-: Then he feels the necklace under his hand, and sees the three coins. He goes pale.
+commander: Where did you get these?
+nim: They're mine! I've always had them! {side:0}
+commander: It's you. {side:1}
+-: He lets go of her at once, and helps her to stand up.
+-: Twenty years ago, Rook carried a little girl out of the king's palace, and hid her in the Lantern Market. Since then he has made sure that the light never looked there. That little girl was Nim. {clear:1}
+nim: What is it? Do you know me? {side:0}
+-: He wants to tell her. But the truth would put her in danger.
+commander: No. I thought that you were somebody else. {side:1}
+commander: The lamp isn't locked. Take the piece, and be quick.
+-: Nim takes the piece of the sun out of the lamp with her numb left hand. {place:"lamproom",clear:1}
+-: The fifth line of light burns itself into her wrist. The big lamp goes out. {dark:1}
+-: Then the whole tower begins to shake. It was built around the lamp, and now it is falling down. {shake:1}
+bram: Everybody to the stairs! Now! {side:0}
+-: The big wheel behind the lamp has started to spin. If nobody holds it, the stairs will break before they can get out.
+-: Rook takes off his gloves, and grabs the wheel with both hands.
+vera: No! Commander, come with us! {side:0}
+commander: I can't. If I let go, none of you will get down alive. {side:1}
+commander: I read all of your reports, Vera. You were always two days late. I knew that you were letting them get away, even if you didn't know it yourself. I was proud of you.
+vera: Please. {side:0}
+commander: I have let other people pay for my mistakes for twenty-three years. This time I'll pay for them myself. Go, Captain. {side:1}
+-: When Vera is at the door, he says one more thing. He says it so quietly that only she can hear it.
+commander: Don't let Nim take another piece of the sun. {whisper:1}
+-: They run down the stairs, and out into the grass. Behind them, the tower falls. Commander Rook is still inside. {clear:1,shake:1}
+-: And then the sun comes up over the Flats. {place:"grassday"}
+-: People come out of their houses, and look up. The tower is gone. Nobody is watching them any more.
+-: Somewhere, somebody opens a window, and begins to play the violin. This time, he plays as loudly as he can.
+dot: Do you hear that? {side:1}
+soot: Yes! It's lovely! {side:0}
+-: The falcon flies over the ruins all morning, and searches for Rook. It comes back alone. {clear:1}
+-: Vera takes the king's badge off her cape, and drops it in the grass. She isn't his captain any more.
+nim: What did he say to you, at the end? {side:0}
+vera: He told me to be careful on the stairs. {side:1}
+-: It is the first lie of Vera's life. She doesn't know yet what Rook meant, and she doesn't want to frighten Nim.
+-: Nim nods. Then she suddenly has to sit down in the grass. {clear:1}
+tess: We did it, Nim! We WON! {side:1}
+nim: Tess, could you tie my boot for me? {side:0}
+tess: Why? What's wrong with your... {side:1}
+nim: I can't move my arm. I can't feel it at all. {side:0}
+-: Everybody is silent. Soot crawls under Nim's arm, and holds it up for her. {clear:1}

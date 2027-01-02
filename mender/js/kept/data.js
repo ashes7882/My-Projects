@@ -10,8 +10,8 @@
   const HEROES = [
     {
       id: 'nim', name: 'Nim', role: 'Thief', type: 'sun', max: 112, atk: 108, def: 100, color: '#e0a13c',
-      nope: 'Everything has a price. Not today, though.',
-      bio: 'Sells fireflies as real sunlight. Grew up alone in the market and trusts nobody. All she has from before is a necklace of three coins.',
+      nope: "I don't work for free. Try again!",
+      bio: "Sells fireflies in jars, and says that they are sunlight. She grew up alone in the market, and doesn't trust anybody. All she has from her family is a necklace with three coins.",
       skills: [
         { name: 'Sleight', icon: 'needle', target: 'enemy', dmg: [17, 27, 45], steal: true },
         { name: 'Firefly Jar', icon: 'jar', target: 'enemies', dmg: [8, 13, 22], dull: 1, warm: 1 },
@@ -23,7 +23,7 @@
     {
       id: 'soot', name: 'Soot', role: 'Fox Cub', type: 'moon', max: 86, atk: 100, def: 104, color: '#8f78e0',
       nope: 'Maybe next time?',
-      bio: 'A shadow fox who is afraid of the dark. The pack left Soot behind. Nim lent Soot a jar, and has not asked for it back.',
+      bio: "A small shadow fox who is afraid of the dark. The pack left Soot behind. Now Soot lives with Nim.",
       skills: [
         { name: 'Pounce', icon: 'pounce', target: 'enemy', dmg: [15, 24, 40], weaken: 2 },
         { name: 'Night Light', icon: 'light', target: 'ally', heal: [14, 23, 22], healAllFrom: 3, warm: 1 },
@@ -35,7 +35,7 @@
     {
       id: 'tess', name: 'Tess', role: 'Storm Catcher', type: 'star', max: 98, atk: 110, def: 94, color: '#f0c22e',
       nope: 'That was a nine! Come back when it is a TEN!',
-      bio: 'Catches lightning in copper and glass, and has been hit by it four times. Says that is how you know it likes you.',
+      bio: "Catches lightning in glass bottles, and has been struck by it four times. She is very loud, and very brave.",
       skills: [
         { name: 'Live Wire', icon: 'bolt', target: 'enemy', dmg: [15, 24, 40], chain: 0.5 },
         { name: 'Bottled Storm', icon: 'storm', target: 'enemies', dmg: [7, 12, 19], spark: 1, sparkFrom: 2 },
@@ -47,7 +47,7 @@
     {
       id: 'neve', name: 'Neve', role: 'Ice Skater', type: 'moon', max: 118, atk: 96, def: 116, color: '#7fc4ff',
       nope: 'Not yet. Ask me again.',
-      bio: 'Skated down from the far north on one long frozen river. Somebody has been sawing pieces out of it, and she would like a word.',
+      bio: "Comes from the far north, and can turn water into ice. Somebody has cut up her river with a saw, and she wants to know who it was.",
       skills: [
         { name: 'Figure of Eight', icon: 'skate', target: 'enemy', dmg: [14, 23, 38], dull: 2, freezeFrom: 3 },
         { name: 'Snow Fort', icon: 'fort', target: 'allies', shield: [9, 15, 24] },
@@ -59,7 +59,7 @@
     {
       id: 'bram', name: 'Bram', role: 'Blacksmith', type: 'sun', max: 128, atk: 90, def: 112, color: '#d9622b',
       nope: "I can't leave the fire. Sorry. Come back?",
-      bio: 'Was told to mind the fire for a minute when he was nine. That was twenty years ago. It has never gone out, and he has never gone anywhere.',
+      bio: "A blacksmith. When he was nine, the Cold Queen froze his whole village. He has looked after its last fire for twenty years, all alone.",
       skills: [
         { name: 'Hot Iron', icon: 'iron', target: 'enemy', dmg: [11, 18, 30], might: [15, 22, 32] },
         { name: 'Warm Hands', icon: 'warm', target: 'ally', heal: [18, 29, 46], warm: 1 },
@@ -71,7 +71,7 @@
     {
       id: 'iva', name: 'Iva', role: 'Glass Dancer', type: 'star', max: 94, atk: 112, def: 90, color: '#8f86ea',
       nope: 'The lake is closed. Do try again.',
-      bio: 'Gave her hurt away, and everything it was joined to. Has got it all back now. Says it is dreadful, and that nobody is to touch it.',
+      bio: "Neve's best friend. She let the Cold Queen take away her pain, and lost her memories with it. Now she has got both of them back.",
       skills: [
         { name: 'Inside Edge', icon: 'edge', target: 'enemy', dmg: [12, 20, 33], bleed: [7, 11, 17] },
         { name: 'Ring of Glass', icon: 'shards', target: 'enemies', dmg: [6, 10, 17], bleed: [4, 6, 9] },
@@ -83,7 +83,7 @@
     {
       id: 'vera', name: 'Vera', role: 'Captain of the Watch', type: 'sun', max: 106, atk: 104, def: 106, color: '#4a68c8',
       nope: 'My orders are quite clear. You are free to go.',
-      bio: 'Captain of the king\'s guard. Has never been late, and never asked why. The falcon chose her when she was seven. It has excellent taste.',
+      bio: "Captain of the king's guard. She always followed her orders, and never asked why. Her falcon is made of light, and has been with her since she was seven.",
       skills: [
         { name: 'Spear Thrust', icon: 'spear', target: 'enemy', dmg: [17, 27, 44] },
         { name: 'Falcon\'s Eye', icon: 'falcon', target: 'enemy', dmg: [6, 9, 15], tag: 2, tagv: [6, 10, 16] },
@@ -96,7 +96,7 @@
     {
       id: 'lark', name: 'Lark', role: 'Bell Ringer', type: 'star', max: 100, atk: 108, def: 96, color: '#d9a441',
       nope: 'She shakes her head, smiles, and taps the glass. Not this one.',
-      bio: 'Holds on to the first bell of the last morning. Her voice can break stone, so she hums, and talks with her hands. She has plenty to say.',
+      bio: "Her voice is so strong that it can break stone, so she never speaks. She talks with her hands, and fights with two bells.",
       skills: [
         { name: 'First Stroke', icon: 'stroke', target: 'enemy', dmg: [12, 19, 32], note: [1, 2, 3] },
         { name: 'Peal', icon: 'peal', target: 'enemies', dmg: [6, 10, 17], note: [1, 1, 2] },
@@ -107,8 +107,8 @@
     },
     {
       id: 'rowan', name: 'Rowan', role: 'Night Gardener', type: 'moon', max: 104, atk: 102, def: 102, color: '#6f9a5b',
-      nope: 'Nothing grows faster for being asked twice.',
-      bio: 'Fell asleep in the long grass at noon, on the last day. Things grow where he touches them, or they die. He has not shaken a hand in twenty years.',
+      nope: "Not today. Give me a little time.",
+      bio: "Plants grow wherever he touches them with his left hand. But his touch can also kill. That is why he keeps away from people.",
       skills: [
         { name: 'Thorn Lash', icon: 'thorn', target: 'enemy', dmg: [10, 16, 27], seed: [12, 20, 33] },
         { name: 'Nightbloom', icon: 'nightbloom', target: 'ally', heal: [15, 24, 38], ripe: 1 },
@@ -119,8 +119,8 @@
     },
     {
       id: 'marisol', name: 'Marisol', role: 'Sunset Weaver', type: 'sun', max: 108, atk: 104, def: 100, color: '#c2412e',
-      nope: 'Darling, you would only tangle it.',
-      bio: 'Caught the end of the last sunset when she was seven, and never let go. It has been unravelling out of her hands ever since. She sees red, and grey, and nothing else.',
+      nope: "Not today, darling. Try again.",
+      bio: "A dressmaker who sews with the light of the last sunset. She can't see any colours, except for the red of her thread.",
       skills: [
         { name: 'Running Stitch', icon: 'stitch', target: 'enemy', dmg: [13, 21, 35], tie: 2, lone: 1.3 },
         { name: 'Red Curtain', icon: 'curtain', target: 'allies', shield: [8, 13, 21], tug: [5, 8, 13] },

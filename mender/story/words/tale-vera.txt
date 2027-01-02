@@ -1,0 +1,105 @@
+text: Vera always followed her orders. But she found ways to help people, long before she dared to ask a question.
+######## Regulation Nine
+== before
+-: When Vera was twenty-four, she took the examination to become a captain. She had to know all three hundred and six rules by heart. {place:"towertop"}
+commander: Rule number nine.
+vera: Every order has to be carried out at once.
+commander: Rule number forty.
+vera: Nobody may attack a person who has put down their weapon.
+commander: And what do you do if an order is wrong?
+-: That wasn't one of the rules. Vera had to think.
+vera: I would ask why it was given, Commander.
+-: Commander Rook went pale, and looked away.
+commander: No. You must never ask. Do you understand me? Start again from the beginning.
+== after
+commander: I will ask you once more. What do you do if an order is wrong?
+vera: Orders are never wrong, Commander.
+commander: Good.
+-: He pinned the captain's badge on her himself. His hands were shaking. Vera was so proud that she didn't wonder why.
+-: He was afraid for her. Many years ago, he had had to lock up somebody who asked questions.
+
+######## It Does Not Like Anybody
+== before
+-: Vera's falcon was made of light. She had had it since she was seven. {place:"roofs"}
+-: Back then, her mother had hidden her in the long grass, and told her not to move. Vera waited there for three days. {place:"grassday"}
+-: On the third day, the falcon came down out of the sky, and sat on her knee. Soon after that, Commander Rook found them both.
+commander: That bird belongs in a cage. {place:"roofs"}
+-: They had tried that. The falcon flew out between the bars, because it was made of light. And it had once burned Commander Rook's hand.
+vera: I'm sorry, Commander. It doesn't like anybody.
+commander: No. It doesn't like ME.
+-: Tonight he wanted to test the falcon. He sent out his Iron Ravens against it.
+== after
+-: The falcon came back to Vera's arm, and hid its head under her chin. It only did that when nobody was watching. {clear:1}
+vera: Where do you come from? Who sent you to me?
+-: The falcon looked down at the bottom of the tower, where the prison was. It looked there for a long time.
+-: But Vera didn't understand what it was trying to tell her.
+
+######## Three Minutes
+== before
+-: It was Vera's job to arrest families who had broken the rules. But there was also a rule that said: knock before you go in, and wait. {place:"tilling"}
+-: It didn't say how long. So Vera always waited for exactly three minutes, and counted out loud.
+vera: That was one minute!
+-: Inside the house, people were whispering. A back gate squeaked.
+vera: Two minutes!
+-: The family was running away, and that was exactly what Vera wanted. Her soldiers knew it, too. None of them ever said a word.
+-: But tonight there were Watchers in the street. The tower could see everything that they saw.
+vera: Put out those lights! Quickly!
+== after
+vera: Three minutes.
+-: She opened the door. The soup on the table was still hot, but nobody was there.
+vera: Nobody at home. Write that down.
+-: It wasn't a lie. Vera never lied.
+-: She was the only captain who had never caught a single family. Commander Rook knew why. But he wrote in his book that she had just been unlucky.
+
+######## Until He Is Sorry
+== before
+-: Sometimes the trick didn't work. Osk Fenner was a baker. He had hidden a lamp, so that his wife had some light when she fed the baby. His house didn't have a back door. {place:"under"}
+osk: At least it's you. They say that you're the polite one.
+vera: It will only be for a few days. Then you can go home.
+osk: And who's going to bake the bread?
+-: Vera did it. For two weeks she got up at three in the morning, and baked bread for the whole street. She didn't tell anybody. {clear:1}
+-: After a month, Osk still hadn't come home. Vera went down to the prison to find out why. But the jailers didn't want to let her in. {place:"cells"}
+== after
+-: She found Osk in Cell Twelve. He was sitting with his face to the wall, and he didn't recognise her.
+-: There was a card on his door. "He has to stay here until he is sorry."
+-: Vera wanted to ask what he was supposed to be sorry for. But she didn't dare.
+-: She went back up the stairs, and wrote in her report that everything was in order. That was wrong, and she knew it. She has been ashamed of it ever since.
+-: When they passed Cell Nine, her falcon didn't want to go on. The cell was empty. Vera didn't understand what it wanted there.
+
+######## The Long Way Round
+== before
+-: Then Vera got a new order. "Bring me the thief. Do not ask what she stole." The thief was Nim. {place:"grass"}
+-: She wasn't hard to follow. Wherever Nim had been, the sun was shining again.
+-: Vera let her falcon lead the way. But it led her through swamps, and all the way around a lake. Once it sat in a tree for a whole day, and cleaned its feathers.
+vera: Because of you, we're two days behind.
+-: The falcon looked very innocent.
+vera: You never get lost. You're doing this on purpose.
+-: She should have written that in her report. She had already taken out her pencil when something moved in the grass.
+== after
+-: Vera sat down in the grass. In the north, there was a golden light in the sky. The sun had come up there.
+vera: You want her to win. That's why you're leading me the wrong way.
+-: The falcon moved a little closer to her.
+vera: I think I want it, too.
+-: She had never said anything like that before. She put the pencil away, and didn't write anything in her report.
+
+######## Ten to Eight
+== before
+-: The Watchtower had fallen. Vera went back to the ruins, because her falcon wouldn't leave her in peace. {place:"grassday"}
+-: The prison was still there, deep under the ground. The falcon flew straight to Cell Nine. {place:"cells"}
+-: Vera's mother had died in this cell. Her name was scratched into the wall under the bed. But the falcon wanted to show Vera something else.
+-: There was a second scratch, right down by the floor. It was a short line, and next to it was written: "ten to eight".
+vera: That was the time when the sun came in. She was in here before it was stolen.
+-: Every morning, a ray of sunlight had come through the keyhole for ten minutes, and had fallen on that line.
+-: Nobody had told the guards down here that they could go home. {shake:1}
+== after
+-: The guards were gone. Next to the line, there was more writing. Vera had to lie down on the floor to read it.
+-: "My grandfather was a Sunkeeper. He taught me how to shape sunlight. I have ten minutes every day."
+-: "Day one. The light stays on my finger."
+-: "Day two. It has wings."
+-: "Day three. Now fly, and find my daughter."
+-: Vera read it three times.
+-: All her life she had believed that the falcon had chosen her by chance. But her mother had made it out of a ray of sunlight, and had sent it to her.
+vera: You've been trying to tell me that for twenty-three years.
+-: The falcon put its head under her chin.
+vera: What was she like?
+-: Then it was ten to eight. The sun came in through the keyhole, and shone on Vera's hand. It was very warm. {place:"grassday"}

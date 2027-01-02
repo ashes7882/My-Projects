@@ -1,0 +1,129 @@
+text: Nim says that she works alone. Two years ago she had a partner. This is how she lost him.
+######## Two for the Price of One
+== before
+-: Two years before the story begins, Nim didn't work alone. She had a partner. His name was Jory Bell. {place:"market"}
+jory: Madam! Feel how warm this jar is. That's a real piece of July.
+-: They sold fireflies as sunlight. Jory did the talking. Nim stood next to him with the jars, and tried to look honest.
+nim: It's the last one we've got.
+jory: The very last one. My friend here cried when I told her.
+-: The lady bought two.
+nim: I didn't cry.
+jory: No, but you've got one of those faces. People believe you.
+nim: We've sold seven tonight! That's enough for the rent, and for a pie.
+jory: You don't pay any rent.
+nim: Two pies, then.
+-: Late at night they walked home across the empty market. They had eleven jars left, and a shadow beast had seen the light. {clear:1}
+== after
+jory: You stole its dinner out of its mouth! I've never seen anything like it!
+nim: I can steal from anybody.
+-: Jory laughed so much that he had to sit down. Nim counted the money, and divided it into two piles. She liked that part best.
+jory: So we're partners now, aren't we?
+nim: We share the money. Isn't that enough?
+-: She was too proud to say yes. But she wanted to.
+
+######## They Only Go Out When You Leave
+== before
+-: Nobody knew that Nim lived behind the big clock. Jory was the only person she had ever told. {place:"loft"}
+jory: How do you keep your fireflies alive for so long?
+nim: What do you mean?
+jory: I sold one on Monday, and it was dead by Thursday. But this one has been on your shelf since the spring, and it's still shining.
+-: Jory picked up the old jar, and carried it to the other end of the room. The further away from Nim he went, the darker it became.
+-: When he came back to her, the firefly lit up again.
+jory: Nim, it's you! They only shine when you're near them.
+nim: Don't be silly. There's a draught, that's all.
+jory: Look at it. It's trying to get closer to you.
+nim: I said it's a draught, Jory.
+-: He saw that she was frightened, so he stopped asking. But he was right. There was something special about Nim, and she didn't want to know what it was.
+-: Then something with huge eyes came in through the clock. {shake:1,clear:1}
+== after
+jory: You threw a jar at it!
+nim: It was a good jar.
+-: The jar was broken. The firefly could have flown away, but it was sitting on Nim's hand.
+jory: You see? Light likes you. I think it's the only thing that does.
+nim: You like me.
+-: She hadn't meant to say that out loud.
+jory: Yes. I do.
+
+######## Everybody's Debts
+== before
+-: In the city there was a house where poor people had to go when they couldn't pay for their light. The moneylenders there wrote down everybody's debts in a big book. {place:"roofs"}
+jory: I want to steal that book, Nim.
+nim: And the box with the gold in it.
+jory: I don't care about the gold. My sister is in that book. Half of our street is in it. If we burn it, nobody owes them anything any more.
+-: Nim liked the idea. But you can't buy anything with a burned book.
+nim: We'll take both. You get your book, and I get the gold.
+jory: The box is very heavy, Nim. It'll slow us down.
+nim: Then we'll just have to be quick.
+== after
+-: They beat the guards, and found the book and the box of gold.
+jory: Listen to this. "Mrs Alder: one winter." "Mr Fenwick: his eyesight." What does that mean? How can you pay with your eyesight?
+nim: It means that we have to hurry.
+jory: Nim, I don't think these people are paying with money.
+-: Nim heard him. But she didn't want to think about it now. She picked up the gold. Later, she was very ashamed of that.
+
+######## Right Behind You
+== before
+-: Nim and Jory were on the roof with the book and the gold when the alarm bell rang. {place:"roofs",shake:1}
+jory: Leave the box here! It's too heavy!
+nim: We only have to jump over to the next roof. We've done that a hundred times.
+jory: Not with a box full of gold! Leave it, Nim!
+-: She didn't listen to him. She threw the box across, and then she jumped after it.
+-: Jory threw her the book, and jumped as well. But he landed badly, and his leg broke through the old roof. {shake:1}
+jory: I'm all right. It's only my foot. Help me to pull it out.
+-: Behind him a door opened. A huge man with a bunch of keys came out. It was the Bailiff.
+== after
+-: They had knocked the Bailiff down. But he was already getting up again, and more guards were climbing up the ladder.
+jory: Go! I'm right behind you.
+nim: No, you're not. You can't move.
+jory: If you stay, they'll catch us both. Run!
+-: Nim was scared. All her life she had run away when things got dangerous. She took the gold, and ran. {clear:1}
+-: She told herself that she would come back for him. Much later she noticed that she had left his book on the roof.
+
+######## An Hour Later
+== before
+-: After an hour Nim stopped running, and turned round. She went back to help Jory. {place:"roofs"}
+-: But the roof was empty. There was only the hole, and a big heap of ashes.
+nim: Jory?
+-: He had burned the book while he was waiting for the guards to take him away. He had saved everybody in it.
+-: Only one page was left. It was new, and the ink was still wet.
+nim: "Jory Bell. Debt paid."
+-: Nim didn't understand what that meant. She told herself that Jory had paid the guards, and had gone home without waiting for her.
+-: Deep down she knew that this wasn't true. But it hurt less.
+-: She still had the gold with her. The coins rattled at every step, and somebody had heard them. {place:"alley",clear:1}
+== after
+nim: So he left without me. Fine. I don't need anybody.
+-: She waited for a long time, but Jory didn't come back. {place:"market"}
+-: Within a month she had spent all the gold, and couldn't remember what on. Then she went back to the market with her jars, and did the talking herself.
+nim: Real sunlight, sir! Last jar in the city.
+-: Since then she has told everybody that she works alone. But some nights she still divides her money into two piles, before she remembers.
+
+######## The Second Cellar
+== before
+-: Two years later, Nim and Soot had beaten the Lamplighter, and the sun was back in the city. But Nim went down to his cellar once more. She wanted to be sure that they hadn't forgotten anybody. {place:"vault"}
+-: At the far end she found a second staircase, hidden under the floor.
+nim: Oh, no. There's another one.
+-: There were twelve beds in the second cellar. The Lamplighter had put the people here who had caused him trouble.
+-: In the last bed lay a tall, thin young man. His hair had turned white. It was Jory.
+-: There was a label on his bottle: "Jory Bell. He would not tell us the name of his partner. So he has to pay for two."
+-: Nim read it twice. He had never left her. He had been lying here for two years, because he had protected her.
+-: Then she heard keys. Down here, nobody had told the guards that it was all over. {shake:1}
+== after
+-: Nim opened the bottle, and the light flowed back into him.
+jory: ...Nim? Is that you?
+nim: I came back. I want you to know that. I came back for you, and you weren't there.
+jory: How long did it take you?
+nim: An hour.
+jory: Only an hour? I thought that you would never come.
+nim: I'm sorry, Jory. I'm so sorry.
+jory: What did you do with the gold?
+nim: I don't even remember.
+-: He laughed, and then he coughed. Nim helped him up the stairs, and out into the sunlight. {place:"morning"}
+jory: I can't work with you again, Nim.
+nim: I know.
+jory: I would like to. But I can't.
+-: He walked down the street, slowly, on the sunny side. Nim had given him her best firefly, so that he wouldn't be alone. {clear:1}
+soot: Who was that?
+nim: My partner. I left him behind once, and I shouldn't have done it.
+soot: Nim? Are we two partners?
+-: This time she wasn't too proud to say it.
+nim: Yes. We're partners. And I'm never going to leave you behind.

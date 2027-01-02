@@ -1,0 +1,395 @@
+######## Nobody Home
+blurb: The first village in the north is completely silent. Everybody in it is frozen, and they are all smiling.
+== before
+-: Nim and her friends have been walking north for nine days. It has been snowing the whole time. {place:"village"}
+tess: My eyebrows have frozen! BOTH of them! {side:0}
+neve: I told you that it was cold. {side:1}
+soot: Look, Nim! I can see my breath. That one looks like a fish! {side:0}
+-: At last they reach a village. All the windows are dark. {clear:1}
+nim: Hello? Is anybody here? We need somewhere to warm up! {side:0}
+-: There are people in the street. A man is standing at the well with a bucket. A woman is standing at her door. A boy is waving at somebody.
+soot: Why aren't they moving?
+-: Nim goes closer. They are covered with clear ice, from head to foot.
+tess: Are they... dead?
+neve: No. They are asleep. They take one breath an hour, perhaps. {side:1}
+nim: Who would do that to a whole village? {side:0}
+neve: The Cold Queen. She freezes people, so that they cannot feel any pain. When I left the north, nine years ago, there were only a few villages like this one.
+soot: They're all smiling. {side:0}
+-: That makes it even worse.
+-: Then something moves by the fence. It is a long grey cloak with a hood. It is floating above the snow, and there is nobody inside it. {clear:1}
+tess: What IS that? {side:0}
+neve: A Frost Wraith. That is what is left of somebody who has frozen to death. They want your warmth. {side:0}
+coat: ... {side:1,shake:1}
+== after
+-: The Frost Wraiths fall apart in the wind. Only their empty cloaks are left in the snow. {place:"village"}
+soot: They used to be people. They only wanted to be warm. {side:0}
+nim: I know. We had no choice, Soot.
+soot: One of them was very small. It had a rabbit on its pocket.
+-: A button has come off the little cloak. Soot picks it up, and keeps it.
+neve: Look up there. {side:1}
+-: Smoke is rising from a chimney at the other end of the village.
+tess: FIRE! Somebody's got a fire! {side:0}
+nim: Then somebody here is still awake.
+-: They walk faster. Nim still can't feel her left hand. She tells the others that it is only the cold.
+
+######## The Last Fire
+blurb: Bram has guarded the last fire of his village for twenty years. He thinks that Nim has come to steal it.
+== before
+-: There is only one warm house in the village. It is the forge. A sign on the door says: PLEASE KNOCK. {place:"forge"}
+-: Nim doesn't knock. She picks the lock.
+soot: It says PLEASE, Nim. {side:0}
+nim: Sorry. It's a habit.
+-: Inside, a small fire is burning. A big man with a hammer is sitting next to it. His name is Bram, and he is the village blacksmith.
+bram: Oh. Hello. Sorry, I wasn't expecting anybody. It's been a very long time. {side:1}
+nim: That's a nice fire. {side:0}
+-: That was the wrong thing to say.
+bram: So you've come to take it.
+nim: What? No! We only wanted to...
+bram: Everybody who comes here wants the fire. The last one asked me very nicely, too.
+bram: If I give half of it away, there are two weak fires. Then there's one bad night, and both of them go out.
+tess: We don't WANT your fire! {side:0}
+bram: You broke into my house. And you're dressed like a thief.
+nim: ...All right, I AM a thief. But not today. {side:0}
+-: The door flies open. Two Frost Wraiths have followed them, and they want the fire. {clear:1,shake:1}
+bram: And you've brought those things here! {side:1}
+bram: There are sixty-one people out there in the ice. One day they'll wake up, and then they'll need this fire. I can't let anybody have it.
+bram: I'm really sorry about this. {shake:1}
+== after
+-: Bram has lost the fight. He puts down his hammer. {place:"forge"}
+bram: Go on, then. Take it. But please carry it in something with a lid, so that it doesn't go out. {side:1}
+-: Nobody touches the fire. Soot sits down in front of it, and holds out two cold paws.
+soot: Thank you for having us. {side:0}
+-: Bram stares at the little fox.
+bram: That's all? You only wanted to get warm?
+nim: I did try to tell you. {side:0}
+bram: Nobody has ever just sat down with me before.
+nim: Why are you here all alone? What happened to your village? {side:0}
+bram: I was nine when the sun went out. My father went to the well to get some water. He told me: mind the fire, I'll only be a minute.
+-: They look through the window. The frozen man at the well, with the bucket in his hands, is Bram's father.
+tess: That was twenty YEARS ago! {side:0}
+bram: The Queen came while he was outside. She froze them all. I'm still minding the fire. I promised him.
+-: Even Tess doesn't know what to say.
+neve: Why did the Queen not freeze you? {side:0}
+bram: She asked me if I wanted the pain to stop. I said, no, thank you.
+-: Then a log breaks in the fire. There are only three more next to it. {clear:1}
+bram: That's all the wood I've got left. {side:1}
+nim: Right. First we'll get you some wood. And then we'll get you the sun. {side:0}
+bram: You can GET the sun?
+nim: We've brought it back to two places already. Come on, I'll tell you on the way.
+
+######## Out of Wood
+blurb: Bram has to fetch wood, but he can't leave his fire. So he takes it with him, for the first time in twenty years.
+== before
+-: There are only two logs left now. {place:"forge"}
+bram: If I keep the fire very small, they'll last until Thursday. {side:1}
+nim: And what happens after Thursday? {side:0}
+-: Bram doesn't answer.
+tess: There's a whole forest outside! It's FULL of wood! {side:0}
+bram: I know. I can see it from the window.
+bram: But if I go out, nobody looks after the fire. And if I stay here, I can't get any wood for it. I've been thinking about that problem for a long time.
+nim: How long? {side:0}
+bram: Nine years.
+soot: Why don't you take the fire with you? {side:0}
+-: Bram has never thought of that. He puts the burning coals into a big iron pot with a lid.
+-: He hasn't been outside the village since he was nine. He has to try four times before he can walk through the door. {place:"blizzard",clear:1}
+bram: It's so big out here. {side:1}
+neve: This is only the beginning. It goes on for a thousand miles. {side:0}
+-: The wind is getting stronger. It is coming straight towards the pot. {shake:1}
+soot: The wind has got a FACE! {side:0}
+draught: Hhhhhhhhh. {side:1,shake:1}
+bram: They're Gale Wraiths. They come under my door at night, and try to blow out the fire. But I've never seen such big ones. {side:0}
+nim: Right. Bram, you chop the wood. We'll keep them away from the pot. That fire must NOT go out! {side:0}
+== after
+-: They load their sledge with as much wood as they can pull. The fire in the pot is still burning. {place:"blizzard"}
+bram: Look at it! It's bigger than it was at home. I think it likes it out here. {side:1}
+soot: Maybe it was bored. {side:0}
+-: Bram laughs out loud. He hasn't done that for twenty years, and it surprises him.
+neve: Be quiet. {side:0}
+nim: Oh, let him laugh, Neve. {side:0}
+neve: No. Listen. Something is behind us. {side:0}
+-: They stand still. Behind them, in the snow, the sound of heavy footsteps stops as well. {clear:1,shake:1}
+tess: Is that a HILL? Did that hill just MOVE? {side:0}
+
+######## Something Big
+blurb: A giant made of snow is following them through the storm. It is looking for somebody.
+== before
+-: A giant made of snow is following them. When they walk, it walks. When they stop, it stops. {place:"blizzard"}
+nim: Everybody stay calm. {side:0}
+tess: I AM calm! That thing is as big as a HOUSE! {side:0}
+drift: ... {side:1,shake:1}
+bram: There's somebody's front door stuck in it. And half a fence. {side:0}
+neve: It is called a Drift. It rolls down from the hills, and takes everything with it that is in its way. But I have never seen one that could walk. {side:0}
+soot: It looks as if it's searching for something. {side:0}
+drift: WHERE? {side:1,shake:1}
+nim: Where is WHAT? {side:0}
+drift: WHERE? {shake:1}
+bram: It's looking at my fire. {side:0}
+nim: Then it can't have it. Get ready!
+-: The giant lifts its fists. Each of them is as big as their sledge. {shake:1}
+== after
+-: With a long sigh, all the snow slides off the giant. {place:"blizzard",shake:1}
+-: There is something very small inside. {clear:1}
+snowman: Where? {side:1}
+soot: Oh! You're only LITTLE! {side:0}
+-: It is a snowman. It has an old scarf, and only one eye.
+bram: I know that scarf. It belongs to Pip. He was my best friend. {side:0}
+bram: On the day when everybody froze, he knocked on my window. He had built a snowman, and he wanted me to come out and see it.
+bram: I told him that I couldn't. I had to mind the fire.
+-: So this is Pip's snowman. It was alone in the storm for twenty years, and the snow on it grew thicker and thicker.
+nim: It's been looking for Pip all this time. {side:0}
+soot: And it went the wrong way. {side:0}
+-: They take the snowman back to the village. The boy who is waving, frozen in the middle of the street, is Pip. {place:"village",clear:1}
+-: They put the snowman down next to him.
+soot: Wait! It needs another eye. I've got one! {side:0}
+-: Soot takes out the button from the little cloak, and gives it to the snowman.
+snowman2: ...There. {side:1}
+-: The snowman stands next to Pip, and lifts one arm. Now both of them are waving. {clear:1}
+-: Bram wipes his eyes. Then he looks at all the cold houses around him.
+bram: I don't want to be the only one with a fire any more. I want to light all the chimneys in the village. {side:1}
+nim: Bram, there are thirty of them. {side:0}
+bram: I know. I've counted them every day.
+
+######## Thirty Chimneys
+blurb: If every house in the village is warm, the ice on the people melts. The Queen's guards want to stop that.
+== before
+-: Bram wants to light a fire in every house. He has a shovel full of hot coals, and a list. {place:"village"}
+bram: Mrs Oslo's house first. Then the twins. Then the school. {side:1}
+nim: You've made a list? {side:0}
+bram: I made it when I was twelve. I've always hoped that I could do this one day.
+-: They light the first fire. Smoke comes out of a second chimney in the village. {clear:1}
+soot: Nim! Look at the frozen woman at the door! {side:0}
+-: The ice on her face is melting. A drop of water is running down her nose.
+bram: It works! If their houses are warm, they wake up! {side:1}
+neve: One fire has only melted one nose. How many do we need for the whole village? {side:0}
+bram: All thirty. And all of them have to burn at the same time. {side:1}
+tess: Then what are we waiting for? I'll take the roofs! {side:0}
+-: But on the hill, somebody has seen the smoke. The Queen's guards are coming down to the village. They are made of glass and ice. {clear:1}
+guard: Good evening. We are sorry to trouble you. {side:1,shake:1}
+guard: The Queen does not want any fires here. Please put them out.
+== after
+-: All thirty chimneys are smoking. Water is dripping from every roof. {place:"villagelit"}
+soot: It sounds like people clapping! {side:0}
+-: At the well, the ice has melted from one of his father's hands.
+-: Bram takes off his glove, and holds it. {clear:1}
+bram: I'm here, Dad. I've looked after the fire, like you told me to. You'll be awake soon. {side:1}
+-: The others turn away, and give him a moment alone.
+nim: Bram, how long will the fires last? {side:0}
+bram: With this wood? Until tomorrow night. {side:1}
+nim: And when they've burned down, she'll just freeze everybody again. {side:0}
+neve: Yes. The Queen will not stop. {side:1}
+-: Nim looks up at the palace on the hill. Her wrist is pulling that way. There is a piece of the sun up there.
+nim: Then we have to go up there, and stop her. {side:0}
+
+######## The Queen's Road
+blurb: The Queen's guards used to be ordinary people. She took away their pain, and everything else with it.
+== before
+-: A road made of ice leads up to the palace of the Cold Queen. Soldiers are standing on both sides of it. {place:"iceroad"}
+guard: Please be careful. The road is slippery here. {side:1}
+tess: Why are they so NICE to us? {side:0}
+guard: Why should we be angry? We do not feel anything.
+bram: I know you! You're Mr Lund, the baker! {side:0}
+guard: I used to be.
+guard: I had a little daughter, and she died. I asked the Queen to take the pain away. And she did.
+-: He says it as if he were talking about the weather.
+soot: Don't you miss your daughter? {side:0}
+guard: No. I do not miss anybody. It is very peaceful. You should try it.
+-: He looks at Nim. She is hiding her numb hand in her pocket.
+guard: You are in pain, too. I can see it. The Queen could help you.
+nim: I'm FINE, thank you. {side:0}
+guard: You are not. But that does not matter. Put the fire down, and stay here with us.
+neve: No. {side:0}
+guard: Then we have to stop you. We are sorry. {side:1,shake:1}
+== after
+-: The soldiers have lost. They sit down at the side of the road, and they don't even look sad about it. {place:"iceroad"}
+guard: Well done. {side:1}
+-: Bram kneels down in front of Mr Lund, and holds the warm pot next to him.
+bram: You always made plum cake on Sundays. Your little girl used to sit on the flour sacks, and tell everybody that it was her shop. {side:0}
+guard: ...
+guard: She was five years old. {shake:1}
+-: A tear runs down his face. The ice around him cracks, and breaks. {clear:1}
+lund: Oh. Oh, it hurts. It hurts so much. {side:1}
+bram: I'm sorry. {side:0}
+lund: Don't be sorry. I had forgotten her! I had forgotten my own little girl! {side:1,shake:1}
+-: Now they understand what the Queen really does. When she takes away the pain, she takes the love away with it.
+-: They leave some of the fire with Mr Lund, so that he can wake the others. {clear:1}
+neve: There is a lake at the end of this road. I learned to skate there. {side:1}
+neve: I was not alone. I had a friend.
+nim: Neve? Why have you stopped? {side:0}
+neve: Because I think that she is still there.
+
+######## The Black Lake
+blurb: Iva was Neve's best friend, until Neve left her behind. Now she serves the Queen, and does not know who Neve is.
+== before
+-: A young woman is skating on the black lake, all alone. One of her arms is made of ice. {place:"rink"}
+neve: Iva! {side:0}
+iva: Good evening. The lake is closed. {side:1}
+neve: Iva, it is me. It is Neve. {side:0}
+iva: I am sorry. I do not know you. {side:1}
+-: She is friendly, but her eyes are empty.
+neve: We were best friends. We wanted to go to the city together. We had two train tickets. But your mother was ill, and you could not leave her. {side:0}
+neve: So I went without you.
+iva: Then somebody must have been very sad. {side:1}
+iva: It was probably me. I asked the Queen to take the sadness away. She took my arm as well. I do not miss it.
+tess: Neve? Are you CRYING? {side:0}
+neve: It is only the wind.
+-: There is no wind.
+iva: I guard this lake for the Queen. You may pass if you can beat me. Nobody ever has. {side:1}
+neve: You used to let me win. {side:0}
+iva: I do not remember that. {side:1,shake:1}
+== after
+-: Iva has lost. She and Neve are standing in the middle of the lake. Their skates have cut a big figure of eight into the ice. {place:"rink"}
+iva: That is a figure of eight. {side:1}
+neve: Yes. {side:0}
+iva: I always skated it the wrong way round. Somebody used to laugh at me for that. {side:1}
+neve: That was me. I laughed every time. {side:0}
+-: A thin crack appears in Iva's arm of ice. She is beginning to remember. {clear:1}
+iva: You took the early train. You left me there. {side:1}
+neve: I did. I have been sorry for nine years. I should have stayed with you. {side:0}
+iva: It hurts! Why does it hurt? It never hurts! {side:1,shake:1}
+neve: Because you are remembering. The pain belongs to you, Iva. And so do I. {side:0}
+-: Neve holds out her hand. For a long time Iva only looks at it. Then she takes it.
+iva: You still lean to the left when you skate. {side:1}
+soot: I've got something in my eye. In BOTH eyes. {side:0}
+iva: Be careful up there. The Queen will be very kind to you. She will offer to take your pain away. Do not let her. {side:1}
+-: She says it to all of them, but she is looking at Nim.
+-: Down in the valley, they can see the lights of Bram's thirty fires. {place:"villagelit",clear:1}
+-: Then the lights go out, one after another. {place:"villagedark"}
+bram: No. No, no, no! She's putting out the fires! {side:1,shake:1}
+
+######## The Fire Goes Out
+blurb: The Queen has put out every fire in the village. Bram thinks that he has failed his father.
+== before
+-: They run back down to the village. All thirty fires are out. {place:"villagedark"}
+-: Bram's father is frozen again. So are all the others.
+bram: The forge! Maybe the fire in the forge is still burning! {side:1}
+-: But the forge is cold as well. {place:"forgecold",clear:1}
+-: Bram falls on his knees in front of the fireplace, and searches the ashes with his hands.
+bram: I looked after it for twenty years. {side:1}
+bram: Then I left it alone for ONE night.
+nim: That was our fault. We asked you to come with us. {side:0}
+bram: My father only ever asked me for one thing. He said, mind the fire. And I let it go out.
+-: Nobody knows how to comfort him. So Nim tries.
+nim: Listen to me, Bram. For twenty years there was one fire in this village. Then you went out of that door, and there were thirty. {side:0}
+nim: You didn't fail your father. You did more than he ever asked you to. And we can do it again.
+-: Then Soot hears a small sound in the ashes.
+soot: What's that? {side:0}
+-: It is a tiny orange ember, no bigger than a pea. It is still glowing.
+-: Bram has nothing to put it in. So he picks it up in his bare hands.
+tess: Doesn't that HURT? {side:0}
+bram: Yes. {side:1}
+-: Behind them, red eyes open in the dark. Ash Lynxes are creeping out of the cold fireplaces. They were sent by the Queen, to make sure that nothing burns here again. {place:"villagedark",clear:1}
+cat: Rrrrrrrr. {side:1,shake:1}
+soot: Please tell me that those are just cats. {side:0}
+neve: They are not. {side:0}
+== after
+-: The last Ash Lynx falls down, and turns into cold ash. {place:"villagedark"}
+tess: We've got one tiny ember. We can't light thirty houses with that. {side:0}
+bram: I started with only one fire the last time, too. {side:1}
+nim: But the Queen would only put them out again. She can do that from up there. We have to go to her first. {side:0}
+bram: Then I'll take the ember with me.
+tess: You want to carry fire in your bare HANDS? Into a palace made of ICE? {side:0}
+bram: I'll walk fast.
+-: They start to climb. Neve waits until the others are ahead of them, and stops Nim. {clear:1}
+neve: Show me your hand. {side:1}
+nim: My hand is fine. {side:0}
+neve: It is as cold as ice. It is colder than mine. This is not the weather, Nim. The pieces of the sun are doing this to you.
+nim: Please don't tell Soot. {side:0}
+-: But Soot has very good ears, and has heard everything.
+
+######## The Glass Stairs
+blurb: In the Queen's palace, the friends meet copies of themselves made of glass, who feel nothing at all.
+== before
+-: The doors of the palace are open. The Queen doesn't need guards here. {place:"stairs"}
+voice: Good evening, my dears. You must be so tired. {side:1}
+-: It is the voice of the Cold Queen. She sounds kind, like a mother.
+voice: There are four hundred and four stairs. Please sit down whenever you like, and have a rest.
+-: There are people sitting all along the stairs. They sat down to rest, and then they froze.
+nim: Nobody sits down! Do you hear me? Nobody! {side:0}
+-: Halfway up, Soot stops in front of a wall of glass. {clear:1}
+soot: Nim? There's another me in there. But it isn't me. {side:0}
+gsoot: Good evening. {side:1}
+-: A second Soot steps out of the glass. It looks calm, and it isn't afraid of anything.
+soot: That's NOT me! I'm scared all the time! {side:0}
+voice: That is who you could be without any pain, my love. Look how calm it is.
+gtess: I would rather not shout, thank you. {side:1}
+tess: WHAT? I would NEVER say that! {side:0}
+-: There is a glass copy of each of them, and the copies are blocking the stairs. But one is missing.
+nim: Where's mine? {side:0}
+voice: You will find yours at the top, my dear. {shake:1}
+== after
+-: Only the glass Nim is left. She sits down on the top stair. {place:"stairs"}
+gnim: You could give it all up, you know. All the pain, and all the worry. I did. {side:1}
+nim: And what have you got now? {side:0}
+gnim: Nothing.
+gnim: ...I've got nothing at all. {shake:1}
+-: She understands what she has lost. Then she melts, and only a little water is left on the stair. {clear:1}
+soot: Nim? That other me wasn't scared of anything. {side:0}
+nim: Would you like to be like that? {side:1}
+soot: No. It was all alone. It didn't need anybody.
+soot: I'd rather be scared, and be with you.
+-: Nim can't answer. But from now on she walks a little closer to Soot.
+bram: The ember's getting very small. We have to hurry. {side:1}
+voice: Do come in, my dears. The door is open. {shake:1}
+
+######## The Cold Queen
+blurb: The Queen believes that she is helping people. She offers to take away the thing that hurts Nim the most.
+== before
+-: The Cold Queen is standing at the window, and looking down at the dark village. {place:"throne"}
+queen: Listen. Nobody is crying. {side:1}
+queen: When the sun went out, they all came up to me. They were cold and hungry, and they had lost the people they loved. They begged me to help them.
+queen: I could not bring back the sun. But I could make sure that they did not feel the pain any more.
+bram: My father is down there. You froze him while he was getting water. {side:0}
+queen: And is he unhappy?
+bram: No. {side:0}
+bram: He isn't anything. He isn't even alive.
+-: The Queen turns round. There is a piece of the sun in her crown. The mark on Nim's wrist lights up.
+queen: Oh, my dear. You are in more pain than any of them. How can you bear it?
+nim: It's only my hand. {side:0}
+queen: I do not mean your hand.
+queen: When you were four years old, somebody left you alone in a market, with nothing but three coins. You do not know who it was, or why. You have been looking for that person ever since.
+-: Nim is holding on to the three coins around her neck. She has never told anybody about this.
+queen: I can take that away. You would never have to wonder again why they did not want you.
+soot: Nim? Please don't. {side:0}
+-: For a long time, Nim says nothing.
+nim: It hurts. But it's the only thing I have from my family. {side:0}
+nim: So no. You can't have it. It's MINE. {shake:1}
+queen: Then I have to do it without your permission. Don't worry, my love. You will not feel a thing. {side:1}
+== after
+-: All the chimneys in the village are burning again. The ice in the palace begins to crack. {place:"thronelit",shake:1}
+-: The Queen's crown breaks. The piece of the sun falls out of it, and rolls to Nim's feet.
+queen: No! Please! If the ice melts, they will feel everything again! {side:1}
+bram: Yes. {side:0}
+queen: It will HURT them!
+bram: Yes. It will. But they'll be alive. {side:0}
+-: He holds out his burned hand to her.
+bram: Come outside with us. Come and see.
+-: Nim picks up the piece. And after twenty years, the sun comes up over the north. {scene:"north-dawn",clear:1}
+-: At the well, Bram's father pulls up his bucket, as if nothing had happened. {place:"villageday"}
+dad: There. I told you that I'd only be a minute, didn't I? {side:1}
+-: He turns round to his little boy. But Bram isn't a little boy any more. He is taller than his father.
+dad: ...Bram? Is that you? Did you mind the fire?
+bram: Yes, Dad. {side:0}
+bram: I minded it.
+-: They put their arms around each other, and for a long time they don't let go. {clear:1}
+pip: Bram! Come out and SEE! I've built a... oh! It's so bright! The sun's back! {side:1}
+pip: Who's that man?
+soot: That's Bram. {side:0}
+pip: But he's OLD!
+bram: You were frozen for a long time, Pip. But I'm outside now. Show me your snowman. {side:0}
+snowman2: ...There. {side:1}
+-: All over the village, people are waking up, and laughing, and crying. {clear:1}
+-: The Queen is sitting on a doorstep and crying, too. She has no crown any more. Mr Lund sits down next to her, and gives her a piece of his plum cake.
+iva: Our lake is going to melt. {side:1}
+neve: Then we will find another one. Together, this time. {side:0}
+iva: Which train do we take?
+-: On Nim's wrist there are now four lines of light. {scene:"nim-fourth",clear:1}
+-: This time her left arm goes numb up to the elbow. She hides it again, before the others notice. {keep:1}
+bram: So, where are we going next? {side:1}
+nim: You don't have to come with us, Bram. You've got your father back. You've got your whole village. {side:0}
+bram: And now there are sixty people who can look after the fire. I've never been anywhere. I'd like to see something of the world.
+bram: Is it big?
+neve: Very. {side:0}
+bram: Good.
+-: Two days later, a woman in the uniform of the king's guard gets off her horse in the village. Once again, she is too late. {place:"blizzard",clear:1}
+-: She has orders to arrest the thieves who are stealing the sun.
+-: But she doesn't ride on at once. She stands in the street with all the others, and feels the sunlight on her face.

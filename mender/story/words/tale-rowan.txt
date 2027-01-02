@@ -1,0 +1,96 @@
+text: Everything that Rowan touches begins to grow, or it dies. So he keeps his distance from everybody he loves.
+######## The Long Grass
+== before
+-: Rowan was eight years old on the day the sun was stolen. He should have been mending a fence. But it was noon, and hot, and he had fallen asleep in a field, with his cat lying on his feet. {place:"grassday"}
+ivy: Rowan! ROWAN! Dinner's ready!
+-: That was Ivy, his big sister. She was calling him from the gate.
+-: In his sleep, Rowan felt something warm in his left hand. It was the light of the last noon, and it had chosen him.
+-: When he woke up, it was dark. The grass had grown over his whole body while he slept. {place:"grass"}
+-: And something was moving near the fence. It was made of thorns.
+== after
+-: The monsters were gone. Rowan reached down to wake the cat.
+-: It was dead, and flowers were growing out of its fur.
+rowan: I only touched you...
+-: Then he understood. Whatever he touched with his left hand began to grow, and it could kill.
+ivy: Rowan? It's so dark. Give me your hand!
+-: He hid his hand behind his back. He was afraid that he would kill his sister, too.
+
+######## Good Boy
+== before
+-: Without the sun, nothing grew any more. After three winters, the people in Rowan's village had nothing left to eat. {place:"grass"}
+-: So one night, Rowan took off his glove, and laid his hand on the empty field.
+-: In the morning there was wheat as far as you could see. Rowan was lying in the middle of it, completely exhausted. He was eleven years old. {clear:1}
+-: After that, people brought him everything that was dying: fruit trees, vegetables, roses. They always put them down ten steps away from him, and then they went back.
+ivy: They love you, you know.
+rowan: Yes. But only from over there.
+-: Then monsters came out of the wood, because they could smell the wheat. {place:"wood"}
+== after
+-: Nobody in the village had to go hungry any more. To thank him, they built a bench with his name on it. But nobody ever sat down next to him.
+-: So he began to make jokes about it. "Don't get up," he always said. "I might grow on you."
+-: Everybody laughed. Only Ivy didn't.
+
+######## What Does It Do?
+== before
+-: When Rowan was grown up, the king sent for him. He wanted a garden inside the palace, in a room without any light. {place:"gallery"}
+-: Rowan worked on it for a year. He grew flowers that only bloom in the dark. At the end of the room there was a curtain, and nobody was allowed to go near it.
+small: What's that one called?
+-: It was the voice of a child, behind the curtain.
+rowan: That's a daisy.
+small: What does it do?
+rowan: It closes at night, and opens in the morning.
+small: But it's never morning. How does it know when to open?
+-: Rowan didn't know what to say. He felt very sorry for the child. Then there was shouting downstairs. Shadow beasts and Coldwicks had got into the palace, and they were on their way to the curtain.
+== after
+-: Rowan had protected the child. In the morning he was given a bag of gold, and he had to promise never to talk about what he had seen.
+-: Before he left, he put a white flower down next to the curtain. He had grown it specially for the child. It opened whenever somebody came close to it.
+small: It's looking at me!
+-: Rowan never found out who the child was. But he has never forgotten that voice.
+
+######## Nine
+== before
+-: Rowan fell in love. Her name was Linnet, and she repaired fishing nets by the pond. Everybody else kept ten steps away from him. Linnet put her chair down at nine. {place:"pond"}
+rowan: Most people stay at ten.
+-: The next week, it was eight steps.
+-: One evening they danced together. She danced by the water, and he danced under the trees, with six steps between them. It was the happiest evening of his life. {clear:1}
+-: By the autumn, there were only three steps left between them.
+-: Then something climbed out of the pond, right behind Linnet. Rowan tore off his gloves, and ran to her.
+== after
+-: Linnet was safe. Now they were standing right in front of each other, and Rowan wasn't wearing his gloves.
+-: Linnet held out her hand to him.
+-: He wanted to take it more than anything in the world. But then he thought of his cat.
+rowan: Please go back. Ten steps.
+-: She waited for a moment. Then she went, one step after another, until she had reached the road.
+-: Rowan left that same night. He couldn't bear to see her again.
+
+######## Weeds
+== before
+-: The king's Bailiff had some work for Rowan. A village hadn't paid its debts. Rowan was supposed to lay his hand on their field. {place:"tilling"}
+rowan: Do you want me to make something grow?
+-: The Bailiff shook his head. He wanted everything on that field to die, as a punishment.
+-: Rowan had always known that his hand could do that as well. But he thought of the three winters in his own village, when they had all been so hungry.
+rowan: No. I won't do that. But I'll show you what I can do.
+-: He took off his glove, and laid his hand on the street in front of the Bailiff's house.
+== after
+-: Since then, there has been a forest of thorns in the middle of that street. It is as wide as four houses. They have tried axes and fire, but nobody can get rid of it.
+-: And there is a price on Rowan's head.
+
+######## Twenty Years
+== before
+-: After many years, Rowan went home. He knew that it was dangerous, but he missed his sister. She was standing at the gate, like she used to. {place:"grass"}
+ivy: Rowan! Dinner's ready!
+-: She was laughing and crying at the same time. And she was very angry with him, because he had been away for so long.
+-: But the king's men had followed him. Their torches were already shining along the fence. Rowan told her to run into the house. Instead, Ivy picked up a pitchfork.
+ivy: For twenty years I've stood at this gate, and shouted at you from far away! I'm not going to watch from here while they kill you!
+-: At that moment, Rowan felt something pull at his heart, twice. And far away, he could hear a bell ringing.
+== after
+-: The king's men had run away. Ivy came walking through the grass towards him. She didn't stop at ten steps.
+rowan: Ivy, don't! Stay there!
+ivy: Which hand was it, back then? Which one killed the cat?
+rowan: The left one. Ivy, please!
+-: She took hold of his right hand.
+-: Nothing happened. {clear:1}
+-: It was just a hand. For twenty years he had worn a glove on it, and it had never been dangerous.
+ivy: Did you never try it out?
+rowan: No. I was too afraid of hurting somebody.
+-: They sat down in the grass. Rowan cried, and Ivy held his hand, and didn't let go of it until dinner.
+-: There was a firefly sitting on the gate. It waited patiently. It had come to fetch him.

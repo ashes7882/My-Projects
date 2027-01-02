@@ -1,0 +1,96 @@
+text: Tess is loud because she is deaf in one ear. And there is one bottle in her bag that she never talks about.
+######## The Tallest Thing for Miles
+== before
+-: Tess grew up on a farm. At twenty, she hardly ever said a word. {place:"grass"}
+-: When she was fourteen, she had been struck by lightning. She survived, but since then she had been deaf in her left ear.
+-: She had never told anybody. She only made sure that people always stood on her right side.
+tess: There's a storm coming.
+-: She could feel it in her teeth. The lightning had come back, and it was looking for her.
+-: And wherever there is lightning, the shadow beasts come as well, because they are hungry for light.
+== after
+-: The lightning struck her a second time. When she woke up, she was lying in the field, and her hand was closed. {shake:1}
+-: She opened it. There was a small spark in it. It didn't burn her, and it didn't want to leave.
+tess: Well, hello, you.
+-: The spark was humming. Tess could hear it, and she could hear it with her deaf ear.
+
+######## Speak Up
+== before
+-: From now on, the lightning came to Tess again and again. First it burned down the barn. Then it hit the church. {place:"tilling"}
+-: On Sunday, the whole village was waiting for her in the square.
+tess: What is it?
+-: Somebody answered her. But he was standing on her left, and she couldn't hear him.
+tess: You'll have to speak up.
+-: Nobody wanted to say it twice. They all looked at the ground. Then she understood. They wanted her to leave.
+-: She packed her bag, and went. Outside the village she saw shadow beasts in the bushes. They had seen the burning church, and they were on their way to the village.
+tess: Oh, you can't be serious. Now I have to SAVE them as well?
+== after
+-: Tess had saved the village. The people had watched from their windows. Nobody came out to thank her.
+-: That was the day when Tess began to shout. If you are always the loudest, nobody notices that you can't hear.
+tess: GOODBYE! It was LOVELY here! Sorry about the CHURCH!
+
+######## Glass and Copper
+== before
+-: One day a shadow beast chased Tess straight through a window. The house belonged to a glass-blower called Hal. {place:"storm"}
+-: Hal couldn't speak. An illness had taken his voice when he was a child. He wrote everything down on a slate. Tess didn't have to hear him. She only had to read.
+hal: You are standing in my window.
+tess: SORRY! Something was CHASING me!
+hal: What?
+tess: THAT!
+-: Hal looked at the sky. An enormous flash of lightning was coming down towards them. He ran into the house, and came back with his biggest bottle. {shake:1}
+hal: Catch it! It likes you. Just let it come in.
+== after
+-: The lightning was in the bottle. It whirled round and round, and lit up the whole house. Nobody had ever done that before.
+tess: WELL? How was THAT?
+-: Hal thought about it. Then he wrote a number on his slate. He was giving her marks out of ten.
+hal: 6
+tess: Only SIX?
+hal: You broke my window.
+-: Tess laughed until she couldn't stand up. For the first time, somebody wasn't afraid of her.
+
+######## The Ten
+== before
+-: Tess stayed with Hal for three years. He made the bottles, and she caught the lightning. Every time, he gave her a mark. He never gave her more than a nine. {place:"storm"}
+tess: What do I have to do to get a TEN?
+hal: If I gave you a ten, you would stop trying.
+tess: I would NOT!
+-: They had fallen in love with each other. Both of them knew it, and neither of them dared to say it.
+-: One night in October, the biggest storm of all came over the hills. {shake:1}
+hal: That one is too big. Leave it alone.
+tess: But that's my TEN, Hal! That's my TEN!
+-: Two people had to hold the copper wire that led to the bottle. Hal was afraid. But he couldn't say no to her. He quickly wrote something on his slate, put it behind his back, and took hold of the wire.
+== after
+-: It worked! The whole storm was in the bottle. {clear:1}
+-: Tess laughed, and turned round to Hal, to see her mark.
+-: Hal was dead. The lightning had gone through him. He had held on to the wire until the end. If he had let go, it would have killed Tess.
+-: When people ask her, Tess says that she has been struck by lightning four times. This was the third time. It hit him, and not her, but she counts it as her own.
+-: Much later she found his slate. He had written it before he took the wire.
+-: "9. Shall we try again tomorrow?"
+
+######## Do Not Open
+== before
+-: After that, Tess travelled alone. She kept the bottle with the big storm at the bottom of her bag. She never opened it, and she never talked about it. {place:"camp"}
+tess: YOU'RE an eight. And YOU'RE a seven, but you've got a lovely character!
+-: She talked to all her other bottles, and now she gave the marks herself. She never gave a ten. Only Hal was allowed to do that.
+-: One night she woke up in the snow, and eleven of her bottles were gone. There were the tracks of a sledge, and the paw prints of huge dogs.
+tess: Oh no, you DON'T!
+-: The thieves hadn't found the bottle with the big storm. It was still there, and it was warm.
+== after
+-: She had beaten the dogs, but the sledge had got away. A man in white was standing on it. It was the king's Huntmaster.
+-: Tess sat in the snow, and looked at Hal's bottle. If she had opened it, the storm would have stopped the sledge. She would have got everything back.
+tess: No. I couldn't do it. Not yet.
+
+######## Four
+== before
+-: A week later, Tess was standing in a pond in the Whispering Wood, and catching lightning. Then a whole pack of shadow beasts attacked. {place:"pond"}
+-: She had no wire left. Behind her, some deer were drinking. If she ran away, the beasts would kill them.
+-: She took Hal's bottle out of her bag.
+tess: I've never told you this, Hal. I loved you. I should have said it while you could still read my lips.
+-: Then she opened the bottle. {shake:1}
+== after
+-: The storm raced through the wood, and drove all the beasts away. Then it came back, and went right through Tess. That was the fourth time. {shake:1}
+-: It didn't hurt. And suddenly she could hear something with her deaf ear.
+-: It was the sound of chalk on a slate. Somebody was writing a number.
+tess: ...Oh, Hal.
+-: She stood there until the sound had gone. Then she wiped her eyes, and shouted so loudly that the whole wood could hear her.
+tess: NINE! That was a NINE! Let's try again TOMORROW!
+-: Not far away, a woman with red hair and a little fox stopped, and listened.

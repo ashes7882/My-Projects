@@ -1,0 +1,100 @@
+text: Iva gave away everything that hurt her. She can't remember why. This is what happened.
+######## A Packed Suitcase
+== before
+-: Iva and Neve wanted to go to the city together. Iva's suitcase had been packed for months. {place:"villagelit"}
+marit: Are you going away, dear?
+iva: No, Mother.
+marit: But there's a suitcase under your bed.
+-: She asked that every evening. Iva's mother was losing her memory. First she forgot where her keys were. Then she forgot the names of the neighbours. She couldn't live alone any more.
+-: At four in the morning, Iva went to the station, without her suitcase. Neve understood at once. {place:"blizzard",clear:1}
+neve: Then come tomorrow.
+iva: Yes. Perhaps tomorrow.
+-: Iva waved until the train was gone. She smiled the whole time, so that Neve wouldn't feel guilty. {clear:1}
+-: Then she had to walk home alone, and a storm was coming. {place:"village"}
+== after
+-: Iva's hand was hurting. She opened it, and saw a long splinter in it. It was as clear as glass.
+-: She hadn't cut herself on anything. The splinter had come out of her own body. It was her pain, and it had turned into ice.
+
+######## Quite All Right
+== before
+-: After that, it happened again and again. Whenever somebody asked Iva how she was, she said that she was quite all right. And at night she found splinters on her pillow. {place:"villagelit"}
+-: She got one for every day without a letter from Neve. And she got one for every evening when her mother asked about the suitcase.
+-: She didn't tell anybody. She collected the splinters in a hat box.
+marit: They're pretty. Did your friend make them for you?
+iva: Yes, Mother. In a way.
+-: Then, on the coldest night of the year, Iva heard a bang in the kitchen. The back door was open, and her mother was gone. {place:"villagedark",shake:1,clear:1}
+== after
+-: She found her mother at the garden gate. She was standing in the snow, in her nightdress.
+marit: Neve! There you are. Have you seen my daughter? She was here a moment ago.
+-: Her mother didn't recognise her any more. Iva could have told her the truth. But that would only have frightened her.
+iva: She will be back soon, Mrs Lind. Come inside. We will wait for her together.
+-: That night, the hat box was full. {clear:1}
+
+######## The Wrong Way Round
+== before
+-: At night, when her mother was asleep, Iva went skating on the black lake. It was the only hour of the day that belonged to her. {place:"rink"}
+-: She took the splinters with her. They had begun to fly around her, and they did what she wanted.
+-: She always skated a figure of eight, and she skated it the wrong way round, as she had done for Neve. But nobody was there to laugh about it.
+-: She had been waiting for Neve to come back for three years.
+-: Tonight, soldiers were standing at the edge of the lake. They belonged to the Cold Queen.
+== after
+-: One of the soldiers had dropped a white card. It was an invitation from the Queen. When Iva held it in her hand, she suddenly felt no pain at all.
+-: It was a wonderful feeling. Iva held the card for a long time. Then she put it in the hat box, and closed the lid.
+
+######## In the Doorway
+== before
+-: In the sixth winter, the Queen's soldiers were coming closer. The whole valley was fleeing to the south, across a frozen river. The neighbours knocked at Iva's window, and told her to come with them. {place:"villagedark"}
+iva: I cannot. My mother is not able to walk that far.
+-: So they had to leave without her.
+marit: Are you going away, dear?
+iva: No, Mother.
+marit: But you should! You always wanted to go away with that girl. The one who laughs so much.
+-: Iva held her breath. Her mother hadn't remembered Neve for years.
+iva: Mother? Do you know who I am?
+marit: Don't be silly. You're my Iva.
+-: At that moment, the soldiers came into the street. {clear:1,shake:1}
+== after
+-: Iva had driven the soldiers away. It had taken her fifteen minutes.
+-: When she came home, her mother was standing in the open door, with one hand stretched out. She had wanted to call Iva in. The soldiers had frozen her.
+-: After all those years, she had finally remembered her daughter. And now she couldn't speak any more.
+
+######## Four Hundred and Eleven
+== before
+-: Iva had nothing left. She took the hat box and the Queen's card, and walked up to the palace. She wanted the pain to stop. {place:"iceroad"}
+-: From the road she could see the river. Hundreds of people were walking across the ice. And the Queen's soldiers were already waiting for them on both banks.
+-: Somebody was skating ahead of the people, and leaning a little to the left.
+-: Iva knew at once who it was. It was Neve. She was trying to save them all.
+iva: Call your soldiers back!
+guard: We are sorry, miss. But those people are in so much pain. We have to help them.
+== after
+queen: You have beaten eleven of my soldiers, child. What do you want? {clear:1}
+iva: Let the people on the river go.
+queen: And what will you give me for them?
+-: Iva opened the hat box. It was full of splinters.
+iva: My own pain. All of it. I have kept every piece.
+queen: That is a great deal of pain, for one person. Very well.
+-: Far down on the river, the soldiers stopped, bowed, and went home. All four hundred and eleven people were saved. {clear:1}
+-: Neve never knew who had done that for her. Iva waved to her. But she was too far away.
+
+######## The Last One
+== before
+-: The Queen kept her promise. She took Iva's pain away, piece by piece. And with every piece, a memory disappeared as well. {place:"throne"}
+-: First Iva forgot the suitcase. Then she forgot her mother in the doorway. The Queen had to take one of her arms, too, because there was so much pain in it.
+queen: There is only one memory left. It does not want to go.
+-: It was a girl made of glass. She was leaning to the left, and laughing. It was Neve.
+queen: I cannot do this for you. You have to break it yourself.
+iva: Who is she?
+queen: Nobody. Somebody who left you.
+-: Iva raised her hand, and the splinters began to fly.
+== after
+-: The glass girl broke. Now Iva couldn't feel anything any more.
+queen: Who was that, just now?
+iva: Who do you mean?
+-: That evening, Iva went skating on the lake. For the first time, she skated her figure of eight the right way round. It was perfect, and it meant nothing to her. {place:"rink",clear:1}
+-: Somebody was standing between the trees. It was Neve. She had come back at last. But Iva didn't know her, and Neve went away again without a word.
+-: Three years later, Nim brought the sun back to the north. {place:"villageday"}
+-: The ice melted from Iva's mother, too.
+marit: Iva! Come inside! Your soup's getting cold!
+-: Iva knew that her mother would forget her again. Perhaps tomorrow. It would hurt, and this time she wanted it to hurt.
+iva: I am coming, Mother.
+-: She was crying. They were only tears. There wasn't a single splinter in them.

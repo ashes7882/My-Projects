@@ -1,0 +1,213 @@
+######## Real Sunlight
+blurb: Nim sells fireflies and calls them sunlight. Tonight, a dying man gives her the real thing.
+== before
+-: Twenty years ago, somebody stole the sun. Since then it has been night, every hour of every day. {place:"market"}
+-: Light has become expensive. Nim lives by selling fireflies in jars, and she tells people that they are real sunlight.
+nim: Real sunlight, sir! Last jar in the city. Feel how warm it is.
+pruett: It's blinking.
+nim: That's how you know it's fresh.
+pruett: It has legs!
+nim: Sunbeams have legs. Everybody knows that.
+pruett: This is a firefly! You sold my wife one last week, and it died on Thursday!
+nim: Well, the sun goes down sometimes. That's normal.
+pruett: Guards! GUARDS! Arrest this woman! {shake:1}
+nim: Lovely doing business with you, sir.
+-: Nim runs, and hides until the market has closed. Late at night she walks home across the empty square, with the jars glowing in her bag. {place:"market",clear:1}
+fib: Hhhrrrrr...
+-: Nightfoxes! They are shadow beasts, and shadow beasts attack everything that gives off light.
+nim: Go away! They're only fireflies. You can't even eat them!
+== after
+-: Nim escapes into an alley. An old man is sitting there against the wall. He is badly hurt, and a bright light is shining through his coat. {place:"alley"}
+nim: Are you all right, grandad?
+stranger: No. They're coming for me, and I don't have much time. Take this.
+nim: What is it?
+stranger: A piece of the sun.
+nim: Nice try. I sell those myself. They're fireflies.
+stranger: Not this one.
+-: He opens his hand. The whole alley fills with golden light. {light:"stranger"}
+nim: ...Oh. It's real.
+stranger: When the sun was stolen, it broke into ten pieces. Nine are still out there. Find them, and there will be daylight again.
+nim: You need a hero for that. I'm only a thief.
+stranger: Good. The sun was stolen. So steal it back.
+-: He presses the light into her hand. Then he closes his eyes, and dies. {rest:"stranger"}
+-: The light burns itself into the skin of her wrist. It stays there, like a glowing mark. {scene:"nim-thread"}
+nim: Ow! Get it off me! Grandad? Wake up. Please wake up!
+nim: I don't want this! I'm not even a good thief!
+-: At the same moment, every shadow beast in the city turns its head. They have all felt the light on her arm.
+
+######## Afraid of the Dark
+blurb: Nim has somebody hiding under her bed: a small shadow beast who is scared of the dark.
+== before
+-: Nim lives in a secret room behind the big clock. She has spent hours trying to wash the glowing mark off her wrist. {place:"loft"}
+nim: Come off! I've tried soap. I've tried vinegar. Why won't it come OFF?
+-: The mark only glows brighter. Then something under her bed sneezes.
+nim: Hello? Who's there?
+soot: ...Hello. {bare:1}
+nim: You're a shadow beast! Get back!
+soot: Please don't put the light out.
+nim: What? Why not?
+soot: Because then it's dark, and I'm scared of the dark.
+nim: But you're a shadow fox. You're made of darkness!
+soot: I know. That doesn't help.
+-: The little fox is called Soot. Soot's pack went away one night and left Soot behind. For weeks now, Soot has been hiding under Nim's bed, because there is always light here.
+nim: All right. You can stay for one night. But don't touch my jars.
+soot: Can I have one? Just a small one?
+nim: ...Just a small one.
+-: She ties a tiny jar with a firefly in it around Soot's neck. Nim has never given anybody a present before. {gift:"soot"}
+-: Then something scratches at the door. {shake:1}
+soot: There are other shadow beasts outside. They can feel the piece of the sun on your arm. I'm sorry.
+nim: Right. Get behind me.
+soot: No, thank you. I'd rather stand next to you. It's lighter there.
+== after
+-: The last Nightfox runs off into the night. Nim checks that she still has all her fingers. {place:"loft"}
+nim: You bit the big one right on the nose!
+soot: I was very scared.
+nim: But you did it anyway. That's what being brave means.
+soot: Is that true?
+nim: I think so. I'm not an expert.
+-: The mark on her wrist begins to pull at her arm. It is pointing at the biggest house in the city.
+nim: That's where the Lamplighter lives. He sells light. Real light, to very rich people.
+soot: Where does he get it from?
+nim: I don't know. Nobody has ever asked him.
+soot: Maybe he's got a piece of the sun, too.
+nim: The mark seems to think so. Then I'm going to steal it. And you're going home.
+soot: I haven't got a home.
+-: Nim looks at her small, empty room, and at the little fox with the jar around its neck.
+nim: ...Fine. Come with me. And bring your jar.
+
+######## Light for Sale
+blurb: Nim and Soot break into the house of the Lamplighter, the man who sells light to the rich.
+== before
+-: The Lamplighter is the richest man in the city. There are four hundred lamps in his house, and every one of them is burning. {place:"gallery"}
+soot: It's so bright! I love it. Can we live here?
+nim: We're here to rob it.
+soot: Can we live here afterwards?
+-: The shelves are full of bottles with light in them. Each bottle has a label, in very neat handwriting.
+nim: 'One hour of morning light, forty gold.' 'One summer's day, second-hand.' Who can pay that much?
+soot: This one says: 'Mrs Alder. Could not pay.'
+nim: That's strange. Why would he write somebody's name on it?
+lamp: Customers! At this time of night! How can I help you? {clear:1,side:1,stay:"lamp"}
+-: It is the Lamplighter. He has no face. His head is a street lantern, and the flame inside it is smiling. {look:"lamp"}
+soot: Nim. Nim! His head is on fire!
+nim: We're just looking, thank you.
+lamp: You opened my door with a hairpin, dear girl. And I can see a piece of the sun on your wrist. I would like to buy it. Name your price.
+nim: So much gold that I never need anybody again.
+lamp: Done. It is yours.
+-: Nim has wanted this all her life. For a moment, she really thinks about it.
+soot: ...Nim?
+nim: No. It's not for sale.
+lamp: What a pity. Servants! Take it from her! {mood:"angry",shake:1}
+-: Pale figures in black suits step out from behind the shelves. Each has a cold blue light in its chest. They are the Coldwicks, and they work for him. {look:"lamp"}
+== after
+-: The last Coldwick falls over. The blue light in its chest goes out. {place:"gallery"}
+soot: It's empty. There was nobody inside.
+lamp: Be careful with my servants, please. All of that light used to belong to somebody. {side:1,stay:"lamp"}
+nim: What do you mean, it belonged to somebody?
+lamp: Look after that piece of the sun for me, little thief. I will come and get it.
+-: He lifts his hat to say goodbye. Then every light in the house goes out. {dark:1,leave:"lamp"}
+soot: Nim? Nim! I can't see you!
+nim: I'm here. I've got you. Hold up your jar.
+-: Now there are only two small lights in the dark: the firefly in Soot's jar, and the mark on Nim's wrist.
+nim: Mrs Alder couldn't pay him. And now there's a bottle of light with her name on it. I've got a bad feeling about that, Soot.
+soot: What did he do to her?
+nim: I don't know. But I think she's still here somewhere.
+-: Far below them, under the floor, somebody knocks three times. {shake:1}
+
+######## The Cellar
+blurb: Under the house, people who could not pay the Lamplighter are lying in beds. They are not waking up.
+== before
+-: Nim and Soot follow the knocking. It leads them down a long stair to a cellar. {place:"vault"}
+soot: It's cold. Why is it so cold?
+-: The cellar is full of beds. In every bed lies a grey, sleeping person. A thin glass pipe is fixed to each of them, and drops of golden light are running through it.
+nim: Oh, no.
+soot: What's the gold stuff?
+nim: It's the light inside them. Everybody has a little bit. The Lamplighter takes it out of people who can't pay him. Then he bottles it, and sells it.
+-: In the last bed, a man is still awake. He is knocking on his pipe with a shoe.
+pruett: guards. {grey:1,side:1,stay:"pruett"}
+nim: Mr Pruett? You're so quiet!
+pruett: I wanted to buy my wife some real sunlight. Not a firefly, this time.
+nim: And you couldn't pay for it.
+pruett: No. He said there were other ways to pay.
+-: Nim feels sick. He came here because she had cheated him.
+soot: Nim? What's wrong?
+nim: This is my fault. Find the bottle with his name on it, Soot. If we open it, he should get his light back.
+-: In the dark, somebody rattles a big bunch of keys. {shake:1}
+pruett: That's the Bailiff. He makes sure that nobody gets out of bed.
+nim: Well, he can try to put me in one.
+== after
+-: The Bailiff drops to his knees. The light behind his visor goes out. His armour was empty, just like the Coldwicks. {place:"vault"}
+soot: I found it! 'Mr Pruett. Could not pay.'
+pruett: I feel very far away. {grey:1,side:1,stay:"pruett"}
+nim: Hold still.
+-: She opens the bottle. The golden light flows back into him. {colour:"pruett"}
+pruett: GUARDS! {shake:1}
+pruett: I mean, THANK YOU!
+soot: He's loud again! He's so loud!
+nim: Mr Pruett, I'm sorry about that firefly. I lied to you, and it was a rotten thing to do.
+pruett: My wife loved it, you know. She laughed every time it blinked.
+-: Nim doesn't know what to say. Nobody has ever been this kind to her after she cheated them.
+soot: There are so many beds, Nim.
+nim: Then we open every bottle in the house.
+pruett: And what about the Lamplighter?
+-: The mark on her wrist is pulling again. This time it points straight up, to the biggest lamp in the house.
+nim: He's got a piece of the sun up there. I'm going to steal it.
+nim: And this one isn't for sale, either.
+
+######## First Light
+blurb: Nim has freed his prisoners. Now she wants the piece of the sun from the Lamplighter's biggest lamp.
+== before
+-: Nim and Soot have opened all four hundred bottles. In the cellar, people are sitting up in bed and asking what day it is. {place:"gallery2"}
+-: Upstairs, only one lamp is still burning. It is the biggest one, and the Lamplighter is standing in front of it.
+soot: It's dark up here now.
+nim: Not quite. One more to go.
+lamp: Twenty years of work! Do you know what you have cost me? {clear:1,side:1,stay:"lamp",mood:"angry",shake:1}
+nim: Four hundred prisoners.
+lamp: When the sun went out, people were frightened. I gave this city light! {mood:"calm"}
+nim: You didn't give it to them. You sold it. And when they couldn't pay, you took their own.
+lamp: And what do you sell, dear girl? In those little jars?
+-: That hurts, because he is right.
+nim: ...Fireflies. I tell people it's sunlight.
+lamp: Then you and I do the same work. We both make money out of people who are scared of the dark.
+nim: I know. But I'm going to stop.
+soot: Is that the sun? In the big lamp?
+lamp: It is one piece of it. It doesn't belong to me. Somebody very powerful pays me to keep it hidden.
+nim: Who?
+lamp: Oh, my dear. You really don't know who you are stealing from.
+lamp: Servants! Put out their light! {mood:"angry",shake:1}
+== after
+-: The Lamplighter is beaten. His flame gets smaller and smaller, until it is no bigger than a match. {place:"gallery2"}
+lamp: No, no, no. Don't leave me in the dark. Please. {side:1,stay:"lamp",mood:"low"}
+soot: Nim. He's scared of the dark.
+nim: Good. He deserves it.
+soot: Nim.
+nim: ...All right.
+soot: Here. Sit with us. I'm scared of it, too.
+-: Soot holds up the little jar, so that the light falls on all three of them. {act:["lamp","spark"],look:"soot"}
+lamp: Nobody has ever shared their light with me. I always had to buy it.
+nim: Yes. Me too.
+-: Nim opens the big lamp. It isn't even locked. Nobody had ever dared to touch it. {clear:1}
+nim: Soot, this is worth more than the whole city.
+soot: Are you going to sell it?
+-: With this money she would never have to steal again. She thinks about it for a long time.
+nim: No.
+-: She picks it up. A second line of light burns itself into her wrist. It hurts more than the first one. {scene:"nim-second"}
+-: And then, for the first time in twenty years, the sun comes up over the city. {scene:"first-light"}
+-: People come out into the street and look at the sky. Nobody says a word. {keep:1}
+soot: It's like my jar, but so BIG! {place:"morning",clear:1}
+nim: Look. The roofs are green.
+soot: And red!
+nim: I've lived here my whole life, and I never knew that they had a colour.
+soot: Nim, are you crying?
+nim: No. It's just very bright.
+pruett: GUARDS! Guards, come and LOOK at it! {shake:1}
+pruett: Real sunlight, miss! How much do you want for it?
+nim: Nothing. This one's free.
+-: But the day has only come back to this one city. Behind the hills, it is still night. {clear:1}
+nim: Every piece brings the daylight back to one place. So we have to go and get the other eight.
+soot: The next one could be in the Whispering Wood, over there. That's where I come from.
+nim: Are you scared of going back?
+soot: Yes.
+nim: So am I. Come on, we'll go together.
+-: Her wrist still hurts. She decides not to tell Soot.
+-: Far away, in a black palace, the king sees a thin line of sunlight on the horizon. {scene:"far-king"}
+-: "Somebody is stealing my sun," he says. "Find me that thief." {keep:1}

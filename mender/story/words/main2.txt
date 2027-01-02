@@ -1,0 +1,392 @@
+######## Talking Trees
+blurb: In the Whispering Wood, the trees repeat everything that you say, and everything that you are trying to hide.
+== before
+-: Nim and Soot leave the city and walk into the Whispering Wood. After a few steps the sunlight ends, and it is night again. {place:"wood"}
+nim: That's not fair. I'd only just got used to the sun.
+soot: Stay on the path. And be careful what you say. The trees are listening.
+nim: The trees? Trees can't hear anything.
+-: Can't hear anything... can't hear anything... {whisper:1}
+nim: Soot? Please tell me that was you.
+soot: It was the trees. They hear everything, and then they tell everybody. They even know your secrets.
+-: She sells fireflies... She says it's sunlight... Two coins for a jar... {whisper:1}
+nim: Hey! {shake:1}
+-: It died on Thursday... {whisper:1}
+nim: That was ONE firefly!
+soot: They did the same thing to me. When I was little, they told my whole pack that I was scared of the dark.
+nim: That was mean of them.
+-: Her wrist hurts... It hurts a lot... She hasn't told the fox... {whisper:1}
+soot: Nim? Is that true? Does your wrist hurt?
+nim: No. Stupid trees. Let's keep walking.
+-: Then an old tree stump stands up, and turns round to them. {clear:1}
+mutt: Stupid trees? STUPID TREES! {side:1,shake:1}
+nim: That tree stump has legs.
+mutt: That tree stump has LEGS!
+nim: Stop that.
+mutt: Stop that! Stop that! Stop that!
+soot: It's a Mutterling. It copies you. It copies your words, and when you hit it, it hits you back just as hard.
+nim: Then I'd better beat it quickly.
+== after
+-: The last Mutterling falls over. Now it is only a heap of old wood. {place:"wood"}
+-: ...beat it quickly... says the heap of wood, very quietly.
+nim: It really has to have the last word.
+-: Be quiet, Soot... Don't say that you're scared... Nobody wants to hear it... {whisper:1}
+nim: I never said that.
+soot: No. That was my pack, years ago. The trees still remember it.
+nim: Why did they tell you to be quiet?
+soot: Because I kept saying that I was cold and scared. They said I was the only one.
+nim: You weren't. Everybody is cold and scared at night, Soot. They just didn't want to say so.
+-: Suddenly all the trees stop whispering.
+nim: That's strange. Why have they gone quiet?
+soot: They only do that when she is close.
+nim: Who?
+-: Something huge is walking between the trees. A golden light is shining inside its body. {scene:"dusk-far",clear:1}
+-: It stops for a moment and listens. Then it walks on, and disappears in the dark. {keep:1}
+soot: That's Mother Dusk. She's the leader of my pack. And she's my mother.
+soot: She's the one who left me behind.
+-: The mark on Nim's wrist pulls so hard that she almost falls forward.
+nim: Soot, that light inside her is a piece of the sun! She must have swallowed it!
+-: It hurts... It hurts... {whisper:1}
+nim: Yes, all right. I heard you the first time.
+
+######## The Empty Den
+blurb: Soot comes home after a long time. The den is empty, except for a little fox with a crown.
+== before
+-: Soot stops so suddenly that Nim nearly falls over. In front of them is a hole between the roots of an old tree. {place:"wood"}
+soot: This is it. This is where I grew up.
+nim: Soot, that's a hole.
+soot: It's a GOOD hole.
+-: Inside there is a round, dry cave. There are seven little beds made of leaves, and all of them are empty. {place:"den",clear:1}
+soot: Hello? It's me! It's Soot!
+-: Nobody answers.
+nim: Maybe they've just gone out.
+soot: No. The beds are cold. Nobody has slept here for a long time.
+-: The wall is covered with rows of scratches. {scene:"scratches",clear:1}
+soot: Mother Dusk made those. She counts her cubs every night. One scratch for each of us. {keep:1}
+nim: How many cubs were there? {keep:1}
+soot: Seven. Then she left me behind, so after that there were only six. {keep:1}
+-: Nim counts the newest row. {scene:"count"}
+nim: Soot, look. There are seven scratches in this one. {keep:1}
+soot: That's wrong. There should be six. She never makes a mistake. {keep:1}
+smudge: HALT! {side:1,shake:1,clear:1,stay:"smudge"}
+smudge: Who dares to walk into the royal den of KING SMUDGE THE FIRST?
+soot: Smudge?
+smudge: ...Soot?
+-: For a second, the little king looks very happy. Then Smudge remembers to be angry.
+smudge: I mean, I don't know you. Go away.
+nim: Is that your brother, or your sister?
+soot: We never checked.
+nim: Nice crown. Did you make it yourself?
+smudge: It's a REAL crown! And I've got REAL soldiers! GUARDS! {shake:1}
+twig: ... {side:0}
+nim: That's a skull on a heap of thorns.
+smudge: That's Briar. I made him myself, and he does what I tell him. And I say that you have to leave.
+soot: Do you really want me to leave, Smudge?
+smudge: YES!
+-: No... Please stay... Don't leave me alone again... {whisper:1}
+smudge: Don't listen to the trees! They're LYING! Guards! Get them! {shake:1}
+== after
+-: Briar falls apart into a heap of thorns. Smudge's crown rolls across the floor. {place:"den"}
+smudge: I let you win. {side:1,stay:"smudge",mood:"sulk"}
+soot: I know.
+-: Without the crown, Smudge is only a very small and lonely fox.
+nim: Where's the rest of the pack?
+smudge: With Mother. It's got too cold here. Now they all sleep next to her, because she's warm.
+nim: So why are you still here?
+smudge: Somebody had to stay. Just in case.
+soot: In case of what?
+smudge: Nothing. Forget it.
+-: In case Soot came home... Smudge has been waiting for Soot... {whisper:1}
+smudge: I hate those trees.
+-: Soot lies down next to Smudge, and puts a warm tail over both of them.
+nim: But if your mother is gone, who makes the scratches on the wall?
+smudge: She does. She comes back every night, makes the scratches, and leaves again.
+smudge: And she always makes seven. I told her that there are only six of us now. She just looked at me.
+-: So Mother Dusk has never stopped counting Soot. {scene:"scratches",clear:1}
+soot: Which way did she go? {keep:1}
+smudge: Past the pond. But be careful. There are faded ones there. {side:1,stay:"smudge",mood:"sulk",clear:1}
+nim: What do you mean, faded ones?
+-: Smudge doesn't want to talk about it, and starts looking for the crown.
+nim: Are you looking for this?
+smudge: THIEF! {shake:1,mood:"proud"}
+nim: People say that to me a lot.
+-: She puts the crown back on Smudge's head. It is a bit crooked. {gift:"smudge"}
+soot: Come with us.
+smudge: I can't. A king doesn't leave his kingdom.
+smudge: But if you come back this way, you may visit me.
+soot: Will you keep my bed warm?
+smudge: I always do! I mean... no. Go away.
+-: When they have gone, Smudge starts to put Briar back together. {clear:1}
+
+######## The Fading
+blurb: Shadow beasts need light to live. At the pond, Nim finds out what happens to them without it.
+== before
+-: At the pond, even the trees are silent. {place:"pond"}
+nim: So where are these faded ones?
+soot: I can't see anybody.
+nim: Neither can I. Only trees.
+-: One of the trees turns its head and looks at them. It isn't a tree. It is a huge stag. {clear:1}
+stag: ... {side:1,stay:"stag"}
+nim: I can see right through it!
+soot: It wasn't always like that.
+-: The stag's antlers have twelve points. Each of them used to have a light on it. Now only three are still shining.
+-: In the water, they can see what the stag used to look like. {scene:"pond-stag",clear:1}
+soot: All twelve were lit. If you got lost in the wood, you only had to look for the stag. {keep:1}
+nim: What happened to it? {keep:1}
+soot: Shadow beasts fade when there isn't enough light. We get thinner and thinner. And one day we're gone. {keep:1}
+-: Soot walks slowly up to the stag, and holds up the little jar. {clear:1}
+stag: ... {side:1,stay:"stag"}
+soot: You can look at my light. It's only a small one.
+-: The fireflies blink, and the stag becomes a little less see-through. {act:["stag","four"]}
+nim: Do that again!
+soot: I'm not doing anything! It's only looking at the light. {act:["stag","five"]}
+-: A fourth light comes on in the antlers, and then a fifth.
+nim: So shadow beasts need light to live.
+soot: Of course we do. There's no shadow without light. I thought you knew that.
+nim: I've been chasing you all away for years. Nobody ever told me.
+-: The new lights have been seen. Hungry shadow beasts are coming from all sides. {clear:1}
+thin: Hhhhh... {side:1,shake:1}
+nim: There are a lot of them. And they look hungry.
+soot: Nim! They want the stag's lights! If they take them all, the stag will die!
+nim: Then we won't let them. Stand behind us, big one.
+== after
+-: The fight is over. One last fox sits down by the water. It is so faded that they can hardly see it. {place:"pond"}
+thin: ... {side:1,stay:"thin",mood:"tired"}
+nim: It isn't even trying to get up.
+soot: It only wanted some light, Nim. That's all any of them want. Without it, they die.
+-: Nim thinks of all the shadow beasts that she has chased away from her jars.
+nim: I thought they were hunting us.
+soot: No. They were just cold.
+-: Nim takes one of her best jars out of her coat. She could sell it for two coins.
+-: She opens it instead. The fireflies fly out, and land all over the little fox. {act:["thin","fill"]}
+thin: Hrr? {mood:"awake"}
+-: The fox looks down. It can see its own feet again.
+-: It runs around the pond three times, very fast, and then disappears between the trees. {leave:"thin"}
+soot: You gave away one of your GOOD jars.
+nim: Don't tell Mr Pruett.
+stag: ... {side:1,stay:"stag",mood:"ten"}
+-: The stag bows to Nim, so low that its antlers nearly touch the grass. {act:["stag","bow"]}
+nim: Oh, stop that. You'll make me cry.
+nim: Soot, that piece of the sun inside your mother. What if she isn't just keeping it for herself? What if she's keeping the whole pack alive with it?
+soot: I don't know. I was too little. Nobody told me.
+-: Far away, somebody blows a hunting horn. {shake:1,act:["stag","rise"]}
+-: White lights are moving between the trees.
+soot: Lights! That's good, isn't it?
+-: But the stag is terrified. It turns round, and runs away. {leave:"stag"}
+nim: I don't think those are good lights.
+
+######## The Storm Catcher
+blurb: Nim and Soot follow the white lights, and meet a woman who catches lightning in bottles. She thinks Nim has robbed her.
+== before
+-: Nim and Soot follow the white lights for hours, but they can't catch up with them. {place:"storm"}
+nim: We've been past this pond twice.
+soot: Three times. Nim? What's that noise?
+nim: Thunder. It's a long way off.
+soot: I don't like thunder.
+-: The next flash of lightning hits the pond right in front of them. {shake:1,clear:1}
+tess: GOT you, you BEAUTY! {side:1,shake:1}
+-: A woman is standing in the water. She has just caught the lightning in a glass bottle, and there are still sparks in her hair.
+nim: Are you... all right? {side:0}
+tess: Did you SEE that one? Nine out of ten! It nearly burned my eyebrows off!
+-: Her name is Tess, and she catches storms. Then she sees the mark on Nim's wrist.
+tess: What is THAT?
+nim: Nothing. Just a rash. {side:0}
+tess: It's glowing! That's the biggest spark I've ever seen, and it's on your ARM!
+nim: You can't have it.
+tess: Last week, somebody stole eleven of my best bottles while I was ASLEEP. And now you turn up in the middle of the night with a stolen spark!
+soot: We didn't take your bottles. We're just lost. {side:0}
+nim: All right, it IS stolen. But not from you. {side:0}
+tess: Ha! That's exactly what a thief would say!
+nim: Well... I am a thief.
+-: Nim hardly ever tells the truth, and now she remembers why.
+-: The thunder has woken the shadow beasts. They are coming down from the trees. {shake:1}
+tess: Hey! Wait your turn! I want to fight the thief FIRST!
+== after
+-: There is one last, very loud bang. Then it is quiet. {place:"storm"}
+tess: TEN! That was a TEN out of ten! Nobody has EVER beaten me like that! {side:1,act:["tess","cast"]}
+nim: You do know that you lost? {side:0}
+tess: I know! Wasn't it BRILLIANT?
+nim: We really don't have your bottles.
+tess: No, I believe you. If you were the one who robbed me, you would have taken my boots as well.
+nim: ...They are very good boots.
+tess: Then it was the man in white, the king's Huntmaster. I saw him that night. He freezes my lightning into blocks of ice. That way it never stops burning.
+soot: So that's what the white lights are. They're lamps made of ice and lightning. {side:0}
+tess: The lightning is trapped in there, and it can't get out. I can hear it crying.
+nim: You talk to lightning? {side:0}
+tess: Well, SOMEBODY should! The Huntmaster went north. You're going north. So I'm coming with you!
+nim: We didn't ask you to.
+tess: I know! You're just too shy!
+-: So now Tess walks with them. {clear:1}
+-: The storm isn't over yet. Another flash of lightning comes down, straight towards a small deer that is drinking at the pond. {shake:1}
+-: In the same second, all the water in the pond turns to ice. {place:"frostpond",clear:1}
+-: The lightning slides off the ice, and the deer runs away unhurt. In the middle of the frozen pond stands a woman on skates.
+
+######## Thin Ice
+blurb: A stranger with the power of ice has saved a deer. She thinks that Nim has stolen her river.
+== before
+-: Nobody saw her coming. She is simply standing there, in the middle of the frozen pond. {place:"frostpond"}
+neve: The lightning nearly killed that deer. {side:1}
+neve: So I froze the pond.
+tess: That was MY lightning! I was about to catch it! {side:0}
+neve: You are welcome.
+-: Her name is Neve, and she comes from the far north. Before she can say more, pale figures with cold blue lights step out of the wood. {clear:1}
+cold: ... {side:1}
+nim: Those are Coldwicks! They used to work for the Lamplighter. Who do they work for now? {side:0}
+-: One of them drops a block of white ice. Something inside it is humming. Tess picks it up.
+tess: That's MY LIGHTNING in there! {side:0}
+neve: Where did you get that? {side:1}
+tess: This? That one over there dropped it!
+neve: That ice is a piece of my river. Somebody cut it out with a saw.
+nim: Who would steal a river? {side:0}
+neve: I have been looking for the thief for a year. And now I find you. You dress like a thief, and your friend is holding my ice.
+nim: ...All right. I can see how that looks.
+neve: At first I asked people politely. I have stopped doing that.
+soot: We could just give it back to you. {side:0}
+neve: You can. After I have beaten you. {shake:1}
+== after
+-: Neve sits down on the ice. She has lost. {place:"frostpond"}
+neve: You melted my ice. {side:1}
+soot: That was only my night light. Sorry. {side:0}
+neve: Nobody has ever been able to melt it before.
+-: Soot picks up the block of ice with both front paws, and carries it carefully to Neve.
+soot: This is yours. The lightning inside it belongs to Tess. But the ice is yours.
+neve: A thief would not give it back.
+nim: No. I honestly wouldn't. {side:0}
+tess: It was the king's Huntmaster! The man in white! He's got my bottles, too! {side:0}
+neve: Then he has cut up my river to make lamps. That ice never melts. With your lightning inside it, it will shine for ever.
+tess: But why does he want lamps like that?
+neve: Because their light is cold. A shadow beast cannot live near it. It wipes them out.
+-: There is a bright flash, and thunder. Soot jumps. {shake:1,clear:1}
+neve: Count, little one. Count from the flash to the thunder. If the number gets bigger, the storm is going away. {side:1}
+soot: One... two... three... FOUR! Last time it was only two! {side:0}
+neve: You see? It is leaving. You do not need to be afraid of it.
+neve: The Huntmaster cut a hundred blocks out of my river. I have found four of them. So he still has ninety-six.
+nim: Ninety-six lamps that kill shadow beasts. What does he need so many for? {side:0}
+-: Soot has gone very quiet. {clear:1}
+soot: There are nearly a hundred of us in my pack. One lamp for every one of us. {side:0}
+-: Nobody says anything for a moment.
+neve: Then we have to hurry. {side:1}
+-: She gets up. Nobody has asked her, but it is clear that she is coming with them.
+tess: I say we attack them right NOW! {side:1}
+nim: Soot, you don't have to go near those lamps. You could wait for us with the stag. {side:1}
+soot: No. It's my family. I'm coming. {side:0}
+-: In the snow they find boot prints, and the tracks of a heavy sledge. {clear:1}
+-: Next to the tracks lies a very small crown, made of twigs.
+soot: That's Smudge's crown! {side:0}
+
+######## The White Hunt
+blurb: The king's Huntmaster has caught Smudge. He wants to wipe out every shadow beast in the wood.
+== before
+-: They follow the sledge tracks to the Huntmaster's camp. His lamps of ice and lightning stand everywhere, and their light is white and cold. {place:"camp"}
+nim: I've never seen a light like that. It doesn't warm you at all. {side:0}
+soot: It hurts, Nim. It feels as if I'm disappearing. {side:1}
+-: It is true. Where the light falls on Soot's tail, they can see right through it.
+neve: Stay in my shadow, little one. It will protect you. {side:0}
+tess: Ninety-four, ninety-five... ninety-six. That's all my lightning. He's got it standing in ROWS. {side:0}
+-: In the middle of the camp, Smudge is sitting in a small silver cage. {clear:1}
+smudge: I'm having a LOVELY time. {side:1,stay:"smudge",mood:"caged"}
+soot: SMUDGE! {side:0}
+smudge: I let them catch me. It's a trap, and I'm the bait. Everything is going to plan.
+nim: You're so faded that I can see the lock through you. {side:0}
+smudge: ...Is it a good lock?
+nim: It's a terrible lock. Hold still, I'll get you out.
+-: Behind them, somebody claps slowly. {clear:1}
+hunt: Good evening. Please don't step on the clean snow. {side:1,stay:"hunt"}
+tess: That's HIM! That's the Huntmaster! Give me back my BOTTLES! {side:0}
+hunt: Ah, the lady with the lightning. And the lady with the river. Thank you both. My lamps would not work without you.
+nim: What do you want with all these foxes? {side:0}
+hunt: I don't want them. That is the point. The king has ordered me to get rid of every shadow beast in this wood, and I am very good at my job.
+soot: But we haven't done anything to you! {side:0}
+hunt: I know. It isn't personal. Now stand in the light, please. It only takes a minute.
+-: Nim could run away. That is what she has always done when things got dangerous.
+nim: No. The fox is with me. {side:0}
+nim: And so is the one in the cage. And so are all the others.
+hunt: All of them? You are a thief, my dear. You don't have any friends.
+nim: I know! I didn't plan it! It just happened!
+-: The Huntmaster sighs, and blows his horn to call his dogs.
+hunt: What a shame. Get them. {shake:1}
+== after
+-: The Huntmaster is beaten. There is a long crack in the big lamp on his staff. {place:"camp"}
+hunt: Oh dear. {side:1}
+tess: All right, my darlings! Everybody OUT! {side:0}
+-: Tess calls her lightning. All ninety-six lamps break open at once, and it flies back up into the sky. {scene:"freed",clear:1}
+-: For a moment it is as bright as day, and the light is warm. It doesn't hurt the shadow beasts. It makes them strong again. {keep:1}
+neve: That is how light should be. {keep:1}
+-: When they can see again, the Huntmaster has gone. They hear only his voice, far away between the trees. {place:"campout"}
+-: "You have woken up the whole wood. Mother Dusk will come to see who did it. I would not want to be there when she does."
+-: Nim opens the lock of the cage in four seconds. {clear:1}
+smudge: I had everything under control. {side:1,stay:"smudge",mood:"caged"}
+-: Click. {act:["smudge","open"]}
+soot: I know you did. {side:0}
+-: Soot puts the little crown back on Smudge's head. {act:["smudge","gift"]}
+smudge: You came back for me.
+soot: And you waited for me.
+-: They are both very happy, and both too shy to say so.
+smudge: Are you all just going to stand there, or is somebody going to CARRY me?
+-: Then all the trees go quiet at the same moment. {clear:1}
+-: Something huge is standing behind the last row of trees. It opens one eye, and there is golden light in it. {shake:1}
+smudge: Oh no. We've woken Mother. {side:1}
+
+######## Mother Dusk
+blurb: Soot meets the mother who left without a word. And inside her is the piece of the sun that Nim needs.
+== before
+-: Mother Dusk steps out from between the trees. All around her, in the dark, the eyes of the whole pack light up. {place:"hollow"}
+duskc: Who has been breaking lamps in my wood? {side:1,stay:"duskc"}
+tess: That was me! Hello! {side:0}
+neve: Not now, Tess. {side:0}
+-: Mother Dusk looks at Tess, and Neve, and Nim. Then she looks down, and sees the little fox.
+duskc: ...Soot. My seventh.
+soot: Hello, Mother. {side:0}
+duskc: You have grown.
+soot: And you're... shining.
+-: Between her ribs there is a light, as big as an apple. The mark on Nim's wrist begins to burn.
+nim: That's it. That's the third piece of the sun. {side:0}
+duskc: Twenty years ago it fell through my roof, and set fire to the leaves. I swallowed it, to put out the fire.
+duskc: Then the great cold came, and my pack was dying. But whoever slept next to me was still alive in the morning. So I kept the light inside me.
+nim: But it's burning you.
+duskc: Yes.
+nim: For twenty YEARS?
+duskc: There are ninety-eight shadow beasts in my pack, thief. This light is the only thing that keeps them alive.
+soot: You went away without me. {side:0}
+-: Mother Dusk looks away. She doesn't answer.
+duskc: If you take the light, every one of them will be dead by the morning. I will not let you have it.
+nim: I have to take it. I'm sorry. I really am. {side:0}
+duskc: They are always sorry. {shake:1}
+== after
+duskc: Enough. I can't go on. {place:"hollow",side:1,stay:"duskc",mood:"lie"}
+-: Mother Dusk lies down. She has carried the burning light for twenty years, and she is very tired.
+soot: Why did you leave me behind? {side:0}
+duskc: I had seven cubs, but my light was only strong enough for six of them. I had to choose.
+duskc: I asked all of you who was afraid of the dark. You were the only one who said no. So I thought that you would survive without me.
+soot: But I was always afraid of the dark!
+duskc: You never told me.
+soot: I lied! I didn't want to be any trouble. I thought that if I was brave, you would take me with you!
+-: For a long time, neither of them can speak.
+duskc: I have never forgiven myself. Every night since then, I have made a scratch on the wall for you, too.
+soot: I know. I saw them. Seven in every row.
+nim: Listen. What if the piece wasn't inside you any more? What if it was up in the sky? {side:0}
+duskc: What do you mean?
+nim: We've done it before, in the city. If I take the piece, the day comes back here. Then there's enough light for all of you. Every day.
+duskc: A shadow cannot live in daylight, thief.
+soot: Yes, we can! Shadows COME from light! In the sun we'd be stronger than ever! {side:0,shake:1}
+-: Mother Dusk thinks about it. Then she opens her mouth wide, so that Nim can reach the light.
+nim: Please don't bite. {side:0}
+duskc: Then hurry up.
+-: Nim takes the piece. And for the first time in twenty years, the sun comes up over the Whispering Wood. {scene:"wood-dawn",clear:1}
+-: The shadow beasts stand in the sunlight, and not one of them disappears. They are blacker and stronger than ever before. {keep:1}
+smudge: My feet are WARM! {keep:1}
+dusko: Ninety-seven... ninety-eight... All of them are here. {place:"hollowday",side:1,stay:"dusko",clear:1}
+-: Then she looks at Soot.
+dusko: And you are number ninety-nine. There is enough room for you now. Come home, Soot.
+-: Soot has dreamed of this moment for years.
+soot: Thank you. But I've got a home now. It's very loud, and it steals things. {side:0}
+-: Mother Dusk is sad, but she understands.
+dusko: Good. Then look after her.
+smudge: So I'm the boss of the cubs now. Everybody sit! {side:0}
+-: Nobody listens to Smudge.
+-: On Nim's wrist there are now three lines of light. {scene:"nim-third",clear:1}
+-: This time her whole hand goes numb. She hides it in her pocket, and doesn't tell anybody. {keep:1}
+nim: Seven pieces to go. Which way is north? {place:"hollowday",side:0}
+neve: Keep walking until you cannot feel your face. Then you are there. {side:1}
+-: That evening, a woman in the armour of the king's guard comes to the edge of the wood. She is looking for Nim. {place:"wood",clear:1}
+-: She finds an empty firefly jar, and picks it up. She is two days too late.
+-: Then it begins to snow.

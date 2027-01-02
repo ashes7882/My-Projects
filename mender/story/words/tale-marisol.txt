@@ -1,0 +1,81 @@
+text: Marisol sews with the light of the last sunset. For twenty years she has believed that it went out because of her.
+######## Never Pull It
+== before
+-: It was the last evening before the sun was stolen. Marisol was seven years old. She was up on the roof with her mother, taking in the washing. {place:"hollowday"}
+-: Her mother was a dressmaker, and she always said: "If you see a loose thread, never pull it. You don't know what will come undone."
+-: The sunset was beautiful. And there, at the very edge of the sky, Marisol saw a red thread hanging down. It was moving in the wind.
+-: Her mother wasn't looking. So Marisol pulled it.
+-: The thread got longer and longer. Marisol laughed, and pulled, until she had both arms full of it. Then she looked up, and the sunset was gone. The sky was black. {place:"roofs"}
+-: All over the city, people began to scream.
+== after
+-: Her mother found her in the dark. Marisol was holding the red thread in her hands, but her mother couldn't see it.
+-: Something else had happened, too. Marisol couldn't see any colours any more. Everything was grey, even her mother's face. Only the thread was red.
+-: She believed that she had put out the sun. She was seven years old, and she didn't dare to tell anybody.
+
+######## Everybody Wants Black
+== before
+-: At fourteen, Marisol began to work for Madame Odile, who was a dressmaker. {place:"alley"}
+odile: That thread is green, child.
+marisol: It's a very dark green.
+odile: It is as green as a frog. And this dress is for a funeral.
+-: Now Madame Odile knew that Marisol couldn't see colours. Marisol thought that she would be sent away. But the next morning, somebody had tied little knots into all the threads in the shop. One knot for black, two for blue, and three for green.
+-: Madame Odile never said a word about it. {clear:1}
+-: That winter, the king's men came, and wanted money. When Madame Odile refused to pay, they pushed the old woman to the ground. That was a mistake.
+== after
+-: Marisol had used the red thread for the first time. The men had been sewn to each other, and one of them had been sewn to the ceiling.
+-: Madame Odile stood up, and straightened her dress. She couldn't see the thread, but she could see what it had done.
+odile: Your stitches are very even, child. Well done.
+
+######## For a Very Small Person
+== before
+-: A man from the palace ordered a dress. It was for a little girl who was never allowed to go near a window. Marisol was not to ask any questions. {place:"alley"}
+-: There was a note with it, written in big, crooked letters.
+small: Please can you put a sunset in it? I have never seen one. Thank you.
+-: Marisol felt sick. This child had never seen a sunset, and Marisol thought that it was her fault.
+-: She had never cut her thread before. Now she cut off a piece, although it hurt her. She sewed the last light of the evening into the lining of the dress. {clear:1}
+-: The light was shining through the box. And it was a long way to the palace coach. Every thief in the city could see it.
+== after
+-: A week later, she got a letter. There was no writing in it, only a child's drawing. It showed a dress, and it was coloured in with so much red that the paper had torn.
+-: Marisol has kept it until today. She never found out who the little girl was.
+
+######## Two Hearts
+== before
+-: A young couple came into the shop. He had to go to war the next morning. They had heard that Marisol could tie two people together. {place:"alley"}
+-: They were so much in love that Marisol said yes. She tied their hearts together with her thread. From now on, each of them could feel what the other one was feeling.
+-: All winter long it was wonderful. When he was cold, she could feel it, and put on a coat, and then he was warm. {clear:1}
+-: Then he was badly wounded in the snow. And at the same moment, the girl fell to the floor in her kitchen, many miles away. {place:"campout"}
+marisol: What have I done? If he dies, she'll die, too.
+-: Marisol travelled for four days to find him. He was lying under a cart, and the Huntmaster's hounds were all around him.
+== after
+-: There was only one way to save the girl. Marisol had to cut the thread. But then the young man would die, because only the girl's heart was keeping him alive.
+-: He saw the scissors in her hand, and he understood.
+-: He nodded. So she did it. {clear:1}
+-: The girl survived. Since then, Marisol has never again tied two people together who love each other. She only does it to her enemies.
+
+######## The Other End
+== before
+-: The king's men had arrested Madame Odile, because they wanted to know who had made the dress with the light in it. She was eighty-one years old. Marisol broke into the prison to get her out. {place:"cells"}
+odile: You're late, child. And you've been crying.
+-: Then Marisol couldn't keep her secret any longer.
+marisol: It was me. I was seven, and I saw a loose thread in the sky, and I pulled it. Then the sun went out. It was all my fault!
+-: Somebody had heard them. The guards were coming.
+odile: Listen to me. That evening, I was at the palace, working on a dress. I saw who was pulling at the OTHER end.
+== after
+odile: It was the king. He had forty men and a big machine, and they were pulling the sun out of the sky. Did you really think that a little girl could do that?
+odile: You didn't pull it down, Marisol. You were holding on to it. You were seven years old, and you were the only person in the whole city who tried to keep it.
+-: Marisol cried for a long time. For twenty years she had believed that it was her fault.
+-: Then they walked out of the prison together, right through the front door.
+
+######## Twice
+== before
+-: Marisol was standing on the roof where it had all begun. She wasn't afraid of the thread any more. She wanted to find out where it led. {place:"roofs"}
+-: She followed it with her fingers. Something was tied to the other end. But it wasn't the king.
+-: On the last day, three children had each caught a part of it: one of them the morning, one of them the noon, and Marisol the evening. And the red thread connected all three of them.
+marisol: So there are two more like me. And I'm sure that each of them thinks they are all alone.
+-: Torches were coming up the stairs. The king's men had found her. But Marisol had to do one more thing.
+== after
+-: She tied a strong knot into the thread. Then she pulled at it, twice, so that the other two could feel it.
+-: Far away in the city, a bell began to ring.
+-: And even further away, in a field, a man lifted his head.
+-: Marisol laughed out loud. She hadn't done that since she was seven. She wasn't alone any more.
+-: A firefly landed on her knot. Everything else was grey, but for a moment Marisol was sure that its light was yellow. {clear:1}

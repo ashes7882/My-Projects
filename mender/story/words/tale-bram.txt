@@ -1,0 +1,94 @@
+text: Bram has spent twenty years alone with a fire. And he has a secret that he doesn't even know himself.
+######## Mind the Fire
+== before
+-: Bram was twenty. Eleven years ago, the Cold Queen had frozen his whole village. He was the only one who was still awake, and he was looking after the last fire. {place:"forge"}
+bram: Good morning. At least, I think it's morning. I've cut the wood small, the way you like it.
+-: He was talking to the fire. There was nobody else to talk to.
+-: Every Sunday he went outside, and wiped the snow off the frozen people. They never got any older. But Bram did. Soon he would be as old as his father.
+bram: He said that he'd only be a minute. He's just a bit slow.
+-: That night, a Gale Wraith crept in under the door. It wanted to blow out the fire. {shake:1}
+== after
+bram: Sorry. I'm really sorry about that.
+-: He was apologising to the wraith that he had just hit with his hammer. He was afraid that he would forget how to talk to people.
+
+######## Out
+== before
+-: In January, Bram fell ill. He had a fever, and he only wanted to sit down next to the fire for a minute. {place:"forge"}
+-: He slept for two days. {place:"forgecold"}
+-: When he woke up, it was dark and quiet in the forge.
+bram: ...No. No, no, no.
+-: The fire had gone out. For eleven years he had looked after it, and now he had fallen asleep.
+-: The Frost Wraiths had been waiting for that. Nothing was keeping them out any more. {shake:1}
+== after
+-: Bram pushed the last wraith out, and shut the door. Then he knelt down, and searched the ashes for an ember.
+-: He searched every bit of it, down to the stone. Then he searched it all again.
+-: There was nothing left. It was completely cold.
+
+######## Nothing in the Ashes
+== before
+-: Without the fire, sixty-one people would never wake up again. And one of them was his father. {place:"forgecold"}
+bram: I only sat down for a minute, Dad. I only sat down.
+-: Bram was crying. He put his hands into the cold ashes, because he didn't know what else to do.
+-: Then an Ash Lynx came down the chimney. The Queen had sent it, to make sure that the fire stayed out.
+== after
+-: The Ash Lynx was dead. Bram was waiting for the next one. Then he noticed that it had become light in the room. {place:"forge"}
+-: A small fire was burning in his hands. There was no wood in them, and it didn't hurt him.
+bram: There must have been an ember left.
+-: But there hadn't been an ember. The fire came from Bram himself. When the sun broke, a spark of it had fallen into him.
+bram: There must have been one. Right at the bottom.
+-: He put the fire back in its place, and gave it some wood. Since then he has told everybody that it never went out. The truth frightens him too much.
+
+######## She Asked Very Nicely
+== before
+-: In the fourteenth winter, somebody knocked at the door. It was a young woman with an empty bucket. {place:"forge"}
+signe: My name is Signe Holm. I live in the village on the other side of the hill. Our last fire has gone out. Could you give us some of yours?
+-: Bram hadn't talked to anybody for so long that he offered her a chair twice.
+signe: Half of it would be enough. I've brought my own bucket.
+bram: If I give you half, we'd both have a very small one. Then there's one bad night, and they both go out.
+bram: I've got sixty-one people to look after. I'm so sorry.
+signe: I've got forty.
+-: She wasn't angry with him. That made it even worse.
+-: Then something knocked at the door again. It had followed her over the hill. {shake:1}
+== after
+-: Signe stayed until she was warm again. She even repaired his broken log box.
+signe: Haven't you ever been to our village? It isn't far.
+bram: No. I've never been further than the well.
+-: She looked at him for a long time. Then she took her empty bucket.
+bram: I can't leave the fire. I'm sorry. Will you come back?
+signe: What for?
+-: Bram didn't know what to say. After she had left, he thought of many good answers.
+
+######## As Far as the Well
+== before
+-: From a hole in his roof, Bram could see the smoke of Signe's village. They were burning their furniture to stay alive. {place:"forge"}
+-: In February, there was no more smoke.
+-: Bram filled a shovel with hot coals, and stood at the door for an hour. He wanted to take them to her. But then nobody would be looking after his own fire.
+bram: I'll only be a minute.
+-: Those were his father's last words. Bram was terrified. But he went out. {place:"village"}
+== after
+-: He got as far as the well, where his father was standing. He had never been so far from the forge since that day.
+-: Then he looked back. The light in his window was getting darker and darker. His fire was going out.
+bram: I can't do both, Dad. I can't save them and you.
+-: Bram turned round, and ran home. He saved his fire. He never got to Signe's village. {place:"forge"}
+-: He had a list in his pocket with the names of everybody he wanted to help one day. He wrote on it: "Signe Holm, on the other side of the hill." Then he was so ashamed that he rubbed it out again.
+
+######## Over the Hill
+== before
+-: Six years later, Nim brought the sun back to the north. Bram's father and all the others woke up. But Bram was looking for a bucket. {place:"villageday"}
+dad: Where are you going?
+bram: I'll be back in...
+-: He stopped. He didn't want to say that sentence ever again.
+bram: I don't know how long it'll take, Dad. There's something that I should have done a long time ago.
+-: He put half of his fire into the bucket. Then he looked back. There were two fires now, and neither of them had become any smaller. {clear:1}
+-: On the other side of the hill, it was still dark. The wraiths there had seen his light. {place:"blizzard"}
+== after
+-: Bram came to Signe's village. None of the chimneys was smoking. The people had burned their doors, their fences and their stairs. {place:"villagedark"}
+-: He knocked on a wall, because there was no door any more.
+signe: Come in. It's open.
+-: Forty people were sitting in one room, around a tiny flame. They were all still alive. Signe's hair had turned grey. She looked at his bucket.
+bram: I've brought you half of my fire. Sorry. I'm a bit late.
+signe: You're six years late.
+bram: Yes. I'm sorry. I should have come with you then.
+signe: But you've come over the hill now.
+-: Signe began to laugh. Then she began to cry, and she had to hold on to him.
+signe: Come in and sit down. We even burned the chairs. {place:"villageday"}
