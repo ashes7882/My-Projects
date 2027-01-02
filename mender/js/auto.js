@@ -2,6 +2,7 @@
 (function (g) {
   const D = g.DATA;
   function choose(b) {
+    if (b.rope && !b.played.length) { const T = b.team(), worth = (h) => b.hand.filter((c) => c.hero === h.i).reduce((n, c) => n + (c.skill === 2 ? 9 : c.rank * c.rank), 0) + (b.rope.who === h.i ? b.rope.tired * 3 : 0) - (D.HEROES[h.i].id === 'bram' ? 2 : 0) + (h.hp < h.max * 0.35 ? 6 : 0), best = T.slice().sort((x, y) => worth(x) - worth(y))[0]; if (best && b.rope.who !== best.i && b.canHold(best.i) && (b.rope.who === null || b.rope.tired > 0)) return { hold: best.i }; }
     const foes = b.foes(), team = b.team();
     let coming = 0;
     for (const e of foes) if (!e.stun && e.intent) coming += !b.seen(e) ? 22 * b.scale.dmg /* cannot see it coming */ : e.intent.k === 'atk' ? (e.intent.target === 'ward' ? 0 : b.incoming(e, b.heroes[e.intent.target])) : e.intent.k === 'sweep' ? team.reduce((n, h) => n + b.incoming(e, h), 0) : 0;
@@ -15,7 +16,7 @@
       return [top, best];
     };
     const score = (c) => {
-      const s = b.stats(c); let v = 0, t = null; if (b.banned(c)) return [-1e9, null];
+      const s = b.stats(c); let v = 0, t = null; if (b.banned(c)) return [-1e9, null]; const dozes = b.call === c.hero && foes.some((e) => D.ENEMIES[e.kind].calls); if (dozes) return [s.dmg && foes.length < 2 ? -50 : 1, foes[0]]; /* somebody else has to wake them first */
       if (s.dmg) { if (s.all) v += foes.reduce((n, e) => n + (nice(e) ? (b.actions > 1 ? 10 * b.growth : 0) : Math.min(e.hp + e.shield, s.dmg * b.edge(b.heroes[c.hero], e) * b.soft(e))), 0); else { const [e, d] = aim(c, s), king = s.steal && foes.find((x) => x.shield && x.intent && x.intent.k === 'ban'); t = king || e; v += king ? d * 0.7 + 14 * b.growth : d; } }
       if (s.dmg) { const T = s.all ? foes : [t]; v += T.reduce((n, e) => n + (e && e.tag > 0 ? Math.min(e.hp, e.tagv) : 0), 0); if (s.tag) v += T.reduce((n, e) => n + (e && !(e.tag > 0) && e.hp > s.dmg ? s.tagv * (b.actions + 1.2) * 0.8 : 0), 0); } if (b.perched() && b.mark.hero === c.hero) v += foes.reduce((n, e) => n + (e.intent && e.intent.plain && !e.stun ? b.incoming(e, b.heroes[c.hero]) * 0.44 : 0), 0) + 6 * b.growth;
       if (s.dmg && b.shut) { const L = foes.find((x) => D.ENEMIES[x.kind].locks); if (L && (s.all || foes.length === 1 || t === L)) v += 8 * b.growth; else if (L && !s.all) { t = L; v += 5 * b.growth; } } // a hit on him opens a lock
@@ -54,6 +55,6 @@
     if (b.actions < 1 || !b.hand.length || bs <= -1e9 || (b.air && b.air.v < 1 && bs < 0)) return { end: true };
     return { play: best, target: target.uid };
   }
-  const act = (b, a) => (a.move ? b.move(...a.move) : a.end ? b.endTurn() : b.play(a.play, a.target));
+  const act = (b, a) => (a.hold !== undefined ? b.hold(a.hold) : a.move ? b.move(...a.move) : a.end ? b.endTurn() : b.play(a.play, a.target));
   g.Auto = { choose, act };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -67,6 +67,11 @@
     listening: { art: 1, fire: [[0.323, 0.396, 0.006], [0.293, 0.430, 0.007], [0.276, 0.453, 0.007], [0.233, 0.488, 0.008], [0.210, 0.558, 0.008], [0.146, 0.634, 0.011], [0.681, 0.394, 0.006], [0.707, 0.430, 0.007], [0.730, 0.460, 0.007], [0.767, 0.490, 0.008], [0.768, 0.557, 0.009], [0.844, 0.651, 0.011]], shine: [0.5, 0.34, '90,235,220', 0.24], haze: '170,235,225', leaves: 0, mouths: [] },
     church: { art: 1, fire: [], shine: [0.540, 0.262, '255,196,96', 0.26], haze: '150,210,235', leaves: 0, mouths: [], rise: 26 },
     breakwater: { art: 1, fire: [], shine: [0.5, 0.135, '255,70,60', 0.20], haze: '170,185,210', leaves: 0, mouths: [], rain: 46 },
+    bellbridge: { art: 1, fire: [[0.045, 0.305, 0.012], [0.130, 0.275, 0.008], [0.930, 0.188, 0.010], [0.855, 0.275, 0.008], [0.260, 0.266, 0.004], [0.818, 0.260, 0.004]], shine: [0.5, 0.07, '150,240,190', 0.22], haze: '170,205,215', leaves: 0, mouths: [], rain: 30 },
+    choir: { art: 1, fire: [[0.218, 0.334, 0.010], [0.260, 0.363, 0.008], [0.070, 0.513, 0.014], [0.782, 0.331, 0.010], [0.733, 0.358, 0.008], [0.936, 0.513, 0.014]], shine: [0.5, 0.27, '90,235,220', 0.26], haze: '170,225,215', leaves: 0, mouths: [] },
+    seagate: { art: 1, fire: [], shine: [0.5, 0.206, '255,196,96', 0.10], haze: '130,190,215', leaves: 0, mouths: [], rise: 24 },
+    deep: { art: 1, fire: [[0.307, 0.190, 0.007], [0.736, 0.197, 0.007], [0.818, 0.328, 0.008], [0.022, 0.552, 0.012], [0.905, 0.451, 0.008]], shine: [0.5, 0.15, '255,206,110', 0.30], haze: '140,225,225', leaves: 0, mouths: [], rise: 14 },
+    lowtide: { art: 1, fire: [], shine: [0.5, 0.44, '255,226,160', 0.36], haze: '255,232,205', leaves: 0, mouths: [] },
   }/*END*/;
   const soft = {}; // round glows, painted once
   function glow(c) { if (soft[c]) return soft[c]; const s = document.createElement('canvas'), x = s.getContext('2d'); s.width = s.height = 128; const q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(' + c + ',1)'); q.addColorStop(0.25, 'rgba(' + c + ',.45)'); q.addColorStop(0.6, 'rgba(' + c + ',.1)'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); return (soft[c] = s); }

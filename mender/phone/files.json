@@ -84,7 +84,12 @@
     "wrecker",
     "murmur",
     "saltguard",
-    "maud"
+    "maud",
+    "listener",
+    "chorister",
+    "chorister2",
+    "chorister3",
+    "boots"
   ],
   "room": [
     "market",
@@ -148,6 +153,11 @@
     "bridge",
     "listening",
     "church",
-    "breakwater"
+    "breakwater",
+    "bellbridge",
+    "choir",
+    "seagate",
+    "deep",
+    "lowtide"
   ]
 }

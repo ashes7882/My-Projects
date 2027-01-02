@@ -1877,6 +1877,46 @@
           [null, "Behind them, in Saltmercy, all the bells begin to ring. There is nobody pulling the ropes."],
         ],
       },
+      {
+        name: 'The Night the Bells Rang', place: 'bellbridge', arena: 'bellbridge', rope: 36, waves: [['stalker', 'murmur'], ['wrecker', 'stalker', 'wrecker'], ['murmur', 'saltguard', 'murmur'], ['stalker', 'saltguard', 'stalker']], crew: 3, k: 4.6, turns: 12, power: 2830, sets: ['umbrella', 'candle'],
+        blurb: "",
+        before: [
+        ],
+        mid: { wave: 2, lines: [
+        ] },
+        after: [
+        ],
+      },
+      {
+        name: 'The Choir', place: 'choir', arena: 'choir', waves: [['murmur', 'murmur'], ['choir1', 'choir3', 'choir2']], crew: 3, k: 5.0, turns: 14, power: 2910, sets: ['encore', 'bobbin'], boss: true,
+        blurb: "",
+        before: [
+        ],
+        mid: { wave: 2, lines: [
+        ] },
+        after: [
+        ],
+      },
+      {
+        name: 'Hold Your Breath', place: 'seagate', arena: 'seagate', deep: true, waves: [['stalker', 'stalker'], ['saltguard', 'murmur'], ['stalker', 'saltguard', 'murmur'], ['saltguard', 'saltguard']], crew: 3, k: 4.7, turns: 16, power: 3000, sets: ['soup', 'leech'], elite: true,
+        blurb: "",
+        before: [
+        ],
+        mid: { wave: 4, lines: [
+        ] },
+        after: [
+        ],
+      },
+      {
+        name: 'The Listener', place: 'deep', arena: 'deep', waves: [['listener']], crew: 3, k: 5.0, turns: 15, power: 3100, sets: ['gold', 'umbrella'], boss: true,
+        blurb: "",
+        before: [
+        ],
+        mid: { rage: 1, lines: [
+        ] },
+        after: [
+        ],
+      },
     ],
   }];
   const TIPS = { '1-1': [['Tap a card to read it', 'Tap it again to play it. You get 3 actions a turn.'], ['Matching cards merge', 'Drag a card next to its twin to make a stronger one. Moving costs 1 action.'], ['Steal their shield', "Sleight takes an enemy's shield and gives it to Nim. Wait for them to use Dark Coat."], ['Three in a row', "Nim's third card each turn is 50% stronger. Save your best for last."]],

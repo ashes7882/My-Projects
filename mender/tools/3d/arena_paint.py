@@ -46,6 +46,10 @@ PLACES = {
  'listening': dict(pic='listening', hor=0.09, vx=0.505, base=0.365, side=[0.60, 0.20, 0.79], foe=0.440, lamps=[(.323, .398), (.293, .432), (.276, .455), (.233, .490), (.210, .561), (.146, .638), (.681, .396), (.707, .432), (.730, .462), (.767, .492), (.768, .560), (.844, .655)]), # only the candles: the brass shines as well
  'church': dict(pic='church2', hor=0.03, vx=0.508, base=0.315, side=[0.60, 0.14, 0.87], foe=0.415), # church_floor.py
  'breakwater': dict(pic='breakwater', hor=0.12, vx=0.505, base=0.255, side=[0.60, 0.03, 0.97], foe=0.400),
+ 'bellbridge': dict(pic='bellbridge', hor=0.215, vx=0.503, base=0.275, side=[0.60, 0.0, 1.0], foe=0.420, lamps=[(.045, .305), (.13, .275), (.93, .188), (.855, .275), (.26, .266), (.818, .26)]),
+ 'choir': dict(pic='choir', hor=0.13, vx=0.505, base=0.365, side=[0.60, 0.04, 0.97], foe=0.455, lamps=[(.218, .336), (.26, .365), (.07, .515), (.782, .333), (.733, .36), (.936, .515)]),
+ 'seagate': dict(pic='seagate', hor=0.13, vx=0.50, base=0.255, side=[0.60, 0.05, 0.95], foe=0.410, lamps=[(.5, .206)]),
+ 'deep': dict(pic='deep', hor=0.08, vx=0.50, base=0.205, side=[0.60, 0.02, 0.98], foe=0.405, lamps=[(.307, .192), (.736, .199), (.818, .33), (.022, .555), (.905, .453)]),
 }
 if __name__ == '__main__':
     SRC, OUT = [q.rstrip('/') + '/' for q in sys.argv[1:3]]
