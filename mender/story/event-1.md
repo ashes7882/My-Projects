@@ -41,6 +41,6 @@ They are only in Nim's jars while the event is on (`S.JARS.event`), and each of 
 | --- | --- | --- |
 | Two looks for each of them, to choose from | 6 | 984 |
 | After that: each of them from behind, for the fights | 3 | 492 |
-| Later, for the tavern: each of them sitting | 3 | 492 |
+| For the tavern: each of them sitting (`sit-*.webp`, in since 0.36.0) | 3 | 492 |
 
 The animation, close-ups, ultimates, sounds and memories are made here, for nothing.
