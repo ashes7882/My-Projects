@@ -129,8 +129,29 @@
       passive: { name: 'By a Thread', key: 'thread', icon: 'stitch', at: [10, 14, 18, 22, 26, 30], text: (v) => 'Once a fight, when somebody in the team would fall, her thread holds them at ' + v + '% of their health.' },
       bonds: [{ name: 'Double Thread', text: 'Running Stitch ties them together for a turn longer.', on: 0, add: { longer: 1 } }, { name: 'Lined with Silk', text: 'Red Curtain also heals everybody for a third as much.', on: 1, add: { thaw: 0.34 } }, { name: 'Needle Ready', text: 'Marisol starts every fight with 2 of the 5 charges for her ultimate.', start: 2 }, { name: 'Pulled Tight', text: 'Enemies who are tied together feel 60% of it, instead of 40%.', flag: 'tight' }, { name: 'One More Evening', text: 'The Last Evening does 30% more damage, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 16 } }],
     },
+    // ---------- chapter 5 ----------
+    {
+      id: 'ruan', name: 'Ruan', role: 'Wreck Diver', type: 'moon', max: 94, atk: 104, def: 92, color: '#3fa7b8',
+      nope: "You're good, I'll give you that. But I work alone. Try again?",
+      bio: "Dives down to sunken ships, and takes what nobody needs any more. He can move water with his hands. He is always joking, except when somebody mentions the night of the flood.",
+      skills: [
+        { name: 'Light Fingers', icon: 'fingers', target: 'enemy', dmg: [11, 18, 30], swag: [25, 35, 50] },
+        { name: 'Under', icon: 'under', target: 'allies', under: [1, 1, 2], dip: [4, 7, 11] },
+      ],
+      ult: { name: 'The Seventh Wave', icon: 'seventh', target: 'enemies', dmg: 22, erase: true, stunTop: true },
+      passive: { name: 'Four Minutes', key: 'minutes', icon: 'under', at: [20, 25, 30, 35, 40, 50], text: (v) => 'Ruan can hold his breath for four minutes. Once in every fight, when he would fall, he comes back up with ' + v + '% of his health.' },
+      bonds: [{ name: 'Deep Pockets', text: 'Light Fingers makes his next card 20% stronger still.', on: 0, add: { swag: [45, 55, 70] } }, { name: 'Two at a Time', text: 'Under hides two heroes from rank 2, instead of rank 3.', on: 1, add: { under: [1, 2, 2] } }, { name: 'High Tide', text: 'Ruan starts every fight with 2 of the 5 charges for his ultimate.', start: 2 }, { name: 'Finders Keepers', text: "Light Fingers also takes the enemy's shield.", on: 0, add: { steal: true } }, { name: 'The Eighth Wave', text: 'The Seventh Wave is 30% stronger, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 14 } }],
+    },
   ];
   const ENEMIES = {
+    // Chapter 5: the sea. uses: what Ruan does with a card that he has taken, by its rank. grip: how hard you have to hit him before he drops it
+    stalker: { name: 'Tide Stalker', type: 'moon', hp: 92, moves: [{ name: 'Bladed Legs', k: 'atk', v: 30 }, { name: 'Under the Surface', k: 'guard', v: 18 }, { name: 'Long Beak', k: 'atk', v: 35 }], lore: 'It hunts in shallow water. It stands completely still until something comes close, and then it is very fast.' },
+    wrecker: { name: 'Wrecker', type: 'sun', folk: 1, hp: 98, moves: [{ name: 'Boarding Hook', k: 'atk', v: 32 }, { name: 'Cut the Ropes', k: 'sweep', v: 18 }, { name: 'Sharkskin', k: 'guard', v: 19 }], lore: 'Wreckers come at night, in small boats. They take a ship apart while there are still people living on it.' },
+    ruan: { name: 'Ruan', role: 'The Wreck Diver', type: 'moon', hp: 425, boss: true, size: 4.2, yields: 1, picks: 1, grip: 46, half: 'He stops smiling', angryArt: 'ruan', angryType: 'moon', angryText: 'He stops smiling', bow: 'All right, all right. You win.', oops: 'He drops it!', acts: { atk: 'fingers', sweep: 'seventh', mend: 'under', guard: 'under' },
+      uses: { atk: [32, 40, 50], sweep: [18, 22, 28], mend: [24, 34, 46], guard: [26, 34, 44] },
+      moves: [{ name: 'Light Fingers', k: 'loot' }, { name: 'Undertow', k: 'sweep', v: 19 }, { name: 'Light Fingers', k: 'loot' }, { name: 'Rope and Knife', k: 'atk', v: 34 }],
+      enraged: [{ name: 'The Seventh Wave', k: 'sweep', v: 27, film: 'seventh' }, { name: 'Light Fingers', k: 'loot' }, { name: 'Light Fingers', k: 'loot' }, { name: 'Undertow', k: 'sweep', v: 22 }],
+      lore: 'The best diver in Saltmercy, and the best thief. He only ever stole from ships without people on them. Until tonight.' },
     // Chapter 4: the Flats
     // the top of the tower. mirror: every card that hits it throws the light over to the other side. seen: the same card twice in a turn does nothing to him. wings: how hard the falcon hits, once Vera has put her spear down
     mirror: { name: 'Looking Glass', type: 'moon', hp: 84, folk: 1, mirror: 1, moves: [{ name: 'Long Fingers', k: 'atk', v: 26 }, { name: 'Turn Away', k: 'guard', v: 15 }, { name: 'Come Closer', k: 'atk', v: 30 }], lore: 'It has watched the same street for twenty years. Lately somebody in there has started to look back.' },

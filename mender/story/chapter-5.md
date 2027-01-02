@@ -1,6 +1,6 @@
 # Chapter 5: The Drowned Harbour
 
-Status: **approved** (1 January 2027). Nothing of it is in the game yet. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
+Status: **approved** (1 January 2027). **Stages 1 to 3 are in the game since 0.38.0**, with Ruan as boss and hero, and his six memories (`story/words/main5.txt`, `tale-ruan.txt`). Stage 3 is called *Three Coins* there. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
 
 ## In one sentence
 
@@ -89,9 +89,9 @@ Next: chapter 6, The Glass Desert, where the sun fell, and where the last Sunkee
 
 Moon (there are three Suns and two Stars already). Quick, and not very strong: he makes other people's turns go wrong.
 
-- *Light Fingers*: hits one enemy, and takes the strength out of its next move and puts it into his own next card.
+- *Light Fingers*: hits one enemy, and makes his own next card 25, 35 or 50% stronger.
 - *Under*: one of the heroes is gone for a turn. Nothing can hit them.
-- Ultimate, *The Seventh Wave*: hits every enemy, and washes away whatever they were going to do next.
+- Ultimate, *The Seventh Wave*: hits every enemy, washes away their shields, and stops the strongest one for a turn.
 - Passive, *Four Minutes*: the first time each fight that he would fall, he does not.
 - Five bonds, as for everybody. Won over after stage 3, with the same odds as the others.
 

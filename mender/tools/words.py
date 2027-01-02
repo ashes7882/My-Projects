@@ -1,5 +1,5 @@
 """Puts the talks of the story into the game, from plain text: python words.py <folder>
-<folder>/main1.txt … main4.txt (the chapters) and tale-<hero>.txt (the memories). Each stage: ######## its name, "blurb: …", then == before, == mid.lines, == after, and one line for each thing that is said: "who: words {directions}". "-" is the narrator.
+<folder>/main1.txt, main2.txt … (the chapters) and tale-<hero>.txt (the memories). Each stage: ######## its name, "blurb: …", then == before, == mid.lines, == after, and one line for each thing that is said: "who: words {directions}". "-" is the narrator.
 The names of the stages have to be the ones in the game. Only the words and the directions are replaced; the fights stay as they are."""
 import sys, re, json, os
 D = sys.argv[1].rstrip('/') + '/'; R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../js/kept/')
@@ -40,7 +40,7 @@ def quoted(s, i): q = s[i]; j = i + 1; j = next(k for k in range(j, len(s)) if s
 named = lambda s, n, i: min((j for j in (s.find('name: ' + q + n.replace("'", "\\'" if q == "'" else "'") + q, i) for q in '\'"`') if j >= 0), default=-1)
 if os.path.exists(D + 'main1.txt'):
     p = R + 'story.js'; s = open(p, encoding='utf8').read(); i = s.index('CHAPTERS')
-    for c in range(1, 5):
+    for c in range(1, 1 + sum(os.path.exists(D + 'main%d.txt' % n) for n in range(1, 11))):
         for st in read('main%d.txt' % c)[1]:
             j = named(s, st['name'], i); assert j >= 0, st['name']; b = s.index('blurb: ', j) + 7; s = s[:b] + js(st['blurb']) + s[quoted(s, b) + 1:]; s, i = put(s, b, st, ' ' * 8, lambda s, i: (lambda k: k if k > 0 else len(s))(s.find('blurb: ', i + 10)))
     open(p, 'w', encoding='utf8').write(s)

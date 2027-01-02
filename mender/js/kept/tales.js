@@ -4,7 +4,7 @@
 // The tales know about each other. Nobody in them does.
 (function (g) {
   const S = g.STORY;
-  Object.assign(S.WHO, { jory: ['Jory', 'mem-jory', '#3f7a52'], tansy: ['Mr Tansy', 'mem-tansy', '#8a6a3a'], hal: ['Hal, on his slate', 'mem-hal', '#4a5a6a'], signe: ['Signe', 'mem-signe', '#a8423a'], marit: ['Marit', 'mem-marit', '#6a5a9a'], osk: ['Osk Fenner', 'mem-osk', '#8a6a4a'] });
+  Object.assign(S.WHO, { kit: ['Kit', null, '#3a6a86'], boots: ['A man in a grey coat', null, '#4a4f5e'], jory: ['Jory', 'mem-jory', '#3f7a52'], tansy: ['Mr Tansy', 'mem-tansy', '#8a6a3a'], hal: ['Hal, on his slate', 'mem-hal', '#4a5a6a'], signe: ['Signe', 'mem-signe', '#a8423a'], marit: ['Marit', 'mem-marit', '#6a5a9a'], osk: ['Osk Fenner', 'mem-osk', '#8a6a4a'] });
   S.TALES = {
     nim: { name: 'Nobody\'s Partner', after: '1-5', lv: 8, text: "Nim says that she works alone. Two years ago she had a partner. This is how she lost him.", stages: [
       { name: 'Two for the Price of One', place: 'market', arena: 'market', cards: 1, k: 4.9, d: 6.75, waves: [['fib'], ['fib', 'fib']], before: [
@@ -690,6 +690,85 @@
         [null, "The falcon put its head under her chin."],
         ["vera", "What was she like?"],
         [null, "Then it was ten to eight. The sun came in through the keyhole, and shone on Vera's hand. It was very warm.", { place: "grassday" }],
+      ] },
+    ] },
+    ruan: { name: 'One Rule', after: '5-3', lv: 30, text: "Ruan steals only from sunken ships, and he never stays anywhere for two nights. These are the reasons.", stages: [
+      { name: 'The Night of the Flood', place: 'harbour', arena: 'harbour', cards: 1, k: 9, d: 7, waves: [['stalker'], ['stalker', 'stalker']], before: [
+        [null, "Ruan was ten years old when the sun was stolen. That same night, the sea broke into the town of Saltmercy.", { place: "harbour" }],
+        ["kit", "Ruan! Wake up! The water's coming!"],
+        [null, "That was Kit, his big brother. The water was already as high as the windows."],
+        [null, "Kit lifted Ruan up on the roof. But the roof was too small for both of them."],
+        ["kit", "Hold on tight! I'll find something that floats. I'll be right back!"],
+        [null, "Kit dived into the black water. Ruan waited for him, and counted the seconds."],
+        [null, "Then something climbed up on the roof. But it wasn't Kit.", { shake: 1, clear: 1 }],
+      ], after: [
+        [null, "The Tide Stalkers were gone. Kit still hadn't come back."],
+        [null, "A tiny, burning spark fell out of the sky, and hit Ruan on the chest. He fell into the sea. But he didn't sink. The water held him up."],
+        [null, "From that night on, the water did what he wanted."],
+        [null, "Later, people asked why nobody had closed the big sea gate that night. Nobody knew the answer. Only Ruan knew. But he was too ashamed to say it."],
+      ] },
+      { name: 'Four Minutes', place: 'wreck', arena: 'wreck', cards: 2, k: 4, d: 17, waves: [['stalker', 'hush'], ['stalker', 'stalker']], before: [
+        [null, "After the flood, the people of Saltmercy built new houses on their boats. Three hundred of them had drowned. Kit had never been found.", { place: "harbour" }],
+        [null, "Ruan wanted to look for him. Every day he dived down to the old streets. At first he could hold his breath for only one minute. Then for two. When he was fifteen, he could do it for four."],
+        [null, "He never found his brother. But he found many other things.", { place: "wreck", clear: 1 }],
+        ["ruan", "A kettle, a doll, and a wedding ring. I wonder who they belong to."],
+        [null, "The Tide Stalkers didn't like it when somebody dived in their waters."],
+      ], after: [
+        [null, "Ruan put the ring down in front of an old woman's door. She had lost it in the flood. When she found it, she cried for joy."],
+        [null, "He did that again and again, and he never told anybody that it was him."],
+        ["ruan", "I can't bring the people back. But I can bring back their things."],
+      ] },
+      { name: 'Finders Keepers', place: 'wreck', arena: 'wreck', cards: 3, k: 4.2, d: 20, waves: [['cold', 'cold'], ['cold', 'bail'], ['cold', 'hush', 'cold']], before: [
+        [null, "One winter, a big ship went down in a storm. It belonged to the king, and it was full of food.", { place: "wreck" }],
+        [null, "The people of Saltmercy were starving. But the king's men guarded the place where the ship had sunk. Nobody was allowed to touch the food."],
+        ["ruan", "So it's just going to rot down there? That's stupid."],
+        [null, "That night, Ruan dived under the guards, and brought up one box after another."],
+        [null, "But when he came up for the ninth time, the Coldwicks were waiting for him."],
+      ], after: [
+        [null, "The next morning, there was a box of food in front of every door in Saltmercy."],
+        [null, "The king's men called him a thief. Ruan liked the word."],
+        ["ruan", "All right, then I'm a thief. But I've got one rule. I only steal from ships that nobody lives on."],
+      ] },
+      { name: 'The Pipes', place: 'harbour', arena: 'harbour', cards: 3, k: 7.5, d: 16, waves: [['hush', 'stalker'], ['stalker', 'hush', 'stalker']], before: [
+        [null, "By then, the whole town was listening to the pipes every night. They could hear the voices of their dead. Ruan had never dared to try it.", { place: "harbour" }],
+        [null, "One night he knelt down at the end of the harbour, and put his ear to a pipe."],
+        ["kit", "Ruan? Is that you?"],
+        [null, "It was his brother's voice."],
+        ["kit", "It wasn't your fault, Ruan. Come down here. Come home."],
+        [null, "Those were exactly the words that Ruan had always wanted to hear. That was what frightened him.", { clear: 1 }],
+        ["ruan", "Kit would never have said that. He would have been angry with me."],
+        [null, "Something was moving in the dark water below him.", { shake: 1 }],
+      ], after: [
+        [null, "Ruan ran away from the pipe, and he has never gone near one again."],
+        [null, "But he could still hear the voice in his head. It was loudest when he was lying in bed, and everything was quiet."],
+        [null, "So he began to sleep in a different place every night. That is why he never stays anywhere for long."],
+      ] },
+      { name: 'The Golden Light', place: 'wreck', arena: 'wreck', cards: 3, k: 6, d: 17, waves: [['stalker', 'stalker'], ['stalker', 'hush'], ['stalker', 'stalker', 'stalker']], before: [
+        [null, "One day, Ruan dived deeper than ever before. At the bottom of the sea stood the old church. Golden light was shining out of its windows.", { place: "wreck" }],
+        [null, "The light came from inside the biggest bell. It looked like a small piece of the sun."],
+        ["ruan", "If I sold that, I could buy the whole town. I could buy ten towns!"],
+        [null, "He reached out his hand. Then he saw that something was lying behind the bell. It was as big as a ship, and it was asleep.", { clear: 1 }],
+        [null, "Ruan swam away as quietly as he could. But the Tide Stalkers had already noticed him."],
+      ], after: [
+        [null, "Ruan came up to the surface, and gasped for air."],
+        [null, "He never told anybody what he had seen. He told himself that nobody would believe him. But the truth was that he was afraid."],
+        ["ruan", "Something down there is listening to us."],
+      ] },
+      { name: 'The Man with the Good Boots', place: 'harbour', arena: 'harbour', cards: 3, k: 6.5, d: 19, waves: [['wrecker', 'wrecker'], ['stalker', 'wrecker'], ['wrecker', 'wrecker', 'wrecker']], before: [
+        [null, "Once a year, a stranger came to Saltmercy. He wore a grey coat, and very expensive boots. Ruan couldn't resist. He put his hand into the man's pocket, and found an old coin.", { place: "harbour" }],
+        ["boots", "Put that back, please."],
+        [null, "The man had caught his hand. He wasn't angry. He only looked very tired."],
+        ["boots", "You can have my money, and my boots. But not that coin. It's all that I have left of my daughter."],
+        ["ruan", "...I'm sorry. I didn't know."],
+        [null, "It was the only time that Ruan ever gave something back."],
+        [null, "Then the alarm bell rang. Wreckers were attacking the harbour.", { shake: 1, clear: 1 }],
+      ], after: [
+        [null, "When the fight was over, the stranger had gone. Ruan never found out his name."],
+        [null, "A few months later, Ruan saw that there was a light on the old wreck at the end of the harbour. He thought that it was empty, as it always was.", { place: "wreck", clear: 1 }],
+        [null, "He climbed on board. Six people were asleep there. And around the neck of a young woman with red hair, there were three coins. They were just like the one that the stranger had."],
+        ["ruan", "That can't be a coincidence. Who are you?"],
+        [null, "He could have woken her up, and asked her. But that wasn't how Ruan did things."],
+        [null, "He took the coins, and climbed up the mast. Then he waited for the morning.", { clear: 1 }],
       ] },
     ] },
   };
