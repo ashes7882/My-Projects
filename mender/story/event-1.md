@@ -1,6 +1,6 @@
 # The first event: The Last Day
 
-Status: the author said yes on 2 January 2027. Two looks for each of them are drawn (`tools/ink/src/event-*.webp`, 984 credits), and then one new drawing each in three different poses (`event-*-c.webp`, 492 credits), because the first six all held out one arm: Lark turns on one foot, Rowan leans against his own vine, Marisol walks towards you. Waiting for the author's yes.
+Status: **in the game since 0.35.0** (2 January 2027). The author chose the third drawings (`tools/ink/src/event-*-c.webp`), and the three views from behind (`event-back-*.webp`, 492 credits) are in as well. Who they are: `js/kept/data.js`. How they are put together, move, fight and are filmed: `js/guests.js` and `js/guests-ult.js`. Their pictures: `tools/ink/guests.py`, then `guests_book.py`. Their memories: `js/kept/tales-lastday.js`; they open when somebody has come out of a jar, and not before. How strong everybody is beside the same partners: `tools/sim_heroes.js`. Still to come, if the author wants it: each of them sitting, for the tavern (492 credits). Until then they stand.
 
 ## The idea
 
@@ -11,7 +11,7 @@ They are only in Nim's jars while the event is on (`S.JARS.event`), and each of 
 ## Lark, 26, the Bell Ringer (the morning) · Star · a woman
 
 - **The spark:** she was six, and rang the morning bell with her grandfather. The last stroke never stopped. It gave her a voice that can break stone. It took the small one: she cannot speak quietly enough to talk to anybody, so she hums, and signs with her hands.
-- **Look:** short ash-blonde hair with a dark nape, a cropped black jacket with brass buttons, a bare waist, high-waisted trousers, one long sleeve of small brass bells from the shoulder to the wrist; a bell hammer as tall as she is.
+- **Look:** very long honey-blonde hair in one high tail, a cream coat without sleeves, lined with teal, black shorts, boots over the knee; two bronze bells on chains, and the ghosts of their last stroke in the air behind them.
 - **How she fights:** every card she plays leaves a **note**. When the turn ends, all her notes ring again.
   - *First Stroke*: hits one enemy, and leaves a note. *Peal*: hits everybody, and leaves one in each.
   - Ultimate, *Every Bell in the City*: rings every note three times.
@@ -20,7 +20,7 @@ They are only in Nim's jars while the event is on (`S.JARS.event`), and each of 
 ## Rowan, 28, the Night Gardener (the noon) · Moon · a man
 
 - **The spark:** he was asleep in the long grass at noon. It gave him hands that make things grow. It took touch: whatever he holds with his bare left hand grows, or withers, and he does not get to choose. He has not touched anybody in twenty years.
-- **Look:** lean, dark green hair tied back, an open long coat over a bare chest, tattoos of vines that flower when he uses them, one black glove; seeds that glow like coals in a belt.
+- **Look:** short silver-white hair, a long dark green waistcoat, open over a bare chest; tattoos of vines that glow when he uses them; a whip that is a vine, a white flower that is always fresh, and something thorned behind him to lean on.
 - **How he fights:** he plants **seeds** in enemies. Two turns later they flower: a lot of damage, and everybody on our side is healed.
   - *Thorn Lash*: hits one enemy, and plants a seed. *Nightbloom*: heals whoever is hurt most, and makes every seed a turn older.
   - Ultimate, *Noon*: every seed flowers at once.
@@ -29,7 +29,7 @@ They are only in Nim's jars while the event is on (`S.JARS.event`), and each of 
 ## Marisol, 27, the Sunset Weaver (the evening) · Sun · a woman
 
 - **The spark:** she was seven, on a roof, and took hold of the end of the sunset, and would not let go. It has been unravelling out of her hands ever since, in long red threads. It took every other colour: she sees in grey, and red.
-- **Look:** long black hair that turns red at the ends, a dark wine dress with a high slit and open shoulders, gold needles in her hair, red thread wound round her arms and fingers, and hanging in the air around her.
+- **Look:** dark curls that glow red at the ends, a short wine-red jacket off the shoulders, a black top with crossed straps, a wrap skirt in the colours of an evening; bronze scissors as long as her arm, and red thread that goes round her by itself.
 - **How she fights:** she **ties** two enemies together. Whatever happens to one of them happens to the other, a little less.
   - *Running Stitch*: hits one enemy, and ties it to another. *Red Curtain*: a shield for everybody, woven out of the evening; it pulls on every thread.
   - Ultimate, *The Last Evening*: ties everybody to everybody, and pulls.
