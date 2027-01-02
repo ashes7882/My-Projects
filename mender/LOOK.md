@@ -27,6 +27,7 @@ Every new enemy has to pass all of these before it is ordered:
 
 ## Fights in places with real depth (js/arena.js)
 
+- **The game stays upright** (the author, 2 January 2027, after a trial on its side). Places are ordered as portraits.
 - **Every place gets a floor design of its own, and no design is used twice** (the author, 31 December). **Read this list before a place is ordered.** It has to say where we are, run into the distance, and be open in the middle. Lantern Market: cobbles, two lanes of worn flagstones that cross and run off to the clock tower, narrow kerbs, brass stitches, puddles that hold the lamps.
   - Loft (1-2): boards in a herringbone, riveted iron strips at the sides. Hall (1-3): marble diamonds in plum, oxblood and cream, laid in brass. Cellar (1-4): worn slabs, and light running under an iron grid. Great lamp (1-5): long slabs woven like a basket, copper studs, corks everywhere.
   - Wood (2-1): mossy stepping stones, no two alike. Den (2-2): torn straw mats, overlapping. Pond shore (2-3): sand in straight ripples, rows of pale pebbles. Storm catcher (2-4): planks across, roped, wet with violet light. Thin ice (2-5): cracks and the lines of one skater. Hunters' camp (2-6): a log road in trodden snow, furs. Hollow (2-7): dark earth, drifts of red leaves.
