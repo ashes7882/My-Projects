@@ -57,7 +57,8 @@ MAKE = { # name: (painting, what happens to it)
  'loft': ('loft2', None), 'gallery': ('hall2', None), 'gallery2': ('lamp1', None), 'vault': ('cellar1', None),
  'wood': ('wood', None), 'den': ('den', None), 'pond': ('pondside', None), 'storm': ('storm', None), 'frostpond': ('thinice', None), 'camp': ('camp', None), 'campout': ('camp', camp_out), 'hollow': ('hollow', None), 'hollowday': ('hollow', hollow_day),
  'village': ('village', None), 'villagelit': ('village', village_lit), 'villageday': ('village', village_day), 'villagedark': ('street', None), 'forge': ('forge', None), 'forgecold': ('forge', forge_cold), 'blizzard': ('pass', None), 'iceroad': ('queenroad', None), 'rink': ('lake', None), 'stairs': ('stairs', None), 'throne': ('throne', None), 'thronelit': ('throne', throne_lit),
- 'grass': ('grass', None), 'grassday': ('grass', grass_day), 'tilling': ('square', None), 'bridge': ('bridge', None), 'under': ('under', smile), 'roofs': ('rooftop', None), 'laundry': ('laundry', None), 'cells': ('cells', None), 'mirrors': ('mirrors', None), 'lamproom': ('lamproom', None), 'towertop': ('towertop_light', None) }
+ 'grass': ('grass', None), 'grassday': ('grass', grass_day), 'tilling': ('square', None), 'bridge': ('bridge', None), 'under': ('under', smile), 'roofs': ('rooftop', None), 'laundry': ('laundry', None), 'cells': ('cells', None), 'mirrors': ('mirrors', None), 'lamproom': ('lamproom', None), 'towertop': ('towertop_light', None),
+ 'tideroad': ('tideroad', None), 'harbour': ('harbour', None), 'wreck': ('wreck', None) }
 def make(n):
     pic, f = MAKE[n]; a = np.asarray(Image.open(SRC + pic + '.png').convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; a = f(a) if f else a; p = OUT + n + '.webp'; Image.fromarray((a.clip(0, 1) * 255).round().astype(np.uint8)).save(p, quality=80, method=6); return n, os.path.getsize(p) // 1024
 if __name__ == '__main__':

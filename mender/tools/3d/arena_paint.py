@@ -39,6 +39,10 @@ PLACES = {
  'lamproom': dict(pic='lamproom_empty', hor=0.17, vx=0.50, base=0.405, side=[0.60, 0.03, 0.97], foe=0.411),
  'towertop': dict(pic='towertop_light', hor=0.13, vx=0.505, base=0.28, side=[0.60, 0.07, 0.97], foe=0.41),
  'cells': dict(pic='cells', hor=0.05, vx=0.50, base=0.225, side=[0.60, 0.03, 0.97], foe=0.395),
+ # chapter 5
+ 'tideroad': dict(pic='tideroad', hor=0.09, vx=0.50, base=0.165, side=[0.60, 0.0, 1.0], foe=0.385),
+ 'harbour': dict(pic='harbour', hor=0.08, vx=0.50, base=0.315, side=[0.60, 0.25, 0.75], foe=0.435),
+ 'wreck': dict(pic='wreck', hor=0.28, vx=0.50, base=0.385, side=[0.60, 0.0, 1.0], foe=0.455),
 }
 if __name__ == '__main__':
     SRC, OUT = [q.rstrip('/') + '/' for q in sys.argv[1:3]]
