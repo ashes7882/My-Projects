@@ -1,5 +1,5 @@
 // Plays Daybreak Thieves' stages with simulated players. Usage: node tools/sim_kept.js [fights] [stage]
-for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
+for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'kept/tales-lastday', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Auto, RNG } = globalThis, assert = require('assert'), N = +process.argv[2] || 1000;
 const crew = process.argv[4] && process.argv[4].split(',').map(Number); // and who goes, and how many extra copies they have: node tools/sim_kept.js 300 2-4 0,2,3 5
 const only = process.argv[3]; // one stage only: node tools/sim_kept.js 300 2-3

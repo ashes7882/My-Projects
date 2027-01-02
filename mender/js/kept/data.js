@@ -92,6 +92,43 @@
       passive: { name: 'On Watch', key: 'watch', icon: 'wall', at: [8, 10, 12, 14, 16, 18], text: (v) => 'While Vera is standing, everybody else takes ' + v + '% less damage.' },
       bonds: [{ name: 'Longer Reach', text: 'Spear Thrust does 30% more damage.', on: 0, up: 1.3 }, { name: 'A Second Look', text: 'Falcon\'s Eye also makes the enemy hit 25% softer for a turn.', on: 1, add: { dull: 1 } }, { name: 'It Never Blinks', text: 'The falcon stays on an enemy for a turn longer.', flag: 'blink' }, { name: 'On to the Next', text: 'When a marked enemy falls, the falcon flies on to another one.', flag: 'onward' }, { name: 'Stand Behind Me', text: 'First Light does 30% more damage, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 16 } }],
     },
+    // ---------- the first event, The Last Day: only in Nim's jars while it is on. What they are like is in story/event-1.md ----------
+    {
+      id: 'lark', name: 'Lark', role: 'Bell Ringer', type: 'star', max: 100, atk: 108, def: 96, color: '#d9a441',
+      nope: 'She shakes her head, smiles, and taps the glass. Not this one.',
+      bio: 'Holds on to the first bell of the last morning. Her voice can break stone, so she hums, and talks with her hands. She has plenty to say.',
+      skills: [
+        { name: 'First Stroke', icon: 'stroke', target: 'enemy', dmg: [12, 19, 32], note: [1, 2, 3] },
+        { name: 'Peal', icon: 'peal', target: 'enemies', dmg: [6, 10, 17], note: [1, 1, 2] },
+      ],
+      ult: { name: 'Every Bell in the City', icon: 'toll', target: 'enemies', dmg: 24, note: 1, ring: 3 },
+      passive: { name: 'Still Ringing', key: 'ringing', icon: 'peal', at: [5, 6, 7, 8, 9, 10], text: (v) => 'When your turn ends, every note Lark has left in an enemy rings again, for ' + v + '% of her attack. Then half of them fade away.' },
+      bonds: [{ name: 'Good Bronze', text: 'First Stroke leaves one note more.', on: 0, add: { louder: 1 } }, { name: 'Ears Ringing', text: 'Peal also makes every enemy hit 25% softer for a turn.', on: 1, add: { dull: 1 } }, { name: 'Up Before Dawn', text: 'Lark starts every fight with 2 of the 5 charges for her ultimate.', start: 2 }, { name: 'It Goes On', text: 'Only one note fades away every turn, instead of half of them.', flag: 'echoes' }, { name: 'And the Next City', text: 'Every Bell in the City does 30% more damage, and stuns the strongest enemy for a turn.', on: 2, up: 1.3, add: { stunTop: 1 } }],
+    },
+    {
+      id: 'rowan', name: 'Rowan', role: 'Night Gardener', type: 'moon', max: 104, atk: 102, def: 102, color: '#6f9a5b',
+      nope: 'Nothing grows faster for being asked twice.',
+      bio: 'Fell asleep in the long grass at noon, on the last day. Things grow where he touches them, or they die. He has not shaken a hand in twenty years.',
+      skills: [
+        { name: 'Thorn Lash', icon: 'thorn', target: 'enemy', dmg: [10, 16, 27], seed: [12, 20, 33] },
+        { name: 'Nightbloom', icon: 'nightbloom', target: 'ally', heal: [15, 24, 38], ripe: 1 },
+      ],
+      ult: { name: 'Noon', icon: 'noon', target: 'enemies', dmg: 14, seed: 18, bloom: 1, healAll: 16 },
+      passive: { name: 'In Full Flower', key: 'flower', icon: 'nightbloom', at: [5, 6, 7, 8, 9, 10], text: (v) => 'When a seed flowers, it also heals everybody in the team for ' + v + "% of Rowan's attack." },
+      bonds: [{ name: 'Good Soil', text: 'The seeds from Thorn Lash do 30% more damage.', on: 0, add: { seed: [16, 26, 43] } }, { name: 'Sweet Smell', text: 'At rank 3, Nightbloom heals everybody.', on: 1, add: { healAllFrom: 3 } }, { name: 'Early Spring', text: 'Rowan starts every fight with 2 of the 5 charges for his ultimate.', start: 2 }, { name: 'Deep Roots', text: 'When an enemy falls, the seeds in it go on growing in another one.', flag: 'roots' }, { name: 'The Longest Noon', text: 'Noon is 30% stronger, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 14 } }],
+    },
+    {
+      id: 'marisol', name: 'Marisol', role: 'Sunset Weaver', type: 'sun', max: 108, atk: 104, def: 100, color: '#c2412e',
+      nope: 'Darling, you would only tangle it.',
+      bio: 'Caught the end of the last sunset when she was seven, and never let go. It has been unravelling out of her hands ever since. She sees red, and grey, and nothing else.',
+      skills: [
+        { name: 'Running Stitch', icon: 'stitch', target: 'enemy', dmg: [13, 21, 35], tie: 2, lone: 1.3 },
+        { name: 'Red Curtain', icon: 'curtain', target: 'allies', shield: [8, 13, 21], tug: [5, 8, 13] },
+      ],
+      ult: { name: 'The Last Evening', icon: 'evening', target: 'enemies', dmg: 30, tie: 3, tug: 12 },
+      passive: { name: 'By a Thread', key: 'thread', icon: 'stitch', at: [10, 14, 18, 22, 26, 30], text: (v) => 'Once a fight, when somebody in the team would fall, her thread holds them at ' + v + '% of their health.' },
+      bonds: [{ name: 'Double Thread', text: 'Running Stitch ties them together for a turn longer.', on: 0, add: { longer: 1 } }, { name: 'Lined with Silk', text: 'Red Curtain also heals everybody for a third as much.', on: 1, add: { thaw: 0.34 } }, { name: 'Needle Ready', text: 'Marisol starts every fight with 2 of the 5 charges for her ultimate.', start: 2 }, { name: 'Pulled Tight', text: 'Enemies who are tied together feel 60% of it, instead of 40%.', flag: 'tight' }, { name: 'One More Evening', text: 'The Last Evening does 30% more damage, and gives everybody a shield.', on: 2, up: 1.3, add: { shield: 16 } }],
+    },
   ];
   const ENEMIES = {
     // Chapter 4: the Flats

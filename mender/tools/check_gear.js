@@ -1,5 +1,5 @@
 // The rules of gear: six sockets, sets of two and four, extras that grow. node tools/check_gear.js
-for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
+for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'kept/tales-lastday', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Battle, RNG } = globalThis; let bad = 0; const ok = (t, v) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + t); };
 ok('six sockets, and every set says what it does', D.SLOTS.length === 6 && Object.values(D.SETS).every((x) => (x.n === 2 || x.n === 4) && x.text && x.name && x.icon)); ok('no two sets share a name', new Set(Object.values(D.SETS).map((x) => x.name)).size === Object.keys(D.SETS).length);
 const found = new Set([...G.LIST.flatMap((s) => s.sets), ...G.SCHOOLS.flatMap((s) => (s.sets || []).flat())]); ok('every set can be found somewhere, and nothing else drops: ' + Object.keys(D.SETS).filter((k) => !found.has(k)), Object.keys(D.SETS).every((k) => found.has(k)) && [...found].every((k) => D.SETS[k]));

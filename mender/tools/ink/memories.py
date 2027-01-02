@@ -9,6 +9,9 @@ WHO = { # of: whose outline. flip. cut: what has to go. face: where no face may 
  'hal': dict(of='who/dad', face=(46, 10, 11, 8), cut=[[(-1, 51), (8, 52), (12.5, 56.5), (18, 53), (24, 62), (22, 82), (-1, 82)]], one=[]),
  'signe': dict(of='who/whistler', face=(49, 9.5, 8, 7), cut=[[(-1, 38), (19, 38), (21.5, 46), (24, 47), (24, 64), (-1, 64)], [(75.5, 46), (82, 47), (86, 44), (89, 46), (91, 41), (88, 36), (101, 34), (101, 86), (74, 86)]], one=[('#e0453c', [(42, 12), (48, 15.5), (56, 12), (68, 15), (70, 24), (60, 27), (48, 24.5), (36, 26), (34, 20)])]),
  'marit': dict(of='dot', face=(60, 11, 11, 8), cut=[[(0, 28), (18, 28), (30, 37), (37, 41), (36, 53), (0, 53)]], one=[('#9a86d8', [(44, 0), (62, -2), (80, 4), (82, 14), (74, 13), (70, 6), (56, 5), (50, 10), (44, 10)])]),
+ 'abel': dict(of='stranger', flip=1, face=(33, 15, 9, 13), cut=[], one=[]),
+ 'ivy': dict(of='who/pip', flip=1, face=(53, 18, 12, 10), cut=[], one=[('#5fae4a', [(35, 25), (57, 27), (66, 24), (101, 25), (101, 37), (66, 33), (56, 36), (53, 53), (43, 53), (46, 37), (33, 33)])]),
+ 'odile': dict(of='dot', flip=1, face=(60, 11, 11, 8), cut=[[(0, 28), (18, 28), (30, 37), (37, 41), (36, 53), (0, 53)]], one=[('#c23a56', [(44, 0), (62, -2), (80, 4), (82, 14), (74, 13), (70, 6), (56, 5), (50, 10), (44, 10)])]),
  'osk': dict(of='pruett', flip=1, face=(49, 12, 14, 9), cut=[[(-1, 0), (30, 0), (30, 14), (22, 19), (10, 24), (-1, 24)]], one=[('#f4ead6', [(44, 20), (62, 19), (70, 30), (78, 48), (80, 72), (36, 72), (40, 48), (42, 30)])]),
 }
 def make(n):
@@ -24,4 +27,4 @@ def make(n):
     rgb = rgb + near(5, 4, 2.2) * np.array([255, 200, 120], np.float32) * 1.15 + near(-5, 3, 2.2) * np.array([96, 130, 220], np.float32) * 0.95
     fade = np.clip((h - Y) / (h * 0.16), 0, 1) if n != 'tansy' else np.clip((h - Y) / (h * 0.10), 0, 1); al = al * fade ** 0.8 # nobody remembers their shoes
     out = np.dstack([rgb.clip(0, 255), al * 255]).astype(np.uint8); out = out[:, ::-1] if d.get('flip') else out; pad = 8; out = np.pad(out, ((pad, 0), (pad, pad), (0, 0))); Image.fromarray(out).save(R + 'who/mem-%s.webp' % n, quality=90, method=6); print(n, out.shape[1], out.shape[0])
-if __name__ == '__main__': [make(n) for n in WHO]
+if __name__ == '__main__': import sys; [make(n) for n in (sys.argv[1:] or WHO)]

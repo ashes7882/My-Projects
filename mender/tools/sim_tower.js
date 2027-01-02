@@ -1,5 +1,5 @@
 // How the floors of the tower go for a team of exactly the suggested power. node tools/sim_tower.js [fights] [first floor] [last floor] [power, against the suggested one]
-for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
+for (const f of ['data', 'kept/data', 'kept/story', 'kept/tower', 'kept/tales', 'kept/tales-lastday', 'battle', 'auto', 'game']) require('../js/' + f + '.js');
 const { DATA: D, Game: G, Auto } = globalThis, N = +process.argv[2] || 24, A = +process.argv[3] || 1, Z = +process.argv[4] || G.FLOORS.length, M = +process.argv[5] || 1, TEAMS = [[0, 2, 3], [0, 6, 4], [1, 2, 6], [5, 3, 4], [0, 1, 5], [4, 2, 5]];
 function party(ids, want) { // levels first, and whatever is missing as gear would give it
   const at = (lv) => { const sv = G.newSave(); for (const i of ids) if (!sv.heroes[i]) G.bring(sv, i); sv.team = [...ids]; for (const h of Object.values(sv.heroes)) { h.lv = lv; h.asc = Math.min(4, Math.max(0, Math.ceil(lv / 10) - 1)); h.skill = [1, 1, 1].map(() => Math.min(6, 1 + Math.floor(lv / 9))); } return sv; };

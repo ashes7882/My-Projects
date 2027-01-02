@@ -167,6 +167,7 @@
   MOVES.burst.ms = MOVES.dawn.ms = MOVES.thunder.ms = MOVES.whiteout.ms = MOVES.lake.ms = 4800;
   g.Sound = {
     MOVES, desk, into, cutOf, // for the tests
+    kit: { note, air, boom, swish, hush, thump, chord, wind, crack, swell, flutter, R }, // for sounds that are kept elsewhere
     play(n) { if (S[n]) live(S[n]); },
     // A hero's close-up, ms long, and the same move landing in the fight h milliseconds from now. Nothing at all in a flash of a fight (tests run at fifty times the speed).
     cut(icon, ms, when) { return MOVES[icon] && ms > 300 ? live(cutOf(icon, ms, when)) : null; }, // when: turns a moment in the picture into seconds, for a film that does not run evenly

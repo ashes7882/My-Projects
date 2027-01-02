@@ -43,5 +43,5 @@
   };
   // NIM'S JARS: what sunstones are for. Every jar holds a firefly, and every firefly has something with it.
   // odds: out of a hundred, and they are shown in the game exactly as they are here. sure: at the latest after so many jars there is a hero in one. An event (heroes who are only in these jars for a while) adds: event: { id, name, text, heroes: ['lark', ...], odds: 4, sure: 50 }; whoever you wish for is the one who comes when the event is sure.
-  S.JARS = { after: '1-5', price: 100, ten: 1000, sure: 20, again: 100, odds: { hero: 6, gear: 24, tome: 26, silk: 20, seal: 12, coin: 12 }, gives: { tome: 6, silk: 6, seal: 1, coin: 1500 }, event: null };
+  S.JARS = { after: '1-5', price: 100, ten: 1000, sure: 20, again: 100, odds: { hero: 6, gear: 24, tome: 26, silk: 20, seal: 12, coin: 12 }, gives: { tome: 6, silk: 6, seal: 1, coin: 1500 }, event: { id: 'lastday', name: 'The Last Day', text: 'On the last day there ever was, three people took hold of a piece of it, and did not let go. One has the morning, one has the noon, and one has the evening. Fireflies like all three of them.', heroes: ['lark', 'rowan', 'marisol'], odds: 4, sure: 50 } };
 })(typeof window !== 'undefined' ? window : globalThis);
