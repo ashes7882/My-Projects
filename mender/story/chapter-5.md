@@ -1,6 +1,6 @@
 # Chapter 5: The Drowned Harbour
 
-Status: **approved** (1 January 2027). **Stages 1 to 3 are in the game since 0.38.0**, with Ruan as boss and hero, and his six memories (`story/words/main5.txt`, `tale-ruan.txt`). Stage 3 is called *Three Coins* there. **Stages 4 to 6 are in since 0.39.0.** Differences from the plan below: Tess finds out about the voices (Hal could not speak), and Soot (Mr Tansy said "Biscuit"); the last fight of stage 5 begins with Neve at the window, and gives all the air back; the falcon refuses to attack Nim; Nim has not felt her left foot since the tower. The bell lies in the drowned church, not in the tower. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
+Status: **approved** (1 January 2027). **Stages 1 to 3 are in the game since 0.38.0**, with Ruan as boss and hero, and his six memories (`story/words/main5.txt`, `tale-ruan.txt`). Stage 3 is called *Three Coins* there. **Stages 4 to 6 are in since 0.39.0, and stages 7 to 10 with the ending since 0.40.0: the chapter is complete.** In the last four, Maud knew about Ruan's watch all along (she had written the list), Tess is the one who answers Maud, the Listener's own voice is heard only in the second half of its fight, Vera says out loud that the voice was Nim's father (who he is stays open), and Maud says good morning to the Listener. Differences from the plan below: Tess finds out about the voices (Hal could not speak), and Soot (Mr Tansy said "Biscuit"); the last fight of stage 5 begins with Neve at the window, and gives all the air back; the falcon refuses to attack Nim; Nim has not felt her left foot since the tower. The bell lies in the drowned church, not in the tower. Ruan is **The Wreck Diver** (chosen by the author; drawing in `tools/ink/src/ruan.webp`). Enemies follow the new rule in `LOOK.md`: beasts, spirits, soldiers and monsters, and never things.
 
 ## In one sentence
 
@@ -109,6 +109,8 @@ Moon (there are three Suns and two Stars already). Quick, and not very strong: h
 | **Everything** | **25** | **about 4,100** |
 
 Ordered on 2 January 2027 for stages 4 to 6 (984 credits): the Echo, the Saltguard, Maud, the Listening Hall (copper plates), the drowned church (octagons and black squares) and the end of the breakwater (six-sided basalt), in `tools/ink/src/folk-*.webp` and `arena-*.webp`.
+
+Ordered on 2 January 2027 for stages 7 to 10 (two looks and seven drawings, 1.5K from the second order on): the Listener (look A, the spirit), the Chorister (one drawing, three colours), the man in the grey coat, the bridge, the organ room, the sea gate, the deep, and the morning after. `tools/ink/listener_bust.py` makes the close-up.
 
 Each batch gets its own question first. From here on every drawing is ordered at 1.5K (121 credits) and enlarged to 2K here. The looks of Ruan and of the Listener are the author's to choose.
 
