@@ -108,6 +108,8 @@ Moon (there are three Suns and two Stars already). Quick, and not very strong: h
 | The harbour on the morning after | 1 | 164 |
 | **Everything** | **25** | **about 4,100** |
 
+Ordered on 2 January 2027 for stages 4 to 6 (984 credits): the Echo, the Saltguard, Maud, the Listening Hall (copper plates), the drowned church (octagons and black squares) and the end of the breakwater (six-sided basalt), in `tools/ink/src/folk-*.webp` and `arena-*.webp`.
+
 Each batch gets its own question first. The looks of Ruan and of the Listener are the author's to choose.
 
 ## The order of work
