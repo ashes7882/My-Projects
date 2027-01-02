@@ -27,10 +27,10 @@ const plain = (what, t) => { const at = t.search(/[^\x00-\x7f]/); if (at >= 0) t
 // The pieces: pictures the game asks for by name, the moving art, and the scripts. Each is a call on p, the hands of the page (see start).
 const PIECE = 200000, pieces = [];
 const album = (kind, all) => { let open = [], size = 0; const shut = () => { if (open.length) pieces.push(`p.${kind}({${open.join(',')}})`); open = []; size = 0; }; for (const [k, v] of Object.entries(all)) { if (size && size + v.length > PIECE) shut(); open.push(`${JSON.stringify(k)}:"${v}"`); size += v.length; } shut(); };
-const MOVING = 'js/kept/art.js', moving = {}; if (!scripts.includes(MOVING)) throw Error('where is the moving art?'); new Function('window', text(MOVING))(moving); new Function('window', text('js/kept/skins.js'))(moving); // with the skins, which a web page fetches later
+const MOVING = ['js/kept/art.js', 'js/kept/guests-art.js'], moving = {}; for (const f of MOVING) { if (!scripts.includes(f)) throw Error('where is the moving art?'); new Function('window', text(f))(moving); } new Function('window', text('js/kept/skins.js'))(moving); // with the skins, which a web page fetches later
 const PLACES = 'js/kept/arena.js', places = {}; for (const f of [PLACES, ...readdirSync(join(game, 'js/kept')).filter((f) => /^arena-\d+\.js$/.test(f)).map((f) => 'js/kept/' + f)]) new Function('window', text(f))(places); // the places of the fights, all chapters
 album('art', art); album('kept', moving.KEPT_ART); album('place', places.KEPT_ARENA);
-const code = ['phone/phone-start.js', ...scripts.filter((f) => f !== MOVING && f !== PLACES), 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
+const code = ['phone/phone-start.js', ...scripts.filter((f) => !MOVING.includes(f) && f !== PLACES), 'phone/phone.js'].map((f) => `// ---- ${f}\n${text(f)}`).join('\n;\n');
 for (let i = 0, k = 0; i < code.length; i += PIECE, k++) pieces.push(`p.code(${k},${inScript(JSON.stringify(code.slice(i, i + PIECE))).replace(/</g, '\\u003c')})`);
 pieces.forEach((t, i) => plain(`piece ${i}`, t));
 
