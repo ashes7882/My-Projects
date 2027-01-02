@@ -93,3 +93,7 @@ The same day four people of the story were redrawn the same way (0.32.1): Dot, C
 
 ## The places behind the talks (0.33.0, 1 January 2027)
 Since 0.33.0 the story is told in the same painted places where the fights are. `places.py` makes `art3d/room/<place>.webp` (1200 x 1600) from the arenas' paintings. Seven places come in a second light, painted there: the village lit, and at sunrise; the hollow in autumn sun; the grass road by day, without its tower (by then it has fallen); the throne room in warm light; the forge and the camp with everything out. Underlamp has a house that smiles. What moves in them is in `PLACES` (`js/scene.js`, `art: 1`): lamps, smoke, snow, the beam of the tower, eyes in the dark, and `lids`, the faces in the bark that open their eyes when the wood whispers. Without a painting, and still the older pictures: the alley, the market, the city by day and by night.
+
+## The people in the memories
+
+`memories.py` makes the faceless people of the backstories (`art3d/who/mem-*.webp`) out of the outlines of painted figures: dark inside, with the light behind them and one thing in colour. What moves on them is drawn by `js/memory.js`.

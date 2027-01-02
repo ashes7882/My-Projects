@@ -116,8 +116,9 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
     for (const a of have) { const held = new Set(), one = force(best, a, D.SETS[a].n, held); look(one); if (one) for (const b of have) { const h2 = new Set(held), two = force(one, b, D.SETS[b].n, h2); look(two); if (two && D.SETS[a].n + D.SETS[b].n < 6) for (const c of have) look(force(two, c, D.SETS[c].n, new Set(h2))); } }
     sv.heroes[i].gear = D.SLOTS.map((_, slot) => { const it = win.find((x) => x.slot === slot); return it ? it.id : 0; });
   }
+  const GEAR_ODDS = [[62, 32, 6, 0], [45, 38, 15, 2], [28, 42, 25, 5], [15, 40, 34, 11], [0, 34, 44, 22]];
   function makeItem(sv, rng, sets, luck) {
-    const odds = [[62, 32, 6, 0], [45, 38, 15, 2], [28, 42, 25, 5], [15, 40, 34, 11], [0, 34, 44, 22]][luck]; let r = rng.next() * 100, rar = 0; while (r >= odds[rar]) r -= odds[rar++];
+    const odds = GEAR_ODDS[luck]; let r = rng.next() * 100, rar = 0; while (r >= odds[rar]) r -= odds[rar++];
     const it = finish9({ id: sv.next++, slot: rng.int(D.SLOTS.length), set: rng.pick(sets), rar, plus: 0 }, rng); sv.gear.push(it); return it;
   }
   const stageSets = (st, hard) => (hard ? [HARD_SETS[st.n % 6], HARD_SETS[(st.n + 1) % 6]] : st.sets);
@@ -153,6 +154,22 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
   function finishTale(sv, id, b) {
     const st = tale(id), out = { win: b.over === 'win', first: false, coin: 0, tome: 0, silk: 0, seal: 0, gem: 0, items: [], xp: [] }; if (!out.win) return out; out.first = st.lv > told(sv, st.tale); if (!out.first) return out;
     sv.tales = { ...(sv.tales || {}), [st.tale]: st.lv }; Object.assign(out, { coin: TALE.coin, tome: TALE.tome, silk: TALE.silk, gem: st.last ? TALE.last : TALE.gem }); for (const k of ['coin', 'tome', 'silk', 'gem']) sv[k] = (sv[k] || 0) + out[k]; if (st.last) out.copy = copy(sv, st.i); return out;
+  }
+
+  // ---------- Nim's jars. One a day is free. What is in them, and how likely, is in kept/tower.js, and the page shows the same numbers ----------
+  const JARS = S.JARS || null, jarsOpen = (sv) => !!JARS && cleared(sv, JARS.after), freeJar = (sv, now) => jarsOpen(sv) && (sv.jars || {}).day !== dayOf(now);
+  const eventOn = () => JARS && JARS.event && JARS.event.heroes.every((k) => heroOf(k) >= 0) ? JARS.event : null;
+  const inJars = (sv) => D.HEROES.map((d, i) => i).filter((i) => !(eventOn() && eventOn().heroes.includes(D.HEROES[i].id)) && (sv.heroes[i] || (from(i) && cleared(sv, from(i).id)))); // only people you have met
+  const jarOdds = () => { const o = { ...JARS.odds }, e = eventOn(); if (e) { o.event = e.odds; o.coin -= e.odds; } return o; };
+  const jarCost = (sv, n, now) => (n === 1 && freeJar(sv, now) ? 0 : n === 10 ? JARS.ten : n * JARS.price);
+  function openJars(sv, n, now) { // n: 1 or 10. Gives back what was in them, or nothing if there is not enough to pay with
+    const cost = jarCost(sv, n, now); if (!jarsOpen(sv) || (n !== 1 && n !== 10) || (sv.gem || 0) < cost) return null; const J = sv.jars = sv.jars || { n: 0, dry: 0, far: 0 }, rng = new g.RNG(sv.seed), odds = jarOdds(), e = eventOn(), out = []; rng.next(); rng.next(); if (!cost) J.day = dayOf(now); else sv.gem -= cost;
+    for (let q = 0; q < n; q++) {
+      J.n++; let roll = rng.next() * 100, kind = Object.keys(odds).find((k) => (roll -= odds[k]) < 0) || 'coin'; if (e && (J.far || 0) + 1 >= e.sure) kind = 'event'; else if (J.dry + 1 >= JARS.sure && kind !== 'event') kind = 'hero'; const it = { kind };
+      if (kind === 'event' || kind === 'hero') { const sure = e && kind === 'event' && (J.far || 0) + 1 >= e.sure && e.heroes.includes(J.wish), i = kind === 'event' ? heroOf(sure ? J.wish : rng.pick(e.heroes)) : rng.pick(inJars(sv)); J.dry = 0; if (kind === 'event') J.far = 0; else J.far = (J.far || 0) + 1; it.i = i; const had = { coin: sv.coin, silk: sv.silk }; it.copy = copy(sv, i); if (it.copy.full) { sv.coin = had.coin; sv.silk = had.silk; sv.gem += JARS.again; it.gem = JARS.again; } }
+      else { J.dry++; J.far = (J.far || 0) + 1; if (kind === 'gear') { const sets = [...new Set(LIST.filter((s) => cleared(sv, s.id)).flatMap((s) => s.sets))]; it.item = makeItem(sv, rng, sets, 3); } else { it.n = JARS.gives[kind]; sv[kind] += it.n; } } out.push(it);
+    }
+    sv.seed = (rng.next() * 2 ** 32) >>> 0; return out;
   }
 
   // ---------- energy: what training costs. It comes back by itself, and a lost fight costs nothing ----------
@@ -231,5 +248,5 @@ const setsOf = (sv, i) => sums(worn(sv, sv.heroes[i])); // t: the totals, sets: 
   const waiting = (sv, team = sv.team) => team.filter((i) => canAscend(sv, i)); // stuck at the cap with the means to go further
   const canImprove = (sv, i) => canStudy(sv, i) || canAscend(sv, i) || [0, 1, 2].some((k) => canTrain(sv, i, k)) || sv.heroes[i].gear.some((id, slot) => !id && sv.gear.some((x) => x.slot === slot && wearer(sv, x.id) === null));
 
-  g.Game = { TALES, TALE, tale, told, taleOpen, tellable, asThen, finishTale, GLOW, glow, TOWER, FLOORS, floor, floorPower, towerGives, climbed, towerOpen, floorOpen, bandOf, finishFloor, ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setsOf, activeSets, sums, worn, mainOf, value, cares, refit, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
+  g.Game = { GEAR_ODDS, JARS, jarsOpen, freeJar, eventOn, inJars, jarOdds, jarCost, openJars, TALES, TALE, tale, told, taleOpen, tellable, asThen, finishTale, GLOW, glow, TOWER, FLOORS, floor, floorPower, towerGives, climbed, towerOpen, floorOpen, bandOf, finishFloor, ENERGY, energy, nextEnergy, spend, copy, DAILY, daily, claimDaily, DRILL, SCHOOLS, drill, reached, schoolOpen, drillOpen, swift, finishDrill, BOND, from, chance, bring, update, newcomers, skipTo, newSave, newHero, LIST, stage, starsOf, count, cleared, open, current, chapterOpen, hardOpen, chapterStars, recommended, stageSets, xpNeed, cap, stats, teamPower, setsOf, activeSets, sums, worn, mainOf, value, cares, refit, item, itemStat, itemName, canStudy, study, TOME, ascCost, canAscend, ascend, SKILL_MAX, skillCost, canTrain, train, PLUS_MAX, plusCost, canEnhance, enhance, worth, sell, equip, unequip, equipBest, wearer, join, battle, finish, waiting, CHESTS, chestState, openChest, canImprove };
 })(typeof window !== 'undefined' ? window : globalThis);

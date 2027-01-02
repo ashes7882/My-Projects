@@ -41,4 +41,7 @@
       50: 'At the very top there are two chairs, facing the place where the sun used to come up. One of them is very small. The arm of the big one has been worn smooth, on the side where somebody would hold out a hand.',
     },
   };
+  // NIM'S JARS: what sunstones are for. Every jar holds a firefly, and every firefly has something with it.
+  // odds: out of a hundred, and they are shown in the game exactly as they are here. sure: at the latest after so many jars there is a hero in one. An event (heroes who are only in these jars for a while) adds: event: { id, name, text, heroes: ['lark', ...], odds: 4, sure: 50 }; whoever you wish for is the one who comes when the event is sure.
+  S.JARS = { after: '1-5', price: 100, ten: 1000, sure: 20, again: 100, odds: { hero: 6, gear: 24, tome: 26, silk: 20, seal: 12, coin: 12 }, gives: { tome: 6, silk: 6, seal: 1, coin: 1500 }, event: null };
 })(typeof window !== 'undefined' ? window : globalThis);
