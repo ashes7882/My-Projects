@@ -255,3 +255,4 @@ body.kept{background:#e6d6b6;font-weight:600}.kept #app{background:var(--bg)}
 .icewall9{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#e6fbffee,#a9e6ff66 16%,#a9e6ff00 34%,#a9e6ff00 66%,#a9e6ff66 84%,#e6fbffee);animation:icewall9 1.7s ease-out both}@keyframes icewall9{0%{opacity:0;transform:scaleX(1.5)}22%{opacity:1;transform:none}70%{opacity:.8}100%{opacity:0}}
 .onlynim{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;color:#fff}.onlynim b{display:block;font-size:1.15em}
 @media (prefers-reduced-motion:reduce){.puff9,.intent.said9,.between9{animation:none}}
+.tile.story small{max-width:50%;white-space:normal;text-wrap:balance;line-height:1.2}
