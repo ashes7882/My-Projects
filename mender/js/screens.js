@@ -21,6 +21,7 @@
   const price = (c) => Object.keys(c).map((k) => '<span class="amt ' + k + (sv[k] < c[k] ? ' no' : '') + '">' + A.icon(MONEY[k][0]) + c[k] + '</span>').join('');
   const stars = (bits) => '<span class="stars">' + [1, 2, 4].map((b) => '<i class="' + (bits & b ? 'on' : '') + '">' + A.icon('star') + '</i>').join('') + '</span>';
   const menuBtn = () => { const m = btn('menub', S.SAVE ? A.icon('bars') : 'Menu', () => K.menu(...(window.Intro ? [btn('btn alt', 'How the world got dark <small>The beginning, once more</small>', () => { K.close(); window.Intro.play(goHome); })] : []), btn('btn alt', 'Title screen <small>Your progress is saved</small>', () => { K.close(); title(); }))); m.setAttribute('aria-label', 'Menu'); return m; };
+  const forTests = () => !window.Phone || / test/.test(window.Phone.version()), gift = () => { const t = S.TRY; if (!t || !S.GEM || !sv || sv.gift === t.id || !forTests()) return; sv.gift = t.id; sv.gem = (sv.gem || 0) + t.gem; save(); }; // sunstones to try the jars with, once
   const goHome = () => window.Home.home(), homeBtn = () => { const b = btn('homeb', A.icon('home'), goHome); b.setAttribute('aria-label', 'Home'); return b; };
   function hub(tab, ...body) {
     if (S.SAVE) { K.theme(chap); const p = h('div', 'top2'), b = homeBtn(); p.append(b, purse(), menuBtn()); return show(p, ...body); } // everything opens from the tavern
@@ -48,7 +49,7 @@
       if (!old) return begin();
       const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This erases your heroes, gear and story progress. It cannot be undone.'), btn('btn alt', 'Erase and start over', begin)); K.popup('Start over?', d, 'Keep my game');
     }), btn('btn alt', 'How to play', K.help));
-    const newest = G.LIST[G.LIST.length - 1], tester = !window.Phone || / test/.test(window.Phone.version()); // never in the version for the shops
+    const newest = G.LIST[G.LIST.length - 1], tester = forTests(); // never in the version for the shops
     if (tester && S.SAVE && !(old && G.open(old, newest.id))) f.append(btn('skipto', 'Testers: jump to ' + newest.name, () => { const d = h('div'); d.style.cssText = 'display:grid;gap:14px'; d.append(h('p', '', 'This marks every stage before it as finished, and gives your heroes the levels and gear they would have by then.'), btn('btn', 'Jump ahead', () => { K.close(); sv = old || G.newSave(); dress(); G.skipTo(sv, newest.id); hard = false; chap = newest.ch; save(); goHome(); })); K.popup('Jump to ' + newest.name + '?', d, 'Not now'); }));
     t.append(p, f); show(t);
   }
@@ -287,7 +288,7 @@
     const s = btn('btn alt', w === null ? 'Sell for ' + G.worth(it) + ' coins' : 'Take it off to sell it', () => { G.sell(sv, it.id); save(); snd('hit'); K.close(); gear(); }); s.disabled = w !== null; d.append(s); K.popup(G.itemName(it), d);
   }
 
-  window.Screens = { get sv() { return sv; }, get chap() { return chap; }, set chap(v) { chap = v; hard = false; }, save, purse, menuBtn, crew, talk, title, WHO, itemArt, itemLine, storyMap, prep, heroes, hero, gear };
+  window.Screens = { get sv() { return sv; }, get chap() { return chap; }, set chap(v) { chap = v; hard = false; }, save, gift, purse, menuBtn, crew, talk, title, WHO, itemArt, itemLine, storyMap, prep, heroes, hero, gear };
   window.__game = { get chap() { return chap; }, set chap(v) { chap = v; }, get save() { return sv; }, set save(v) { sv = v; dress(); }, storyMap, talk, prep, heroes, hero, gear };
   A.ready.then(title);
 })();

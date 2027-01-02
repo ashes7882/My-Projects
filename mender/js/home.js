@@ -9,6 +9,7 @@
   // ---------- home ----------
   let asked = ''; // the calendar opens by itself once a day
   function home() {
+    P.gift();
     const sv = P.sv, pg = h('div', 'home'), tav = g.Tavern.open(sv), bar = h('div', 'hometop'), m = h('div', 'homemenu'), now = G.current(sv), d = G.daily(sv), ids = Object.keys(sv.heroes).map(Number), e = G.energy(sv); K.theme(1);
     const purse = P.purse(S.GEM ? ['gem', 'coin'] : undefined); purse.insertAdjacentHTML('beforeend', amt('energy', e)); bar.append(purse, P.menuBtn());
     const tile = (cls, name, small, ic, go, dot) => { const b = btn('tile ' + cls, (ic ? A.icon(ic) : '') + '<b>' + name + '</b><small>' + small + '</small>' + (dot ? '<u></u>' : ''), go); return b; };
