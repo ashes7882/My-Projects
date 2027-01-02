@@ -1,6 +1,6 @@
 # The first event: The Last Day
 
-Status: the author said yes on 2 January 2027. Two looks for each of them are drawn (`tools/ink/src/event-*.webp`, 984 credits), and are waiting for the author's choice.
+Status: the author said yes on 2 January 2027. Two looks for each of them are drawn (`tools/ink/src/event-*.webp`, 984 credits), and then one new drawing each in three different poses (`event-*-c.webp`, 492 credits), because the first six all held out one arm: Lark turns on one foot, Rowan leans against his own vine, Marisol walks towards you. Waiting for the author's yes.
 
 ## The idea
 
